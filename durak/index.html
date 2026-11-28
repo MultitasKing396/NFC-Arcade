@@ -77,12 +77,7 @@ function alive(i){return game.players[i]&&game.players[i].hand.length>0}
 function log(text){game.log.unshift(text);game.log=game.log.slice(0,8)}
 function unlocked(theme,type){return (type==='table'?profile.unlockedTables:profile.unlockedCards).includes(theme)}
 function refreshProfile(){
- const winrate=profile.games?Math.round(profile.wins/profile.games*100):0;
- $('statGames').textContent=profile.games;$('statWins').textContent=profile.wins;$('statWinrate').textContent=winrate+'%';$('statCareer').textContent=String(1+Math.floor(profile.careerXp/5));
- $('profileName').textContent=profile.name;$('playerName').value=profile.name;$('profileSummary').textContent=profile.wins+' Siege · '+profile.losses+' Niederlagen · '+profile.draws+' Unentschieden';
- const tableItems=[['green','Smaragdgrün','Start'],['blue','Mitternachtsblau','3 Siege'],['onyx','Onyx & Gold','7 Siege'],['wine','Rubinrot','12 Siege']];
- const cardItems=[['classic','Klassisch','Start'],['gold','Goldornament','2 Partien'],['red','Rubinrücken','5 Partien'],['royal','Königlich','10 Partien']];
- $('unlocks').innerHTML=tableItems.map(x=>'<span class="unlock '+(unlocked(x[0],'table')?'open':'locked')+'">'+(unlocked(x[0],'table')?'✓ ':'🔒 ')+x[1]+'</span>').concat(cardItems.map(x=>'<span class="unlock '+(unlocked(x[0],'card')?'open':'locked')+'">'+(unlocked(x[0],'card')?'✓ ':'🔒 ')+x[1]+'</span>')).join('');
+ $('playerName').value=profile.name||'Spieler';
 }
 function checkUnlocks(){
  const tables=[['blue',3],['onyx',7],['wine',12]],cards=[['gold',2],['red',5],['royal',10]];
@@ -107,6 +102,7 @@ function startGame(){
  const lowest=players.reduce((best,p,i)=>{const c=p.hand.find(x=>x.s===trump.s&&x.r===6);return c?i:best},-1);
  const attacker=lowest>=0?lowest:0;
  game={players,deck,trump,trumpInDeck:true,attacker,defender:(attacker+1)%count,table:[],phase:'attack',log:[],done:false,roundMode:$('mode').value,attackLimit:Math.min(6,players[(attacker+1)%count].hand.length),attackerPassed:false,turnToken:0,startedAt:Date.now()};
+ players.forEach(sortHand);
  seriesState=game.roundMode==='tournament'?(seriesState||{round:0,score:0}):null;
  if(game.roundMode==='tournament')seriesState.round++;
  log('Die niedrigste Trumpfkarte eröffnet die Partie.');
@@ -114,7 +110,7 @@ function startGame(){
  $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere · Level '+(1+Math.floor(profile.careerXp/5)):'Einzelpartie';
  applyTheme();render();scheduleAI();
 }
-function sortHand(p){p.hand.sort((a,b)=>{const at=a.s===game.trump.s?1:0,bt=b.s===game.trump.s?1:0;return at-bt||a.r-b.r})}
+function sortHand(p){const trumpSuit=game&&game.trump?game.trump.s:null;p.hand.sort((a,b)=>{const at=trumpSuit&&a.s===trumpSuit?1:0,bt=trumpSuit&&b.s===trumpSuit?1:0;return at-bt||a.r-b.r})}
 function cardsOnTable(){return game.table.flatMap(x=>[x.attack,...(x.defense?[x.defense]:[])])}
 function ranksOnTable(){return cardsOnTable().map(c=>c.r)}
 function attackAllowed(card){return game.table.length===0||ranksOnTable().includes(card.r)}
