@@ -371,3 +371,9 @@ body:has(#menu.card) #menu.card{
  body:has(.durak-shell) .durak-shell{padding:12px!important}
  body:has(#homeScreen.home-screen) #homeScreen.home-screen{gap:8px!important;padding:12px!important}
 }
+
+body>main.app:has(#setup){min-height:100dvh!important;box-sizing:border-box}
+#setup.mastermind-lobby{
+ min-height:calc(100dvh - 28px)!important;max-height:calc(100dvh - 28px)!important;
+ box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;
+}
