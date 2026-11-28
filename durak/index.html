@@ -30,14 +30,13 @@
    <div class="field"><label>Kartendesign</label><select id="cardTheme"><option value="classic">Russisch klassisch · frei</option><option value="gold">Goldornament · 2 Partien</option><option value="red">Rubinrücken · 5 Partien</option><option value="royal">Königlich · 10 Partien</option></select></div>
    <div class="field"><label>Spielername</label><input id="playerName" maxlength="18" value="Spieler" autocomplete="nickname"></div>
   </div>
-  <div class="menu-actions"><button class="primary" id="start">Partie starten</button><button class="quiet" id="profileBtn">Spielerprofil</button><button class="quiet" id="historyBtn">Spielhistorie</button></div>
+  <div class="menu-actions"><button class="primary" id="start">Partie starten</button></div>
   <div class="toast" id="menuToast"></div>
  </div>
- <div class="menu-grid">
-  <div class="panel"><div class="eyebrow">Dein Fortschritt</div><h3 class="section-title">Statistiken</h3><div class="stats-grid">
-   <div class="stat"><strong id="statGames">0</strong><span>Partien</span></div><div class="stat"><strong id="statWins">0</strong><span>Siege</span></div><div class="stat"><strong id="statWinrate">0%</strong><span>Siegrate</span></div><div class="stat"><strong id="statCareer">1</strong><span>Karrierestufe</span></div>
-  </div><div style="margin-top:15px" class="eyebrow">Freischaltungen</div><div class="unlock-list" id="unlocks" style="margin-top:8px"></div></div>
-  <div class="panel"><div class="eyebrow">Dein Profil</div><h3 class="section-title" id="profileName">Spieler</h3><p class="muted small" id="profileSummary">Deine Partien und Erfolge werden auf diesem Gerät gespeichert.</p><div class="pill-row"><span class="pill">Offline-Spielstand</span><span class="pill">Ohne Ton</span><span class="pill">By Alp</span></div><div class="menu-actions"><button class="quiet" id="editProfile">Name bearbeiten</button></div></div>
+ <div class="menu-actions" style="justify-content:center;margin:16px 0 4px">
+  <button class="quiet" id="profileBtn">Spielerprofil</button>
+  <button class="quiet" id="statsBtn">Statistik</button>
+  <button class="quiet" id="historyBtn">Spielhistorie</button>
  </div>
 </section>
 
@@ -94,6 +93,7 @@ function checkUnlocks(){
 function showInfo(title,content){$('infoTitle').textContent=title;$('infoContent').innerHTML=content;$('infoModal').classList.remove('hidden')}
 function openHistory(){const rows=profile.history.length?profile.history.slice(0,20).map(x=>'<div class="history-row"><span>'+x.date+' · '+x.mode+'</span><b>'+x.result+'</b></div>').join(''):'<p class="muted small">Noch keine Partien gespielt.</p>';showInfo('Spielhistorie','<div class="history">'+rows+'</div>')}
 function openProfile(){showInfo('Spielerprofil','<div class="stats-grid"><div class="stat"><strong>'+profile.games+'</strong><span>Partien</span></div><div class="stat"><strong>'+profile.wins+'</strong><span>Siege</span></div><div class="stat"><strong>'+profile.bestStreak+'</strong><span>Serie</span></div><div class="stat"><strong>'+(1+Math.floor(profile.careerXp/5))+'</strong><span>Level</span></div></div><p class="muted small" style="margin-top:12px">Name: '+escapeHtml(profile.name)+'<br>Karrierepunkte: '+profile.careerXp+'<br>Deine Fortschritte werden lokal auf diesem Gerät gespeichert.</p>')}
+function openStats(){const rate=profile.games?Math.round(profile.wins/profile.games*100):0;const tableItems=[['Smaragdgrün',unlocked('green','table')],['Mitternachtsblau',unlocked('blue','table')],['Onyx & Gold',unlocked('onyx','table')],['Rubinrot',unlocked('wine','table')]];const cardItems=[['Klassisch',unlocked('classic','card')],['Goldornament',unlocked('gold','card')],['Rubinrücken',unlocked('red','card')],['Königlich',unlocked('royal','card')]];showInfo('Statistik','<div class="stats-grid"><div class="stat"><strong>'+profile.games+'</strong><span>Partien</span></div><div class="stat"><strong>'+profile.wins+'</strong><span>Siege</span></div><div class="stat"><strong>'+rate+'%</strong><span>Siegrate</span></div><div class="stat"><strong>'+(1+Math.floor(profile.careerXp/5))+'</strong><span>Karrierestufe</span></div></div><p class="muted small">Niederlagen: '+profile.losses+' · Unentschieden: '+profile.draws+'<br>Aktuelle Siegesserie: '+profile.streak+' · Beste Siegesserie: '+profile.bestStreak+'<br>Karrierepunkte: '+profile.careerXp+'</p><h3 class="section-title">Freischaltungen</h3><div class="eyebrow">Spieltische</div><div class="unlock-list" style="margin:8px 0 14px">'+tableItems.map(x=>'<span class="unlock '+(x[1]?'open':'locked')+'">'+(x[1]?'✓ ':'🔒 ')+x[0]+'</span>').join('')+'</div><div class="eyebrow">Kartendesigns</div><div class="unlock-list" style="margin-top:8px">'+cardItems.map(x=>'<span class="unlock '+(x[1]?'open':'locked')+'">'+(x[1]?'✓ ':'🔒 ')+x[0]+'</span>').join('')+'</div>')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setMenu(){clearTimeout(aiTimer);game=null;selected=null;$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
 function applyTheme(){const t=$('tableTheme').value;$('gameTable').className='table '+(t==='blue'?'blue':t==='onyx'?'onyx':t==='wine'?'wine':'');}
@@ -258,8 +258,7 @@ function startTournamentNext(){
 }
 $('start').onclick=()=>{profile.name=($('playerName').value.trim()||'Spieler').slice(0,18);saveProfile();seriesState=null;startGame()};
 $('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').onclick=()=>{if(game&&game.roundMode==='tournament'&&seriesState&&seriesState.round<5)startTournamentNext();else{seriesState=null;$('modal').classList.add('hidden');startGame()}};
-$('profileBtn').onclick=openProfile;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
-$('editProfile').onclick=()=>{const n=prompt('Wie soll dein Spielerprofil heißen?',profile.name);if(n!==null){profile.name=n.trim().slice(0,18)||'Spieler';saveProfile();refreshProfile()}};
+$('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
 $('passBtn').onclick=()=>{if(!currentHumanAction())return;if(game.phase==='attack')passAttack();else finishDefense()};
 $('takeBtn').onclick=()=>{if(currentHumanAction()&&game.phase==='defend')collectAndTake()};
 $('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend')return;const c=game.players[0].hand.find(canTransfer);if(c)transferWith(0,c)};
