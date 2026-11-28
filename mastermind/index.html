@@ -250,7 +250,7 @@ const COLORS=[
 const $=id=>document.getElementById(id);
 const SAVE_KEY='nfcArcadeMastermindSavedV1';
 let length=4,maxAttempts=10,allowRepeats=true,secret=[],rows=[],activeRow=0,selected=0,gameOver=false,won=false;
-function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,length,maxAttempts,allowRepeats,secret,rows,activeRow,selected,gameOver,won,note:$('note').textContent}))}catch(e){}}
+function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,length,maxAttempts,allowRepeats,secret,rows:rows.map(r=>({values:Array.from(r),feedback:r.feedback||[]})),activeRow,selected,gameOver,won,note:$('note').textContent}))}catch(e){}}
 function clearSaved(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function refreshResume(){try{$('resumeBtn').hidden=!localStorage.getItem(SAVE_KEY)}catch(e){$('resumeBtn').hidden=true}}
 function restoreState(){
