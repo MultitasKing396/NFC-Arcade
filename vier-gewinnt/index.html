@@ -136,8 +136,8 @@ window.addEventListener('pagehide',save);document.addEventListener('visibilitych
 refreshUnlocks();menu();
 })();
 
-// iOS Safari: prevent page scrolling/bounce while keeping taps on controls active.
-document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+// iOS Safari: native edge-swipe navigation must remain available.
+// Page scrolling is already disabled through the fixed viewport and overflow:hidden CSS.
 document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gesturechange',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gestureend',function(e){e.preventDefault();},{passive:false});
