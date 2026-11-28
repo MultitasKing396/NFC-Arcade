@@ -193,6 +193,15 @@ body.game-active .card{animation:table-card-in .32s cubic-bezier(.16,.8,.25,1) b
 body.game-active .pair{animation:pair-pop .24s ease both}
 @keyframes pair-pop{from{opacity:.6;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.card,.opponent-card,.pair{animation:none!important;transition:none!important}}
+
+/* Clean pip cards: one rank+suit index, one centered pip; face cards unchanged */
+.number-card .corner{top:5px;left:6px;font-family:Georgia,serif;font-size:11px;font-weight:900;line-height:1.02;display:flex;flex-direction:column;align-items:center;gap:1px}
+.number-card .suit{font-size:34px;line-height:1;filter:drop-shadow(0 1px 0 #0001)}
+body.game-active .number-card .corner{top:4px;left:5px;font-size:9px}
+body.game-active .number-card .suit{font-size:28px}
+#hand.dropzone{outline:2px dashed var(--gold);outline-offset:-3px;background:#f4c76b22}
+body.game-active #hand.dropzone{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 16px #f4c76b33}
+body.game-active #battle .card[data-id]{touch-action:none;cursor:grab}
 </style>
 </head>
 <body>
@@ -233,7 +242,7 @@ body.game-active .pair{animation:pair-pop .24s ease both}
    <div class="deck"><div class="backcard" id="trumpCard">♥</div><span id="trumpLabel">Trumpf</span></div>
   </div>
   <div class="status" id="status"></div>
-  <div class="actions"><button class="primary" id="confirmBtn" disabled>Zug bestätigen</button><button class="quiet" id="undoBtn" disabled>Zurücknehmen</button><button id="passBtn">Angriff beenden</button><button id="takeBtn">Aufnehmen</button><button id="transferBtn">Weitergeben</button></div>
+  <div class="actions"><button class="primary" id="confirmBtn" disabled>Zug bestätigen</button><button id="passBtn">Angriff beenden</button><button id="takeBtn">Aufnehmen</button><button id="transferBtn">Weitergeben</button></div>
   <div class="hint" id="hint">Wähle eine Karte aus deiner Hand.</div>
   <div class="hand-head"><b>Deine Hand</b><span class="muted small" id="handCount"></span></div><div class="hand" id="hand"></div>
   <div class="log" id="log"></div>
@@ -306,7 +315,7 @@ function courtArt(rank){
  const color=rank===11?'#496b8e':rank===12?'#8b4052':'#9a7436',hair=rank===11?'#493528':rank===12?'#30263b':'#4b3021';
  return '<svg class="court-art" viewBox="0 0 40 48" aria-hidden="true"><path d="M7 47Q7 31 20 30Q33 31 33 47Z" fill="'+color+'" stroke="#172033" stroke-width="1.4"/><path d="M12 18Q10 5 20 5Q30 5 28 19L26 28Q20 34 14 28Z" fill="#e7b98e" stroke="#172033" stroke-width="1.2"/><path d="M11 17Q9 4 20 3Q31 4 29 18L25 13L21 15L17 12L13 17Z" fill="'+hair+'" stroke="#172033" stroke-width="1.2"/><path d="M12 8L10 2L17 5L20 0L23 5L30 2L28 10Z" fill="'+(rank===13?'#e2b84e':'#d9d4c8')+'" stroke="#6d4b25" stroke-width="1"/><circle cx="16" cy="20" r="1" fill="#172033"/><circle cx="24" cy="20" r="1" fill="#172033"/><path d="M17 26Q20 28 23 26" fill="none" stroke="#8b4b43" stroke-width="1.2"/><path d="M17 31L20 36L23 31" fill="none" stroke="#e8d7b1" stroke-width="1.5"/></svg>';
 }
-function cardMarkup(c,hand){const suitClass=isRed(c.s)?'red':'';const face=c.r>=11&&c.r<=13;const label=c.r===11?'B':c.r===12?'D':c.r===13?'K':rankName(c.r);return '<div class="card '+suitClass+(face?' court-card':'')+'" '+(hand?'tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner">'+label+'<br>'+c.s+'</span>'+(face?courtArt(c.r):'<span class="suit">'+c.s+'</span>')+'<span class="card-index">'+label+'</span></div>'}
+function cardMarkup(c,hand){const suitClass=isRed(c.s)?'red':'';const face=c.r>=11&&c.r<=13;const label=c.r===11?'B':c.r===12?'D':c.r===13?'K':rankName(c.r);return '<div class="card '+suitClass+(face?' court-card':' number-card')+'" '+(hand?'tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner">'+label+'<br>'+c.s+'</span>'+(face?courtArt(c.r):'<span class="suit">'+c.s+'</span>')+(face?'<span class="card-index">'+label+'</span>':'')+'</div>'}
 function render(){
  if(!game)return;
  $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere · Level '+(1+Math.floor(profile.careerXp/5)):'Einzelpartie';
@@ -323,7 +332,7 @@ function render(){
  $('status').textContent=pendingMoves.length?(pendingMoves.length+' Karte(n) liegen noch unverbindlich. Du kannst sie bestätigen oder zurücknehmen.'):game.phase==='attack'?(humanTurn?'Du greifst an. Lege Karten oder beende deinen Angriff.':game.players[game.attacker].name+' greift an.'):(humanTurn?'Du verteidigst. Schlage alle offenen Karten oder nimm auf.':game.players[game.defender].name+' verteidigt.');
  $('passBtn').textContent=game.phase==='attack'?'Angriff beenden':'Verteidigung abschließen';
  $('passBtn').disabled=!humanTurn||(game.phase==='attack'&&!game.table.length)||(game.phase==='defend'&&openPair()!==-1)||pendingMoves.length>0;
- $('confirmBtn').disabled=!humanTurn||pendingMoves.length===0;$('undoBtn').disabled=!humanTurn||pendingMoves.length===0;
+ $('confirmBtn').disabled=!humanTurn||pendingMoves.length===0;
  $('confirmBtn').textContent=pendingMoves.length>1?'Karten bestätigen ('+pendingMoves.length+')':'Karte bestätigen';
  $('transferBtn').disabled=!humanTurn||game.phase!=='defend'||!me.hand.some(canTransfer)||pendingMoves.length>0;
  $('takeBtn').disabled=!humanTurn||game.phase!=='defend';
@@ -472,15 +481,41 @@ function startTournamentNext(){
 $('start').onclick=()=>{profile.name=($('playerName').value.trim()||'Spieler').slice(0,18);saveProfile();seriesState=null;startGame()};
 $('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').onclick=()=>{if(game&&game.roundMode==='tournament'&&seriesState&&seriesState.round<5)startTournamentNext();else{seriesState=null;$('modal').classList.add('hidden');startGame()}};
 $('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
-$('confirmBtn').onclick=confirmPending;$('undoBtn').onclick=undoPending;
+$('confirmBtn').onclick=confirmPending;
 $('passBtn').onclick=()=>{if(!currentHumanAction()||pendingMoves.length)return;if(game.phase==='attack')passAttack();else finishDefense()};
 $('takeBtn').onclick=()=>{if(currentHumanAction()&&game.phase==='defend')collectAndTake()};
 $('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend'||pendingMoves.length)return;const c=game.players[0].hand.find(canTransfer);if(c)playSelected(c)};
 let pointerDrag=null,suppressHandClick=false;
-$('hand').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-id]');if(!el||!currentHumanAction())return;if(e.pointerType==='mouse'&&e.button!==0)return;pointerDrag={id:el.dataset.id,startX:e.clientX,startY:e.clientY,moved:false,element:el,pointerId:e.pointerId};});
-document.addEventListener('pointermove',e=>{if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;const dx=e.clientX-pointerDrag.startX,dy=e.clientY-pointerDrag.startY;if(Math.abs(dx)+Math.abs(dy)>7)pointerDrag.moved=true;if(pointerDrag.moved){pointerDrag.element.classList.add('dragging');pointerDrag.element.style.transform='translate('+dx+'px,'+(dy-14)+'px) scale(1.06)';pointerDrag.element.style.zIndex='20';$('battle').classList.add('dropzone');}});
-document.addEventListener('pointerup',e=>{if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;const drag=pointerDrag;pointerDrag=null;drag.element.classList.remove('dragging');drag.element.style.transform='';drag.element.style.zIndex='';$('battle').classList.remove('dropzone');if(drag.moved){suppressHandClick=true;const target=document.elementFromPoint(e.clientX,e.clientY);if(target&&target.closest('#battle')){const card=game&&game.players[0].hand.find(x=>x.id===drag.id);if(card)playSelected(card)}setTimeout(()=>{suppressHandClick=false},180);}});
-$('hand').addEventListener('pointercancel',()=>{if(pointerDrag){pointerDrag.element.classList.remove('dragging');pointerDrag=null;}$('battle').classList.remove('dropzone')});
+function beginCardDrag(e,source){
+ const el=e.target.closest('[data-id]');if(!el||!currentHumanAction())return;
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ const move=source==='battle'?pendingMoves[pendingMoves.length-1]:null;
+ if(source==='battle'&&(!move||move.card.id!==el.dataset.id))return;
+ pointerDrag={id:el.dataset.id,source,startX:e.clientX,startY:e.clientY,moved:false,element:el,pointerId:e.pointerId};
+}
+$('hand').addEventListener('pointerdown',e=>beginCardDrag(e,'hand'));
+$('battle').addEventListener('pointerdown',e=>beginCardDrag(e,'battle'));
+document.addEventListener('pointermove',e=>{
+ if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;
+ const dx=e.clientX-pointerDrag.startX,dy=e.clientY-pointerDrag.startY;
+ if(Math.abs(dx)+Math.abs(dy)>7)pointerDrag.moved=true;
+ if(pointerDrag.moved){
+  pointerDrag.element.classList.add('dragging');pointerDrag.element.style.transform='translate('+dx+'px,'+(dy-14)+'px) scale(1.06)';pointerDrag.element.style.zIndex='20';
+  $('battle').classList.toggle('dropzone',pointerDrag.source==='hand');$('hand').classList.toggle('dropzone',pointerDrag.source==='battle');
+ }
+});
+document.addEventListener('pointerup',e=>{
+ if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;
+ const drag=pointerDrag;pointerDrag=null;drag.element.classList.remove('dragging');drag.element.style.transform='';drag.element.style.zIndex='';
+ $('battle').classList.remove('dropzone');$('hand').classList.remove('dropzone');
+ if(drag.moved){
+  suppressHandClick=true;const target=document.elementFromPoint(e.clientX,e.clientY);
+  if(drag.source==='hand'&&target&&target.closest('#battle')){const card=game&&game.players[0].hand.find(x=>x.id===drag.id);if(card)playSelected(card)}
+  else if(drag.source==='battle'&&target&&target.closest('#hand'))undoPending();
+  setTimeout(()=>{suppressHandClick=false},180);
+ }
+});
+document.addEventListener('pointercancel',()=>{if(pointerDrag){pointerDrag.element.classList.remove('dragging');pointerDrag.element.style.transform='';pointerDrag.element.style.zIndex='';pointerDrag=null;}$('battle').classList.remove('dropzone');$('hand').classList.remove('dropzone')});
 $('hand').addEventListener('click',e=>{if(suppressHandClick)return;const el=e.target.closest('[data-id]');if(!el||!game)return;const card=game.players[0].hand.find(x=>x.id===el.dataset.id);if(card)playSelected(card)});
 $('hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const el=e.target.closest('[data-id]');if(el&&game){e.preventDefault();const card=game.players[0].hand.find(x=>x.id===el.dataset.id);if(card)playSelected(card)}}});
 $('tableTheme').addEventListener('change',()=>{const t=$('tableTheme').value;if(!unlocked(t,'table')){$('tableTheme').value='green';$('menuToast').textContent='Dieses Tischdesign ist noch gesperrt.'}});
