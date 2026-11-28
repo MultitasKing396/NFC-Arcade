@@ -328,7 +328,6 @@ body:has(#home:not(.hidden)) .app>.top{display:none!important}
    Game-specific gameplay backgrounds and colors remain owned by each game.
 */
 :root{--arcade-footer:#9aa49e}
-body{padding-bottom:max(30px,calc(env(safe-area-inset-bottom) + 26px))}
 body:after{
  content:"by Alp";position:fixed;left:0;right:0;
  bottom:max(10px,env(safe-area-inset-bottom));z-index:100000;
