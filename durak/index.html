@@ -416,11 +416,21 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function setMenu(){clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
 function applyTheme(){const t=$('tableTheme').value;$('gameTable').className='table '+(t==='blue'?'blue':t==='onyx'?'onyx':t==='wine'?'wine':'');}
 function makeDeck(){return shuffle(SUITS.flatMap(s=>RANKS.map(r=>({s,r,id:s+'-'+r+'-'+Math.random().toString(36).slice(2,7)}))))}
-function personalityFor(i){const mode=$('personalities').value;if(mode!=='mixed')return mode;return ['aggressive','careful','tricky'][(i-1)%3]}
+const BOT_NAMES=['Alexei','Anastasia','Boris','Dmitri','Elena','Irina','Katya','Kirill','Leonid','Maksim','Mikhail','Nadia','Nikolai','Olga','Pavel','Sasha','Sergei','Svetlana','Tatiana','Viktor','Vladimir','Yuri','Mila','Roman','Alina','Grigori','Daria','Ilya','Ksenia','Timur','Vera','Yelena','Artem','Nikita','Polina','Ruslan','Zoya','Andrei','Larisa','Oleg'];
+function shuffledBotNames(count){
+ const pool=[...BOT_NAMES];
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+ return pool.slice(0,count);
+}
+function personalityFor(i){
+ const mode=$('personalities').value;
+ if(mode!=='mixed')return mode;
+ return ['aggressive','careful','tricky'][Math.floor(Math.random()*3)];
+}
 function startGame(){
  clearTimeout(aiTimer);selected=null;pendingMoves=[];
- const count=Number($('players').value),deck=makeDeck(),trump=deck[deck.length-1];
- const players=Array.from({length:count},(_,i)=>({name:i===0?profile.name:(['Mira','Boris','Nikolai'][i-1]||'Bot '+i),human:i===0,personality:i===0?'human':personalityFor(i),hand:[]}));
+ const count=Number($('players').value),deck=makeDeck(),trump=deck[deck.length-1],botNames=shuffledBotNames(count-1);
+ const players=Array.from({length:count},(_,i)=>({name:i===0?profile.name:botNames[i-1],human:i===0,personality:i===0?'human':personalityFor(i),hand:[]}));
  players.forEach(p=>{for(let n=0;n<6;n++)p.hand.push(deck.pop());sortHand(p)});
  const lowest=players.reduce((best,p,i)=>{const c=p.hand.find(x=>x.s===trump.s&&x.r===6);return c?i:best},-1);
  const attacker=lowest>=0?lowest:0;
