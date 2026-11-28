@@ -229,6 +229,7 @@ function restoreState(){
   updateStats();draw();$('arcadeWelcome').hidden=true;$('overlay').classList.remove('hidden');$('overlay').querySelector('h2').textContent=over?'GAME OVER':'PAUSE';$('overlay').querySelector('.ready').textContent='';$('overlay').querySelector('p').textContent='Dein gespeicherter Spielstand wurde geladen.';$('overlayBtn').textContent=over?'NOCHMAL':'WEITERSPIELEN';$('start').textContent='▶ WEITER';return true;
  }catch(e){return false}
 }
+window.restorePacmanState=restoreState;
 function updateStats(){ $('score').textContent=score.toLocaleString('de-DE');$('best').textContent=best.toLocaleString('de-DE');$('lives').textContent=Array.from({length:Math.max(0,lives)},()=> '●').join(' ')||'—';$('levelLabel').textContent='LEVEL '+level}
 function addScore(n){score+=n;if(score>best){best=score;try{localStorage.setItem('pacmanBest',best)}catch(e){}}while(score>=extraLifeAt){lives++;extraLifeAt+=10000;beep(880,.22,'triangle')}updateStats()}
 function burst(x,y,color,n=9){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=25+Math.random()*65;particles.push({x:x*TILE+10,y:y*TILE+10,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35,max:.35,color})}}
