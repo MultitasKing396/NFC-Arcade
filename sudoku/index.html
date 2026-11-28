@@ -160,6 +160,10 @@ body:has(#arcadeWelcome:not([hidden])):after{content:"by Alp";position:fixed;lef
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),boardEl=$('board'),difficulty=$('difficulty');
+const storageGet=key=>{try{return window.storageGet(key)}catch{return null}};
+const storageSet=(key,value)=>{try{window.storageSet(key,String(value));return true}catch{return false}};
+const storageRemove=key=>{try{window.storageRemove(key)}catch{}};
+const storageParse=(key,fallback=null)=>{try{const raw=storageGet(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};
 let solution=[],puzzle=[],values=[],fixed=[],selected=-1,mistakes=0,seconds=0,completed=false,tick=null,toastTimer=null,clockPaused=true,hintArmed=false;
 const targets=[28,36,45,52,58],names=['Anfänger','Einfach','Mittel','Schwer','Meister'];
 function maxMistakes(){const level=Number(difficulty.value);return [10,7,5,3,1][level]??10}
@@ -183,16 +187,16 @@ function updateClockControl(){$('pauseLabel').textContent=clockPaused?'PAUSIERT 
 function toggleClock(){if(completed)return;clockPaused=!clockPaused;updateClockControl();showToast(clockPaused?'Zeitmessung pausiert':'Zeitmessung läuft weiter')}
 function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function bestKey(){return 'sudokuBest_'+difficulty.value}
-function loadBest(){let b=Number(localStorage.getItem(bestKey())||0);$('best').textContent=b?formatTime(b):'—'}
-function save(){try{if(completed){localStorage.removeItem(key);return}localStorage.setItem(key,JSON.stringify({puzzle,values,mistakes,seconds,level:difficulty.value,solution,completed:false}))}catch(e){}}
-function restore(){try{let s=JSON.parse(localStorage.getItem(key));if(!s||s.completed||s.level!==difficulty.value||!Array.isArray(s.values)||s.values.length!==81||!Array.isArray(s.solution)||s.solution.length!==81||s.values.every((v,i)=>v===s.solution[i])||Number(s.mistakes)>=maxMistakes())return false;puzzle=s.puzzle;values=s.values;solution=s.solution;fixed=puzzle.map(v=>v!==0);mistakes=s.mistakes||0;seconds=s.seconds||0;completed=false;clockPaused=false;selected=-1;startClock();render();return true}catch(e){return false}}
+function loadBest(){let b=Number(storageGet(bestKey())||0);$('best').textContent=b?formatTime(b):'—'}
+function save(){try{if(completed){storageRemove(key);return}storageSet(key,JSON.stringify({puzzle,values,mistakes,seconds,level:difficulty.value,solution,completed:false}))}catch(e){}}
+function restore(){try{let s=JSON.parse(storageGet(key));if(!s||s.completed||s.level!==difficulty.value||!Array.isArray(s.values)||s.values.length!==81||!Array.isArray(s.solution)||s.solution.length!==81||s.values.every((v,i)=>v===s.solution[i])||Number(s.mistakes)>=maxMistakes())return false;puzzle=s.puzzle;values=s.values;solution=s.solution;fixed=puzzle.map(v=>v!==0);mistakes=s.mistakes||0;seconds=s.seconds||0;completed=false;clockPaused=false;selected=-1;startClock();render();return true}catch(e){return false}}
 function loseGame(){completed=true;clockPaused=false;clearInterval(tick);$('win-card-title').textContent='Spiel vorbei';$('wintext').textContent='Du hast die maximale Fehleranzahl von '+maxMistakes()+' erreicht. Starte ein neues Sudoku und versuche es erneut.';$('winnew').textContent='Neues Sudoku';$('win').classList.remove('hidden');save()}
-function winGame(){completed=true;clockPaused=false;clearInterval(tick);$('win-card-title').textContent='Wunderbar gelöst!';$('winnew').textContent='Neues Sudoku';let b=Number(localStorage.getItem(bestKey())||0);if(!b||seconds<b){localStorage.setItem(bestKey(),String(seconds));b=seconds}loadBest();$('wintext').textContent='Du hast das '+names[Number(difficulty.value)]+'-Sudoku in '+formatTime(seconds)+' gelöst – mit '+mistakes+' Fehlern. '+(seconds===b?'Neue Bestzeit!':'Deine Bestzeit: '+formatTime(b)+'.');$('win').classList.remove('hidden');save()}
+function winGame(){completed=true;clockPaused=false;clearInterval(tick);$('win-card-title').textContent='Wunderbar gelöst!';$('winnew').textContent='Neues Sudoku';let b=Number(storageGet(bestKey())||0);if(!b||seconds<b){storageSet(bestKey(),String(seconds));b=seconds}loadBest();$('wintext').textContent='Du hast das '+names[Number(difficulty.value)]+'-Sudoku in '+formatTime(seconds)+' gelöst – mit '+mistakes+' Fehlern. '+(seconds===b?'Neue Bestzeit!':'Deine Bestzeit: '+formatTime(b)+'.');$('win').classList.remove('hidden');save()}
 function newGame(){difficulty.value=difficulty.value;loadBest();makePuzzle(Number(difficulty.value))}
 function returnToMenu(){
  clockPaused=true;updateClockControl();save();
  $('welcomeDifficulty').value=difficulty.value;
- const saved=(()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}})();
+ const saved=(()=>{try{return storageParse(key)}catch(e){return null}})();
  $('arcadeResume').hidden=!(saved&&saved.level===difficulty.value&&Array.isArray(saved.values)&&saved.values.length===81);
  $('arcadeWelcome').hidden=false;
 }
@@ -200,11 +204,11 @@ $('numbers').innerHTML='';for(let n=1;n<=9;n++){let b=document.createElement('bu
 $('new').addEventListener('click',returnToMenu);$('erase').addEventListener('click',()=>{disarmHint();clearCell()});$('hint').addEventListener('click',hint);$('timeToggle').addEventListener('click',toggleClock);$('winnew').addEventListener('click',()=>{$('win').classList.add('hidden');newGame()});difficulty.addEventListener('change',()=>{loadBest();newGame()});
 document.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9')input(Number(e.key));if(e.key==='Backspace'||e.key==='Delete')clearCell();if(e.key.startsWith('Arrow')&&selected>=0){e.preventDefault();let r=Math.floor(selected/9),c=selected%9;if(e.key==='ArrowUp')r=Math.max(0,r-1);if(e.key==='ArrowDown')r=Math.min(8,r+1);if(e.key==='ArrowLeft')c=Math.max(0,c-1);if(e.key==='ArrowRight')c=Math.min(8,c+1);selected=r*9+c;render()}});
 // Einen vorhandenen Spielstand unabhängig von der zuletzt eingestellten Stufe erkennen.
-let hasSavedGame=false;try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Array.isArray(saved.values)&&saved.values.length===81&&Array.isArray(saved.puzzle)&&Array.isArray(saved.solution)){difficulty.value=String(saved.level??1);$('welcomeDifficulty').value=difficulty.value;hasSavedGame=true}}catch(e){}
+let hasSavedGame=false;try{const saved=JSON.parse(storageGet(key)||'null');if(saved&&Array.isArray(saved.values)&&saved.values.length===81&&Array.isArray(saved.puzzle)&&Array.isArray(saved.solution)){difficulty.value=String(saved.level??1);$('welcomeDifficulty').value=difficulty.value;hasSavedGame=true}}catch(e){}
 if(!restore()){hasSavedGame=false;loadBest();makePuzzle(Number(difficulty.value))}else loadBest();clockPaused=true;updateClockControl();
 $('arcadeResume').hidden=!hasSavedGame;
 $('welcomeDifficulty').value=difficulty.value;
-$('welcomeDifficulty').addEventListener('change',()=>{difficulty.value=$('welcomeDifficulty').value;loadBest();$('arcadeResume').hidden=String(JSON.parse(localStorage.getItem(key)||'{}').level)!==difficulty.value});
+$('welcomeDifficulty').addEventListener('change',()=>{difficulty.value=$('welcomeDifficulty').value;loadBest();$('arcadeResume').hidden=String(storageParse(key,{}).level)!==difficulty.value});
 function enterSudoku(resume){$('arcadeWelcome').hidden=true;if(resume){clockPaused=false;updateClockControl();startClock()}else{difficulty.value=$('welcomeDifficulty').value;loadBest();makePuzzle(Number(difficulty.value))}}
 $('arcadeLaunch').addEventListener('click',()=>enterSudoku(false));
 $('arcadeResume').addEventListener('click',()=>enterSudoku(true));
