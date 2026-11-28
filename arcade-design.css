@@ -351,16 +351,8 @@ body:has(#home:not(.hidden)) .app>.top{display:none!important}
 
 /* The regular start menus use the same quiet grey footer. */
 #menu.card>.by,#chronicle.card>.by{display:none!important}
-#menu.card:after{
- content:"by Alp";display:block;text-align:center;margin:16px 0 0;
- color:var(--arcade-footer)!important;font:600 12px system-ui,sans-serif!important;letter-spacing:.24em!important;
-}
 #homeScreen.home-screen:after{
  content:"by Alp";display:block;text-align:center;margin:8px 0 0;
- color:var(--arcade-footer)!important;font:600 12px system-ui,sans-serif!important;letter-spacing:.24em!important;
-}
-#home:after{
- content:"by Alp";display:block;text-align:center;margin:14px 0 0;
  color:var(--arcade-footer)!important;font:600 12px system-ui,sans-serif!important;letter-spacing:.24em!important;
 }
 #setup.mastermind-lobby:after{
