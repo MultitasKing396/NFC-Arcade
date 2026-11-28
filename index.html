@@ -27,23 +27,14 @@ footer{border-top:1px solid var(--line);padding:23px 0 32px;text-align:center;co
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.preview{height:140px}}
 @media(max-width:520px){header{padding:38px 0 24px}.wrap{width:min(100% - 26px,440px)}.grid{grid-template-columns:1fr;gap:12px}.card{display:grid;grid-template-columns:116px 1fr;min-height:132px}.preview{height:100%;min-height:132px;border-bottom:0;border-right:1px solid #ffffff10}.art svg{width:108px;height:100px}.cardbody{padding:14px 13px}.name{font-size:16px}.desc{font-size:11px;margin:6px 0 12px;min-height:0}.launch{font-size:11px}.number{font-size:9px}.toolbar{margin-top:12px}}
 </style>
-<style>
-:root{color-scheme:light;--bg:#f3f5f2;--panel:#fff;--gold:#c49a45;--muted:#68766e;--line:#dce2da;--white:#183b34}
-body{background:radial-gradient(ellipse at 50% -15%,#e1e9df 0,transparent 48%),#f3f5f2;color:#183b34}
-.mark{background:#123d35;color:#e6c77a;border-color:#c49a45}
-.eyebrow{color:#68766e}.byline{color:#68766e}.byline b{color:#9b742b}
-.card{background:#fff;border-color:#dce2da;box-shadow:0 7px 20px #183b3408}
-.preview{background:radial-gradient(ellipse at 50% 120%,#c9d8ca,transparent 70%),#e9eee8;border-bottom-color:#e1e8df}
-.name{color:#183b34}.desc{color:#68766e}.launch{color:#9b742b}.arrow{background:#f3eddf}
-footer{border-color:#dce2da;color:#879188}
-</style></head>
+</head>
 <body>
 <header class="wrap">
  <div class="eyebrow">Deine kleine Spielesammlung</div>
  <h1>NFC <span>ARCADE BOX</span></h1>
  <div class="byline">Eine Sammlung <b>by Alp</b></div>
 </header>
-<main class="wrap"><section id="arcadeProgress" style="background:#fff;border:1px solid #dce2da;border-radius:18px;padding:16px 18px;margin:0 0 22px;box-shadow:0 8px 25px #183b3408;color:#183b34"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:850;letter-spacing:.16em;color:#68766e"><span>DEIN FORTSCHRITT</span><span id="arcadeLevel" style="color:#9b742b">LEVEL 01</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;margin:8px 0"><b id="arcadeXp" style="font-size:25px">0 XP</b><small id="arcadeNext" style="color:#68766e">Noch 100 XP bis Level 2</small></div><div style="height:9px;background:#e1e7df;border-radius:20px;overflow:hidden"><div id="arcadeBar" style="height:100%;width:0;background:linear-gradient(90deg,#b68a3b,#e3c77c);border-radius:20px"></div></div><small id="arcadePercent" style="display:block;text-align:right;color:#68766e;margin-top:6px">0 %</small></section>
+<main class="wrap">
  <div class="toolbar"><div class="eyebrow">Game Library</div><div class="count"><strong>10</strong> Spiele verfügbar</div></div>
  <section class="grid" aria-label="Alle Spiele">
   <a class="card" href="./sudoku/" aria-label="Sudoku starten"><div class="preview" style="--glow:#39405a"><div class="art"><svg viewBox="0 0 260 130"><rect x="81" y="8" width="98" height="114" rx="7" fill="#e9edf5"/><g stroke="#8995aa" stroke-width="1"><path d="M113 8v114M146 8v114M81 46h98M81 84h98"/></g><g stroke="#48566d" stroke-width="2"><path d="M81 46h98M81 84h98M113 8v114M146 8v114"/></g><g fill="#26344d" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle"><text x="97" y="34">8</text><text x="130" y="34">2</text><text x="163" y="34">5</text><text x="97" y="72">4</text><text x="130" y="72">7</text><text x="163" y="72">1</text><text x="97" y="110">3</text><text x="130" y="110">9</text><text x="163" y="110">6</text></g></svg></div></div><div class="cardbody"><div class="topline"><div class="name">Sudoku.</div><div class="number">01</div></div><p class="desc">Finde die fehlenden Zahlen – von entspannt bis knifflig.</p><div class="launch">JETZT SPIELEN <span class="arrow">›</span></div></div></a>
@@ -67,5 +58,5 @@ footer{border-color:#dce2da;color:#879188}
  </section>
 </main>
 <footer><div class="wrap">NFC ARCADE <span>✦</span> BY ALP · MEHR SPIELE FOLGEN</div></footer>
-<script src="./arcade-progress.js"></script></body>
+</body>
 </html>
