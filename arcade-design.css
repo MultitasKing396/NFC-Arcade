@@ -327,3 +327,47 @@ body:has(#home:not(.hidden)) .app>.top{display:none!important}
    Individual game pages keep their play area free of footer signatures. */
 body .by,body .byline,body .connect-by,body .hero-subtitle,
 body .footer,body footer{display:none!important}
+
+
+/* NFC ARCADE · unified start-screen frame geometry
+   Keep all game menus on the same near-full-viewport outer frame.
+   Content may scroll inside the frame on shorter screens; gameplay is untouched.
+*/
+.arcade-welcome-card{
+ min-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)))!important;
+ max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)))!important;
+ display:flex!important;flex-direction:column;justify-content:center;
+ overflow-y:auto!important;overscroll-behavior:contain;
+}
+body:has(.durak-shell) .durak-shell{
+ min-height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important;
+ box-sizing:border-box;overflow-y:auto!important;
+}
+body:has(.home-screen .mode-grid) .app{min-height:100dvh!important}
+body:has(.home-screen .mode-grid) #home{
+ min-height:calc(100dvh - 32px)!important;max-height:calc(100dvh - 32px)!important;
+ box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;
+}
+body:has(#homeScreen.home-screen) .app-shell{
+ min-height:100dvh!important;display:flex;flex-direction:column;justify-content:center;
+ padding:12px 14px!important;box-sizing:border-box;
+}
+body:has(#homeScreen.home-screen) #homeScreen.home-screen{
+ min-height:calc(100dvh - 24px)!important;max-height:calc(100dvh - 24px)!important;
+ box-sizing:border-box;justify-content:center;
+}
+body:has(#play) .app{min-height:100dvh!important}
+body:has(#play) #home{
+ min-height:calc(100dvh - 32px)!important;max-height:calc(100dvh - 32px)!important;
+ box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;
+}
+body:has(#menu.card) .app{min-height:100dvh!important}
+body:has(#menu.card) #menu.card{
+ min-height:calc(100dvh - 24px)!important;max-height:calc(100dvh - 24px)!important;
+ box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;
+}
+@media(max-height:740px){
+ .arcade-welcome-card{padding:14px!important}
+ body:has(.durak-shell) .durak-shell{padding:12px!important}
+ body:has(#homeScreen.home-screen) #homeScreen.home-screen{gap:8px!important;padding:12px!important}
+}
