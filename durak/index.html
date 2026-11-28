@@ -122,7 +122,7 @@ function beats(attack,defense){return attack.s===defense.s?defense.r>attack.r:de
 function openPair(){return game.table.findIndex(x=>!x.defense)}
 function limitForDefender(){return game.attackLimit}
 function currentHumanAction(){if(!game||game.done)return false;return (game.phase==='attack'?game.attacker:game.defender)===0}
-function canTransfer(card){if(game.phase!=='defend'||game.table.some(x=>x.defense)||!game.table.some(x=>x.attack.r===card.r))return false;const next=nextAlive(game.defender);return next!==game.defender&&game.players[next].hand.length>=game.table.length+1}
+function canTransfer(card){if(game.phase!=='defend'||game.table.length>=6||game.table.some(x=>x.defense)||!game.table.some(x=>x.attack.r===card.r))return false;const next=nextAlive(game.defender);return next!==game.defender&&game.players[next].hand.length>=game.table.length+1}
 function cardMarkup(c,hand){const suitClass=isRed(c.s)?'red':'';const back=$('cardTheme').value;const backClass=back==='gold'?'gold':back==='red'?'redback':back==='royal'?'royal':'';return '<div class="card '+suitClass+'" '+(hand?'draggable="true" tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner">'+rankName(c.r)+'<br>'+c.s+'</span><span class="suit">'+c.s+'</span></div>'}
 function render(){
  if(!game)return;
@@ -183,14 +183,14 @@ function finishIfNeeded(){
   game.done=true;const loser=alivePlayers[0];const result=!loser?'Alle haben gewonnen':loser.i===0?'Du bist der Durak!':loser.p.name+' ist der Durak!';
   const won=!!loser&&loser.i!==0;recordResult(won?'Sieg':'Niederlage',result);
   $('modalEyebrow').textContent=game.roundMode==='tournament'?'Turnier abgeschlossen':'Partie beendet';$('result').textContent=result;
-  $('detail').textContent=won?'Du hast gewonnen. Deine Partie wurde in den Statistiken gespeichert.':loser?'Du hast verloren. Wer zuletzt Karten auf der Hand hat, ist der Durak.':'Die Partie endete ohne Karten auf der Hand.';
+  $('detail').textContent=(won?'Du hast gewonnen. ':loser?'Du hast verloren. Wer zuletzt Karten auf der Hand hat, ist der Durak. ':'Die Partie endete ohne Karten auf der Hand. ')+(game.roundMode==='tournament'?'Turnierstand: '+seriesState.score+' Siege aus '+seriesState.round+' Partien.':'Deine Partie wurde in den Statistiken gespeichert.');
   $('nextGame').textContent=game.roundMode==='tournament'&&seriesState.round<5?'Nächste Turnierpartie':'Noch eine Partie';$('modal').classList.remove('hidden');return true;
  }
  return false;
 }
 function recordResult(result,title){
  profile.games++;profile.careerXp+=result==='Sieg'?2:1;
- if(result==='Sieg'){profile.wins++;profile.streak++;profile.bestStreak=Math.max(profile.bestStreak,profile.streak)}else if(result==='Niederlage'){profile.losses++;profile.streak=0}else profile.draws++;
+ if(result==='Sieg'){profile.wins++;profile.streak++;profile.bestStreak=Math.max(profile.bestStreak,profile.streak);if(game.roundMode==='tournament'&&seriesState)seriesState.score++}else if(result==='Niederlage'){profile.losses++;profile.streak=0}else profile.draws++;
  profile.history.unshift({date:new Date().toLocaleDateString('de-DE'),mode:game.roundMode==='tournament'?'Turnier':game.roundMode==='career'?'Karriere':'Einzel',result:result==='Sieg'?'Sieg':result==='Niederlage'?'Niederlage':'Unentschieden',title});
  profile.history=profile.history.slice(0,30);checkUnlocks();saveProfile();refreshProfile();
 }
@@ -236,7 +236,8 @@ function scheduleAI(){
   if(!game||game.done||token!==game.turnToken)return;
   if(game.phase==='attack'){
    const c=chooseAI(p,'attack');
-   if(c&&game.table.length<limitForDefender()&&(game.table.length===0||Math.random()<.62)){playAttack(idx,c);if(game.phase==='attack')scheduleAI();else scheduleAI()}
+   const aggression=p.personality==='aggressive'?.88:p.personality==='careful'?.42:.65;
+   if(c&&game.table.length<limitForDefender()&&(game.table.length===0||Math.random()<aggression)){playAttack(idx,c);scheduleAI()}
    else passAttack();
   }else{
    if(aiShouldTransfer(p)){const c=p.hand.find(x=>canTransfer(x));if(c){transferWith(idx,c);return}}
