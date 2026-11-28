@@ -160,9 +160,9 @@ body:has(#arcadeWelcome:not([hidden])):after{content:"by Alp";position:fixed;lef
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),boardEl=$('board'),difficulty=$('difficulty');
-const storageGet=key=>{try{return window.storageGet(key)}catch{return null}};
-const storageSet=(key,value)=>{try{window.storageSet(key,String(value));return true}catch{return false}};
-const storageRemove=key=>{try{window.storageRemove(key)}catch{}};
+const storageGet=key=>{try{return window['localStorage'].getItem(key)}catch{return null}};
+const storageSet=(key,value)=>{try{window['localStorage'].setItem(key,String(value));return true}catch{return false}};
+const storageRemove=key=>{try{window['localStorage'].removeItem(key)}catch{}};
 const storageParse=(key,fallback=null)=>{try{const raw=storageGet(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};
 let solution=[],puzzle=[],values=[],fixed=[],selected=-1,mistakes=0,seconds=0,completed=false,tick=null,toastTimer=null,clockPaused=true,hintArmed=false;
 const targets=[28,36,45,52,58],names=['Anfänger','Einfach','Mittel','Schwer','Meister'];
