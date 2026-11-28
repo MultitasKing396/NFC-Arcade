@@ -813,6 +813,7 @@ body.menu-active .home-quick button span{color:#b18a48;margin-right:6px}
  body.menu-active .launch-button{min-height:46px}
 }
 
+.profile-settings{display:grid;gap:12px}.profile-settings .field{display:grid;gap:6px}.profile-settings label{font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:#748178}.profile-settings input,.profile-settings select,#infoContent select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dce4da;border-radius:10px;background:#f8faf7;color:#244538;font:inherit}.settings-storage{display:none!important}
 </style>
 </head>
 <body class="menu-active">
@@ -832,23 +833,10 @@ body.menu-active .home-quick button span{color:#b18a48;margin-right:6px}
    <div class="art-card art-card-back"><span>✦</span></div>
   </div>
  </div>
- <section class="durak-progress" aria-label="Dein Durak-Fortschritt">
-   <div class="durak-progress-top"><span>DEIN FORTSCHRITT</span><b id="durakLevel">LEVEL 01</b></div>
-   <div class="durak-progress-mid"><strong id="durakXp">0 XP</strong><small id="durakNext">Noch 5 XP bis Level 2</small></div>
-   <div class="durak-progress-track"><span id="durakProgressFill"></span></div>
-   <div class="durak-progress-foot"><span id="durakWins">0 Siege · 0 Partien</span><span id="durakProgressPercent">0 %</span></div>
-  </section>
-  <div class="menu-layout">
+   <div class="menu-layout">
  <div class="setup-panel">
   <div class="panel-heading"><h2>Partie konfigurieren</h2><span class="setup-icon">♠</span></div>
-  <div class="grid">
-   <div class="field"><label>Spielerzahl</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div>
-   <div class="field"><label>Spielmodus</label><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div>
-   <div class="field"><label>Gegner</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div>
-   <div class="field"><label>Spieltisch</label><select id="tableTheme"><option value="green">Smaragdgrün · frei</option><option value="blue">Mitternachtsblau · 3 Siege</option><option value="onyx">Onyx & Gold · 7 Siege</option><option value="wine">Rubinrot · 12 Siege</option></select></div>
-   <div class="field"><label>Kartendesign</label><select id="cardTheme"><option value="classic">Russisch klassisch · frei</option><option value="gold">Goldornament · 2 Partien</option><option value="red">Rubinrücken · 5 Partien</option><option value="royal">Königlich · 10 Partien</option></select></div>
-   <div class="field"><label>Dein Name</label><input id="playerName" maxlength="18" value="Spieler" autocomplete="nickname"></div>
-  </div>
+  <div class="grid"><div class="field"><label>Spielerzahl</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div><div class="field"><label>Gegner & Persönlichkeit</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div></div><div class="settings-storage" hidden><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select><select id="tableTheme"><option value="green">Smaragdgrün</option><option value="blue">Mitternachtsblau</option><option value="onyx">Onyx & Gold</option><option value="wine">Rubinrot</option></select><select id="cardTheme"><option value="classic">Russisch klassisch</option><option value="gold">Goldornament</option><option value="red">Rubinrücken</option><option value="royal">Königlich</option></select></div>
   <button class="primary launch-button" id="start"><span>Partie starten</span><b>↗</b></button>
   <div class="toast" id="menuToast"></div>
  </div>
@@ -888,8 +876,8 @@ body.menu-active .home-quick button span{color:#b18a48;margin-right:6px}
 const $=id=>document.getElementById(id),SUITS=['♠','♥','♦','♣'],RANKS=[6,7,8,9,10,11,12,13,14],RANK_NAME={11:'B',12:'D',13:'K',14:'A'};
 const STORE='nfcArcadeDurakV2';
 let profile=loadProfile(),game=null,selected=null,aiTimer=null,seriesState=null,pendingMoves=[];
-function loadProfile(){try{return Object.assign({name:'Spieler',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,careerXp:0,history:[],unlockedTables:['green'],unlockedCards:['classic']},JSON.parse(localStorage.getItem(STORE)||'{}'))}catch(e){return {name:'Spieler',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,careerXp:0,history:[],unlockedTables:['green'],unlockedCards:['classic']}}}
-function saveProfile(){try{localStorage.setItem(STORE,JSON.stringify(profile))}catch(e){}updateDurakProgress()}
+function loadProfile(){try{const p=Object.assign({name:'Spieler',mode:'single',tableTheme:'green',cardTheme:'classic',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,history:[],unlockedTables:['green'],unlockedCards:['classic']},JSON.parse(localStorage.getItem(STORE)||'{}'));delete p.careerXp;return p}catch(e){return {name:'Spieler',mode:'single',tableTheme:'green',cardTheme:'classic',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,history:[],unlockedTables:['green'],unlockedCards:['classic']}}}
+function saveProfile(){try{localStorage.setItem(STORE,JSON.stringify(profile))}catch(e){}}
 function updateDurakProgress(){const xp=Math.max(0,Number(profile.careerXp)||0),level=1+Math.floor(xp/5),part=xp%5;const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};set('durakLevel','LEVEL '+String(level).padStart(2,'0'));set('durakXp',xp+' XP');set('durakNext','Noch '+(5-part)+' XP bis Level '+(level+1));set('durakWins',profile.wins+' Siege · '+profile.games+' Partien');set('durakProgressPercent',Math.round(part/5*100)+' %');const bar=$('durakProgressFill');if(bar)bar.style.width=(part/5*100)+'%'}
 function rankName(r){return RANK_NAME[r]||String(r)}
 function isRed(s){return s==='♥'||s==='♦'}
@@ -899,7 +887,7 @@ function alive(i){return game.players[i]&&game.players[i].hand.length>0}
 function log(text){game.log.unshift(text);game.log=game.log.slice(0,8)}
 function unlocked(theme,type){return (type==='table'?profile.unlockedTables:profile.unlockedCards).includes(theme)}
 function refreshProfile(){
- $('playerName').value=profile.name||'Spieler';updateDurakProgress();
+ $('mode').value=profile.mode||'single';$('tableTheme').value=unlocked(profile.tableTheme||'green','table')?(profile.tableTheme||'green'):'green';$('cardTheme').value=unlocked(profile.cardTheme||'classic','card')?(profile.cardTheme||'classic'):'classic';
 }
 function checkUnlocks(){
  const tables=[['blue',3],['onyx',7],['wine',12]],cards=[['gold',2],['red',5],['royal',10]];
@@ -909,8 +897,8 @@ function checkUnlocks(){
 }
 function showInfo(title,content){$('infoTitle').textContent=title;$('infoContent').innerHTML=content;$('infoModal').classList.remove('hidden')}
 function openHistory(){const rows=profile.history.length?profile.history.slice(0,20).map(x=>'<div class="history-row"><span>'+x.date+' · '+x.mode+'</span><b>'+x.result+'</b></div>').join(''):'<p class="muted small">Noch keine Partien gespielt.</p>';showInfo('Spielhistorie','<div class="history">'+rows+'</div>')}
-function openProfile(){showInfo('Spielerprofil','<div class="stats-grid"><div class="stat"><strong>'+profile.games+'</strong><span>Partien</span></div><div class="stat"><strong>'+profile.wins+'</strong><span>Siege</span></div><div class="stat"><strong>'+profile.bestStreak+'</strong><span>Serie</span></div><div class="stat"><strong>'+(1+Math.floor(profile.careerXp/5))+'</strong><span>Level</span></div></div><p class="muted small" style="margin-top:12px">Name: '+escapeHtml(profile.name)+'<br>Karrierepunkte: '+profile.careerXp+'<br>Deine Fortschritte werden lokal auf diesem Gerät gespeichert.</p>')}
-function openStats(){const rate=profile.games?Math.round(profile.wins/profile.games*100):0;const tableItems=[['Smaragdgrün',unlocked('green','table')],['Mitternachtsblau',unlocked('blue','table')],['Onyx & Gold',unlocked('onyx','table')],['Rubinrot',unlocked('wine','table')]];const cardItems=[['Klassisch',unlocked('classic','card')],['Goldornament',unlocked('gold','card')],['Rubinrücken',unlocked('red','card')],['Königlich',unlocked('royal','card')]];showInfo('Statistik','<div class="stats-grid"><div class="stat"><strong>'+profile.games+'</strong><span>Partien</span></div><div class="stat"><strong>'+profile.wins+'</strong><span>Siege</span></div><div class="stat"><strong>'+rate+'%</strong><span>Siegrate</span></div><div class="stat"><strong>'+(1+Math.floor(profile.careerXp/5))+'</strong><span>Karrierestufe</span></div></div><p class="muted small">Niederlagen: '+profile.losses+' · Unentschieden: '+profile.draws+'<br>Aktuelle Siegesserie: '+profile.streak+' · Beste Siegesserie: '+profile.bestStreak+'<br>Karrierepunkte: '+profile.careerXp+'</p><h3 class="section-title">Freischaltungen</h3><div class="eyebrow">Spieltische</div><div class="unlock-list" style="margin:8px 0 14px">'+tableItems.map(x=>'<span class="unlock '+(x[1]?'open':'locked')+'">'+(x[1]?'✓ ':'🔒 ')+x[0]+'</span>').join('')+'</div><div class="eyebrow">Kartendesigns</div><div class="unlock-list" style="margin-top:8px">'+cardItems.map(x=>'<span class="unlock '+(x[1]?'open':'locked')+'">'+(x[1]?'✓ ':'🔒 ')+x[0]+'</span>').join('')+'</div>')}
+function openProfile(){const name=escapeHtml(profile.name||'Spieler');showInfo('Profil','<div class="profile-settings"><div class="field"><label>Dein Name</label><input id="profileName" maxlength="18" value="'+name+'" autocomplete="nickname"></div><div class="field"><label>Spielmodus</label><select id="profileMode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div><p class="muted small">Diese Einstellungen werden gespeichert und für deine nächste Partie übernommen.</p><button class="primary" id="saveProfileSettings" style="width:100%">Einstellungen speichern</button></div><div class="stats-grid" style="margin-top:16px"><div class="stat"><strong>'+profile.games+'</strong><span>Partien</span></div><div class="stat"><strong>'+profile.wins+'</strong><span>Siege</span></div><div class="stat"><strong>'+profile.bestStreak+'</strong><span>Beste Serie</span></div></div>');$('profileMode').value=profile.mode||'single';$('saveProfileSettings').onclick=()=>{profile.name=($('profileName').value.trim()||'Spieler').slice(0,18);profile.mode=$('profileMode').value;$('mode').value=profile.mode;saveProfile();$('infoModal').classList.add('hidden')}}
+function openStats(){const rate=profile.games?Math.round(profile.wins/profile.games*100):0;const tables=[['Smaragdgrün','green',unlocked('green','table')],['Mitternachtsblau','blue',unlocked('blue','table')],['Onyx & Gold','onyx',unlocked('onyx','table')],['Rubinrot','wine',unlocked('wine','table')]],cards=[['Klassisch','classic',unlocked('classic','card')],['Goldornament','gold',unlocked('gold','card')],['Rubinrücken','red',unlocked('red','card')],['Königlich','royal',unlocked('royal','card')]];const opts=a=>a.filter(x=>x[2]).map(x=>'<option value="'+x[1]+'">'+x[0]+'</option>').join(''),chips=a=>a.map(x=>'<span class="unlock '+(x[2]?'open':'locked')+'">'+(x[2]?'✓ ':'🔒 ')+x[0]+'</span>').join('');showInfo('Statistik','<div class="stats-grid"><div class="stat"><strong>'+profile.games+'</strong><span>Partien</span></div><div class="stat"><strong>'+profile.wins+'</strong><span>Siege</span></div><div class="stat"><strong>'+rate+'%</strong><span>Siegrate</span></div><div class="stat"><strong>'+profile.losses+'</strong><span>Niederlagen</span></div></div><p class="muted small">Unentschieden: '+profile.draws+'<br>Aktuelle Siegesserie: '+profile.streak+' · Beste Siegesserie: '+profile.bestStreak+'</p><h3 class="section-title">Deine Designs</h3><div class="field"><label>Spieltisch auswählen</label><select id="statsTableTheme">'+opts(tables)+'</select></div><div class="field" style="margin-top:12px"><label>Kartendesign auswählen</label><select id="statsCardTheme">'+opts(cards)+'</select></div><button class="primary" id="saveDesignSettings" style="width:100%;margin-top:14px">Designs übernehmen</button><h3 class="section-title" style="margin-top:20px">Freischaltungen</h3><div class="eyebrow">Spieltische</div><div class="unlock-list" style="margin:8px 0 14px">'+chips(tables)+'</div><div class="eyebrow">Kartendesigns</div><div class="unlock-list" style="margin-top:8px">'+chips(cards)+'</div>');$('statsTableTheme').value=unlocked(profile.tableTheme||'green','table')?profile.tableTheme:'green';$('statsCardTheme').value=unlocked(profile.cardTheme||'classic','card')?profile.cardTheme:'classic';$('saveDesignSettings').onclick=()=>{profile.tableTheme=$('statsTableTheme').value;profile.cardTheme=$('statsCardTheme').value;$('tableTheme').value=profile.tableTheme;$('cardTheme').value=profile.cardTheme;saveProfile();$('infoModal').classList.add('hidden')}}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setMenu(){clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');document.body.classList.add('menu-active');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
 function applyTheme(){const t=$('tableTheme').value;$('gameTable').className='table '+(t==='blue'?'blue':t==='onyx'?'onyx':t==='wine'?'wine':'');}
@@ -939,7 +927,7 @@ function startGame(){
  if(game.roundMode==='tournament')seriesState.round++;
  log('Die niedrigste Trumpfkarte eröffnet die Partie.');
  $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('modal').classList.add('hidden');
- $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere · Level '+(1+Math.floor(profile.careerXp/5)):'Einzelpartie';
+ $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere':'Einzelpartie';
  applyTheme();render();scheduleAI();
 }
 function sortHand(p){const trumpSuit=game&&game.trump?game.trump.s:null;p.hand.sort((a,b)=>{const at=trumpSuit&&a.s===trumpSuit?1:0,bt=trumpSuit&&b.s===trumpSuit?1:0;return at-bt||a.r-b.r})}
@@ -978,7 +966,7 @@ function rememberCardFlight(index,cardId,sourceElement){
 function cardMarkup(c,hand){const suitClass=isRed(c.s)?'red':'';const face=c.r>=11&&c.r<=13;const label=c.r===11?'B':c.r===12?'D':c.r===13?'K':rankName(c.r);const flight=!hand&&cardFlights[c.id];const motion=flight?' card-flying':'',style=flight?' style="--fly-x:'+flight.x+'px;--fly-y:'+flight.y+'px"':'';return '<div class="card '+suitClass+(face?' court-card':' number-card')+motion+'" '+style+' '+(hand?'tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner">'+label+'<br>'+c.s+'</span>'+(face?courtArt(c.r):'<span class="suit">'+c.s+'</span>')+(face?'<span class="card-index">'+label+'</span>':'')+'</div>'}
 function render(){
  if(!game)return;
- $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere · Level '+(1+Math.floor(profile.careerXp/5)):'Einzelpartie';
+ $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere':'Einzelpartie';
  const actor=game.phase==='attack'?game.attacker:game.defender;
  $('turnBadge').textContent=actor===0?'Dein Zug':game.players[actor].name+' ist am Zug';
  $('deckCount').textContent=(game.deck.length+(game.trumpInDeck?1:0))+' Karten';
@@ -1042,7 +1030,7 @@ function finishIfNeeded(){
  return false;
 }
 function recordResult(result,title){
- profile.games++;profile.careerXp+=result==='Sieg'?2:1;
+ profile.games++;
  if(result==='Sieg'){profile.wins++;profile.streak++;profile.bestStreak=Math.max(profile.bestStreak,profile.streak);if(game.roundMode==='tournament'&&seriesState)seriesState.score++}else if(result==='Niederlage'){profile.losses++;profile.streak=0}else profile.draws++;
  profile.history.unshift({date:new Date().toLocaleDateString('de-DE'),mode:game.roundMode==='tournament'?'Turnier':game.roundMode==='career'?'Karriere':'Einzel',result:result==='Sieg'?'Sieg':result==='Niederlage'?'Niederlage':'Unentschieden',title});
  profile.history=profile.history.slice(0,30);checkUnlocks();saveProfile();refreshProfile();
@@ -1157,7 +1145,7 @@ function startTournamentNext(){
  if(game.roundMode==='tournament'&&seriesState&&seriesState.round<5){$('modal').classList.add('hidden');startGame();return}
  setMenu();
 }
-$('start').onclick=()=>{profile.name=($('playerName').value.trim()||'Spieler').slice(0,18);saveProfile();seriesState=null;startGame()};
+$('start').onclick=()=>{saveProfile();seriesState=null;startGame()};
 $('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').onclick=()=>{if(game&&game.roundMode==='tournament'&&seriesState&&seriesState.round<5)startTournamentNext();else{seriesState=null;$('modal').classList.add('hidden');startGame()}};
 $('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
 $('passBtn').onclick=()=>{if(!currentHumanAction())return;if(game.phase==='attack')passAttack();else finishDefense()};
@@ -1196,9 +1184,9 @@ document.addEventListener('pointerup',e=>{
 document.addEventListener('pointercancel',()=>{if(pointerDrag){pointerDrag.element.classList.remove('dragging');pointerDrag.element.style.transform='';pointerDrag.element.style.zIndex='';pointerDrag=null;}$('battle').classList.remove('dropzone');$('hand').classList.remove('dropzone')});
 $('hand').addEventListener('click',e=>{if(suppressHandClick)return;const el=e.target.closest('[data-id]');if(!el||!game)return;const card=game.players[0].hand.find(x=>x.id===el.dataset.id);if(card)playSelected(card)});
 $('hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const el=e.target.closest('[data-id]');if(el&&game){e.preventDefault();const card=game.players[0].hand.find(x=>x.id===el.dataset.id);if(card)playSelected(card)}}});
-$('tableTheme').addEventListener('change',()=>{const t=$('tableTheme').value;if(!unlocked(t,'table')){$('tableTheme').value='green';$('menuToast').textContent='Dieses Tischdesign ist noch gesperrt.'}});
-$('cardTheme').addEventListener('change',()=>{const t=$('cardTheme').value;if(!unlocked(t,'card')){$('cardTheme').value='classic';$('menuToast').textContent='Dieses Kartendesign ist noch gesperrt.'}});
-$('playerName').addEventListener('change',()=>{profile.name=$('playerName').value.trim().slice(0,18)||'Spieler';saveProfile();refreshProfile()});
+$('tableTheme').addEventListener('change',()=>{if(!unlocked($('tableTheme').value,'table'))$('tableTheme').value='green'});
+$('cardTheme').addEventListener('change',()=>{if(!unlocked($('cardTheme').value,'card'))$('cardTheme').value='classic'});
+
 profile.name=profile.name||'Spieler';refreshProfile();
 })();
 </script>
