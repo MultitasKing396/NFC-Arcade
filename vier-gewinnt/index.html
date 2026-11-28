@@ -107,9 +107,9 @@ body:has(#menu:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
 (()=>{
 const $=id=>document.getElementById(id),ROWS=6,COLS=7,KEY='nfcArcadeVierGewinntSaveV1',STATS='nfcArcadeVierGewinntStatsV1';
 const empty=()=>Array.from({length:ROWS},()=>Array(COLS).fill(0));
-const storageGet=key=>{try{return window.storageGet(key)}catch{return null}};
-const storageSet=(key,value)=>{try{window.storageSet(key,String(value));return true}catch{return false}};
-const storageRemove=key=>{try{window.storageRemove(key)}catch{}};
+const storageGet=key=>{try{return window['localStorage'].getItem(key)}catch{return null}};
+const storageSet=(key,value)=>{try{window['localStorage'].setItem(key,String(value));return true}catch{return false}};
+const storageRemove=key=>{try{window['localStorage'].removeItem(key)}catch{}};
 const storageParse=(key,fallback=null)=>{try{const raw=storageGet(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};
 const RESULTKEY='nfcArcadeVierGewinntResultsV1';
 let results=storageParse(RESULTKEY);if(!results||typeof results!=='object')results={};results.ai={wins:0,losses:0,draws:0,...(results.ai||{})};results.local={p1:0,p2:0,draws:0,...(results.local||{})};
