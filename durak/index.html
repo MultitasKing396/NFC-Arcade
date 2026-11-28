@@ -564,6 +564,31 @@ body.game-active .seat .opponent-card{transition:transform .32s cubic-bezier(.2,
 @media(prefers-reduced-motion:reduce){body.game-active #battle .card-flying,body.game-active .seat.active,body.game-active .pair,body.game-active .defended,body.game-active .battle.action-impact,body.game-active .hand .card{animation:none!important;transition:none!important}}
 
 
+
+/* Table layout: deck and trump are compact corner stations; only the battle stays central */
+body.game-active .table-info{position:absolute;z-index:3;top:5%;display:flex;flex-direction:column;align-items:center;gap:3px;width:48px;color:#f2dfb5;font-size:9px;text-align:center;text-shadow:0 2px 4px #00140f}
+body.game-active .deck-info{left:3%}
+body.game-active .trump-info{right:3%}
+body.game-active .table-info .backcard{width:38px;height:54px;margin:0 auto 2px;border-radius:7px}
+body.game-active .table-info #trumpCard{background:#fff8e9;color:#b52f43;border:2px solid #e7d5ad;display:grid;place-items:center;font-size:24px;text-shadow:none}
+body.game-active .center{top:51%!important;width:min(72%,650px)!important;grid-template-columns:minmax(0,1fr)!important}
+body.game-active .battle{width:100%;min-height:140px}
+body.game-active .seat.seat-left{left:3%;top:39%;transform:translateY(-50%)}
+body.game-active .seat.seat-right{right:3%;top:39%;transform:translateY(-50%)}
+body.game-active .seat.seat-top{top:3%;left:50%;transform:translateX(-50%)}
+@media(max-width:700px){
+ body.game-active .table-info{top:4%;width:42px;font-size:8px}
+ body.game-active .table-info .backcard{width:32px;height:46px}
+ body.game-active .table-info #trumpCard{font-size:21px}
+ body.game-active .deck-info{left:2%}
+ body.game-active .trump-info{right:2%}
+ body.game-active .center{top:51%!important;width:76%!important}
+ body.game-active .battle{min-height:118px;padding:5px!important}
+ body.game-active .seat.seat-left{left:2%;top:38%}
+ body.game-active .seat.seat-right{right:2%;top:38%}
+ body.game-active .seat.seat-top{top:3%}
+}
+
 /* Full-table play area: the felt is the battlefield, not a small dark window */
 body.game-active .center{width:min(94%,900px)!important;grid-template-columns:38px minmax(0,1fr) 38px!important;gap:4px!important}
 body.game-active .battle{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;min-height:130px;padding:8px!important;gap:12px!important}
@@ -634,11 +659,9 @@ body.game-active .battle.action-impact{animation:battle-impact .42s ease-out}
  <div class="topbar"><span class="badge" id="gameModeBadge">Einzelpartie</span><span class="badge" id="turnBadge">Dein Zug</span><button class="quiet" id="backMenu">Menü</button></div>
  <div class="table" id="gameTable">
   <div class="seats" id="seats"></div>
-  <div class="center">
-   <div class="deck"><div class="backcard" id="deckBack">✦</div><span id="deckCount">24 Karten</span></div>
-   <div class="battle" id="battle"><div class="battle-title">Kampffeld</div><span class="muted small">Noch keine Karten gespielt</span></div>
-   <div class="deck"><div class="backcard" id="trumpCard">♥</div><span id="trumpLabel">Trumpf</span></div>
-  </div>
+  <div class="table-info deck-info"><div class="backcard" id="deckBack">✦</div><span id="deckCount">24 Karten</span></div>
+  <div class="table-info trump-info"><div class="backcard" id="trumpCard">♥</div><span id="trumpLabel">Trumpf</span></div>
+  <div class="center"><div class="battle" id="battle"><div class="battle-title">Kampffeld</div><span class="muted small">Noch keine Karten gespielt</span></div></div>
   <div class="status" id="status"></div>
   <div class="actions"><button id="passBtn">Angriff beenden</button><button id="takeBtn">Aufnehmen</button><button id="transferBtn">Weitergeben</button></div>
   <div class="hint" id="hint">Wähle eine Karte aus deiner Hand.</div>
@@ -725,7 +748,7 @@ function courtArt(rank){
 }
 let cardFlights={};
 function rememberCardFlight(index,cardId,sourceElement){
- const source=sourceElement||(index===0?document.querySelector('#hand [data-id="'+cardId+'"]'):(document.querySelector('#seats .seat-'+(index===1?'top':index===2?'right':'left')+' .opponent-card:last-child')||document.querySelector('#seats .seat-'+(index===1?'top':index===2?'right':'left'))));
+ const seatPos=game.players.length===3?(index===1?'left':'right'):(index===1?'left':index===2?'right':'top');const source=sourceElement||(index===0?document.querySelector('#hand [data-id="'+cardId+'"]'):(document.querySelector('#seats .seat-'+seatPos+' .opponent-card:last-child')||document.querySelector('#seats .seat-'+seatPos)));
  const player=game&&game.players[index],played=player&&player.hand.find(x=>x.id===cardId);if(!source||!played)return;
  const r=source.getBoundingClientRect(),ghost=document.createElement('div');ghost.innerHTML=cardMarkup(played,false);const clone=ghost.firstElementChild;
  clone.classList.add('flight-clone');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+Math.max(34,r.width)+'px!important;height:'+Math.max(48,r.height)+'px!important;margin:0!important;z-index:10050!important;pointer-events:none!important;';
@@ -753,7 +776,7 @@ function render(){
  const back=$('cardTheme').value;$('deckBack').className='backcard '+(back==='gold'?'gold':back==='red'?'redback':'');$('deckBack').textContent=back==='royal'?'♛':'✦';
  $('trumpCard').textContent=game.trump.s;$('trumpCard').className='backcard '+(isRed(game.trump.s)?'redback':'');
  $('trumpLabel').textContent=game.trump.r===6?'Trumpf · 6':'Trumpfkarte';
- $('seats').innerHTML=game.players.map((p,i)=>{if(p.human)return '';const pos=i===1?'top':i===2?'right':'left',theme=$('cardTheme').value,backClass=theme==='gold'?'gold':theme==='red'?'redback':theme==='royal'?'royal':'';return '<div class="seat seat-'+pos+' '+(actor===i?'active':'')+'"><b>'+escapeHtml(p.name)+'</b><div class="opponent-cards" aria-label="'+p.hand.length+' Karten auf der Hand">'+Array.from({length:Math.min(p.hand.length,12)},(_,n)=>'<span class="opponent-card '+backClass+'" style="--fan:'+((n-(Math.min(p.hand.length,12)-1)/2)*1)+'"></span>').join('')+'</div><span class="count">'+p.hand.length+' Karten</span></div>'}).join('');
+ $('seats').innerHTML=game.players.map((p,i)=>{if(p.human)return '';const pos=game.players.length===3?(i===1?'left':'right'):(i===1?'left':i===2?'right':'top'),theme=$('cardTheme').value,backClass=theme==='gold'?'gold':theme==='red'?'redback':theme==='royal'?'royal':'';return '<div class="seat seat-'+pos+' '+(actor===i?'active':'')+'"><b>'+escapeHtml(p.name)+'</b><div class="opponent-cards" aria-label="'+p.hand.length+' Karten auf der Hand">'+Array.from({length:Math.min(p.hand.length,12)},(_,n)=>'<span class="opponent-card '+backClass+'" style="--fan:'+((n-(Math.min(p.hand.length,12)-1)/2)*1)+'"></span>').join('')+'</div><span class="count">'+p.hand.length+' Karten</span></div>'}).join('');
  $('battle').innerHTML='<div class="battle-title">Kampffeld · '+(game.table.length?'Angriff / Verteidigung':'Bereit für den Angriff')+'</div>'+(game.table.length?game.table.map(x=>'<div class="pair">'+cardMarkup(x.attack,false)+(x.defense?'<div class="defended">'+cardMarkup(x.defense,false)+'</div>':'<div class="empty-card">?</div>')+'</div>').join(''):'<span class="muted small">Noch keine Karten gespielt</span>');
  const me=game.players[0];$('hand').innerHTML=me.hand.map(c=>cardMarkup(c,true)).join('');$('handCount').textContent=me.hand.length+' Karten';
  const humanTurn=currentHumanAction();
@@ -816,7 +839,7 @@ function recordResult(result,title){
  profile.history=profile.history.slice(0,30);checkUnlocks();saveProfile();refreshProfile();
 }
 function animateTableToHand(playerIndex,done){
- const destination=playerIndex===0?$('hand'):document.querySelector('#seats .seat-'+(playerIndex===1?'top':playerIndex===2?'right':'left')+' .opponent-cards');
+ const seatPos=game.players.length===3?(playerIndex===1?'left':'right'):(playerIndex===1?'left':playerIndex===2?'right':'top');const destination=playerIndex===0?$('hand'):document.querySelector('#seats .seat-'+seatPos+' .opponent-cards');
  const cards=[...$('battle').querySelectorAll('.pair .card')];
  if(!destination||!cards.length||!Element.prototype.animate){done();return}
  const target=destination.getBoundingClientRect(),tx=target.left+target.width/2,ty=target.top+target.height/2,animations=[];destination.classList.add('receiving-cards');
