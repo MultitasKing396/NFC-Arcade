@@ -1264,7 +1264,8 @@ function saveGameState(){
  if(!game||game.done){try{localStorage.removeItem(GAME_SAVE)}catch(e){};updateResumeButton();return}
  try{
   const pending=pendingMoves.map(m=>({type:m.type,cardId:m.card.id,pairIndex:game.table.indexOf(m.pair),oldDefender:m.oldDefender,oldLimit:m.oldLimit,next:m.next}));
-  localStorage.setItem(GAME_SAVE,JSON.stringify({game,seriesState,pending,savedAt:Date.now()}));
+  const snapshot=JSON.parse(JSON.stringify(game));snapshot.takingCards=false;snapshot.resolvingDefense=false;
+  localStorage.setItem(GAME_SAVE,JSON.stringify({game:snapshot,seriesState,pending,savedAt:Date.now()}));
  }catch(e){}
  updateResumeButton();
 }
