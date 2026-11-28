@@ -1,47 +1,276 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10131d"><title>Durak. · NFC Arcade</title>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131d">
+<title>Durak. · NFC Arcade</title>
 <style>
-:root{color-scheme:dark;--bg:#10131d;--panel:#191e2c;--line:#30394c;--gold:#f4c76b;--muted:#9da8bb;--white:#f7f8fc}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#30364a,transparent 46%),var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,sans-serif}.wrap{width:min(1050px,calc(100% - 26px));margin:auto}header{padding:22px 0;display:flex;justify-content:space-between;align-items:center}a{color:var(--muted);text-decoration:none;font-size:13px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:850;text-transform:uppercase}h1{font-size:clamp(30px,6vw,44px);margin:5px 0;letter-spacing:-.05em}.muted{color:var(--muted)}.panel{background:linear-gradient(160deg,#202738,#171c29);border:1px solid var(--line);border-radius:18px;padding:17px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.field{display:grid;gap:7px}.field label{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.1em}select{padding:11px;border-radius:10px;background:#111827;color:white;border:1px solid var(--line)}button{border:1px solid #76613c;border-radius:11px;padding:11px 15px;background:linear-gradient(145deg,#3a3020,#242536);color:var(--gold);font-weight:800;cursor:pointer}button:disabled{opacity:.35}.primary{background:linear-gradient(145deg,#f4cf7b,#bd8b3d);color:#211a10;border:0}.hidden{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.badge{font-size:11px;border:1px solid #f4c76b66;color:var(--gold);padding:5px 9px;border-radius:20px}.table{margin-top:12px;border:1px solid #8d744b;border-radius:22px;padding:15px;background:radial-gradient(ellipse at center,#236353,#17483d 58%,#10332e);box-shadow:inset 0 0 38px #061c19,0 16px 40px #0004}.seats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.seat{background:#101923bb;border:1px solid #ffffff24;border-radius:10px;padding:8px 12px;text-align:center;font-size:12px}.seat b{display:block;color:#f5d58e}.seat.active{border-color:var(--gold)}.center{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;gap:10px;margin:24px auto;max-width:720px}.deck{text-align:center;font-size:11px;color:#d9e4dc}.backcard{width:52px;height:76px;margin:auto auto 6px;border:3px solid #eee1c9;border-radius:8px;background:repeating-linear-gradient(45deg,#243957 0 5px,#314b70 5px 10px);display:grid;place-items:center;color:var(--gold);font-size:20px}.battle{min-height:125px;border:1px dashed #d9e8db77;border-radius:14px;background:#0d292344;padding:10px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}.battle-title{width:100%;text-align:center;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#d7e5db}.pair{display:flex;gap:3px}.card{width:56px;height:82px;background:#fffaf0;color:#172033;border:2px solid #e7decf;border-radius:8px;position:relative;display:grid;place-items:center;font-size:27px;font-weight:900;box-shadow:0 4px 10px #0018}.red{color:#c53e4c!important}.corner{position:absolute;top:4px;left:5px;font-size:10px;line-height:1.05}.hand{display:flex;justify-content:center;align-items:flex-end;overflow-x:auto;min-height:115px;padding:12px 3px 3px}.hand .card{flex:0 0 59px;width:59px;height:88px;margin-left:-7px;cursor:grab;touch-action:pan-y}.hand .card:first-child{margin-left:0}.hand .card:active{transform:translateY(-8px)}.dropzone{outline:2px dashed var(--gold);outline-offset:-6px;background:#ffffff16}.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px}.status{text-align:center;min-height:24px;font-size:13px;color:#f0e8d8}.hint{text-align:center;font-size:11px;color:#d2ddd5}.log{font-size:11px;color:#bdc9c1;max-height:85px;overflow:auto;line-height:1.6}.modal{position:fixed;inset:0;background:#080b12dd;display:grid;place-items:center;padding:18px;z-index:5}.modal .panel{width:min(440px,100%)}@media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.table{padding:10px}.center{grid-template-columns:55px 1fr 55px;gap:5px;margin:17px auto}.backcard{width:43px;height:64px}.card{width:48px;height:72px;font-size:23px}.hand .card{flex-basis:52px;width:52px;height:79px}}@media(max-width:390px){.grid{grid-template-columns:1fr}}
-</style></head><body><div class="wrap">
-<header><div><a href="../">← NFC Arcade</a><div class="eyebrow" style="margin-top:13px">Card games · by Alp</div><h1>Durak<span style="color:var(--gold)">.</span></h1><div class="muted" style="font-size:13px">Perevodnoy · 36 Karten · 2–6 Spieler</div></div><span class="badge">NFC ARCADE</span></header>
-<section id="setup" class="panel"><div class="eyebrow">Neue Partie</div><h2 style="margin:6px 0">Stelle deinen Tisch zusammen</h2><div class="grid">
-<div class="field"><label>Spielerzahl</label><select id="players"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
-<div class="field"><label>KI-Stärke</label><select id="difficulty"><option value="normal">Normal</option><option value="hard" selected>Schwer</option><option value="expert">Experte</option></select></div>
-<div class="field"><label>Gegnerstil</label><select id="style"><option value="mixed">Gemischte Persönlichkeiten</option><option value="aggressive">Aggressiv</option><option value="careful">Defensiv</option><option value="tricky">Trickreich</option></select></div>
-<div class="field"><label>Spieltisch</label><select id="theme"><option value="green">Smaragdgrün</option><option value="blue">Mitternachtsblau</option><option value="black">Onyx & Gold</option><option value="felt">Klassischer Filz</option></select></div>
-<div class="field"><label>Spielmodus</label><select id="series"><option value="single">Einzelpartie</option><option value="best3">Best-of-3</option></select></div>
-<div class="field"><label>Kartendesign</label><select id="deckstyle"><option>Klassisch-modern</option><option>Verziert</option></select></div></div><button class="primary" id="start">Partie starten</button></section>
-<section id="game" class="hidden"><div class="top"><span class="badge" id="mode">Einzelpartie</span><span class="badge" id="turn">Dein Zug</span><button id="menu">Neues Spiel</button></div>
-<div class="table" id="table"><div class="seats" id="seats"></div><div class="center"><div class="deck"><div class="backcard">✦</div><span id="deckCount">24 Karten</span></div><div class="battle" id="battle"><div class="battle-title">Kampffeld · Ziehe deine Karte hierher</div><span class="muted">Noch keine Karten gespielt</span></div><div class="deck"><div class="backcard" id="trump">♥</div><span>Trumpf</span></div></div>
-<div class="status" id="status"></div><div class="actions"><button class="primary" id="done">Abwerfen / Fertig</button><button id="take">Aufnehmen</button><button id="transfer">Weitergeben</button></div><div class="hint" id="hint">Ziehe eine Karte aus deiner Hand auf das Kampffeld.</div><div style="margin-top:14px"><div class="top"><b>Deine Hand</b><span class="muted" id="handCount"></span></div><div class="hand" id="hand"></div></div><div class="log" id="log"></div></div></section>
-<div id="modal" class="modal hidden"><div class="panel"><div class="eyebrow">Partie beendet</div><h2 id="result" style="color:var(--gold);text-align:center"></h2><p id="detail" class="muted"></p><div class="actions"><button class="primary" id="again">Noch eine Partie</button><button id="close">Zur Übersicht</button></div></div></div></div>
+:root{color-scheme:dark;--bg:#10131d;--panel:#191f2e;--panel2:#222a3b;--line:#354057;--gold:#f4c76b;--muted:#a3aec1;--white:#f7f8fc;--felt:#17483d;--red:#c83e50}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#343b52 0,transparent 48%),var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}button,input,select{font:inherit}button{border:1px solid #76613c;border-radius:12px;padding:11px 15px;background:linear-gradient(145deg,#393020,#252839);color:var(--gold);font-weight:800;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.35;cursor:not-allowed}button:active:not(:disabled){transform:translateY(1px)}.primary{background:linear-gradient(145deg,#f7d98f,#bd8b3d);color:#211a10;border:0}.quiet{background:#ffffff0b;border-color:var(--line);color:var(--white)}.danger{border-color:#84434b;color:#ffc1c7}.wrap{width:min(1100px,calc(100% - 28px));margin:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}header{padding:20px 0 15px;display:flex;align-items:center;justify-content:space-between;gap:12px}a{color:var(--muted);text-decoration:none;font-size:13px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:900;text-transform:uppercase}h1{font-size:clamp(34px,7vw,48px);margin:4px 0;letter-spacing:-.06em;line-height:1}.muted{color:var(--muted)}.small{font-size:12px}.badge{font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid #f4c76b66;color:var(--gold);padding:6px 10px;border-radius:30px;white-space:nowrap}.panel{background:linear-gradient(155deg,#222a3b,#171c29);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 15px 40px #0002}.section-title{font-size:19px;margin:5px 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.field{display:grid;gap:7px}.field label{font-size:10px;color:var(--muted);font-weight:850;text-transform:uppercase;letter-spacing:.1em}.field select,.field input{width:100%;padding:12px;border-radius:11px;background:#111827;color:white;border:1px solid var(--line);min-width:0}.menu-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.menu-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#0c1220aa;border:1px solid #ffffff12;border-radius:13px;padding:12px}.stat strong{display:block;color:var(--gold);font-size:22px;font-variant-numeric:tabular-nums}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.history{display:grid;gap:7px;max-height:210px;overflow:auto}.history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;background:#0c122088;font-size:12px}.locked{opacity:.48}.unlock-list{display:flex;flex-wrap:wrap;gap:7px}.unlock{font-size:11px;border:1px solid var(--line);padding:7px 9px;border-radius:9px}.unlock.open{border-color:#a58a50;color:#f5d58e}.hidden{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.table{margin-top:12px;border:1px solid #8d744b;border-radius:24px;padding:15px;background:radial-gradient(ellipse at center,#236353,#17483d 58%,#10332e);box-shadow:inset 0 0 38px #061c19,0 16px 40px #0004;transition:background .3s}.table.blue{background:radial-gradient(ellipse at center,#405780,#243958 58%,#121e34)}.table.onyx{background:radial-gradient(ellipse at center,#555044,#302c25 58%,#171613)}.table.wine{background:radial-gradient(ellipse at center,#75404b,#482630 58%,#24151d)}.seats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.seat{min-width:90px;background:#101923bb;border:1px solid #ffffff24;border-radius:12px;padding:8px 12px;text-align:center;font-size:12px}.seat b{display:block;color:#f5d58e}.seat.active{border-color:var(--gold);box-shadow:0 0 0 1px #f4c76b33}.seat .count{font-size:10px;color:#d1d9d4}.center{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;align-items:center;gap:10px;margin:20px auto;max-width:800px}.deck{text-align:center;font-size:11px;color:#d9e4dc}.backcard{width:54px;height:78px;margin:0 auto 6px;border:3px solid #eee1c9;border-radius:9px;background:repeating-linear-gradient(45deg,#243957 0 5px,#314b70 5px 10px);display:grid;place-items:center;color:var(--gold);font-size:21px;box-shadow:0 4px 10px #0018}.backcard.gold{background:repeating-linear-gradient(135deg,#4a3820 0 5px,#85642f 5px 10px)}.backcard.redback{background:repeating-linear-gradient(45deg,#512735 0 5px,#854052 5px 10px)}.battle{min-height:146px;border:1px dashed #d9e8db77;border-radius:16px;background:#0d292344;padding:12px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;transition:.18s}.battle.dropzone{outline:2px dashed var(--gold);outline-offset:-6px;background:#ffffff18}.battle-title{width:100%;text-align:center;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#d7e5db}.pair{display:flex;align-items:center;gap:4px;padding:3px}.card{width:57px;height:84px;background:#fffaf0;color:#172033;border:2px solid #e7decf;border-radius:9px;position:relative;display:grid;place-items:center;font-size:27px;font-weight:900;box-shadow:0 4px 10px #0018;user-select:none}.card.red{color:#c53e4c}.corner{position:absolute;top:4px;left:5px;font-size:10px;line-height:1.02;text-align:center}.card .suit{font-size:25px}.defended{box-shadow:0 0 0 2px #9ac9a6,0 4px 10px #0018}.empty-card{width:57px;height:84px;border:1px dashed #ffffff55;border-radius:9px;display:grid;place-items:center;color:#ffffff65;font-size:19px}.hand{display:flex;justify-content:center;align-items:flex-end;overflow-x:auto;overflow-y:hidden;min-height:120px;padding:13px 8px 5px;scrollbar-width:thin}.hand .card{flex:0 0 62px;width:62px;height:91px;margin-left:-8px;cursor:grab;touch-action:pan-y;transition:transform .16s,box-shadow .16s}.hand .card:first-child{margin-left:0}.hand .card:active,.hand .card.selected{transform:translateY(-10px);box-shadow:0 0 0 2px var(--gold),0 8px 18px #0007}.hand .card:focus-visible{outline:3px solid var(--gold)}.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px}.status{text-align:center;min-height:25px;font-size:13px;color:#f0e8d8;padding:4px}.hint{text-align:center;font-size:11px;color:#d2ddd5;line-height:1.5}.log{font-size:11px;color:#bdc9c1;max-height:90px;overflow:auto;line-height:1.65;margin-top:12px;border-top:1px solid #ffffff18;padding-top:9px}.hand-head{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.modal{position:fixed;inset:0;background:#080b12e8;display:grid;place-items:center;padding:18px;z-index:5}.modal .panel{width:min(470px,100%);max-height:85vh;overflow:auto}.modal h2{color:var(--gold);text-align:center}.result-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.toast{min-height:18px;text-align:center;color:var(--gold);font-size:12px;margin-top:8px}.pill-row{display:flex;gap:7px;flex-wrap:wrap}.pill{font-size:10px;border:1px solid #ffffff24;border-radius:30px;padding:5px 9px;color:#dce5e1}.footer{text-align:center;color:#738096;font-size:10px;padding:22px 0 4px;letter-spacing:.12em}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-grid{grid-template-columns:1fr}.table{padding:10px}.center{grid-template-columns:56px minmax(0,1fr) 56px;gap:5px;margin:15px auto}.backcard{width:44px;height:66px}.card{width:49px;height:73px;font-size:23px}.empty-card{width:49px;height:73px}.hand .card{flex-basis:54px;width:54px;height:80px}.stats-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.seat{min-width:76px;padding:7px 8px}.panel{padding:14px}.battle{gap:4px;padding:8px}.pair{gap:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><a href="../">← NFC Arcade</a><div class="eyebrow" style="margin-top:12px">Card games · by Alp</div><h1>Durak<span style="color:var(--gold)">.</span></h1><div class="muted small">Perevodnoy · 36 Karten · 2–4 Spieler</div></div>
+ <span class="badge">NFC ARCADE</span>
+</header>
+
+<section id="menuScreen">
+ <div class="panel">
+  <div class="eyebrow">Dein Kartentisch</div><h2 class="section-title">Neue Partie</h2>
+  <div class="grid">
+   <div class="field"><label>Spielerzahl gesamt</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div>
+   <div class="field"><label>Spielmodus</label><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div>
+   <div class="field"><label>Gegner-Persönlichkeiten</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div>
+   <div class="field"><label>Spieltisch</label><select id="tableTheme"><option value="green">Smaragdgrün · frei</option><option value="blue">Mitternachtsblau · 3 Siege</option><option value="onyx">Onyx & Gold · 7 Siege</option><option value="wine">Rubinrot · 12 Siege</option></select></div>
+   <div class="field"><label>Kartendesign</label><select id="cardTheme"><option value="classic">Russisch klassisch · frei</option><option value="gold">Goldornament · 2 Partien</option><option value="red">Rubinrücken · 5 Partien</option><option value="royal">Königlich · 10 Partien</option></select></div>
+   <div class="field"><label>Spielername</label><input id="playerName" maxlength="18" value="Spieler" autocomplete="nickname"></div>
+  </div>
+  <div class="menu-actions"><button class="primary" id="start">Partie starten</button><button class="quiet" id="profileBtn">Spielerprofil</button><button class="quiet" id="historyBtn">Spielhistorie</button></div>
+  <div class="toast" id="menuToast"></div>
+ </div>
+ <div class="menu-grid">
+  <div class="panel"><div class="eyebrow">Dein Fortschritt</div><h3 class="section-title">Statistiken</h3><div class="stats-grid">
+   <div class="stat"><strong id="statGames">0</strong><span>Partien</span></div><div class="stat"><strong id="statWins">0</strong><span>Siege</span></div><div class="stat"><strong id="statWinrate">0%</strong><span>Siegrate</span></div><div class="stat"><strong id="statCareer">1</strong><span>Karrierestufe</span></div>
+  </div><div style="margin-top:15px" class="eyebrow">Freischaltungen</div><div class="unlock-list" id="unlocks" style="margin-top:8px"></div></div>
+  <div class="panel"><div class="eyebrow">Dein Profil</div><h3 class="section-title" id="profileName">Spieler</h3><p class="muted small" id="profileSummary">Deine Partien und Erfolge werden auf diesem Gerät gespeichert.</p><div class="pill-row"><span class="pill">Offline-Spielstand</span><span class="pill">Ohne Ton</span><span class="pill">By Alp</span></div><div class="menu-actions"><button class="quiet" id="editProfile">Name bearbeiten</button></div></div>
+ </div>
+</section>
+
+<section id="gameScreen" class="hidden">
+ <div class="topbar"><span class="badge" id="gameModeBadge">Einzelpartie</span><span class="badge" id="turnBadge">Dein Zug</span><button class="quiet" id="backMenu">Menü</button></div>
+ <div class="table" id="gameTable">
+  <div class="seats" id="seats"></div>
+  <div class="center">
+   <div class="deck"><div class="backcard" id="deckBack">✦</div><span id="deckCount">24 Karten</span></div>
+   <div class="battle" id="battle"><div class="battle-title">Kampffeld</div><span class="muted small">Noch keine Karten gespielt</span></div>
+   <div class="deck"><div class="backcard" id="trumpCard">♥</div><span id="trumpLabel">Trumpf</span></div>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="actions"><button class="primary" id="passBtn">Fertig</button><button id="takeBtn">Aufnehmen</button><button id="transferBtn">Weitergeben</button></div>
+  <div class="hint" id="hint">Wähle eine Karte aus deiner Hand.</div>
+  <div class="hand-head"><b>Deine Hand</b><span class="muted small" id="handCount"></span></div><div class="hand" id="hand"></div>
+  <div class="log" id="log"></div>
+ </div>
+</section>
+
+<div id="modal" class="modal hidden"><div class="panel"><div class="eyebrow" id="modalEyebrow">Partie beendet</div><h2 id="result">Ergebnis</h2><p id="detail" class="muted small"></p><div class="result-actions"><button class="primary" id="nextGame">Weiter</button><button class="quiet" id="modalMenu">Zur Übersicht</button></div></div></div>
+<div id="infoModal" class="modal hidden"><div class="panel"><div class="eyebrow" id="infoEyebrow">Profil</div><h2 id="infoTitle">Spielerprofil</h2><div id="infoContent"></div><div class="result-actions" style="margin-top:16px"><button class="primary" id="infoClose">Schließen</button></div></div></div>
+<div class="footer">DURAK. · EINE NFC ARCADE BOX SAMMLUNG BY ALP</div>
+</div>
 <script>
-(()=>{const $=id=>document.getElementById(id),suits=['♠','♥','♦','♣'],ranks=[6,7,8,9,10,11,12,13,14],rn=r=>({11:'B',12:'D',13:'K',14:'A'}[r]||r),red=s=>s==='♥'||s==='♦';let g=null,round=0;
-function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function log(t){g.log.unshift(t);g.log=g.log.slice(7)}
-function theme(){let c={green:['#236353','#17483d','#10332e'],blue:['#34496f','#1d3152','#101d34'],black:['#4a4438','#2c2922','#171613'],felt:['#356047','#214632','#153522']}[$('theme').value];$('table').style.background='radial-gradient(ellipse at center,'+c[0]+','+c[1]+' 58%,'+c[2]+')'}
-function beats(a,b){return a.s===b.s?b.r>a.r:b.s===g.trump.s&&a.s!==g.trump.s}
-function ranksOnTable(){return g.table.flatMap(x=>[x.a.r,...(x.d?[x.d.r]:[])])}
-function canAttack(c){return !g.table.length||ranksOnTable().includes(c.r)}
-function canDefend(c){return g.table.some(x=>!x.d&&beats(x.a,c))}
-function card(c,hand=false){return '<div class="card '+(red(c.s)?'red':'')+'" '+(hand?'draggable="true"':'')+' data-id="'+c.id+'"><span class="corner">'+rn(c.r)+'<br>'+c.s+'</span>'+c.s+'</div>'}
-function human(){return g.phase==='attack'?g.att===0:g.def===0}
-function render(){if(!g)return;$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('deckCount').textContent=(g.deck.length+(g.trumpAvailable?1:0))+' Karten';$('trump').textContent=g.trump.s;$('trump').className='backcard '+(red(g.trump.s)?'red':'');$('turn').textContent=human()?'Dein Zug':g.p[g.phase==='attack'?g.att:g.def].name+' ist am Zug';$('mode').textContent=$('series').value==='best3'?'Best-of-3 · Runde '+round:'Einzelpartie';$('status').textContent=g.phase==='attack'?'Angriff: Lege eine Karte.':'Verteidigung: Schlage, gib weiter oder nimm auf.';$('seats').innerHTML=g.p.map((p,i)=>'<div class="seat '+((g.phase==='attack'?g.att:g.def)===i?'active':'')+'"><b>'+(i===0?'Du':p.name)+'</b>'+p.hand.length+' Karten</div>').join('');$('battle').innerHTML='<div class="battle-title">Kampffeld · '+(g.table.length?'Angriff / Verteidigung':'Bereit für den Angriff')+'</div>'+(g.table.length?g.table.map(x=>'<div class="pair">'+card(x.a)+(x.d?card(x.d):'<div class="card" style="background:#ffffff18;color:white;border-style:dashed">?</div>')+'</div>').join(''):'<span class="muted">Noch keine Karten gespielt</span>');$('hand').innerHTML=g.p[0].hand.map(c=>card(c,true)).join('');$('handCount').textContent=g.p[0].hand.length+' Karten';$('done').disabled=!human()||g.phase!=='defend'||!g.table.length||g.table.some(x=>!x.d);$('take').disabled=!human()||g.phase!=='defend';$('transfer').disabled=!human()||g.phase!=='defend'||g.table.some(x=>!x.d)||g.p.length<3;$('hint').textContent=g.phase==='attack'?'Ziehe eine Karte auf den Tisch.':'Ziehe eine höhere Karte auf eine offene Angriffskarte.';$('log').innerHTML=g.log.map(x=>'• '+x).join('<br>')}
-function start(){let n=+$('players').value,d=shuffle(suits.flatMap(s=>ranks.map(r=>({s,r,id:s+r}))));let tr=d[d.length-1],p=Array.from({length:n},(_,i)=>({name:i?'Computer '+i:'Du',hand:[],person:['human','careful','aggressive','tricky','tactical','careful'][i]}));p.forEach(x=>{for(let k=0;k<6;k++)x.hand.push(d.pop());x.hand.sort((a,b)=>a.r-b.r)});let first=p.findIndex(x=>x.hand.some(c=>c.s===tr.s&&c.r===6));g={p,deck:d,trump:tr,att:first<0?0:first,def:((first<0?0:first)+1)%n,table:[],phase:'attack',log:[],done:false,trumpAvailable:true};round++;log('Die niedrigste Trumpfkarte eröffnet.');theme();render();bots()}
-function draw(){let order=Array.from({length:g.p.length},(_,k)=>(g.att+k)%g.p.length);order.forEach(i=>{let p=g.p[i];while(p.hand.length<6&&g.deck.length)p.hand.push(g.deck.pop());if(p.hand.length<6&&!g.deck.length&&g.trumpAvailable){p.hand.push(g.trump);g.trumpAvailable=false}p.hand.sort((a,b)=>a.r-b.r)})}
-function endCheck(){if(g.deck.length||g.trumpAvailable)return false;let alive=g.p.filter(p=>p.hand.length);if(alive.length<=1){g.done=true;$('result').textContent=alive.length?(alive[0]===g.p[0]?'Du bist der Durak!':alive[0].name+' ist Durak!'):'Alle sind fertig!';$('detail').textContent='Der Nachziehstapel ist leer. Wer zuletzt Karten auf der Hand hat, verliert.';$('modal').classList.remove('hidden');return true}return false}
-function next(){draw();if(endCheck())return;let next=(g.def+1)%g.p.length;while(!g.p[next].hand.length)next=(next+1)%g.p.length;g.att=next;g.def=(next+1)%g.p.length;g.table=[];g.phase='attack';render();bots()}
-function attack(p,c){if(!canAttack(c)||g.table.length>=Math.min(6,g.p[g.def].hand.length))return false;p.hand.splice(p.hand.findIndex(x=>x.id===c.id),1);g.table.push({a:c,d:null});g.phase='defend';log(p.name+' greift mit '+rn(c.r)+c.s+' an.');render();return true}
-function defend(p,c){let i=g.table.findIndex(x=>!x.d&&beats(x.a,c));if(i<0)return false;p.hand.splice(p.hand.findIndex(x=>x.id===c.id),1);g.table[i].d=c;log(p.name+' schlägt '+rn(g.table[i].a.r)+g.table[i].a.s+'.');render();if(g.table.every(x=>x.d)&&p!==g.p[0])setTimeout(beat,650);return true}
-function transfer(p,c){if(g.table.some(x=>x.d)||!g.table.some(x=>x.a.r===c.r))return false;let nd=(g.def+1)%g.p.length;if(g.p[nd].hand.length<g.table.length+1)return false;p.hand.splice(p.hand.findIndex(x=>x.id===c.id),1);g.table.push({a:c,d:null});g.def=nd;log(p.name+' gibt weiter.');render();bots();return true}
-function take(){let p=g.p[g.def];g.table.forEach(x=>{p.hand.push(x.a);if(x.d)p.hand.push(x.d)});p.hand.sort((a,b)=>a.r-b.r);log(p.name+' nimmt die Karten auf.');next()}
-function beat(){log(g.p[g.def].name+' wehrt den Angriff ab.');let previousDef=g.def;g.table=[];draw();if(endCheck())return;g.att=previousDef;g.def=(previousDef+1)%g.p.length;let guard=0;while(!g.p[g.def].hand.length&&guard++<g.p.length)g.def=(g.def+1)%g.p.length;g.phase='attack';render();bots()}
-function aiPick(p,mode){let a=p.hand.filter(c=>mode==='attack'?canAttack(c):canDefend(c));if(!a.length)return null;let st=$('style').value==='mixed'?p.person:$('style').value;let cost=c=>(c.s===g.trump.s?35:0)+c.r+(st==='aggressive'?-c.r*.1:0)+(st==='careful'?c.r*.05:0);a.sort((x,y)=>cost(x)-cost(y));if($('difficulty').value==='normal'&&Math.random()<.2)return a[Math.floor(Math.random()*a.length)];return a[0]}
-function bots(){if(!g||g.done)return;if(g.phase==='attack'){if(g.att===0){render();return}setTimeout(()=>{let p=g.p[g.att],c=aiPick(p,'attack');if(c){attack(p,c);bots()}else{log(p.name+' kann nicht angreifen.');next()}},500)}else{if(g.def===0){render();return}setTimeout(()=>{let p=g.p[g.def],c=aiPick(p,'defend');if(c){defend(p,c);if(g.table.some(x=>!x.d))bots()}else take()},500)}}
-function play(c){if(!human())return;let p=g.p[0];if(g.phase==='attack'){if(attack(p,c))bots()}else if(!defend(p,c)&&g.table.some(x=>x.a.r===c.r)){transfer(p,c)}}
-$('start').onclick=()=>{round=0;start()};$('menu').onclick=()=>{$('game').classList.add('hidden');$('setup').classList.remove('hidden')};$('again').onclick=()=>{$('modal').classList.add('hidden');start()};$('close').onclick=()=>{$('modal').classList.add('hidden');$('game').classList.add('hidden');$('setup').classList.remove('hidden')};
-$('hand').addEventListener('click',e=>{let el=e.target.closest('[data-id]');if(el){let c=g.p[0].hand.find(x=>x.id===el.dataset.id);if(c)play(c)}});
-$('hand').addEventListener('dragstart',e=>{let el=e.target.closest('[data-id]');if(el)e.dataTransfer.setData('text/plain',el.dataset.id)});$('battle').addEventListener('dragover',e=>{e.preventDefault();$('battle').classList.add('dropzone')});$('battle').addEventListener('dragleave',()=>$('battle').classList.remove('dropzone'));$('battle').addEventListener('drop',e=>{e.preventDefault();$('battle').classList.remove('dropzone');let c=g.p[0].hand.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(c)play(c)});
-$('done').onclick=()=>{if(g.phase==='defend'&&g.table.every(x=>x.d))beat()};$('take').onclick=()=>{if(human()&&g.phase==='defend')take()};$('transfer').onclick=()=>{if(!human()||g.phase!=='defend')return;let c=g.p[0].hand.find(x=>g.table.some(y=>y.a.r===x.r));if(c)transfer(g.p[0],c)};$('theme').onchange=theme;
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),SUITS=['♠','♥','♦','♣'],RANKS=[6,7,8,9,10,11,12,13,14],RANK_NAME={11:'B',12:'D',13:'K',14:'A'};
+const STORE='nfcArcadeDurakV2';
+let profile=loadProfile(),game=null,selected=null,aiTimer=null,seriesState=null;
+function loadProfile(){try{return Object.assign({name:'Spieler',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,careerXp:0,history:[],unlockedTables:['green'],unlockedCards:['classic']},JSON.parse(localStorage.getItem(STORE)||'{}'))}catch(e){return {name:'Spieler',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,careerXp:0,history:[],unlockedTables:['green'],unlockedCards:['classic']}}}
+function saveProfile(){try{localStorage.setItem(STORE,JSON.stringify(profile))}catch(e){}}
+function rankName(r){return RANK_NAME[r]||String(r)}
+function isRed(s){return s==='♥'||s==='♦'}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nextAlive(i){for(let n=1;n<=game.players.length;n++){const j=(i+n)%game.players.length;if(game.players[j].hand.length||j===game.defender)return j}return i}
+function alive(i){return game.players[i]&&game.players[i].hand.length>0}
+function log(text){game.log.unshift(text);game.log=game.log.slice(0,8)}
+function unlocked(theme,type){return (type==='table'?profile.unlockedTables:profile.unlockedCards).includes(theme)}
+function refreshProfile(){
+ const winrate=profile.games?Math.round(profile.wins/profile.games*100):0;
+ $('statGames').textContent=profile.games;$('statWins').textContent=profile.wins;$('statWinrate').textContent=winrate+'%';$('statCareer').textContent=String(1+Math.floor(profile.careerXp/5));
+ $('profileName').textContent=profile.name;$('playerName').value=profile.name;$('profileSummary').textContent=profile.wins+' Siege · '+profile.losses+' Niederlagen · '+profile.draws+' Unentschieden';
+ const tableItems=[['green','Smaragdgrün','Start'],['blue','Mitternachtsblau','3 Siege'],['onyx','Onyx & Gold','7 Siege'],['wine','Rubinrot','12 Siege']];
+ const cardItems=[['classic','Klassisch','Start'],['gold','Goldornament','2 Partien'],['red','Rubinrücken','5 Partien'],['royal','Königlich','10 Partien']];
+ $('unlocks').innerHTML=tableItems.map(x=>'<span class="unlock '+(unlocked(x[0],'table')?'open':'locked')+'">'+(unlocked(x[0],'table')?'✓ ':'🔒 ')+x[1]+'</span>').concat(cardItems.map(x=>'<span class="unlock '+(unlocked(x[0],'card')?'open':'locked')+'">'+(unlocked(x[0],'card')?'✓ ':'🔒 ')+x[1]+'</span>')).join('');
+}
+function checkUnlocks(){
+ const tables=[['blue',3],['onyx',7],['wine',12]],cards=[['gold',2],['red',5],['royal',10]];
+ tables.forEach(x=>{if(profile.wins>=x[1]&&!profile.unlockedTables.includes(x[0]))profile.unlockedTables.push(x[0])});
+ cards.forEach(x=>{if(profile.games>=x[1]&&!profile.unlockedCards.includes(x[0]))profile.unlockedCards.push(x[0])});
+ saveProfile();
+}
+function showInfo(title,content){$('infoTitle').textContent=title;$('infoContent').innerHTML=content;$('infoModal').classList.remove('hidden')}
+function openHistory(){const rows=profile.history.length?profile.history.slice(0,20).map(x=>'<div class="history-row"><span>'+x.date+' · '+x.mode+'</span><b>'+x.result+'</b></div>').join(''):'<p class="muted small">Noch keine Partien gespielt.</p>';showInfo('Spielhistorie','<div class="history">'+rows+'</div>')}
+function openProfile(){showInfo('Spielerprofil','<div class="stats-grid"><div class="stat"><strong>'+profile.games+'</strong><span>Partien</span></div><div class="stat"><strong>'+profile.wins+'</strong><span>Siege</span></div><div class="stat"><strong>'+profile.bestStreak+'</strong><span>Serie</span></div><div class="stat"><strong>'+(1+Math.floor(profile.careerXp/5))+'</strong><span>Level</span></div></div><p class="muted small" style="margin-top:12px">Name: '+escapeHtml(profile.name)+'<br>Karrierepunkte: '+profile.careerXp+'<br>Deine Fortschritte werden lokal auf diesem Gerät gespeichert.</p>')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setMenu(){clearTimeout(aiTimer);game=null;selected=null;$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
+function applyTheme(){const t=$('tableTheme').value;$('gameTable').className='table '+(t==='blue'?'blue':t==='onyx'?'onyx':t==='wine'?'wine':'');}
+function makeDeck(){return shuffle(SUITS.flatMap(s=>RANKS.map(r=>({s,r,id:s+'-'+r+'-'+Math.random().toString(36).slice(2,7)}))))}
+function personalityFor(i){const mode=$('personalities').value;if(mode!=='mixed')return mode;return ['aggressive','careful','tricky'][(i-1)%3]}
+function startGame(){
+ clearTimeout(aiTimer);selected=null;
+ const count=Number($('players').value),deck=makeDeck(),trump=deck[deck.length-1];
+ const players=Array.from({length:count},(_,i)=>({name:i===0?profile.name:(['Mira','Boris','Nikolai'][i-1]||'Bot '+i),human:i===0,personality:i===0?'human':personalityFor(i),hand:[]}));
+ players.forEach(p=>{for(let n=0;n<6;n++)p.hand.push(deck.pop());sortHand(p)});
+ const lowest=players.reduce((best,p,i)=>{const c=p.hand.find(x=>x.s===trump.s&&x.r===6);return c?i:best},-1);
+ const attacker=lowest>=0?lowest:0;
+ game={players,deck,trump,trumpInDeck:true,attacker,defender:(attacker+1)%count,table:[],phase:'attack',log:[],done:false,roundMode:$('mode').value,attackLimit:6,attackerPassed:false,turnToken:0,startedAt:Date.now()};
+ seriesState=game.roundMode==='tournament'?(seriesState||{round:0,score:0}):null;
+ if(game.roundMode==='tournament')seriesState.round++;
+ log('Die niedrigste Trumpfkarte eröffnet die Partie.');
+ $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('modal').classList.add('hidden');
+ $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere · Level '+(1+Math.floor(profile.careerXp/5)):'Einzelpartie';
+ applyTheme();render();scheduleAI();
+}
+function sortHand(p){p.hand.sort((a,b)=>{const at=a.s===game.trump.s?1:0,bt=b.s===game.trump.s?1:0;return at-bt||a.r-b.r})}
+function cardsOnTable(){return game.table.flatMap(x=>[x.attack,...(x.defense?[x.defense]:[])])}
+function ranksOnTable(){return cardsOnTable().map(c=>c.r)}
+function attackAllowed(card){return game.table.length===0||ranksOnTable().includes(card.r)}
+function beats(attack,defense){return attack.s===defense.s?defense.r>attack.r:defense.s===game.trump.s&&attack.s!==game.trump.s}
+function openPair(){return game.table.findIndex(x=>!x.defense)}
+function limitForDefender(){return Math.min(6,game.players[game.defender].hand.length+game.table.length)}
+function currentHumanAction(){if(!game||game.done)return false;return (game.phase==='attack'?game.attacker:game.defender)===0}
+function canTransfer(card){if(game.phase!=='defend'||game.table.some(x=>x.defense)||!game.table.some(x=>x.attack.r===card.r))return false;const next=nextAlive(game.defender);return next!==game.defender&&game.players[next].hand.length>=game.table.length+1}
+function cardMarkup(c,hand){const suitClass=isRed(c.s)?'red':'';const back=$('cardTheme').value;const backClass=back==='gold'?'gold':back==='red'?'redback':back==='royal'?'royal':'';return '<div class="card '+suitClass+'" '+(hand?'draggable="true" tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner">'+rankName(c.r)+'<br>'+c.s+'</span><span class="suit">'+c.s+'</span></div>'}
+function render(){
+ if(!game)return;
+ $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere · Level '+(1+Math.floor(profile.careerXp/5)):'Einzelpartie';
+ const actor=game.phase==='attack'?game.attacker:game.defender;
+ $('turnBadge').textContent=actor===0?'Dein Zug':game.players[actor].name+' ist am Zug';
+ $('deckCount').textContent=(game.deck.length+(game.trumpInDeck?1:0))+' Karten';
+ $('trumpCard').textContent=game.trump.s;$('trumpCard').className='backcard '+(isRed(game.trump.s)?'redback':'');
+ $('trumpLabel').textContent=game.trump.r===6?'Trumpf · 6':'Trumpfkarte';
+ $('seats').innerHTML=game.players.map((p,i)=>'<div class="seat '+(actor===i?'active':'')+'"><b>'+escapeHtml(p.name)+'</b><span class="count">'+p.hand.length+' Karten'+(p.human?' · Du':' · '+personalityLabel(p.personality))+'</span></div>').join('');
+ $('battle').innerHTML='<div class="battle-title">Kampffeld · '+(game.table.length?'Angriff / Verteidigung':'Bereit für den Angriff')+'</div>'+(game.table.length?game.table.map(x=>'<div class="pair">'+cardMarkup(x.attack,false)+(x.defense?'<div class="defended">'+cardMarkup(x.defense,false)+'</div>':'<div class="empty-card">?</div>')+'</div>').join(''):'<span class="muted small">Noch keine Karten gespielt</span>');
+ const me=game.players[0];$('hand').innerHTML=me.hand.map(c=>cardMarkup(c,true)).join('');$('handCount').textContent=me.hand.length+' Karten';
+ const humanTurn=currentHumanAction();
+ $('status').textContent=game.phase==='attack'?(humanTurn?'Du greifst an. Lege eine Karte oder beende deinen Angriff.':game.players[game.attacker].name+' greift an.'):(humanTurn?'Du verteidigst. Schlage alle offenen Karten oder nimm auf.':game.players[game.defender].name+' verteidigt.');
+ $('passBtn').textContent=game.phase==='attack'?'Angriff beenden':'Verteidigung abschließen';
+ $('passBtn').disabled=!humanTurn||(game.phase==='attack'&&!game.table.length)||(game.phase==='defend'&&openPair()!==-1);
+ $('takeBtn').disabled=!humanTurn||game.phase!=='defend';
+ $('transferBtn').disabled=!humanTurn||game.phase!=='defend'||!me.hand.some(canTransfer);
+ $('hint').textContent=game.phase==='attack'?'Angriff: Spiele eine Karte. Weitere Angriffskarten müssen einen bereits liegenden Kartenwert treffen.':'Verteidigung: Spiele eine höhere Karte oder Trumpf. Du kannst vor der Verteidigung mit gleichem Wert weitergeben.';
+ $('log').innerHTML=game.log.map(x=>'• '+escapeHtml(x)).join('<br>');
+}
+function personalityLabel(p){return p==='aggressive'?'Aggressiv':p==='careful'?'Defensiv':'Taktisch'}
+function removeCard(p,c){const i=p.hand.findIndex(x=>x.id===c.id);if(i<0)return false;p.hand.splice(i,1);return true}
+function playAttack(index,c){
+ if(game.done||game.phase!=='attack'||index!==game.attacker||!attackAllowed(c)||game.table.length>=limitForDefender())return false;
+ const p=game.players[index];if(!removeCard(p,c))return false;
+ game.table.push({attack:c,defense:null});log(p.name+' greift mit '+rankName(c.r)+c.s+' an.');
+ if(index===0)selected=null;
+ if(game.table.length>=limitForDefender())game.phase='defend';
+ render();if(game.phase==='defend')scheduleAI();return true;
+}
+function playDefense(index,c){
+ if(game.done||game.phase!=='defend'||index!==game.defender)return false;
+ const pair=game.table.find(x=>!x.defense);if(!pair||!beats(pair.attack,c))return false;
+ const p=game.players[index];if(!removeCard(p,c))return false;pair.defense=c;log(p.name+' schlägt '+rankName(pair.attack.r)+pair.attack.s+'.');
+ if(index===0)selected=null;
+ render();
+ if(openPair()===-1){if(index===0){$('status').textContent='Alle Karten geschlagen. Du kannst die Verteidigung abschließen.'}else{scheduleAI()}}else if(index!==0)scheduleAI();
+ return true;
+}
+function transferWith(index,c){
+ if(game.done||game.phase!=='defend'||index!==game.defender||!canTransfer(c))return false;
+ const next=nextAlive(game.defender),p=game.players[index];if(!removeCard(p,c))return false;
+ game.table.push({attack:c,defense:null});const old=p.name;game.defender=next;game.attackLimit=Math.min(6,game.players[next].hand.length);
+ log(old+' gibt mit '+rankName(c.r)+c.s+' an '+game.players[next].name+' weiter.');
+ if(index===0)selected=null;render();scheduleAI();return true;
+}
+function drawForPlayers(){
+ const order=[];let i=game.attacker;for(let n=0;n<game.players.length;n++){if(game.players[i].hand.length<6)order.push(i);i=(i+1)%game.players.length}
+ order.forEach(idx=>{const p=game.players[idx];while(p.hand.length<6&&game.deck.length)p.hand.push(game.deck.pop());if(p.hand.length<6&&!game.deck.length&&game.trumpInDeck){p.hand.push(game.trump);game.trumpInDeck=false}sortHand(p)});
+}
+function livingPlayers(){return game.players.map((p,i)=>({p,i})).filter(x=>x.p.hand.length>0)}
+function finishIfNeeded(){
+ if(game.deck.length||game.trumpInDeck)return false;
+ const alivePlayers=livingPlayers();
+ if(alivePlayers.length<=1){
+  game.done=true;const loser=alivePlayers[0];const result=!loser?'Alle haben gewonnen':loser.i===0?'Du bist der Durak!':loser.p.name+' ist der Durak!';
+  const won=!!loser&&loser.i!==0;recordResult(won?'Sieg':'Niederlage',result);
+  $('modalEyebrow').textContent=game.roundMode==='tournament'?'Turnier abgeschlossen':'Partie beendet';$('result').textContent=result;
+  $('detail').textContent=won?'Du hast gewonnen. Deine Partie wurde in den Statistiken gespeichert.':loser?'Du hast verloren. Wer zuletzt Karten auf der Hand hat, ist der Durak.':'Die Partie endete ohne Karten auf der Hand.';
+  $('nextGame').textContent=game.roundMode==='tournament'&&seriesState.round<5?'Nächste Turnierpartie':'Noch eine Partie';$('modal').classList.remove('hidden');return true;
+ }
+ return false;
+}
+function recordResult(result,title){
+ profile.games++;profile.careerXp+=result==='Sieg'?2:1;
+ if(result==='Sieg'){profile.wins++;profile.streak++;profile.bestStreak=Math.max(profile.bestStreak,profile.streak)}else if(result==='Niederlage'){profile.losses++;profile.streak=0}else profile.draws++;
+ profile.history.unshift({date:new Date().toLocaleDateString('de-DE'),mode:game.roundMode==='tournament'?'Turnier':game.roundMode==='career'?'Karriere':'Einzel',result:result==='Sieg'?'Sieg':result==='Niederlage'?'Niederlage':'Unentschieden',title});
+ profile.history=profile.history.slice(0,30);checkUnlocks();saveProfile();refreshProfile();
+}
+function collectAndTake(){
+ const defender=game.players[game.defender];game.table.forEach(x=>{defender.hand.push(x.attack);if(x.defense)defender.hand.push(x.defense)});sortHand(defender);log(defender.name+' nimmt alle Karten auf.');
+ const oldAttacker=game.attacker;game.table=[];drawForPlayers();if(finishIfNeeded())return;
+ game.attacker=oldAttacker;game.defender=nextAlive(oldAttacker);game.phase='attack';game.attackLimit=6;game.attackerPassed=false;render();scheduleAI();
+}
+function successfulDefense(){
+ if(openPair()!==-1)return;
+ log(game.players[game.defender].name+' hat erfolgreich verteidigt.');
+ game.table=[];const previousDefender=game.defender;drawForPlayers();if(finishIfNeeded())return;
+ game.attacker=previousDefender;game.defender=nextAlive(previousDefender);game.phase='attack';game.attackLimit=6;game.attackerPassed=false;render();scheduleAI();
+}
+function passAttack(){
+ if(game.phase!=='attack'||game.table.length===0)return;
+ game.phase='defend';log(game.players[game.attacker].name+' beendet den Angriff.');render();scheduleAI();
+}
+function finishDefense(){
+ if(game.phase!=='defend'||openPair()!==-1)return;
+ successfulDefense();
+}
+function chooseAI(p,mode){
+ const candidates=p.hand.filter(c=>mode==='attack'?attackAllowed(c):beats(game.table.find(x=>!x.defense)?.attack||{s:'?',r:99},c));
+ if(!candidates.length)return null;
+ const cost=c=>{let v=c.r+(c.s===game.trump.s?30:0);if(p.personality==='aggressive'&&mode==='attack')v-=c.r*.15;if(p.personality==='careful'&&mode==='defend')v+=c.r*.1;if(p.personality==='tricky'&&mode==='defend')v-=c.s===game.trump.s?8:0;return v};
+ candidates.sort((a,b)=>cost(a)-cost(b));
+ if(p.personality==='tricky'&&mode==='defend'&&candidates.length>1&&Math.random()<.18)return candidates[candidates.length-1];
+ return candidates[0];
+}
+function aiShouldTransfer(p){
+ if(p.personality==='aggressive')return false;
+ const match=p.hand.find(c=>canTransfer(c));if(!match)return false;
+ return p.personality==='tricky'||(p.personality==='careful'&&Math.random()<.55);
+}
+function scheduleAI(){
+ clearTimeout(aiTimer);if(!game||game.done)return;
+ const idx=game.phase==='attack'?game.attacker:game.defender,p=game.players[idx];
+ if(p.human){render();return}
+ const token=++game.turnToken;
+ aiTimer=setTimeout(()=>{
+  if(!game||game.done||token!==game.turnToken)return;
+  if(game.phase==='attack'){
+   const c=chooseAI(p,'attack');
+   if(c&&game.table.length<limitForDefender()&&(game.table.length===0||Math.random()<.62)){playAttack(idx,c);if(game.phase==='attack')scheduleAI();else scheduleAI()}
+   else passAttack();
+  }else{
+   if(aiShouldTransfer(p)){const c=p.hand.find(x=>canTransfer(x));if(c){transferWith(idx,c);return}}
+   const c=chooseAI(p,'defend');
+   if(c){playDefense(idx,c);if(openPair()!==-1)scheduleAI();else scheduleAI()}
+   else collectAndTake();
+  }
+ },520+Math.random()*350);
+}
+function playSelected(c){
+ if(!currentHumanAction())return;
+ if(game.phase==='attack'){if(playAttack(0,c)&&game.phase==='attack')scheduleAI()}
+ else if(openPair()!==-1){if(!playDefense(0,c)&&canTransfer(c))transferWith(0,c)}
+}
+function startTournamentNext(){
+ if(game.roundMode==='tournament'&&seriesState&&seriesState.round<5){$('modal').classList.add('hidden');startGame();return}
+ setMenu();
+}
+$('start').onclick=()=>{profile.name=($('playerName').value.trim()||'Spieler').slice(0,18);saveProfile();seriesState=null;startGame()};
+$('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').onclick=()=>{if(game&&game.roundMode==='tournament'&&seriesState&&seriesState.round<5)startTournamentNext();else{seriesState=null;$('modal').classList.add('hidden');startGame()}};
+$('profileBtn').onclick=openProfile;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
+$('editProfile').onclick=()=>{const n=prompt('Wie soll dein Spielerprofil heißen?',profile.name);if(n!==null){profile.name=n.trim().slice(0,18)||'Spieler';saveProfile();refreshProfile()}};
+$('passBtn').onclick=()=>{if(!currentHumanAction())return;if(game.phase==='attack')passAttack();else finishDefense()};
+$('takeBtn').onclick=()=>{if(currentHumanAction()&&game.phase==='defend')collectAndTake()};
+$('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend')return;const c=game.players[0].hand.find(canTransfer);if(c)transferWith(0,c)};
+$('hand').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(!el)return;const c=game.players[0].hand.find(x=>x.id===el.dataset.id);if(c)playSelected(c)});
+$('hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const el=e.target.closest('[data-id]');if(el){e.preventDefault();const c=game.players[0].hand.find(x=>x.id===el.dataset.id);if(c)playSelected(c)}}});
+$('hand').addEventListener('dragstart',e=>{const el=e.target.closest('[data-id]');if(el)e.dataTransfer.setData('text/plain',el.dataset.id)});
+$('battle').addEventListener('dragover',e=>{e.preventDefault();$('battle').classList.add('dropzone')});
+$('battle').addEventListener('dragleave',()=>$('battle').classList.remove('dropzone'));
+$('battle').addEventListener('drop',e=>{e.preventDefault();$('battle').classList.remove('dropzone');const c=game&&game.players[0].hand.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(c)playSelected(c)});
+$('tableTheme').addEventListener('change',()=>{const t=$('tableTheme').value;if(!unlocked(t,'table')){$('tableTheme').value='green';$('menuToast').textContent='Dieses Tischdesign ist noch gesperrt.'}});
+$('cardTheme').addEventListener('change',()=>{const t=$('cardTheme').value;if(!unlocked(t,'card')){$('cardTheme').value='classic';$('menuToast').textContent='Dieses Kartendesign ist noch gesperrt.'}});
+$('playerName').addEventListener('change',()=>{profile.name=$('playerName').value.trim().slice(0,18)||'Spieler';saveProfile();refreshProfile()});
+profile.name=profile.name||'Spieler';refreshProfile();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
