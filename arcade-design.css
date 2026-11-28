@@ -40,29 +40,22 @@ body{
 .arcade-welcome .by,.byline,.connect-by,.hero-subtitle,.durak-shell .hero-subtitle{
  color:#e2c17b!important;font:700 12px Georgia,serif!important;letter-spacing:.24em!important;
 }
-label,.field,.welcome-difficulty-label,.snake-start-label,.sudoku-start-label{
+#arcadeWelcome label,#homePage label,#menu label,#homeScreen label,.durak-shell label,#home label,#setup label{
  color:#e5c77b!important;font-weight:800!important;letter-spacing:.16em!important;
 }
-select,input,textarea{
+.arcade-welcome select,#menu select,#homeScreen select,.durak-shell select,#home select,#setup select{
  color:var(--arcade-cream)!important;
  background:linear-gradient(180deg,#203b30,#10271f)!important;
  border:1px solid #b99a5a!important;border-radius:14px!important;
 }
-button,.btn,.primary,.secondary{
- border-radius:16px;
+.arcade-welcome button,#menu button,#homeScreen button,.durak-shell button,#home button,#setup button{border-radius:16px}
+.arcade-welcome button,#menu .btn:not(.secondary),#homeScreen .gold-button,.durak-shell button.primary,#home button.primary,#setup .primary{
+ color:#2b2114!important;background:linear-gradient(180deg,#ffe4a0 0%,#e2bb70 55%,#b98540 100%)!important;
+ border:1px solid #fff0c080!important;box-shadow:inset 0 2px #fff9,0 5px 0 #79542b,0 9px 0 #352719,0 13px 22px #0007!important;font-weight:900!important;
 }
-button.primary,.arcade-welcome button,.gold-button,.menu-actions .btn:not(.secondary){
- color:#2b2114!important;
- background:linear-gradient(180deg,#ffe4a0 0%,#e2bb70 55%,#b98540 100%)!important;
- border:1px solid #fff0c080!important;
- box-shadow:inset 0 2px #fff9,0 5px 0 #79542b,0 9px 0 #352719,0 13px 22px #0007!important;
- font-weight:900!important;
-}
-button.secondary,.quiet,.home-rules{
- color:var(--arcade-cream)!important;
- background:linear-gradient(145deg,#244536,#12271f)!important;
- border:1px solid #b99a5a!important;
- box-shadow:inset 0 1px #ffffff18,0 4px 0 #071711,0 8px 18px #0006!important;
+#menu .btn.secondary,#homeScreen .home-rules,.durak-shell .quiet,#home button.secondary,#setup button.secondary{
+ color:var(--arcade-cream)!important;background:linear-gradient(145deg,#244536,#12271f)!important;
+ border:1px solid #b99a5a!important;box-shadow:inset 0 1px #ffffff18,0 4px 0 #071711,0 8px 18px #0006!important;
 }
 
 /* Shared welcome-card layout: one continuous double-line frame. */
