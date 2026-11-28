@@ -377,3 +377,8 @@ body:has(#home:not(.hidden)) .app>.top{display:none!important}
  letter-spacing:.24em!important;text-align:center!important;text-transform:none!important;
 }
 #home.home-screen>.footer{display:block!important}
+
+.wrap>.footer,.app footer.byline,.app>footer{
+ color:var(--arcade-footer)!important;font:600 12px system-ui,sans-serif!important;
+ letter-spacing:.24em!important;text-align:center!important;text-transform:none!important;
+}
