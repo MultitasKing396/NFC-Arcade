@@ -388,10 +388,7 @@ body .byline,
 body .connect-by,
 body .hero-subtitle,
 body .footer,
-body footer,
-body .arcade-welcome:after,
-body #homeScreen.home-screen:after,
-body #setup.mastermind-lobby:after{
+body footer{
  display:none!important;
  content:none!important;
 }
