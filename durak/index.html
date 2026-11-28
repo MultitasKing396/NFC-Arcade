@@ -452,8 +452,7 @@ function playSelected(c){
 function undoPending(){
  if(!pendingMoves.length||!game)return;
  const move=pendingMoves.pop(),me=game.players[0],idx=game.table.indexOf(move.pair);
- if(idx>=0)game.table.splice(idx,1);
- if(move.type==='defense')move.pair.defense=null;
+ if(move.type==='defense')move.pair.defense=null;else if(idx>=0)game.table.splice(idx,1);
  
  me.hand.push(move.card);sortHand(me);render();
 }
