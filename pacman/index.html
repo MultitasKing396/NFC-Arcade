@@ -276,6 +276,6 @@ let sx=0,sy=0;canvas.addEventListener('touchstart',e=>{let t=e.changedTouches[0]
 fresh();updateStats();try{if(localStorage.getItem(SAVE_KEY))$('arcadeResume').hidden=false}catch(e){}requestAnimationFrame(loop);
 })();
 document.getElementById('arcadeLaunch').addEventListener('click',()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}document.getElementById('arcadeResume').hidden=true;document.getElementById('arcadeWelcome').hidden=true;document.getElementById('overlayBtn').click();});
-document.getElementById('arcadeResume').addEventListener('click',()=>{if(!restoreState()){try{localStorage.removeItem(SAVE_KEY)}catch(e){}document.getElementById('arcadeResume').hidden=true;return;}});
+document.getElementById('arcadeResume').addEventListener('click',()=>{if(!window.restorePacmanState()){try{localStorage.removeItem(SAVE_KEY)}catch(e){}document.getElementById('arcadeResume').hidden=true;return;}});
 window.addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState()});
 </script></body></html>
