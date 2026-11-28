@@ -289,7 +289,7 @@ function applyDuelOutcome(ok){
     els.message.textContent='Gleicher Kartenwert! Kein Punkt – du darfst direkt noch einmal tippen.';
     setButtons(true);saveGameState();return;
   }
-  if(!twoPlayer&&endless&&ok===false){guess=null;waiting=false;els.message.textContent='Falsch! Kein Punkt – weiter geht’s.';setButtons(true);return;}
+  if(!twoPlayer&&endless&&ok===false){guess=null;waiting=false;els.message.textContent='Falsch! Kein Punkt – weiter geht’s.';setButtons(true);saveGameState();return;}
   if(!twoPlayer&&ok===false){
     if(spendJoker()){els.message.textContent='Leider falsch – deine Joker-Rettung greift! Du darfst erneut raten, ohne Punkt.';guess=null;waiting=false;setButtons(true)}
     else endGame();
@@ -330,7 +330,7 @@ function finishShootoutAttempt(ok){
     shootoutFirst=success;shootoutFirstPlayer=activePlayer;activePlayer=activePlayer===1?2:1;waiting=false;guess=null;
     els.message.textContent=success?'Spieler '+shootoutFirstPlayer+' trifft vor! Spieler '+activePlayer+' muss nachziehen.':'Spieler '+shootoutFirstPlayer+' verfehlt! Spieler '+activePlayer+' muss treffen, um auszugleichen.';
     els.label.textContent='STECHEN · SPIELER '+activePlayer;
-    updatePlayerTurn();setButtons(true);return;
+    updatePlayerTurn();setButtons(true);saveGameState();return;
   }
   if(success!==shootoutFirst){
     const winner=success?activePlayer:shootoutFirstPlayer;
@@ -408,6 +408,7 @@ $('again').addEventListener('click',()=>{start();$('again').textContent='Nochmal
 $('close').addEventListener('click',()=>{closeDialog();$('again').textContent='Nochmal spielen';$('close').textContent='Schließen'});
 els.theme.addEventListener('change',()=>{document.body.dataset.theme=els.theme.value;try{localStorage.setItem('higherLowerTheme',els.theme.value)}catch(e){}});
 try{best=Number(localStorage.getItem(bestKey())||0);const t=localStorage.getItem('higherLowerTheme');if(t&&['classic','cyber','cosmic'].includes(t)){els.theme.value=t;document.body.dataset.theme=t}}catch(e){}setMode('higher');els.best.textContent=best;updateDeck();updateJoker();updateHomeStatuses();
+window.addEventListener('pagehide',saveGameState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGameState()});
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});let lastTouchEnd=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<=300)e.preventDefault();lastTouchEnd=now},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 })();
 </script>
