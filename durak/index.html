@@ -1147,6 +1147,45 @@ body.menu-active .art-card-ace{
  body.menu-active .art-card-ace{transform:translate(-50%,-50%) translateX(38px) rotate(15deg) translateZ(12px)}
 }
 
+
+/* Final hero-card geometry: keep the oval inside the frame and fan all three cards */
+body.menu-active .home-hero{overflow:hidden}
+body.menu-active .home-hero .hero-art{
+ position:relative;width:100%;min-width:0;height:100%;overflow:hidden;
+ perspective:900px;isolation:isolate
+}
+body.menu-active .home-hero .art-table{
+ position:absolute;left:50%;top:50%;
+ width:min(88%,285px);height:clamp(112px,16vh,160px);
+ transform:translate(-50%,-50%) rotateX(48deg) rotateZ(-8deg)!important;
+}
+body.menu-active .home-hero .art-card{
+ position:absolute!important;left:50%!important;top:50%!important;
+ display:flex!important;opacity:1!important;visibility:visible!important;
+ width:clamp(48px,5vw,62px);height:clamp(70px,7vw,88px);
+ transform-origin:50% 80%;animation:durak-card-float 5.5s ease-in-out infinite!important;
+}
+body.menu-active .home-hero .art-card-seven{
+ transform:translate(-50%,-50%) translateX(-39px) rotate(-17deg)!important;z-index:4!important
+}
+body.menu-active .home-hero .art-card-king{
+ transform:translate(-50%,-50%) translateY(-5px) rotate(0deg)!important;z-index:6!important
+}
+body.menu-active .home-hero .art-card-ace{
+ transform:translate(-50%,-50%) translateX(39px) rotate(17deg)!important;z-index:5!important
+}
+@keyframes durak-card-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media(max-width:650px){
+ body.menu-active .home-hero .hero-art{transform:none!important}
+ body.menu-active .home-hero .art-table{
+  width:84%;height:clamp(105px,15vh,140px);border-width:9px
+ }
+ body.menu-active .home-hero .art-card{width:clamp(43px,12vw,52px);height:clamp(64px,18vw,76px)}
+ body.menu-active .home-hero .art-card-seven{transform:translate(-50%,-50%) translateX(-32px) rotate(-17deg)!important}
+ body.menu-active .home-hero .art-card-king{transform:translate(-50%,-50%) translateY(-4px) rotate(0deg)!important}
+ body.menu-active .home-hero .art-card-ace{transform:translate(-50%,-50%) translateX(32px) rotate(17deg)!important}
+}
+
 </style>
 </head>
 <body class="menu-active">
