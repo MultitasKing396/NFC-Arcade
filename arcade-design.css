@@ -321,3 +321,8 @@ body.menu-active .durak-shell .home-quick .menu-actions{display:grid!important;g
  body.menu-active .durak-shell{width:calc(100% - 20px)!important;min-height:0!important}
  body.menu-active .durak-shell .home-hero{grid-template-columns:.78fr 1.22fr!important}
 }
+
+/* Remove legacy page headers that would break the shared emblem → title → by Alp hierarchy. */
+#menu>.eyebrow{display:none!important}
+body:has(#homeScreen:not([hidden])) .app-shell>.topbar{display:none!important}
+body:has(#home:not(.hidden)) .app>.top{display:none!important}
