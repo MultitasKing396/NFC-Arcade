@@ -406,6 +406,45 @@ body.menu-active .footer{display:none}
  body.menu-active .durak-home .launch-button{padding:11px 14px}
 }
 
+
+/* Fixed app viewport: prevent page scrolling while keeping card drag gestures active */
+html,body{width:100%;height:100%;min-height:0;overscroll-behavior:none}
+html{overflow:hidden}
+body{overflow:hidden}
+body.menu-active,body.game-active{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;overflow:hidden}
+body.menu-active .wrap,body.game-active .wrap{width:min(1100px,calc(100% - 28px));max-width:100%;height:100%;height:100dvh;min-height:0;max-height:100dvh;margin:0 auto;overflow:hidden}
+body.menu-active #menuScreen{min-height:0;flex:1 1 auto;justify-content:space-between;overflow:hidden}
+body.menu-active .home-hero{flex:0 0 auto}
+body.menu-active .menu-layout{flex:0 0 auto;min-height:0}
+body.menu-active .setup-panel{flex:0 0 auto;min-height:0;overflow:visible}
+body.menu-active .home-quick{flex:0 0 auto;margin-top:auto}
+body.game-active #gameScreen{min-height:0;overflow:hidden}
+body.game-active .table{min-height:0;overscroll-behavior:none}
+body.game-active .hand{overscroll-behavior-x:contain;overscroll-behavior-y:none}
+@media(max-width:650px){
+ body.menu-active .wrap{width:calc(100% - 24px);height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+ body.menu-active .menu-header{flex:0 0 31px;height:31px;margin:0 0 6px;padding:4px 0}
+ body.menu-active #menuScreen{gap:clamp(8px,1.5vh,14px);padding:0 0 5px}
+ body.menu-active .home-hero{flex:0 0 clamp(116px,20vh,160px)}
+ body.menu-active .menu-layout{flex:0 0 auto;width:100%;margin:0;overflow:visible}
+ body.menu-active .setup-panel{flex:0 0 auto;width:100%;padding:clamp(11px,1.8vh,16px);overflow:visible}
+ body.menu-active .durak-home .grid{margin:clamp(7px,1.2vh,11px) 0 clamp(9px,1.5vh,14px);gap:clamp(6px,1vh,9px)}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:clamp(36px,5.2vh,44px);padding:7px 9px;font-size:12px}
+ body.menu-active .launch-button{padding:clamp(10px,1.5vh,14px) 14px;font-size:13px}
+ body.menu-active .home-quick{margin-top:auto;padding:7px 8px}
+ body.menu-active .home-quick button{padding:8px 4px;font-size:10px}
+ body.game-active .wrap{width:calc(100% - 14px);height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+}
+@media(max-height:760px) and (max-width:650px){
+ body.menu-active #menuScreen{gap:6px}
+ body.menu-active .home-hero{flex-basis:clamp(105px,18vh,138px)}
+ body.menu-active .setup-panel{padding:9px 11px}
+ body.menu-active .durak-home .grid{margin:5px 0 7px;gap:5px 7px}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:32px;padding:5px 7px}
+ body.menu-active .launch-button{padding:8px 11px}
+ body.menu-active .home-quick{padding:5px 7px}
+}
+
 </style>
 </head>
 <body class="menu-active">
