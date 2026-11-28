@@ -565,6 +565,28 @@ body.game-active .seat .opponent-card{transition:transform .32s cubic-bezier(.2,
 
 
 
+/* Full-table play area: the felt is the battlefield, not a small dark window */
+body.game-active .center{width:min(94%,900px)!important;grid-template-columns:38px minmax(0,1fr) 38px!important;gap:4px!important}
+body.game-active .battle{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;min-height:130px;padding:8px!important;gap:12px!important}
+body.game-active .battle-title{color:#f2dfb5;text-shadow:0 2px 5px #061c18;font-size:10px;letter-spacing:.16em}
+body.game-active .pair{gap:7px;padding:5px}
+body.game-active .battle .card{width:clamp(48px,8vw,68px)!important;height:clamp(70px,11vw,100px)!important;font-size:clamp(23px,3vw,32px)!important;box-shadow:0 9px 20px #0009,0 1px 3px #fff8;border:2px solid #f2e8d2}
+body.game-active .battle .card .corner{font-size:10px!important;top:5px!important;left:6px!important}
+body.game-active .battle .card .suit{font-size:1em}
+body.game-active .battle .empty-card{width:clamp(48px,8vw,68px)!important;height:clamp(70px,11vw,100px)!important}
+.flight-clone{border:2px solid #f2e8d2!important;box-shadow:0 16px 34px #000b,0 0 18px #e7c77b66!important;transform-origin:50% 80%;will-change:transform,opacity,filter}
+body.game-active .battle.action-impact{animation:battle-impact .42s ease-out}
+@keyframes battle-impact{0%,100%{filter:none}32%{filter:brightness(1.2) drop-shadow(0 0 15px #f1d28a88)}}
+@media(max-width:700px){
+ body.game-active .center{width:94%!important;grid-template-columns:30px minmax(0,1fr) 30px!important}
+ body.game-active .battle{min-height:110px;padding:5px!important;gap:7px!important}
+ body.game-active .battle .card{width:clamp(46px,13vw,58px)!important;height:clamp(67px,19vw,84px)!important;font-size:25px!important}
+ body.game-active .battle .card .corner{font-size:9px!important}
+ body.game-active .battle .empty-card{width:clamp(46px,13vw,58px)!important;height:clamp(67px,19vw,84px)!important}
+ body.game-active .pair{gap:4px;padding:2px}
+}
+@media(prefers-reduced-motion:reduce){.flight-clone{display:none!important}}
+
 /* Table layout: deck and trump are compact corner stations; only the battle stays central */
 body.game-active .table-info{position:absolute;z-index:3;top:5%;display:flex;flex-direction:column;align-items:center;gap:3px;width:48px;color:#f2dfb5;font-size:9px;text-align:center;text-shadow:0 2px 4px #00140f}
 body.game-active .deck-info{left:3%}
@@ -589,27 +611,6 @@ body.game-active .seat.seat-top{top:3%;left:50%;transform:translateX(-50%)}
  body.game-active .seat.seat-top{top:3%}
 }
 
-/* Full-table play area: the felt is the battlefield, not a small dark window */
-body.game-active .center{width:min(94%,900px)!important;grid-template-columns:38px minmax(0,1fr) 38px!important;gap:4px!important}
-body.game-active .battle{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;min-height:130px;padding:8px!important;gap:12px!important}
-body.game-active .battle-title{color:#f2dfb5;text-shadow:0 2px 5px #061c18;font-size:10px;letter-spacing:.16em}
-body.game-active .pair{gap:7px;padding:5px}
-body.game-active .battle .card{width:clamp(48px,8vw,68px)!important;height:clamp(70px,11vw,100px)!important;font-size:clamp(23px,3vw,32px)!important;box-shadow:0 9px 20px #0009,0 1px 3px #fff8;border:2px solid #f2e8d2}
-body.game-active .battle .card .corner{font-size:10px!important;top:5px!important;left:6px!important}
-body.game-active .battle .card .suit{font-size:1em}
-body.game-active .battle .empty-card{width:clamp(48px,8vw,68px)!important;height:clamp(70px,11vw,100px)!important}
-.flight-clone{border:2px solid #f2e8d2!important;box-shadow:0 16px 34px #000b,0 0 18px #e7c77b66!important;transform-origin:50% 80%;will-change:transform,opacity,filter}
-body.game-active .battle.action-impact{animation:battle-impact .42s ease-out}
-@keyframes battle-impact{0%,100%{filter:none}32%{filter:brightness(1.2) drop-shadow(0 0 15px #f1d28a88)}}
-@media(max-width:700px){
- body.game-active .center{width:94%!important;grid-template-columns:30px minmax(0,1fr) 30px!important}
- body.game-active .battle{min-height:110px;padding:5px!important;gap:7px!important}
- body.game-active .battle .card{width:clamp(46px,13vw,58px)!important;height:clamp(67px,19vw,84px)!important;font-size:25px!important}
- body.game-active .battle .card .corner{font-size:9px!important}
- body.game-active .battle .empty-card{width:clamp(46px,13vw,58px)!important;height:clamp(67px,19vw,84px)!important}
- body.game-active .pair{gap:4px;padding:2px}
-}
-@media(prefers-reduced-motion:reduce){.flight-clone{display:none!important}}
 
 </style>
 </head>
