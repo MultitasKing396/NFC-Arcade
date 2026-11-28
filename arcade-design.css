@@ -374,3 +374,5 @@ body:has(#home:not(.hidden)) .app>.top{display:none!important}
  color:var(--arcade-footer)!important;font:600 12px system-ui,sans-serif!important;
  letter-spacing:.24em!important;text-align:center!important;text-transform:none!important;
 }
+
+#homeScreen .home-footer{display:none!important}
