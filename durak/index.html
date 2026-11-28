@@ -872,8 +872,10 @@ function animateDefendedCardsToDeck(done){
 function successfulDefense(){
  if(openPair()!==-1||game.resolvingDefense)return;
  game.resolvingDefense=true;const previousDefender=game.defender;log(game.players[previousDefender].name+' hat erfolgreich verteidigt.');
- animateDefendedCardsToDeck(()=>{if(!game||game.done)return;game.table=[];game.resolvingDefense=false;drawForPlayers();if(finishIfNeeded())return;
- game.attacker=previousDefender;game.defender=nextAlive(previousDefender);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();});
+ $('status').textContent='Verteidigung gelungen – die Karten liegen noch auf dem Spielfeld …';
+ /* Let the last defended card finish its flight and remain visible before collecting the pile. */
+ setTimeout(()=>{if(!game||game.done)return;animateDefendedCardsToDeck(()=>{if(!game||game.done)return;game.table=[];game.resolvingDefense=false;drawForPlayers();if(finishIfNeeded())return;
+ game.attacker=previousDefender;game.defender=nextAlive(previousDefender);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();});},1350);
 }
 function passAttack(){
  if(game.phase!=='attack'||game.table.length===0)return;
