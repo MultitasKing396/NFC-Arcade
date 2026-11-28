@@ -177,7 +177,7 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 </section>
 <section id="game" class="hidden">
 <div class="topbar"><span id="roundInfo">MITTEL · 4 POSITIONEN</span><button id="newBtn" class="secondary">NEUE RUNDE</button></div>
-<div class="stats"><div class="stat">PUNKTE<b id="score">0</b></div><div class="stat">VERSUCHE<b id="tries">0 / 10</b></div><div class="stat">BEST<b id="best">0</b></div></div>
+<div class="stats"><div class="stat" style="grid-column:1/-1">VERSUCHE<b id="tries">0 / 10</b></div></div>
 <div class="board">
 <div class="secretRow"><div><div class="secretLabel">GEHEIMCODE</div><div class="pegs" id="secretPegs"></div></div><div class="feedback" aria-label="Geheimer Code"></div></div>
 <div class="guesses" id="guesses"></div>
@@ -200,18 +200,15 @@ const COLORS=[
 {name:'Gelb',hex:'#e7c64f'},{name:'Orange',hex:'#df873b'},{name:'Violett',hex:'#9162b5'}
 ];
 const $=id=>document.getElementById(id);
-const saved=JSON.parse(localStorage.getItem('mastermindStats')||'{}');
-let stats={best:saved.best||0,wins:saved.wins||0,losses:saved.losses||0,totalGuesses:saved.totalGuesses||0,rounds:saved.rounds||0};
-let length=4,maxAttempts=10,allowRepeats=true,secret=[],rows=[],activeRow=0,selected=0,gameOver=false,won=false,score=0;
-const save=()=>localStorage.setItem('mastermindStats',JSON.stringify(stats));
+let length=4,maxAttempts=10,allowRepeats=true,secret=[],rows=[],activeRow=0,selected=0,gameOver=false,won=false;
 const shuffle=a=>a.sort(()=>Math.random()-.5);
 function makeSecret(){let pool=COLORS.map((_,i)=>i);if(allowRepeats)return Array.from({length},()=>Math.floor(Math.random()*6));return shuffle(pool).slice(0,length)}
 function start(){
  length=+$('difficulty').value;maxAttempts=+$('attempts').value;allowRepeats=$('repeats').checked;
- secret=makeSecret();rows=Array.from({length:maxAttempts},()=>Array(length).fill(null));activeRow=0;selected=0;gameOver=false;won=false;score=0;
+ secret=makeSecret();rows=Array.from({length:maxAttempts},()=>Array(length).fill(null));activeRow=0;selected=0;gameOver=false;won=false;
  $('setup').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');
  $('roundInfo').textContent=(length===3?'LEICHT':length===4?'MITTEL':'SCHWER')+' · '+length+' POSITIONEN';
- $('best').textContent=stats.best.toLocaleString('de-DE');$('score').textContent='0';$('tries').textContent='0 / '+maxAttempts;
+ $('tries').textContent='0 / '+maxAttempts;
  $('secretPegs').style.setProperty('--slots',length);$('secretPegs').innerHTML=Array.from({length},()=>'<span class="peg"></span>').join('');
  renderRows();renderPalette();message('Wähle eine Position und anschließend eine Farbe.');
 }
@@ -248,8 +245,8 @@ function submit(){
  if(gameOver||rows[activeRow].some(v=>v===null))return;
  const guess=rows[activeRow].slice(),marks=evaluate(guess);rows[activeRow].feedback=marks;
  const exact=marks.filter(x=>x==='good').length;
- if(exact===length){won=true;gameOver=true;score=Math.max(100,(maxAttempts-activeRow)*100)*(length===3?1:length===4?2:3);stats.wins++;stats.totalGuesses+=activeRow+1;stats.rounds++;stats.best=Math.max(stats.best,score);save();$('score').textContent=score.toLocaleString('de-DE');}
- else if(activeRow===maxAttempts-1){gameOver=true;won=false;stats.losses++;stats.rounds++;stats.totalGuesses+=maxAttempts;save()}
+ if(exact===length){won=true;gameOver=true;}
+ else if(activeRow===maxAttempts-1){gameOver=true;won=false;}
  else activeRow++;
  renderRows();
  if(gameOver)showResult();
@@ -258,7 +255,7 @@ function submit(){
 function showResult(){
  $('game').classList.add('hidden');$('result').classList.remove('hidden');
  $('resultTitle').textContent=won?'CODE GEKNACKT!':'LEIDER VERLOREN';
- $('resultText').textContent=won?'Du hast den Code in '+(activeRow+1)+' von '+maxAttempts+' Versuchen geknackt und '+score+' Punkte erreicht.':'Du hast alle '+maxAttempts+' Versuche gebraucht. Beim nächsten Mal klappt es!';
+ $('resultText').textContent=won?'Du hast den Code in '+(activeRow+1)+' von '+maxAttempts+' Versuchen geknackt.':'Du hast alle '+maxAttempts+' Versuche gebraucht. Beim nächsten Mal klappt es!';
  $('reveal').innerHTML='';secret.forEach(i=>{const p=document.createElement('span');p.style.background='radial-gradient(circle at 32% 25%,#ffffff88,'+COLORS[i].hex+' 48%,#1118 130%)';$('reveal').append(p)});
 }
 $('startBtn').onclick=start;$('checkBtn').onclick=submit;
