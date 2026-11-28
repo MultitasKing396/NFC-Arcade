@@ -215,7 +215,7 @@ loadBest();reset();try{if(localStorage.getItem(SAVE_KEY))$('arcadeResume').hidde
 window.addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState()});
 })();
 document.getElementById('arcadeLaunch').addEventListener('click',()=>{try{localStorage.removeItem('nfcArcadeTetrisSavedV1')}catch(e){}document.getElementById('arcadeResume').hidden=true;const selected=document.getElementById('welcomeDifficulty').value;const gameDifficulty=document.getElementById('difficulty');if(gameDifficulty.value!==selected){gameDifficulty.value=selected;gameDifficulty.dispatchEvent(new Event('change'));}document.getElementById('arcadeWelcome').hidden=true;document.getElementById('start').click();});
-document.getElementById('arcadeResume').addEventListener('click',()=>{if(!restoreState()){try{localStorage.removeItem('nfcArcadeTetrisSavedV1')}catch(e){}document.getElementById('arcadeResume').hidden=true;}});
+document.getElementById('arcadeResume').addEventListener('click',()=>{if(!window.restoreTetrisState()){try{localStorage.removeItem('nfcArcadeTetrisSavedV1')}catch(e){}document.getElementById('arcadeResume').hidden=true;}});
 
 </script>
 </body></html>
