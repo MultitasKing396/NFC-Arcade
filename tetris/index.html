@@ -131,12 +131,13 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 .arcade-welcome button{width:100%;min-height:66px;font-size:17px!important;border:1px solid #fff0c080!important;border-radius:16px!important;background:linear-gradient(180deg,#ffe4a0,#e2bb70 52%,#b98540)!important;color:#2b2114!important;font-weight:900!important;box-shadow:inset 0 2px #fff9,0 5px 0 #79542b,0 9px 0 #352719,0 15px 24px #0008!important}
 .arcade-welcome .by{display:block;margin-top:19px;color:#e2c17b;letter-spacing:.24em;font:700 11px Georgia,serif}
 @media(prefers-reduced-motion:no-preference){.arcade-welcome-mark{animation:arcade-float 4s ease-in-out infinite}@keyframes arcade-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
+.arcade-welcome-card .welcome-difficulty-label{display:block;margin:0 0 8px;color:#e5c77b;font:800 10px system-ui;letter-spacing:.18em}.arcade-welcome-card .welcome-difficulty{display:block;width:100%;min-height:52px;margin:0 0 18px;padding:0 15px;border:1px solid #d9b66a!important;border-radius:13px!important;background:linear-gradient(145deg,#10251e,#0b1a14)!important;color:#f5ecd8!important;font:700 15px system-ui!important;box-shadow:inset 0 2px 5px #0008!important;appearance:auto}.arcade-welcome-card .welcome-difficulty option{background:#17271f;color:#f5ecd8}
 
 </style>
 </head>
 <body>
 <main class="app">
-<section class="arcade-welcome" id="arcadeWelcome"><div class="arcade-welcome-card"><div class="arcade-welcome-mark" aria-hidden="true">▦</div><div class="arcade-welcome-kicker">ARCADE · BLOCK PUZZLE</div><h1>Tetris.</h1><p>Drehe und stapel die Steine, schließe Linien und jage den nächsten Rekord.</p><button type="button" id="arcadeLaunch">SPIEL STARTEN</button><span class="by">by Alp</span></div></section>
+<section class="arcade-welcome" id="arcadeWelcome"><div class="arcade-welcome-card"><div class="arcade-welcome-mark" aria-hidden="true">▦</div><div class="arcade-welcome-kicker">ARCADE · BLOCK PUZZLE</div><h1>Tetris.</h1><p>Drehe und stapel die Steine, schließe Linien und jage den nächsten Rekord.</p><label class="welcome-difficulty-label" for="welcomeDifficulty">SCHWIERIGKEIT WÄHLEN</label><select id="welcomeDifficulty" class="welcome-difficulty"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="fast">Schnell</option><option value="expert">Sehr schnell</option><option value="insane">Extrem</option></select><button type="button" id="arcadeLaunch">SPIEL STARTEN</button><span class="by">by Alp</span></div></section>
 
 <h1>Tetris.</h1>
 <div class="stats">
@@ -198,6 +199,6 @@ document.addEventListener('keydown',e=>{const map={ArrowLeft:'left',ArrowRight:'
 
 loadBest();reset();
 })();
-document.getElementById('arcadeLaunch').addEventListener('click',()=>{document.getElementById('arcadeWelcome').hidden=true;document.getElementById('start').click();});
+document.getElementById('arcadeLaunch').addEventListener('click',()=>{const selected=document.getElementById('welcomeDifficulty').value;const gameDifficulty=document.getElementById('difficulty');if(gameDifficulty.value!==selected){gameDifficulty.value=selected;gameDifficulty.dispatchEvent(new Event('change'));}document.getElementById('arcadeWelcome').hidden=true;document.getElementById('start').click();});
 </script>
 </body></html>
