@@ -181,6 +181,7 @@ function restoreState(){
  }catch(e){return false}
 }
 const modes={easy:{label:'Einfach',base:850,step:65,min:120},normal:{label:'Normal',base:650,step:58,min:85},fast:{label:'Schnell',base:520,step:52,min:72},expert:{label:'Sehr schnell',base:420,step:46,min:62},insane:{label:'Extrem',base:330,step:40,min:52}};
+window.restoreTetrisState=restoreState;
 function bestKey(){return 'tetrisBest_'+mode}
 function freshPiece(type){return {type,m:shapes[type].map(r=>r.slice()),x:Math.floor((W-shapes[type][0].length)/2),y:0}}
 function randomType(){return Object.keys(shapes)[Math.floor(Math.random()*7)]}
