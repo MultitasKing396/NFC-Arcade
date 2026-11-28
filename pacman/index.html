@@ -240,4 +240,5 @@ window.addEventListener('keydown',e=>{let k={ArrowLeft:'left',a:'left',ArrowRigh
 let sx=0,sy=0;canvas.addEventListener('touchstart',e=>{let t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});canvas.addEventListener('touchend',e=>{let t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>18)setDir(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))},{passive:true});
 fresh();updateStats();requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script><script src="../arcade-progress.js"></script>
+</body></html>
