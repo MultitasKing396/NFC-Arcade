@@ -416,7 +416,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function setMenu(){clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
 function applyTheme(){const t=$('tableTheme').value;$('gameTable').className='table '+(t==='blue'?'blue':t==='onyx'?'onyx':t==='wine'?'wine':'');}
 function makeDeck(){return shuffle(SUITS.flatMap(s=>RANKS.map(r=>({s,r,id:s+'-'+r+'-'+Math.random().toString(36).slice(2,7)}))))}
-const BOT_NAMES=['Alexei','Anastasia','Boris','Dmitri','Elena','Irina','Katya','Kirill','Leonid','Maksim','Mikhail','Nadia','Nikolai','Olga','Pavel','Sasha','Sergei','Svetlana','Tatiana','Viktor','Vladimir','Yuri','Mila','Roman','Alina','Grigori','Daria','Ilya','Ksenia','Timur','Vera','Yelena','Artem','Nikita','Polina','Ruslan','Zoya','Andrei','Larisa','Oleg'];
+const BOT_NAMES=['Alex','Anna','Ben','Clara','David','Emma','Felix','Finn','Hannah','Jonas','Leon','Lena','Liam','Mia','Noah','Oliver','Sophie','Tom','Zoe','Max','Emily','Jack','Chloe','Ethan','Grace','Harry','Lily','Mason','Ruby','Theo','Ava','Lucas','Mila','Nikita','Sasha','Elena','Boris','Olga','Pavel','Katja','Viktor','Roman'];
 function shuffledBotNames(count){
  const pool=[...BOT_NAMES];
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
