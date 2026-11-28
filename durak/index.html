@@ -1225,6 +1225,33 @@ body.menu-active .home-hero .art-card-ace em{display:block;position:absolute;rig
  body.menu-active #menuScreen{flex:1 1 auto;min-height:0}
 }
 
+
+/* Korrektur: Nur der äußere DURAK-Rahmen bleibt sichtbar. Hero und Konfiguration sind Inhalte derselben Fläche. */
+body.menu-active .durak-shell .home-hero,
+body.menu-active .durak-shell .setup-panel,
+body.menu-active .durak-shell .side-panel,
+body.menu-active .durak-shell .menu-layout,
+body.menu-active .durak-shell .home-quick{
+ border:0!important;
+ outline:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+body.menu-active .durak-shell .home-hero{min-height:0!important}
+body.menu-active .durak-shell .home-hero:before,
+body.menu-active .durak-shell .setup-panel:before,
+body.menu-active .durak-shell .setup-panel:after{display:none!important;content:none!important}
+body.menu-active .durak-shell .setup-panel{padding:12px 14px!important}
+body.menu-active .durak-shell .menu-layout{margin:0!important}
+body.menu-active .durak-shell .home-quick{margin:0!important;padding:8px 12px 2px!important}
+body.menu-active .durak-shell .menu-header{border-bottom:1px solid #d8b66a33!important}
+@media(max-width:650px){
+ body.menu-active .durak-shell .home-hero{flex:0 0 clamp(112px,22svh,158px)!important;padding:7px 8px!important}
+ body.menu-active .durak-shell .setup-panel{padding:10px 11px!important}
+ body.menu-active .durak-shell .home-quick{padding:6px 8px 2px!important}
+}
+
 </style>
 </head>
 <body class="menu-active">
