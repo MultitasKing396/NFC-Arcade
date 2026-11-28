@@ -304,6 +304,55 @@ body.game-active .card .suit{font-size:21px;font-weight:950;-webkit-text-stroke:
 .court-card .corner{font-weight:950;-webkit-text-stroke:.4px currentColor;text-shadow:0 0 .5px currentColor}
 
 
+
+/* Phone fit: preserve the same artwork and colors, constrain every layer to viewport */
+@media(max-width:650px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ .wrap{width:calc(100% - 24px);max-width:100%;min-width:0}
+ body.menu-active .wrap{width:calc(100% - 24px);max-width:100%;min-height:100svh;min-height:100dvh;height:100svh;height:100dvh;overflow:hidden;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ body.menu-active .menu-header{width:100%;min-width:0;padding:5px 0;margin:0 0 5px;flex:0 0 31px;height:31px}
+ body.menu-active #menuScreen{width:100%;max-width:100%;min-width:0;min-height:0;flex:1 1 auto;overflow:hidden;justify-content:flex-start;gap:8px;padding:0 0 3px}
+ body.menu-active .home-hero{width:100%;min-width:0;min-height:0;flex:0 0 clamp(112px,22svh,158px);grid-template-columns:.78fr 1.22fr;gap:0;padding:7px 8px;border-radius:17px}
+ body.menu-active .home-title{min-width:0;padding-left:5px}
+ body.menu-active .home-hero h1{font-size:clamp(37px,9vw,52px);overflow-wrap:normal;white-space:nowrap}
+ body.menu-active .home-hero .hero-art{width:100%;min-width:0;height:100%;max-height:145px;transform:scale(.82);transform-origin:center}
+ body.menu-active .menu-layout{width:100%;max-width:100%;min-width:0;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;margin:0;gap:7px;overflow:hidden}
+ body.menu-active .setup-panel{width:100%;max-width:100%;min-width:0;min-height:0;flex:1 1 auto;overflow:hidden;padding:10px 11px;border-radius:16px}
+ body.menu-active .panel-heading{margin:0 0 5px}
+ body.menu-active .panel-heading h2{font-size:17px}
+ body.menu-active .setup-icon{font-size:25px}
+ body.menu-active .durak-home .grid{width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 7px;margin:4px 0 7px}
+ body.menu-active .durak-home .field{min-width:0;gap:3px}
+ body.menu-active .durak-home .field label{font-size:8px;white-space:nowrap}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{width:100%;min-width:0;max-width:100%;min-height:33px;padding:5px 7px;font-size:11px;border-radius:8px}
+ body.menu-active .launch-button{width:100%;min-width:0;padding:9px 12px;font-size:12px}
+ body.menu-active .home-quick{width:100%;min-width:0;flex:0 0 auto;margin:0;padding:6px 8px}
+ body.menu-active .home-quick .menu-actions{width:100%;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ body.menu-active .home-quick button{min-width:0;padding:7px 3px;font-size:9px;white-space:nowrap}
+}
+@media(max-width:390px){
+ body.menu-active .wrap{width:calc(100% - 20px)}
+ body.menu-active .home-hero{grid-template-columns:.76fr 1.24fr;padding:6px}
+ body.menu-active .home-hero h1{font-size:clamp(34px,8.8vw,43px)}
+ body.menu-active .home-hero .hero-art{transform:scale(.76)}
+ body.menu-active .durak-home .setup-panel{padding:9px}
+ body.menu-active .durak-home .field label{font-size:7px}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{font-size:10px;padding:5px}
+}
+@media(max-height:740px) and (max-width:650px){
+ body.menu-active #menuScreen{gap:6px}
+ body.menu-active .home-hero{flex-basis:clamp(98px,19svh,135px)}
+ body.menu-active .home-hero .hero-art{max-height:125px;transform:scale(.74)}
+ body.menu-active .setup-panel{padding:8px 10px}
+ body.menu-active .panel-heading{margin-bottom:3px}
+ body.menu-active .panel-heading h2{font-size:15px}
+ body.menu-active .durak-home .grid{gap:4px 6px;margin:3px 0 5px}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:29px;padding:4px 6px}
+ body.menu-active .launch-button{padding:7px 10px}
+ body.menu-active .home-quick{padding:4px 6px}
+ body.menu-active .home-quick button{padding:5px 2px}
+}
+
 /* Premium DURAK home screen — felt, wood and playing-card identity */
 .durak-home{max-width:1040px;margin:0 auto;padding:0 0 14px}
 .home-hero{position:relative;display:grid;grid-template-columns:.8fr 1.2fr;align-items:center;gap:10px;min-height:220px;padding:14px 28px 8px;border:1px solid #c49a5b55;border-radius:24px;overflow:hidden;background:linear-gradient(115deg,#1c302d 0%,#15241f 48%,#171e25 100%);box-shadow:0 22px 50px #0005,inset 0 1px #ffffff12}
