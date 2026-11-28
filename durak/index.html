@@ -242,7 +242,7 @@ body.game-active #battle .card[data-id]{touch-action:none;cursor:grab}
    <div class="deck"><div class="backcard" id="trumpCard">♥</div><span id="trumpLabel">Trumpf</span></div>
   </div>
   <div class="status" id="status"></div>
-  <div class="actions"><button class="primary" id="confirmBtn" disabled>Zug bestätigen</button><button id="passBtn">Angriff beenden</button><button id="takeBtn">Aufnehmen</button><button id="transferBtn">Weitergeben</button></div>
+  <div class="actions"><button id="passBtn">Angriff beenden</button><button id="takeBtn">Aufnehmen</button><button id="transferBtn">Weitergeben</button></div>
   <div class="hint" id="hint">Wähle eine Karte aus deiner Hand.</div>
   <div class="hand-head"><b>Deine Hand</b><span class="muted small" id="handCount"></span></div><div class="hand" id="hand"></div>
   <div class="log" id="log"></div>
@@ -331,9 +331,7 @@ function render(){
  const humanTurn=currentHumanAction();
  $('status').textContent=pendingMoves.length?(pendingMoves.length+' Karte(n) liegen noch unverbindlich. Du kannst sie bestätigen oder zurücknehmen.'):game.phase==='attack'?(humanTurn?'Du greifst an. Lege Karten oder beende deinen Angriff.':game.players[game.attacker].name+' greift an.'):(humanTurn?'Du verteidigst. Schlage alle offenen Karten oder nimm auf.':game.players[game.defender].name+' verteidigt.');
  $('passBtn').textContent=game.phase==='attack'?'Angriff beenden':'Verteidigung abschließen';
- $('passBtn').disabled=!humanTurn||(game.phase==='attack'&&!game.table.length)||(game.phase==='defend'&&openPair()!==-1)||pendingMoves.length>0;
- $('confirmBtn').disabled=!humanTurn||pendingMoves.length===0;
- $('confirmBtn').textContent=pendingMoves.length>1?'Karten bestätigen ('+pendingMoves.length+')':'Karte bestätigen';
+ $('passBtn').disabled=!humanTurn||(game.phase==='attack'&&!game.table.length)||(game.phase==='defend'&&openPair()!==-1);
  $('transferBtn').disabled=!humanTurn||game.phase!=='defend'||!me.hand.some(canTransfer)||pendingMoves.length>0;
  $('takeBtn').disabled=!humanTurn||game.phase!=='defend';
  $('transferBtn').disabled=!humanTurn||game.phase!=='defend'||!me.hand.some(canTransfer);
@@ -402,11 +400,11 @@ function successfulDefense(){
 }
 function passAttack(){
  if(game.phase!=='attack'||game.table.length===0)return;
- game.phase='defend';log(game.players[game.attacker].name+' beendet den Angriff.');render();scheduleAI();
+ commitPendingMoves();game.phase='defend';log(game.players[game.attacker].name+' beendet den Angriff.');render();scheduleAI();
 }
 function finishDefense(){
  if(game.phase!=='defend'||openPair()!==-1)return;
- successfulDefense();
+ commitPendingMoves();successfulDefense();
 }
 function chooseAI(p,mode){
  const candidates=p.hand.filter(c=>mode==='attack'?attackAllowed(c):beats(game.table.find(x=>!x.defense)?.attack||{s:'?',r:99},c));
@@ -458,21 +456,22 @@ function playSelected(c){
  }
  selected=null;render();
 }
-function undoPending(){
+function undoPending(cardId){
  if(!pendingMoves.length||!game)return;
- const move=pendingMoves.pop(),me=game.players[0],idx=game.table.indexOf(move.pair);
- if(move.type==='defense')move.pair.defense=null;else if(idx>=0)game.table.splice(idx,1);
- 
+ const index=pendingMoves.findIndex(m=>m.card.id===cardId);
+ if(index<0)return;
+ const [move]=pendingMoves.splice(index,1),me=game.players[0],pairIndex=game.table.indexOf(move.pair);
+ if(move.type==='defense')move.pair.defense=null;
+ else if(pairIndex>=0)game.table.splice(pairIndex,1);
  me.hand.push(move.card);sortHand(me);render();
 }
-function confirmPending(){
- if(!pendingMoves.length||!game||!currentHumanAction())return;
+function commitPendingMoves(){
+ if(!pendingMoves.length||!game)return;
  const moves=pendingMoves.splice(0);
- moves.forEach(m=>{if(m.type==='transfer'){game.defender=m.next;game.attackLimit=Math.min(6,game.players[m.next].hand.length);}log(m.type==='defense'?'Du schlägst '+rankName(m.pair.attack.r)+m.pair.attack.s+'.':m.type==='transfer'?'Du gibst den Angriff weiter.':'Du greifst mit '+rankName(m.card.r)+m.card.s+' an.');});
- if(game.phase==='attack'&&game.table.length>=limitForDefender())game.phase='defend';
- render();
- if(game.phase==='defend'&&openPair()===-1){successfulDefense();return}
- if(game.phase==='defend'&&!game.players[game.defender].human)scheduleAI();
+ moves.forEach(m=>{
+  if(m.type==='transfer'){game.defender=m.next;game.attackLimit=Math.min(6,game.players[m.next].hand.length);}
+  log(m.type==='defense'?'Du schlägst '+rankName(m.pair.attack.r)+m.pair.attack.s+'.':m.type==='transfer'?'Du gibst den Angriff weiter.':'Du greifst mit '+rankName(m.card.r)+m.card.s+' an.');
+ });
 }
 function startTournamentNext(){
  if(game.roundMode==='tournament'&&seriesState&&seriesState.round<5){$('modal').classList.add('hidden');startGame();return}
@@ -481,16 +480,15 @@ function startTournamentNext(){
 $('start').onclick=()=>{profile.name=($('playerName').value.trim()||'Spieler').slice(0,18);saveProfile();seriesState=null;startGame()};
 $('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').onclick=()=>{if(game&&game.roundMode==='tournament'&&seriesState&&seriesState.round<5)startTournamentNext();else{seriesState=null;$('modal').classList.add('hidden');startGame()}};
 $('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
-$('confirmBtn').onclick=confirmPending;
 $('passBtn').onclick=()=>{if(!currentHumanAction()||pendingMoves.length)return;if(game.phase==='attack')passAttack();else finishDefense()};
 $('takeBtn').onclick=()=>{if(currentHumanAction()&&game.phase==='defend')collectAndTake()};
-$('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend'||pendingMoves.length)return;const c=game.players[0].hand.find(canTransfer);if(c)playSelected(c)};
+$('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend'||pendingMoves.length)return;const c=game.players[0].hand.find(canTransfer);if(c){playSelected(c);commitPendingMoves();render();scheduleAI()}};
 let pointerDrag=null,suppressHandClick=false;
 function beginCardDrag(e,source){
  const el=e.target.closest('[data-id]');if(!el||!currentHumanAction())return;
  if(e.pointerType==='mouse'&&e.button!==0)return;
- const move=source==='battle'?pendingMoves[pendingMoves.length-1]:null;
- if(source==='battle'&&(!move||move.card.id!==el.dataset.id))return;
+ const move=source==='battle'?pendingMoves.find(m=>m.card.id===el.dataset.id):null;
+ if(source==='battle'&&!move)return;
  pointerDrag={id:el.dataset.id,source,startX:e.clientX,startY:e.clientY,moved:false,element:el,pointerId:e.pointerId};
 }
 $('hand').addEventListener('pointerdown',e=>beginCardDrag(e,'hand'));
@@ -511,7 +509,7 @@ document.addEventListener('pointerup',e=>{
  if(drag.moved){
   suppressHandClick=true;const target=document.elementFromPoint(e.clientX,e.clientY);
   if(drag.source==='hand'&&target&&target.closest('#battle')){const card=game&&game.players[0].hand.find(x=>x.id===drag.id);if(card)playSelected(card)}
-  else if(drag.source==='battle'&&target&&target.closest('#hand'))undoPending();
+  else if(drag.source==='battle'&&target&&target.closest('#hand'))undoPending(drag.id);
   setTimeout(()=>{suppressHandClick=false},180);
  }
 });
