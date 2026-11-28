@@ -294,6 +294,14 @@ body:has(.durak-home:not(.hidden)){background:radial-gradient(ellipse at 50% 0%,
  .menu-utility button{flex:1 1 auto}
 }
 @media(max-width:370px){.durak-home .grid{gap:8px}.durak-home .field select,.durak-home .field input{font-size:11px;padding:9px}.hero h1{font-size:62px}.hero-facts{font-size:9px}}
+
+/* Suit readability: make all four suit marks unmistakable, especially on court cards */
+.card .corner{font-size:11px;font-weight:950;line-height:1.02;letter-spacing:-.035em;text-shadow:0 0 .35px currentColor;-webkit-text-stroke:.35px currentColor}
+.card .suit{font-size:27px;font-weight:950;line-height:1;text-shadow:0 0 .6px currentColor,0 0 .6px currentColor;-webkit-text-stroke:.55px currentColor}
+.card-index{font-weight:800;text-shadow:0 0 .35px currentColor}
+body.game-active .card .corner{font-size:9px;font-weight:950;-webkit-text-stroke:.35px currentColor}
+body.game-active .card .suit{font-size:21px;font-weight:950;-webkit-text-stroke:.55px currentColor}
+.court-card .corner{font-weight:950;-webkit-text-stroke:.4px currentColor;text-shadow:0 0 .5px currentColor}
 </style>
 </head>
 <body>
