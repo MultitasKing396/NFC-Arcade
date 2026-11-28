@@ -454,7 +454,7 @@ function attackAllowed(card){return game.table.length===0||ranksOnTable().includ
 function beats(attack,defense){return attack.s===defense.s?defense.r>attack.r:defense.s===game.trump.s&&attack.s!==game.trump.s}
 function openPair(){return game.table.findIndex(x=>!x.defense)}
 function limitForDefender(){return game.attackLimit}
-function currentHumanAction(){if(!game||game.done)return false;return (game.phase==='attack'?game.attacker:game.defender)===0}
+function currentHumanAction(){if(!game||game.done||game.takingCards)return false;return (game.phase==='attack'?game.attacker:game.defender)===0}
 function canTransfer(card){if(game.phase!=='defend'||game.table.length>=6||game.table.some(x=>x.defense)||!game.table.some(x=>x.attack.r===card.r))return false;const next=nextAlive(game.defender);return next!==game.defender&&game.players[next].hand.length>=game.table.length+1}
 function courtArt(rank){
  const color=rank===11?'#496b8e':rank===12?'#8b4052':'#9a7436',hair=rank===11?'#493528':rank===12?'#30263b':'#4b3021';
