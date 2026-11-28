@@ -88,6 +88,22 @@ footer,.byline{color:#aaa!important}
 @media(hover:none){button:hover:not(:disabled),.btn:hover:not(:disabled){filter:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+/* Schach-Startseite im Sudoku-Look: nur Darstellung, bestehende Menü-Aktionen bleiben erhalten */
+.arcade-welcome{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow-y:auto;padding:clamp(12px,4vh,28px) 16px;background:radial-gradient(ellipse at 50% 0,#285a43 0,#10251e 68%)}
+.arcade-welcome-card{width:min(100%,560px);padding:clamp(20px,5vw,36px);border:1px solid #d9b66a99;border-radius:30px;background:linear-gradient(145deg,#214536,#10251e 72%);box-shadow:inset 0 0 0 6px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 9px 0 #071711,0 25px 55px #000b;text-align:center;position:relative;overflow:hidden}
+.arcade-welcome-card:before{content:"";position:absolute;inset:10px;border:1px solid #f0d69a55;border-radius:21px;pointer-events:none}
+.arcade-welcome-mark{font-size:clamp(55px,14vw,78px);line-height:1.05;color:#e5c77b;text-shadow:0 8px 22px #0009;margin-bottom:7px}
+.arcade-welcome h1{font:700 clamp(42px,10vw,64px) Georgia,serif!important;letter-spacing:0!important;color:#f5ecd8!important;text-shadow:0 3px 0 #6b5836!important;margin:8px 0 25px}
+.arcade-welcome .menu{display:grid;gap:12px}
+.arcade-welcome .menu button{width:100%;min-height:68px;padding:12px 15px;text-align:left;border:1px solid #d9b66a99!important;border-radius:16px!important;background:linear-gradient(155deg,#29483a,#142820)!important;color:#f4e8cc!important;box-shadow:inset 0 1px #ffffff25,0 4px 0 #07140f,0 9px 18px #0007!important}
+.arcade-welcome .menu .ico{background:#d8b66a22!important;color:#e5c77b!important}
+.arcade-welcome .menu .copy b{font-size:16px;color:#f5ecd8}
+.arcade-welcome .menu .copy small{color:#d6d1bd}
+.arcade-welcome .menu .arrow{color:#e5c77b}
+.arcade-welcome .by{display:block;margin-top:20px;color:#e2c17b;letter-spacing:.24em;font:700 11px Georgia,serif}
+#homePage~.byline{display:none}
+@media(max-height:620px){.arcade-welcome-card{padding:16px 20px}.arcade-welcome-mark{font-size:44px;margin-bottom:0}.arcade-welcome h1{font-size:38px!important;margin:4px 0 12px}.arcade-welcome .menu{gap:8px}.arcade-welcome .menu button{min-height:56px}.arcade-welcome .by{margin-top:10px}}
+
 /* Schachbretter: je Design ein eigener Untergrund; Figuren bleiben unverändert. */
 .theme-minimal .board,.theme-minimal .preview-board{border:1px solid #9ca3af!important;border-radius:0!important;box-shadow:none!important;background:#555!important}
 .theme-minimal .board .sq.light,.theme-minimal .preview-board .sq.light{background:#e5e7eb!important}
@@ -119,14 +135,18 @@ footer,.byline{color:#aaa!important}
 </head>
 <body>
 <main class="app">
-<header class="top"><h1>Schach.</h1><button id="homeBtn" class="hidden" aria-label="Hauptmenü">⌂</button></header>
-<section id="homePage">
-<div class="intro"><strong>Dein nächstes Spiel wartet.</strong><span class="sub">Wähle, wie du spielen möchtest.</span></div>
+<header class="top"><button id="homeBtn" class="hidden" aria-label="Hauptmenü">⌂</button></header>
+<section id="homePage" class="arcade-welcome">
+<div class="arcade-welcome-card">
+<div class="arcade-welcome-mark" aria-hidden="true">♟</div>
+<h1>Schach.</h1>
 <div class="menu">
 <button id="playAI"><span class="ico">♟</span><span class="copy"><b>Gegen KI</b><small>Spiele gegen den Computer</small></span><span class="arrow">›</span></button>
 <button id="playLocal"><span class="ico">♙</span><span class="copy"><b>Gegen Mitspieler</b><small>Zu zweit an einem Gerät</small></span><span class="arrow">›</span></button>
 <button id="resumeSaved" class="hidden"><span class="ico">↶</span><span class="copy"><b>Gespeicherte Partie fortsetzen</b><small>Spiele genau an deiner letzten Position weiter</small></span><span class="arrow">›</span></button>
 <button id="openSettings"><span class="ico">⚙</span><span class="copy"><b>Einstellungen</b><small>Design und Spieloptionen</small></span><span class="arrow">›</span></button>
+</div>
+<span class="by">by Alp</span>
 </div>
 </section>
 <section id="setupPage" class="panel hidden">
