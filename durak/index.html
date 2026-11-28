@@ -302,6 +302,29 @@ body:has(.durak-home:not(.hidden)){background:radial-gradient(ellipse at 50% 0%,
 body.game-active .card .corner{font-size:9px;font-weight:950;-webkit-text-stroke:.35px currentColor}
 body.game-active .card .suit{font-size:21px;font-weight:950;-webkit-text-stroke:.55px currentColor}
 .court-card .corner{font-weight:950;-webkit-text-stroke:.4px currentColor;text-shadow:0 0 .5px currentColor}
+
+/* Redesigned compact start screen: controls first, no oversized hero or side column */
+.durak-home{max-width:760px;margin:0 auto;padding:4px 0 18px}
+.home-hero{position:relative;overflow:hidden;padding:17px 22px 15px;border:1px solid #c49a5b66;border-radius:18px;background:linear-gradient(115deg,#203d35 0%,#142820 55%,#17232b 100%);box-shadow:0 12px 30px #0005,inset 0 1px #ffffff18}
+.home-hero:after{content:"♠";position:absolute;right:22px;top:-28px;font:180px Georgia;color:#ffffff08;transform:rotate(14deg);pointer-events:none}
+.home-emblem{font:14px Georgia;letter-spacing:.35em;color:#d7b978}.home-emblem span{color:#c85a61}
+.home-title-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.home-hero .hero-kicker{font-size:8px;letter-spacing:.19em;color:#d5b778;margin-top:8px}
+.home-hero h1{font: bold clamp(48px,8vw,68px)/.95 Georgia,serif;letter-spacing:-.07em;color:#fff4dc;margin:5px 0 0;text-shadow:0 4px 15px #0007}
+.home-hero h1 span{color:#e2bd75}
+.home-hero .hero-subtitle{font:15px Georgia,serif;color:#d9c8a5;margin:8px 0 0}
+.home-edition{position:relative;z-index:1;text-align:right;border-left:1px solid #d5b77855;padding-left:14px;color:#b8c5bb;font-size:8px;letter-spacing:.2em;line-height:1.8}.home-edition b{color:#e7c982;font-size:11px}
+.durak-home .menu-layout{display:block;margin-top:12px}
+.durak-home .setup-panel{padding:16px 18px;border-radius:17px;background:linear-gradient(145deg,#202c2d,#151e25);border-color:#c49a5b44}
+.durak-home .panel-heading{margin-bottom:8px}.durak-home .panel-heading h2{font-size:20px}.durak-home .setup-icon{font-size:30px}
+.durak-home .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:9px 0 12px}
+.durak-home .field{gap:5px}.durak-home .field label{font-size:8px}.durak-home .field select,.durak-home .field input{min-height:39px;padding:8px 10px;font-size:11px}
+.durak-home .launch-button{padding:12px 16px;font-size:13px}
+.home-quick{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding:10px 13px;border:1px solid #ffffff17;border-radius:13px;background:#ffffff07}
+.home-quick .menu-actions{margin:0;gap:7px}.home-quick button{padding:8px 12px;font-size:10px;border-color:#ffffff22;background:#ffffff08;color:#dce4dc}.home-quick button span{color:#d5b778;margin-right:4px}
+.home-footnote{text-align:center;color:#82938a;font-size:9px;letter-spacing:.08em;margin:12px 0 0}
+@media(max-width:600px){.durak-home{padding-top:0}.home-hero{padding:13px 16px 12px;border-radius:15px}.home-hero:after{font-size:130px;right:12px;top:-17px}.home-hero h1{font-size:52px}.home-hero .hero-subtitle{font-size:13px}.home-emblem{font-size:12px}.home-edition{font-size:7px;padding-left:9px}.home-edition b{font-size:9px}.durak-home .setup-panel{padding:13px}.durak-home .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.durak-home .field select,.durak-home .field input{font-size:11px;min-height:38px;padding:8px}.home-quick{align-items:flex-start;flex-direction:column;padding:10px}.home-quick .menu-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.home-quick button{padding:9px 5px;font-size:9px}}
+@media(max-width:360px){.home-hero h1{font-size:46px}.home-hero .hero-subtitle{font-size:12px}.durak-home .field label{font-size:7px}}
 </style>
 </head>
 <body>
@@ -311,56 +334,33 @@ body.game-active .card .suit{font-size:21px;font-weight:950;-webkit-text-stroke:
  <a class="back-link" href="../">← Arcade</a>
 </header>
 <section id="menuScreen" class="durak-home">
- <div class="hero">
-  <div class="hero-copy">
-   <div class="hero-kicker"><span class="live-dot"></span> DAS KLASSISCHE KARTENDUELL</div>
-   <h1>DURAK<span>.</span></h1>
-   <p class="hero-subtitle">Täusche. Verteidige. Gib den Angriff weiter.</p>
-   <p class="hero-description">Ein Tisch. 36 Karten. Kein Platz für Fehler. Spiele deine Gegner aus – und werde nicht zum Durak.</p>
-   <div class="hero-facts"><span>♠ 2–4 Spieler</span><span>♣ 36 Karten</span><span>♦ Perevodnoy</span></div>
-  </div>
-  <div class="hero-art" aria-hidden="true">
-   <div class="art-glow"></div><div class="art-table"><div class="art-ring"></div>
-    <div class="art-card art-card-back"><span>✦</span></div>
-    <div class="art-card art-card-seven"><small>7<br>♦</small><b>♦</b></div>
-    <div class="art-card art-card-king"><small>K<br>♠</small><b>♛</b><em>K</em></div>
-    <div class="art-card art-card-ace"><small>A<br>♥</small><b>♥</b></div>
-    <div class="art-chip">DURAK <span>·</span> 36</div>
-   </div>
-   <div class="art-caption">THE TABLE IS YOURS</div>
-  </div>
+ <div class="home-hero">
+  <div class="home-emblem">♠ <span>♥</span> ♦ ♣</div>
+  <div class="home-title-row"><div><div class="hero-kicker"><span class="live-dot"></span> NFC ARCADE · KARTENSPIEL</div><h1>DURAK<span>.</span></h1></div><div class="home-edition">CLASSIC<br><b>36 CARDS</b></div></div>
+  <p class="hero-subtitle">Täusche. Verteidige. Gib den Angriff weiter.</p>
  </div>
- <div class="menu-layout">
-  <div class="setup-panel">
-   <div class="panel-heading"><div><div class="eyebrow">DEIN NÄCHSTER ZUG</div><h2>Partie vorbereiten</h2></div><span class="setup-icon">♠</span></div>
-   <div class="grid">
-    <div class="field"><label>Spielerzahl gesamt</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div>
-    <div class="field"><label>Spielmodus</label><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div>
-    <div class="field"><label>Gegner-Persönlichkeiten</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div>
-    <div class="field"><label>Spieltisch</label><select id="tableTheme"><option value="green">Smaragdgrün · frei</option><option value="blue">Mitternachtsblau · 3 Siege</option><option value="onyx">Onyx & Gold · 7 Siege</option><option value="wine">Rubinrot · 12 Siege</option></select></div>
-    <div class="field"><label>Kartendesign</label><select id="cardTheme"><option value="classic">Russisch klassisch · frei</option><option value="gold">Goldornament · 2 Partien</option><option value="red">Rubinrücken · 5 Partien</option><option value="royal">Königlich · 10 Partien</option></select></div>
-    <div class="field"><label>Spielername</label><input id="playerName" maxlength="18" value="Spieler" autocomplete="nickname"></div>
-   </div>
-   <button class="primary launch-button" id="start"><span>Partie starten</span><b>↗</b></button>
-   <div class="toast" id="menuToast"></div>
+ <div class="setup-panel">
+  <div class="panel-heading"><div><div class="eyebrow">NEUES SPIEL</div><h2>Partie konfigurieren</h2></div><span class="setup-icon">♛</span></div>
+  <div class="grid">
+   <div class="field"><label>Spielerzahl</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div>
+   <div class="field"><label>Spielmodus</label><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div>
+   <div class="field"><label>Gegner</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div>
+   <div class="field"><label>Spieltisch</label><select id="tableTheme"><option value="green">Smaragdgrün · frei</option><option value="blue">Mitternachtsblau · 3 Siege</option><option value="onyx">Onyx & Gold · 7 Siege</option><option value="wine">Rubinrot · 12 Siege</option></select></div>
+   <div class="field"><label>Kartendesign</label><select id="cardTheme"><option value="classic">Russisch klassisch · frei</option><option value="gold">Goldornament · 2 Partien</option><option value="red">Rubinrücken · 5 Partien</option><option value="royal">Königlich · 10 Partien</option></select></div>
+   <div class="field"><label>Dein Name</label><input id="playerName" maxlength="18" value="Spieler" autocomplete="nickname"></div>
   </div>
-  <aside class="side-panel">
-   <div class="side-eyebrow">DEIN SPIEL · DEINE REGELN</div>
-   <div class="side-rule"><span>01</span><div><b>Angreifen</b><small>Lege Karten mit passenden Werten.</small></div></div>
-   <div class="side-rule"><span>02</span><div><b>Verteidigen</b><small>Schlage Karten oder gib den Angriff weiter.</small></div></div>
-   <div class="side-rule"><span>03</span><div><b>Nicht der Durak sein</b><small>Werde als Erster alle Karten los.</small></div></div>
-   <div class="side-divider"></div>
-   <div class="side-note"><span>♜</span><p>Jeder Zug zählt.<br><b>Spiel mit Köpfchen.</b></p></div>
-  </aside>
+  <button class="primary launch-button" id="start"><span>Partie starten</span><b>↗</b></button>
+  <div class="toast" id="menuToast"></div>
  </div>
- <div class="menu-utility">
-  <div class="utility-label">DEIN SPIELERBEREICH</div>
+ <div class="home-quick">
+  <div class="utility-label">SPIELERBEREICH</div>
   <div class="menu-actions">
-   <button class="quiet" id="profileBtn"><span>♙</span> Spielerprofil</button>
+   <button class="quiet" id="profileBtn"><span>♙</span> Profil</button>
    <button class="quiet" id="statsBtn"><span>▥</span> Statistik</button>
-   <button class="quiet" id="historyBtn"><span>◷</span> Spielhistorie</button>
+   <button class="quiet" id="historyBtn"><span>◷</span> Historie</button>
   </div>
  </div>
+ <div class="home-footnote">36 Karten · 2–4 Spieler · Wer zuletzt Karten hält, verliert.</div>
 </section>
 
 <section id="gameScreen" class="hidden">
