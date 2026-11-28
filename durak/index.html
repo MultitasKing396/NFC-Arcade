@@ -329,22 +329,61 @@ body.game-active .card .suit{font-size:21px;font-weight:950;-webkit-text-stroke:
 .card-flying{animation:seat-card-flight .58s cubic-bezier(.18,.76,.22,1) both!important;transform-origin:50% 50%;z-index:4}
 @keyframes seat-card-flight{0%{opacity:.2;transform:translate(var(--fly-x),var(--fly-y)) scale(.68) rotate(-13deg);filter:brightness(1.15)}65%{opacity:1;transform:translate(calc(var(--fly-x)*-.035),calc(var(--fly-y)*-.035)) scale(1.06) rotate(2deg)}100%{opacity:1;transform:translate(0,0) scale(1) rotate(0);filter:none}}
 @media(prefers-reduced-motion:reduce){.card-flying{animation-duration:.01ms!important}}
+
+/* Minimal, fixed-viewport start menu: title and controls only */
+html,body{height:100%;min-height:0}
+body.menu-active{height:100dvh;min-height:0;overflow:hidden}
+body.menu-active .wrap{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+body.menu-active .menu-header{flex:0 0 38px;height:38px;padding:4px 0;margin:0 0 7px;border:0}
+body.menu-active .menu-header .brand-mark{display:none}
+body.menu-active .menu-header{justify-content:flex-end}
+body.menu-active .back-link{padding:5px 10px;font-size:11px}
+body.menu-active #menuScreen{display:flex!important;flex:1 1 auto;min-height:0;overflow:hidden;flex-direction:column;gap:10px;padding:0 0 4px}
+body.menu-active .home-hero{flex:0 0 auto;min-height:0;padding:7px 16px 9px;text-align:center;border-radius:13px}
+body.menu-active .home-hero:after{font-size:82px;right:13px;top:-19px}
+body.menu-active .home-hero h1{font-size:clamp(37px,7vh,54px);margin:0;line-height:1}
+body.menu-active .home-hero h1 span{color:#e2bd75}
+body.menu-active .setup-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:12px 15px;overflow:hidden}
+body.menu-active .panel-heading{margin:0 0 6px}
+body.menu-active .panel-heading h2{font-size:17px;margin:0}
+body.menu-active .setup-icon{display:none}
+body.menu-active .durak-home .grid{flex:0 0 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 9px;margin:5px 0 9px}
+body.menu-active .durak-home .field{gap:3px}
+body.menu-active .durak-home .field label{font-size:8px}
+body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:35px;padding:6px 9px;font-size:11px}
+body.menu-active .launch-button{flex:0 0 auto;padding:10px 14px;font-size:12px}
+body.menu-active .toast{min-height:0;margin-top:3px}
+body.menu-active .home-quick{flex:0 0 auto;margin:0;padding:7px 9px;justify-content:center}
+body.menu-active .home-quick .menu-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.menu-active .home-quick button{padding:8px 5px;font-size:10px}
+body.menu-active .footer{display:none}
+@media(max-height:720px){
+ body.menu-active .menu-header{flex-basis:30px;height:30px;margin-bottom:4px}
+ body.menu-active #menuScreen{gap:6px}
+ body.menu-active .home-hero{padding:5px 12px}
+ body.menu-active .home-hero h1{font-size:38px}
+ body.menu-active .setup-panel{padding:8px 11px}
+ body.menu-active .panel-heading h2{font-size:15px}
+ body.menu-active .durak-home .grid{gap:5px 7px;margin:3px 0 6px}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:31px;padding:4px 7px;font-size:10px}
+ body.menu-active .launch-button{padding:8px 11px}
+ body.menu-active .home-quick{padding:5px 7px}
+ body.menu-active .home-quick button{padding:6px 4px}
+}
+@media(max-width:360px){body.menu-active .durak-home .field label{font-size:7px}body.menu-active .home-quick button{font-size:9px}}
+
 </style>
 </head>
-<body>
+<body class="menu-active">
 <div class="wrap">
 <header class="menu-header">
  <div class="brand-mark"><span class="brand-suits">♠ ♥ ♦ ♣</span><span class="brand-name">NFC ARCADE <i>·</i> CARD TABLE</span></div>
  <a class="back-link" href="../">← Arcade</a>
 </header>
 <section id="menuScreen" class="durak-home">
- <div class="home-hero">
-  <div class="home-emblem">♠ <span>♥</span> ♦ ♣</div>
-  <div class="home-title-row"><div><div class="hero-kicker"><span class="live-dot"></span> NFC ARCADE · KARTENSPIEL</div><h1>DURAK<span>.</span></h1></div><div class="home-edition">CLASSIC<br><b>36 CARDS</b></div></div>
-  <p class="hero-subtitle">Täusche. Verteidige. Gib den Angriff weiter.</p>
- </div>
+ <div class="home-hero"><h1>DURAK<span>.</span></h1></div>
  <div class="setup-panel">
-  <div class="panel-heading"><div><div class="eyebrow">NEUES SPIEL</div><h2>Partie konfigurieren</h2></div><span class="setup-icon">♛</span></div>
+  <div class="panel-heading"><h2>Partie konfigurieren</h2></div>
   <div class="grid">
    <div class="field"><label>Spielerzahl</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div>
    <div class="field"><label>Spielmodus</label><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div>
@@ -357,14 +396,12 @@ body.game-active .card .suit{font-size:21px;font-weight:950;-webkit-text-stroke:
   <div class="toast" id="menuToast"></div>
  </div>
  <div class="home-quick">
-  <div class="utility-label">SPIELERBEREICH</div>
   <div class="menu-actions">
    <button class="quiet" id="profileBtn"><span>♙</span> Profil</button>
    <button class="quiet" id="statsBtn"><span>▥</span> Statistik</button>
    <button class="quiet" id="historyBtn"><span>◷</span> Historie</button>
   </div>
  </div>
- <div class="home-footnote">36 Karten · 2–4 Spieler · Wer zuletzt Karten hält, verliert.</div>
 </section>
 
 <section id="gameScreen" class="hidden">
@@ -417,7 +454,7 @@ function openHistory(){const rows=profile.history.length?profile.history.slice(0
 function openProfile(){showInfo('Spielerprofil','<div class="stats-grid"><div class="stat"><strong>'+profile.games+'</strong><span>Partien</span></div><div class="stat"><strong>'+profile.wins+'</strong><span>Siege</span></div><div class="stat"><strong>'+profile.bestStreak+'</strong><span>Serie</span></div><div class="stat"><strong>'+(1+Math.floor(profile.careerXp/5))+'</strong><span>Level</span></div></div><p class="muted small" style="margin-top:12px">Name: '+escapeHtml(profile.name)+'<br>Karrierepunkte: '+profile.careerXp+'<br>Deine Fortschritte werden lokal auf diesem Gerät gespeichert.</p>')}
 function openStats(){const rate=profile.games?Math.round(profile.wins/profile.games*100):0;const tableItems=[['Smaragdgrün',unlocked('green','table')],['Mitternachtsblau',unlocked('blue','table')],['Onyx & Gold',unlocked('onyx','table')],['Rubinrot',unlocked('wine','table')]];const cardItems=[['Klassisch',unlocked('classic','card')],['Goldornament',unlocked('gold','card')],['Rubinrücken',unlocked('red','card')],['Königlich',unlocked('royal','card')]];showInfo('Statistik','<div class="stats-grid"><div class="stat"><strong>'+profile.games+'</strong><span>Partien</span></div><div class="stat"><strong>'+profile.wins+'</strong><span>Siege</span></div><div class="stat"><strong>'+rate+'%</strong><span>Siegrate</span></div><div class="stat"><strong>'+(1+Math.floor(profile.careerXp/5))+'</strong><span>Karrierestufe</span></div></div><p class="muted small">Niederlagen: '+profile.losses+' · Unentschieden: '+profile.draws+'<br>Aktuelle Siegesserie: '+profile.streak+' · Beste Siegesserie: '+profile.bestStreak+'<br>Karrierepunkte: '+profile.careerXp+'</p><h3 class="section-title">Freischaltungen</h3><div class="eyebrow">Spieltische</div><div class="unlock-list" style="margin:8px 0 14px">'+tableItems.map(x=>'<span class="unlock '+(x[1]?'open':'locked')+'">'+(x[1]?'✓ ':'🔒 ')+x[0]+'</span>').join('')+'</div><div class="eyebrow">Kartendesigns</div><div class="unlock-list" style="margin-top:8px">'+cardItems.map(x=>'<span class="unlock '+(x[1]?'open':'locked')+'">'+(x[1]?'✓ ':'🔒 ')+x[0]+'</span>').join('')+'</div>')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setMenu(){clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
+function setMenu(){clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');document.body.classList.add('menu-active');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
 function applyTheme(){const t=$('tableTheme').value;$('gameTable').className='table '+(t==='blue'?'blue':t==='onyx'?'onyx':t==='wine'?'wine':'');}
 function makeDeck(){return shuffle(SUITS.flatMap(s=>RANKS.map(r=>({s,r,id:s+'-'+r+'-'+Math.random().toString(36).slice(2,7)}))))}
 const BOT_NAMES=['Alex','Anna','Ben','Clara','David','Emma','Felix','Finn','Hannah','Jonas','Leon','Lena','Liam','Mia','Noah','Oliver','Sophie','Tom','Zoe','Max','Emily','Jack','Chloe','Ethan','Grace','Harry','Lily','Mason','Ruby','Theo','Ava','Lucas','Mila','Nikita','Sasha','Elena','Boris','Olga','Pavel','Katja','Viktor','Roman'];
@@ -443,7 +480,7 @@ function startGame(){
  seriesState=game.roundMode==='tournament'?(seriesState||{round:0,score:0}):null;
  if(game.roundMode==='tournament')seriesState.round++;
  log('Die niedrigste Trumpfkarte eröffnet die Partie.');
- $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.add('game-active');$('modal').classList.add('hidden');
+ $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('modal').classList.add('hidden');
  $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere · Level '+(1+Math.floor(profile.careerXp/5)):'Einzelpartie';
  applyTheme();render();scheduleAI();
 }
