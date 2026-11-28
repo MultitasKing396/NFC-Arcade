@@ -563,6 +563,29 @@ body.game-active .hand .card{animation:hand-card-deal .36s cubic-bezier(.2,.8,.2
 body.game-active .seat .opponent-card{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
 @media(prefers-reduced-motion:reduce){body.game-active #battle .card-flying,body.game-active .seat.active,body.game-active .pair,body.game-active .defended,body.game-active .battle.action-impact,body.game-active .hand .card{animation:none!important;transition:none!important}}
 
+
+/* Full-table play area: the felt is the battlefield, not a small dark window */
+body.game-active .center{width:min(94%,900px)!important;grid-template-columns:38px minmax(0,1fr) 38px!important;gap:4px!important}
+body.game-active .battle{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;min-height:130px;padding:8px!important;gap:12px!important}
+body.game-active .battle-title{color:#f2dfb5;text-shadow:0 2px 5px #061c18;font-size:10px;letter-spacing:.16em}
+body.game-active .pair{gap:7px;padding:5px}
+body.game-active .battle .card{width:clamp(48px,8vw,68px)!important;height:clamp(70px,11vw,100px)!important;font-size:clamp(23px,3vw,32px)!important;box-shadow:0 9px 20px #0009,0 1px 3px #fff8;border:2px solid #f2e8d2}
+body.game-active .battle .card .corner{font-size:10px!important;top:5px!important;left:6px!important}
+body.game-active .battle .card .suit{font-size:1em}
+body.game-active .battle .empty-card{width:clamp(48px,8vw,68px)!important;height:clamp(70px,11vw,100px)!important}
+.flight-clone{border:2px solid #f2e8d2!important;box-shadow:0 16px 34px #000b,0 0 18px #e7c77b66!important;transform-origin:50% 80%;will-change:transform,opacity,filter}
+body.game-active .battle.action-impact{animation:battle-impact .42s ease-out}
+@keyframes battle-impact{0%,100%{filter:none}32%{filter:brightness(1.2) drop-shadow(0 0 15px #f1d28a88)}}
+@media(max-width:700px){
+ body.game-active .center{width:94%!important;grid-template-columns:30px minmax(0,1fr) 30px!important}
+ body.game-active .battle{min-height:110px;padding:5px!important;gap:7px!important}
+ body.game-active .battle .card{width:clamp(46px,13vw,58px)!important;height:clamp(67px,19vw,84px)!important;font-size:25px!important}
+ body.game-active .battle .card .corner{font-size:9px!important}
+ body.game-active .battle .empty-card{width:clamp(46px,13vw,58px)!important;height:clamp(67px,19vw,84px)!important}
+ body.game-active .pair{gap:4px;padding:2px}
+}
+@media(prefers-reduced-motion:reduce){.flight-clone{display:none!important}}
+
 </style>
 </head>
 <body class="menu-active">
@@ -703,9 +726,22 @@ function courtArt(rank){
 let cardFlights={};
 function rememberCardFlight(index,cardId,sourceElement){
  const source=sourceElement||(index===0?document.querySelector('#hand [data-id="'+cardId+'"]'):document.querySelector('#seats .seat-'+(index===1?'top':index===2?'right':'left')));
- const target=$('battle');if(!source||!target)return;const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
- cardFlights[cardId]={x:Math.round(a.left+a.width/2-(b.left+b.width/2)),y:Math.round(a.top+a.height/2-(b.top+b.height/2))};
- setTimeout(()=>{delete cardFlights[cardId]},850);
+ const player=game&&game.players[index],played=player&&player.hand.find(x=>x.id===cardId);if(!source||!played)return;
+ const r=source.getBoundingClientRect(),ghost=document.createElement('div');ghost.innerHTML=cardMarkup(played,false);const clone=ghost.firstElementChild;
+ clone.classList.add('flight-clone');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+Math.max(34,r.width)+'px!important;height:'+Math.max(48,r.height)+'px!important;margin:0!important;z-index:10050!important;pointer-events:none!important;';
+ document.body.appendChild(clone);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const target=document.querySelector('#battle [data-id="'+cardId+'"]');if(!target){clone.remove();return}
+  const from=clone.getBoundingClientRect(),to=target.getBoundingClientRect(),dx=to.left+to.width/2-from.left-from.width/2,dy=to.top+to.height/2-from.top-from.height/2;
+  target.style.opacity='0';const spin=index===2?7:index===3?-7:3;
+  const anim=clone.animate([
+   {transform:'translate(0,0) rotate(0deg) scale(1)',opacity:1,filter:'brightness(1.12)'},
+   {transform:'translate('+dx*.72+'px,'+dy*.72+'px) rotate('+spin+'deg) scale(1.08)',opacity:1,offset:.72},
+   {transform:'translate('+dx+'px,'+dy+'px) rotate(0deg) scale(1)',opacity:1,filter:'brightness(1)'}
+  ],{duration:660,easing:'cubic-bezier(.18,.72,.2,1)',fill:'forwards'});
+  const battle=$('battle');battle.classList.remove('action-impact');void battle.offsetWidth;battle.classList.add('action-impact');
+  anim.finished.catch(()=>{}).then(()=>{clone.remove();target.style.opacity='';});
+ }));
 }
 function cardMarkup(c,hand){const suitClass=isRed(c.s)?'red':'';const face=c.r>=11&&c.r<=13;const label=c.r===11?'B':c.r===12?'D':c.r===13?'K':rankName(c.r);const flight=!hand&&cardFlights[c.id];const motion=flight?' card-flying':'',style=flight?' style="--fly-x:'+flight.x+'px;--fly-y:'+flight.y+'px"':'';return '<div class="card '+suitClass+(face?' court-card':' number-card')+motion+'" '+style+' '+(hand?'tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner">'+label+'<br>'+c.s+'</span>'+(face?courtArt(c.r):'<span class="suit">'+c.s+'</span>')+(face?'<span class="card-index">'+label+'</span>':'')+'</div>'}
 function render(){
