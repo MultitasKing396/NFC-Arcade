@@ -725,7 +725,7 @@ function courtArt(rank){
 }
 let cardFlights={};
 function rememberCardFlight(index,cardId,sourceElement){
- const source=sourceElement||(index===0?document.querySelector('#hand [data-id="'+cardId+'"]'):document.querySelector('#seats .seat-'+(index===1?'top':index===2?'right':'left')));
+ const source=sourceElement||(index===0?document.querySelector('#hand [data-id="'+cardId+'"]'):(document.querySelector('#seats .seat-'+(index===1?'top':index===2?'right':'left')+' .opponent-card:last-child')||document.querySelector('#seats .seat-'+(index===1?'top':index===2?'right':'left'))));
  const player=game&&game.players[index],played=player&&player.hand.find(x=>x.id===cardId);if(!source||!played)return;
  const r=source.getBoundingClientRect(),ghost=document.createElement('div');ghost.innerHTML=cardMarkup(played,false);const clone=ghost.firstElementChild;
  clone.classList.add('flight-clone');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+Math.max(34,r.width)+'px!important;height:'+Math.max(48,r.height)+'px!important;margin:0!important;z-index:10050!important;pointer-events:none!important;';
