@@ -303,74 +303,59 @@ body.game-active .card .corner{font-size:9px;font-weight:950;-webkit-text-stroke
 body.game-active .card .suit{font-size:21px;font-weight:950;-webkit-text-stroke:.55px currentColor}
 .court-card .corner{font-weight:950;-webkit-text-stroke:.4px currentColor;text-shadow:0 0 .5px currentColor}
 
-/* Redesigned compact start screen: controls first, no oversized hero or side column */
-.durak-home{max-width:760px;margin:0 auto;padding:4px 0 18px}
-.home-hero{position:relative;overflow:hidden;padding:17px 22px 15px;border:1px solid #c49a5b66;border-radius:18px;background:linear-gradient(115deg,#203d35 0%,#142820 55%,#17232b 100%);box-shadow:0 12px 30px #0005,inset 0 1px #ffffff18}
-.home-hero:after{content:"♠";position:absolute;right:22px;top:-28px;font:180px Georgia;color:#ffffff08;transform:rotate(14deg);pointer-events:none}
-.home-emblem{font:14px Georgia;letter-spacing:.35em;color:#d7b978}.home-emblem span{color:#c85a61}
-.home-title-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.home-hero .hero-kicker{font-size:8px;letter-spacing:.19em;color:#d5b778;margin-top:8px}
-.home-hero h1{font: bold clamp(48px,8vw,68px)/.95 Georgia,serif;letter-spacing:-.07em;color:#fff4dc;margin:5px 0 0;text-shadow:0 4px 15px #0007}
-.home-hero h1 span{color:#e2bd75}
-.home-hero .hero-subtitle{font:15px Georgia,serif;color:#d9c8a5;margin:8px 0 0}
-.home-edition{position:relative;z-index:1;text-align:right;border-left:1px solid #d5b77855;padding-left:14px;color:#b8c5bb;font-size:8px;letter-spacing:.2em;line-height:1.8}.home-edition b{color:#e7c982;font-size:11px}
-.durak-home .menu-layout{display:block;margin-top:12px}
-.durak-home .setup-panel{padding:16px 18px;border-radius:17px;background:linear-gradient(145deg,#202c2d,#151e25);border-color:#c49a5b44}
-.durak-home .panel-heading{margin-bottom:8px}.durak-home .panel-heading h2{font-size:20px}.durak-home .setup-icon{font-size:30px}
-.durak-home .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:9px 0 12px}
-.durak-home .field{gap:5px}.durak-home .field label{font-size:8px}.durak-home .field select,.durak-home .field input{min-height:39px;padding:8px 10px;font-size:11px}
-.durak-home .launch-button{padding:12px 16px;font-size:13px}
-.home-quick{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding:10px 13px;border:1px solid #ffffff17;border-radius:13px;background:#ffffff07}
-.home-quick .menu-actions{margin:0;gap:7px}.home-quick button{padding:8px 12px;font-size:10px;border-color:#ffffff22;background:#ffffff08;color:#dce4dc}.home-quick button span{color:#d5b778;margin-right:4px}
-.home-footnote{text-align:center;color:#82938a;font-size:9px;letter-spacing:.08em;margin:12px 0 0}
-@media(max-width:600px){.durak-home{padding-top:0}.home-hero{padding:13px 16px 12px;border-radius:15px}.home-hero:after{font-size:130px;right:12px;top:-17px}.home-hero h1{font-size:52px}.home-hero .hero-subtitle{font-size:13px}.home-emblem{font-size:12px}.home-edition{font-size:7px;padding-left:9px}.home-edition b{font-size:9px}.durak-home .setup-panel{padding:13px}.durak-home .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.durak-home .field select,.durak-home .field input{font-size:11px;min-height:38px;padding:8px}.home-quick{align-items:flex-start;flex-direction:column;padding:10px}.home-quick .menu-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.home-quick button{padding:9px 5px;font-size:9px}}
-@media(max-width:360px){.home-hero h1{font-size:46px}.home-hero .hero-subtitle{font-size:12px}.durak-home .field label{font-size:7px}}
-/* Directional card travel from each player's seat onto the battle table */
-.card-flying{animation:seat-card-flight .58s cubic-bezier(.18,.76,.22,1) both!important;transform-origin:50% 50%;z-index:4}
-@keyframes seat-card-flight{0%{opacity:.2;transform:translate(var(--fly-x),var(--fly-y)) scale(.68) rotate(-13deg);filter:brightness(1.15)}65%{opacity:1;transform:translate(calc(var(--fly-x)*-.035),calc(var(--fly-y)*-.035)) scale(1.06) rotate(2deg)}100%{opacity:1;transform:translate(0,0) scale(1) rotate(0);filter:none}}
-@media(prefers-reduced-motion:reduce){.card-flying{animation-duration:.01ms!important}}
 
-/* Minimal, fixed-viewport start menu: title and controls only */
-html,body{height:100%;min-height:0}
-body.menu-active{height:100dvh;min-height:0;overflow:hidden}
-body.menu-active .wrap{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-body.menu-active .menu-header{flex:0 0 38px;height:38px;padding:4px 0;margin:0 0 7px;border:0}
-body.menu-active .menu-header .brand-mark{display:none}
-body.menu-active .menu-header{justify-content:flex-end}
-body.menu-active .back-link{padding:5px 10px;font-size:11px}
-body.menu-active #menuScreen{display:flex!important;flex:1 1 auto;min-height:0;overflow:hidden;flex-direction:column;gap:10px;padding:0 0 4px}
-body.menu-active .home-hero{flex:0 0 auto;min-height:0;padding:7px 16px 9px;text-align:center;border-radius:13px}
-body.menu-active .home-hero:after{font-size:82px;right:13px;top:-19px}
-body.menu-active .home-hero h1{font-size:clamp(37px,7vh,54px);margin:0;line-height:1}
-body.menu-active .home-hero h1 span{color:#e2bd75}
-body.menu-active .setup-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:12px 15px;overflow:hidden}
-body.menu-active .panel-heading{margin:0 0 6px}
-body.menu-active .panel-heading h2{font-size:17px;margin:0}
-body.menu-active .setup-icon{display:none}
-body.menu-active .durak-home .grid{flex:0 0 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 9px;margin:5px 0 9px}
-body.menu-active .durak-home .field{gap:3px}
-body.menu-active .durak-home .field label{font-size:8px}
-body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:35px;padding:6px 9px;font-size:11px}
-body.menu-active .launch-button{flex:0 0 auto;padding:10px 14px;font-size:12px}
-body.menu-active .toast{min-height:0;margin-top:3px}
-body.menu-active .home-quick{flex:0 0 auto;margin:0;padding:7px 9px;justify-content:center}
-body.menu-active .home-quick .menu-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-body.menu-active .home-quick button{padding:8px 5px;font-size:10px}
-body.menu-active .footer{display:none}
-@media(max-height:720px){
- body.menu-active .menu-header{flex-basis:30px;height:30px;margin-bottom:4px}
- body.menu-active #menuScreen{gap:6px}
- body.menu-active .home-hero{padding:5px 12px}
- body.menu-active .home-hero h1{font-size:38px}
- body.menu-active .setup-panel{padding:8px 11px}
- body.menu-active .panel-heading h2{font-size:15px}
- body.menu-active .durak-home .grid{gap:5px 7px;margin:3px 0 6px}
- body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:31px;padding:4px 7px;font-size:10px}
- body.menu-active .launch-button{padding:8px 11px}
- body.menu-active .home-quick{padding:5px 7px}
- body.menu-active .home-quick button{padding:6px 4px}
+/* Premium DURAK home screen — felt, wood and playing-card identity */
+.durak-home{max-width:1040px;margin:0 auto;padding:0 0 14px}
+.home-hero{position:relative;display:grid;grid-template-columns:.8fr 1.2fr;align-items:center;gap:10px;min-height:220px;padding:14px 28px 8px;border:1px solid #c49a5b55;border-radius:24px;overflow:hidden;background:linear-gradient(115deg,#1c302d 0%,#15241f 48%,#171e25 100%);box-shadow:0 22px 50px #0005,inset 0 1px #ffffff12}
+.home-hero:before{content:"";position:absolute;inset:8px;border:1px solid #d4b77c20;border-radius:18px;pointer-events:none}
+.home-title{position:relative;z-index:2;padding-left:12px}
+.home-hero h1{font:bold clamp(58px,8vw,88px)/.95 Georgia,serif;letter-spacing:-.075em;color:#f7f0df;margin:0;text-shadow:0 5px 20px #0008}
+.home-hero h1 span{color:#e2bd75}.home-hero .hero-art{height:210px}
+.durak-home .menu-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,.75fr);gap:14px;margin-top:16px}
+.durak-home .setup-panel,.durak-home .side-panel{border:1px solid #ffffff18;border-radius:19px;background:linear-gradient(145deg,#202a30,#171e26);box-shadow:0 14px 30px #0003;padding:20px}
+.durak-home .panel-heading{margin-bottom:13px}.durak-home .panel-heading h2{font:23px Georgia,serif;color:#f3e8cf;margin:0}
+.durak-home .setup-icon{font:40px Georgia;color:#c7a568;opacity:.8}
+.durak-home .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:10px 0 16px}
+.durak-home .field{gap:6px}.durak-home .field label{font-size:9px;letter-spacing:.13em;color:#b2bcb4}
+.durak-home .field select,.durak-home .field input{background:#101820;border:1px solid #4a5553;color:#f4ead4;border-radius:10px;padding:11px 12px;font-size:12px;min-height:43px}
+.durak-home .field select:focus,.durak-home .field input:focus{outline:1px solid #d5b778;border-color:#d5b778}
+.durak-home .launch-button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-radius:12px;background:linear-gradient(110deg,#e7ca8d,#bd8e4b);box-shadow:0 8px 22px #b8873d35;color:#201b14;font-size:14px}
+.durak-home .launch-button b{font-size:20px}
+.durak-home .side-panel{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;overflow:hidden;min-height:250px;background:radial-gradient(ellipse at 50% 45%,#25483d 0,#1a2929 52%,#171e26 100%)}
+.durak-home .side-panel:before,.durak-home .side-panel:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #d5b77822;border-radius:50%}
+.durak-home .side-panel:after{width:155px;height:155px}
+.durak-home .side-ornament{position:relative;z-index:1;font:76px Georgia;color:#d8b873;text-shadow:0 8px 24px #0008}
+.durak-home .side-suits{position:relative;z-index:1;margin-top:12px;color:#d8c49b;letter-spacing:.55em;font:18px Georgia}
+.durak-home .home-quick{display:flex;align-items:center;justify-content:flex-end;margin-top:13px;padding:11px 14px;border:1px solid #ffffff12;border-radius:14px;background:#ffffff06}
+.durak-home .home-quick .menu-actions{margin:0;gap:7px}
+.durak-home .home-quick button{padding:9px 13px;border-color:#ffffff20;background:#ffffff08;color:#cbd4cc;font-size:10px}
+.durak-home .home-quick button span{color:#d5b778;margin-right:5px}
+@media(max-width:650px){
+ .durak-home{padding-bottom:8px}.home-hero{min-height:0;grid-template-columns:.78fr 1.22fr;padding:10px 12px 6px;border-radius:20px;gap:0}
+ .home-title{padding-left:7px}.home-hero h1{font-size:clamp(42px,10vw,62px)}.home-hero .hero-art{height:155px;transform:scale(.9)}
+ .durak-home .menu-layout{grid-template-columns:1fr;gap:10px;margin-top:11px}.durak-home .setup-panel{padding:15px}
+ .durak-home .panel-heading h2{font-size:21px}.durak-home .grid{gap:9px;margin:9px 0 13px}
+ .durak-home .field select,.durak-home .field input{min-height:39px;padding:9px 10px}.durak-home .side-panel{display:none}
+ .durak-home .home-quick{justify-content:center;margin-top:10px;padding:8px}
 }
-@media(max-width:360px){body.menu-active .durak-home .field label{font-size:7px}body.menu-active .home-quick button{font-size:9px}}
+@media(max-width:390px){
+ .home-hero{padding:8px}.home-hero h1{font-size:42px}.home-hero .hero-art{height:135px;transform:scale(.82)}
+ .durak-home .setup-panel{padding:12px}.durak-home .grid{gap:7px}
+ .durak-home .field select,.durak-home .field input{font-size:11px;padding:8px}
+}
+body.menu-active{min-height:100dvh;overflow-x:hidden}
+body.menu-active .wrap{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+body.menu-active .menu-header{flex:0 0 auto;margin-bottom:10px;padding:12px 0}
+body.menu-active #menuScreen{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding-bottom:8px}
+body.menu-active .footer{display:none}
+@media(max-height:760px) and (max-width:650px){
+ body.menu-active .menu-header{margin-bottom:6px;padding:7px 0}
+ body.menu-active .home-hero .hero-art{height:120px}
+ body.menu-active .durak-home .setup-panel{padding:11px}
+ body.menu-active .durak-home .grid{margin:6px 0 9px;gap:7px}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:35px;padding:7px}
+ body.menu-active .durak-home .launch-button{padding:11px 14px}
+}
 
 </style>
 </head>
@@ -381,9 +366,19 @@ body.menu-active .footer{display:none}
  <a class="back-link" href="../">← Arcade</a>
 </header>
 <section id="menuScreen" class="durak-home">
- <div class="home-hero"><h1>DURAK<span>.</span></h1></div>
+ <div class="home-hero">
+  <div class="home-title"><h1>DURAK<span>.</span></h1></div>
+  <div class="hero-art" aria-hidden="true">
+   <div class="art-glow"></div><div class="art-table"><div class="art-ring"></div></div>
+   <div class="art-card art-card-seven"><small>7</small><b>♥</b></div>
+   <div class="art-card art-card-king"><small>K</small><b>♠</b><em>K</em></div>
+   <div class="art-card art-card-ace"><small>A</small><b>♦</b></div>
+   <div class="art-card art-card-back"><span>✦</span></div>
+  </div>
+ </div>
+ <div class="menu-layout">
  <div class="setup-panel">
-  <div class="panel-heading"><h2>Partie konfigurieren</h2></div>
+  <div class="panel-heading"><h2>Partie konfigurieren</h2><span class="setup-icon">♠</span></div>
   <div class="grid">
    <div class="field"><label>Spielerzahl</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div>
    <div class="field"><label>Spielmodus</label><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div>
@@ -394,6 +389,8 @@ body.menu-active .footer{display:none}
   </div>
   <button class="primary launch-button" id="start"><span>Partie starten</span><b>↗</b></button>
   <div class="toast" id="menuToast"></div>
+ </div>
+ <div class="side-panel" aria-hidden="true"><div class="side-ornament">♠</div><div class="side-suits">♥ ♦ ♣</div></div>
  </div>
  <div class="home-quick">
   <div class="menu-actions">
