@@ -620,6 +620,57 @@ body.game-active .receiving-cards{transition:filter .25s ease,transform .25s eas
 /* Defense resolution: played cards visibly return beneath the deck stack */
 body.game-active #deckBack.collecting-cards{filter:brightness(1.5) drop-shadow(0 0 13px #f4d58c);transform:scale(1.1);transition:filter .25s ease,transform .25s ease}
 body.game-active .battle .pair .card{transition:opacity .2s ease}
+
+/* Durak home: warm white, emerald and gold — keep the in-game felt table untouched */
+body:has(.durak-home:not(.hidden)){background:radial-gradient(ellipse at 50% -12%,#e5ede4 0,transparent 54%),#f4f5f1;color:#183b34}
+body.menu-active .menu-header{border-bottom-color:#dce3d9}
+body.menu-active .brand-name{color:#66766c}
+body.menu-active .brand-suits{color:#b58b3f}
+body.menu-active .back-link{border-color:#d8e0d6;color:#36594b;background:#ffffffa8}
+body.menu-active .home-hero{background:linear-gradient(120deg,#17483d 0%,#123d35 58%,#245747 100%);border-color:#c49a5b88;box-shadow:0 18px 38px #183b341b}
+body.menu-active .home-hero:before{border-color:#f0dca744}
+body.menu-active .home-title h1{color:#fff8e9;text-shadow:0 4px 18px #0003}
+body.menu-active .home-title h1 span{color:#e6c77a}
+body.menu-active .durak-progress{display:block;margin:10px 0 2px;padding:12px 16px;border:1px solid #dce3d9;border-radius:16px;background:#fff;box-shadow:0 8px 22px #183b3409;color:#183b34}
+.durak-progress-top,.durak-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.durak-progress-top{font-size:9px;font-weight:900;letter-spacing:.16em;color:#69776d}
+.durak-progress-top b{color:#a47a32}
+.durak-progress-mid{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:5px 0 8px}
+.durak-progress-mid strong{font-size:23px;letter-spacing:-.04em;color:#183b34}
+.durak-progress-mid small{font-size:10px;color:#748076}
+.durak-progress-track{height:8px;background:#e7ece5;border-radius:20px;overflow:hidden}
+.durak-progress-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#b58a3f,#e4c779);transition:width .35s}
+.durak-progress-foot{margin-top:6px;font-size:9px;color:#7b877e}
+body.menu-active .menu-layout{margin-top:12px}
+body.menu-active .setup-panel,body.menu-active .side-panel{background:#fff;border-color:#dce3d9;box-shadow:0 12px 30px #183b340c}
+body.menu-active .panel-heading h2{color:#183b34}
+body.menu-active .setup-icon{color:#b58b3f}
+body.menu-active .durak-home .field label{color:#64746a}
+body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{background:#f7f9f6;border-color:#d6dfd5;color:#203e33}
+body.menu-active .durak-home .field select:focus,body.menu-active .durak-home .field input:focus{outline:1px solid #b58b3f;border-color:#b58b3f}
+body.menu-active .side-eyebrow{color:#a47a32}
+body.menu-active .side-rule{border-bottom-color:#e8ece6}
+body.menu-active .side-rule>span{color:#a47a32}
+body.menu-active .side-rule b{color:#244638}
+body.menu-active .side-rule small{color:#738076}
+body.menu-active .side-note{color:#456353}
+body.menu-active .side-note>span{color:#a47a32}
+body.menu-active .side-note p{color:#68776d}
+body.menu-active .side-note b{color:#244638}
+body.menu-active .menu-utility{background:#fff;border-color:#dce3d9}
+body.menu-active .utility-label{color:#78847a}
+body.menu-active .menu-utility button{background:#f5f7f3;border-color:#dce3d9;color:#36594b}
+body.menu-active .menu-utility button span{color:#a47a32}
+@media(max-width:650px){
+ body.menu-active .durak-progress{flex:0 0 auto;margin:0;padding:8px 11px;border-radius:12px}
+ body.menu-active .durak-progress-mid{margin:3px 0 5px}
+ body.menu-active .durak-progress-mid strong{font-size:18px}
+ body.menu-active .durak-progress-mid small{font-size:9px}
+ body.menu-active .durak-progress-track{height:6px}
+ body.menu-active .durak-progress-foot{font-size:8px;margin-top:4px}
+ body.menu-active .home-hero{flex-basis:clamp(98px,19svh,140px)}
+ body.menu-active .menu-layout{margin-top:0}
+}
 </style>
 </head>
 <body class="menu-active">
@@ -639,7 +690,13 @@ body.game-active .battle .pair .card{transition:opacity .2s ease}
    <div class="art-card art-card-back"><span>✦</span></div>
   </div>
  </div>
- <div class="menu-layout">
+ <section class="durak-progress" aria-label="Dein Durak-Fortschritt">
+   <div class="durak-progress-top"><span>DEIN FORTSCHRITT</span><b id="durakLevel">LEVEL 01</b></div>
+   <div class="durak-progress-mid"><strong id="durakXp">0 XP</strong><small id="durakNext">Noch 5 XP bis Level 2</small></div>
+   <div class="durak-progress-track"><span id="durakProgressFill"></span></div>
+   <div class="durak-progress-foot"><span id="durakWins">0 Siege · 0 Partien</span><span id="durakProgressPercent">0 %</span></div>
+  </section>
+  <div class="menu-layout">
  <div class="setup-panel">
   <div class="panel-heading"><h2>Partie konfigurieren</h2><span class="setup-icon">♠</span></div>
   <div class="grid">
@@ -690,7 +747,8 @@ const $=id=>document.getElementById(id),SUITS=['♠','♥','♦','♣'],RANKS=[6
 const STORE='nfcArcadeDurakV2';
 let profile=loadProfile(),game=null,selected=null,aiTimer=null,seriesState=null,pendingMoves=[];
 function loadProfile(){try{return Object.assign({name:'Spieler',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,careerXp:0,history:[],unlockedTables:['green'],unlockedCards:['classic']},JSON.parse(localStorage.getItem(STORE)||'{}'))}catch(e){return {name:'Spieler',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,careerXp:0,history:[],unlockedTables:['green'],unlockedCards:['classic']}}}
-function saveProfile(){try{localStorage.setItem(STORE,JSON.stringify(profile))}catch(e){}}
+function saveProfile(){try{localStorage.setItem(STORE,JSON.stringify(profile))}catch(e){}updateDurakProgress()}
+function updateDurakProgress(){const xp=Math.max(0,Number(profile.careerXp)||0),level=1+Math.floor(xp/5),part=xp%5;const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};set('durakLevel','LEVEL '+String(level).padStart(2,'0'));set('durakXp',xp+' XP');set('durakNext','Noch '+(5-part)+' XP bis Level '+(level+1));set('durakWins',profile.wins+' Siege · '+profile.games+' Partien');set('durakProgressPercent',Math.round(part/5*100)+' %');const bar=$('durakProgressFill');if(bar)bar.style.width=(part/5*100)+'%'}
 function rankName(r){return RANK_NAME[r]||String(r)}
 function isRed(s){return s==='♥'||s==='♦'}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -699,7 +757,7 @@ function alive(i){return game.players[i]&&game.players[i].hand.length>0}
 function log(text){game.log.unshift(text);game.log=game.log.slice(0,8)}
 function unlocked(theme,type){return (type==='table'?profile.unlockedTables:profile.unlockedCards).includes(theme)}
 function refreshProfile(){
- $('playerName').value=profile.name||'Spieler';
+ $('playerName').value=profile.name||'Spieler';updateDurakProgress();
 }
 function checkUnlocks(){
  const tables=[['blue',3],['onyx',7],['wine',12]],cards=[['gold',2],['red',5],['royal',10]];
