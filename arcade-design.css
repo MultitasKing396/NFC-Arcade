@@ -377,3 +377,44 @@ body>main.app:has(#setup){min-height:100dvh!important;box-sizing:border-box}
  min-height:calc(100dvh - 28px)!important;max-height:calc(100dvh - 28px)!important;
  box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;
 }
+
+/* Start menus with a fixed by-Alp signature: reserve footer lane and compact safely. */
+body:has(#homePage:not(.hidden)) .arcade-welcome-card,
+body:has(#arcadeWelcome:not([hidden])) .arcade-welcome-card{
+ min-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;
+ max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;
+ box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain;
+ padding:clamp(14px,3.5vh,28px) clamp(16px,4.5vw,34px)!important;
+}
+body:has(#homePage:not(.hidden)) .arcade-welcome-mark,
+body:has(#arcadeWelcome:not([hidden])) .arcade-welcome-mark{
+ width:clamp(76px,11vh,100px)!important;height:clamp(70px,10vh,92px)!important;
+ margin:0 auto clamp(4px,1vh,9px)!important;flex:0 0 auto;
+}
+body:has(#homePage:not(.hidden)) .arcade-welcome h1,
+body:has(#arcadeWelcome:not([hidden])) .arcade-welcome h1{
+ font-size:clamp(32px,6.5vh,50px)!important;line-height:1.02!important;margin:clamp(4px,1vh,9px) 0!important;
+}
+body:has(#homePage:not(.hidden)) .arcade-welcome-card button,
+body:has(#arcadeWelcome:not([hidden])) .arcade-welcome-card button{
+ min-height:clamp(44px,7vh,58px)!important;font-size:clamp(13px,2vh,16px)!important;margin-top:clamp(5px,1vh,9px)!important;
+}
+body:has(#homePage:not(.hidden)) .arcade-welcome-card .by,
+body:has(#arcadeWelcome:not([hidden])) .arcade-welcome-card .by{margin-top:clamp(4px,1vh,9px)!important;flex:0 0 auto}
+body:has(#setup:not(.hidden)) #setup.mastermind-lobby{
+ min-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;
+ max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;
+ overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box;padding:clamp(14px,3vh,26px)!important;
+}
+body:has(#setup:not(.hidden)) #setup.mastermind-lobby h1{font-size:clamp(30px,6vh,44px)!important}
+body:has(#setup:not(.hidden)) #setup.mastermind-lobby button{min-height:clamp(42px,6.5vh,54px)!important;font-size:clamp(13px,2vh,16px)!important}
+@media(max-height:700px){
+ body:has(#homePage:not(.hidden)) .arcade-welcome-card,
+ body:has(#arcadeWelcome:not([hidden])) .arcade-welcome-card{padding:10px 14px!important}
+ body:has(#homePage:not(.hidden)) .arcade-welcome-mark,
+ body:has(#arcadeWelcome:not([hidden])) .arcade-welcome-mark{width:68px!important;height:64px!important;margin-bottom:3px!important}
+ body:has(#homePage:not(.hidden)) .arcade-welcome h1,
+ body:has(#arcadeWelcome:not([hidden])) .arcade-welcome h1{font-size:30px!important;margin:3px 0 5px!important}
+ body:has(#homePage:not(.hidden)) .arcade-welcome-card button,
+ body:has(#arcadeWelcome:not([hidden])) .arcade-welcome-card button{min-height:42px!important;margin-top:4px!important}
+}
