@@ -95,15 +95,15 @@ body.game-active .seat{
  box-shadow:0 5px 10px #06130f88,inset 0 1px #ffffff18;
 }
 body.game-active .seat.seat-top{top:0;left:50%;transform:translateX(-50%)}
-body.game-active .seat.seat-left{left:0;top:48%;transform:translateY(-50%)}
-body.game-active .seat.seat-right{right:0;top:48%;transform:translateY(-50%)}
+body.game-active .seat.seat-left{left:0;top:37%;transform:translateY(-50%)}
+body.game-active .seat.seat-right{right:0;top:37%;transform:translateY(-50%)}
 body.game-active .seat.active{border-color:#f4cf7b;box-shadow:0 0 0 2px #f4c76b44,0 5px 13px #06130f99}
 body.game-active .seat b{font-size:11px;color:#f4d99e;max-width:100%}
 body.game-active .seat .count{font-size:9px;color:#d2ded5}
 body.game-active .opponent-cards{height:30px;max-width:100%;overflow:hidden}
 body.game-active .opponent-card{width:19px;height:27px;flex-basis:19px;border-width:1px;border-radius:4px}
 body.game-active .center{
- position:absolute;z-index:1;top:47%;left:50%;transform:translate(-50%,-50%);
+ position:absolute;z-index:1;top:54%;left:50%;transform:translate(-50%,-50%);
  width:min(78%,620px);margin:0;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;
 }
 body.game-active .battle{
@@ -146,10 +146,10 @@ body.game-active .table.wine:before{background:radial-gradient(ellipse at 50% 44
  body.game-active .table:after{inset:11px;border-radius:11px}
  body.game-active .seats{inset:4% 3% 21%}
  body.game-active .seat{min-width:72px;padding:4px 5px;max-width:37%}
- body.game-active .seat.seat-left,body.game-active .seat.seat-right{top:48%}
+ body.game-active .seat.seat-left,body.game-active .seat.seat-right{top:37%}
  body.game-active .opponent-cards{height:25px}
  body.game-active .opponent-card{width:16px;height:23px;flex-basis:16px}
- body.game-active .center{top:47%;width:82%;grid-template-columns:37px minmax(0,1fr) 37px;gap:4px}
+ body.game-active .center{top:54%;width:76%;grid-template-columns:37px minmax(0,1fr) 37px;gap:4px}
  body.game-active .backcard{width:32px;height:47px;font-size:14px}
  body.game-active #trumpCard{font-size:22px}
  body.game-active .battle{min-height:75px;padding:4px;gap:3px}
@@ -162,8 +162,8 @@ body.game-active .table.wine:before{background:radial-gradient(ellipse at 50% 44
  body.game-active .hand .card{height:64px;width:44px;flex-basis:44px}
 }
 @media(max-height:700px){
- body.game-active .seats{inset-top:3%}
- body.game-active .center{top:46%}
+ body.game-active .seats{inset:3% 3% 21%}
+ body.game-active .center{top:53%}
  body.game-active .hand{flex-basis:70px;height:70px;min-height:70px}
  body.game-active .hand .card{height:58px}
 }
