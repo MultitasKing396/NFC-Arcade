@@ -1,0 +1,283 @@
+/* NFC ARCADE · DESIGN STANDARD 1.0
+   Shared visual system for all game start screens.
+   Keep game logic and gameplay screens outside these menu-scoped rules.
+*/
+:root{
+  --arcade-bg:#071711;
+  --arcade-green:#17382d;
+  --arcade-green-deep:#10271f;
+  --arcade-green-light:#244a39;
+  --arcade-gold:#d8b66a;
+  --arcade-gold-soft:#f0d69a;
+  --arcade-cream:#f5ecd8;
+  --arcade-muted:#c8c0ae;
+  color-scheme:dark;
+}
+html,body{background-color:var(--arcade-bg)!important}
+body{
+ color:var(--arcade-cream)!important;
+ background:
+  radial-gradient(ellipse at 50% 16%,#24583f 0%,#15382b 34%,transparent 68%),
+  linear-gradient(160deg,#071711 0%,#0b2019 54%,#06130f 100%)!important;
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.game-logo,.arcade-welcome-mark,.home-emblem,.mastermind-hero-mark{
+ width:116px!important;height:104px!important;flex:0 0 auto;
+ display:flex;align-items:center;justify-content:center;
+ margin:0 auto 12px!important;
+ border:1px solid var(--arcade-gold)!important;border-radius:24px!important;
+ background:linear-gradient(145deg,#315744,#10251e)!important;
+ box-shadow:inset 0 0 0 5px #f0d69a14,0 10px 24px #0008!important;
+ color:#e5c77b!important;
+}
+.game-logo svg,.arcade-welcome-mark svg,.home-emblem svg,.mastermind-hero-mark svg{display:block;width:100%;height:100%;overflow:visible}
+.arcade-welcome h1,.home-screen h1,#home h1,#menu .connect-title,#setup .mastermind-title{
+ color:var(--arcade-cream)!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-weight:700!important;letter-spacing:.025em!important;
+ text-shadow:0 2px 0 #8c6b37,0 5px 14px #0006;
+}
+.arcade-welcome .by,.byline,.connect-by,.hero-subtitle,.durak-shell .hero-subtitle{
+ color:#e2c17b!important;font:700 12px Georgia,serif!important;letter-spacing:.24em!important;
+}
+label,.field,.welcome-difficulty-label,.snake-start-label,.sudoku-start-label{
+ color:#e5c77b!important;font-weight:800!important;letter-spacing:.16em!important;
+}
+select,input,textarea{
+ color:var(--arcade-cream)!important;
+ background:linear-gradient(180deg,#203b30,#10271f)!important;
+ border:1px solid #b99a5a!important;border-radius:14px!important;
+}
+button,.btn,.primary,.secondary{
+ border-radius:16px;
+}
+button.primary,.arcade-welcome button,.gold-button,.menu-actions .btn:not(.secondary){
+ color:#2b2114!important;
+ background:linear-gradient(180deg,#ffe4a0 0%,#e2bb70 55%,#b98540 100%)!important;
+ border:1px solid #fff0c080!important;
+ box-shadow:inset 0 2px #fff9,0 5px 0 #79542b,0 9px 0 #352719,0 13px 22px #0007!important;
+ font-weight:900!important;
+}
+button.secondary,.quiet,.home-rules{
+ color:var(--arcade-cream)!important;
+ background:linear-gradient(145deg,#244536,#12271f)!important;
+ border:1px solid #b99a5a!important;
+ box-shadow:inset 0 1px #ffffff18,0 4px 0 #071711,0 8px 18px #0006!important;
+}
+
+/* Shared welcome-card layout: one continuous double-line frame. */
+.arcade-welcome{
+ position:fixed!important;inset:0!important;z-index:9999;
+ display:flex;align-items:center;justify-content:center;
+ padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))!important;
+ overflow:hidden!important;
+ background:
+  radial-gradient(ellipse at 50% 18%,#2b654a88,transparent 48%),
+  linear-gradient(155deg,#06130f,#10251e 56%,#071711)!important;
+}
+.arcade-welcome[hidden]{display:none!important}
+.arcade-welcome-card{
+ width:min(100%,620px)!important;max-height:100%!important;
+ padding:clamp(18px,4.2vw,32px)!important;
+ border:1px solid #d9b66a!important;border-radius:30px!important;
+ background:linear-gradient(145deg,#214536 0%,#17382d 48%,#10251e 100%)!important;
+ box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 8px 0 #071711,0 20px 42px #0008!important;
+ text-align:center;position:relative;overflow:hidden;
+}
+.arcade-welcome-card:before{
+ content:"";position:absolute;inset:9px;border:1px solid #f0d69a55;border-radius:21px;pointer-events:none;
+}
+.arcade-welcome-card>*{position:relative}
+.arcade-welcome h1{font-size:clamp(36px,9vw,58px)!important;margin:8px 0 12px!important}
+.arcade-welcome .by{display:block;margin:14px 0 0!important}
+.arcade-welcome button{width:100%;min-height:58px;font-size:16px!important}
+.arcade-welcome select{width:100%;min-height:48px;padding:8px 12px;font-size:15px}
+.arcade-welcome label{display:block;text-align:left;font-size:10px;margin:10px 0 5px}
+.arcade-welcome .game-logo{margin-bottom:10px!important}
+
+/* Four gewinnt: canonical reference proportions and single frame. */
+body:has(#menu) .app{width:min(100%,680px)!important;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:12px 14px!important}
+#menu.card{
+ width:100%;max-height:calc(100dvh - 24px);overflow:auto;
+ margin:auto!important;padding:clamp(18px,3.5vh,30px) clamp(16px,4vw,30px)!important;
+ border:1px solid var(--arcade-gold)!important;border-radius:30px!important;
+ background:linear-gradient(145deg,#214536,#17382d 52%,#10251e)!important;
+ box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 8px 0 #071711,0 20px 42px #0008!important;
+}
+#menu .connect-hero{width:min(100%,clamp(135px,23vh,190px))!important;margin:0 auto 8px!important}
+#menu .connect-title{font-size:clamp(32px,7.6vw,48px)!important;margin:4px 0!important}
+#menu .connect-by{margin:2px 0 12px!important}
+#menu .grid2{gap:12px!important}
+#menu label.field{font-size:10px!important;margin:7px 0 4px!important}
+#menu select{min-height:44px!important;font-size:14px!important}
+#menu .menu-actions{gap:9px!important;margin-top:14px!important}
+#menu .menu-actions .btn{min-height:48px!important;font-size:13px!important}
+#menu .unlocks{margin-top:9px!important;font-size:11px!important}
+#menu>.by:last-child{margin-top:8px!important}
+
+/* Stratego: integrate the hero, saved battle, actions and highlights into one card. */
+.app-shell{max-width:720px!important;margin:0 auto!important;padding:12px 14px 18px!important}
+.app-shell>.topbar{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 6px 10px!important}
+#homeScreen.home-screen{
+ display:flex;flex-direction:column;gap:12px!important;
+ width:100%;max-height:calc(100dvh - 94px);overflow:auto;
+ margin:0 auto!important;padding:clamp(16px,3vh,26px)!important;
+ border:1px solid var(--arcade-gold)!important;border-radius:30px!important;
+ background:linear-gradient(145deg,#214536,#17382d 52%,#10251e)!important;
+ box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 8px 0 #071711,0 20px 42px #0008!important;
+}
+#homeScreen .home-hero{display:flex;flex-direction:column;align-items:center;gap:8px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#homeScreen .home-hero h1{font-size:clamp(36px,9vw,56px)!important;margin:4px 0!important}
+#homeScreen .home-emblem{margin-bottom:4px!important}
+#homeScreen .saved-game-card{width:100%;margin:6px 0!important;border:1px solid #b99a5a!important;border-radius:18px!important;background:linear-gradient(145deg,#203f31,#12271f)!important}
+#homeScreen .home-start{width:100%;min-height:54px!important;margin:5px 0!important}
+#homeScreen .home-menu-links{display:grid;grid-template-columns:1fr 1fr;gap:10px!important;width:100%}
+#homeScreen .home-rules{min-height:44px!important}
+#homeScreen .home-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;margin-top:2px!important}
+#homeScreen .home-highlights article{min-width:0;padding:10px 6px!important;border:1px solid #b99a5a88!important;border-radius:14px!important;background:#10271f99!important}
+#homeScreen .home-highlights article small{display:none}
+#homeScreen .home-footer{font-size:10px!important;text-align:center;margin-top:0!important}
+
+/* Durak: remove all inner cards; one shell contains the complete menu. */
+.durak-shell{
+ width:min(100%,680px)!important;max-width:680px!important;min-height:0!important;
+ margin:10px auto!important;padding:clamp(14px,3vh,24px)!important;
+ border:1px solid var(--arcade-gold)!important;border-radius:30px!important;
+ background:linear-gradient(145deg,#214536,#17382d 52%,#10251e)!important;
+ box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 8px 0 #071711,0 20px 42px #0008!important;
+ overflow:visible!important;
+}
+.durak-shell:before{inset:9px!important;border-radius:21px!important}
+.durak-shell .menu-header{border-bottom:1px solid #d8b66a55!important;background:transparent!important}
+.durak-shell .durak-home{display:flex!important;flex-direction:column!important;gap:clamp(8px,1.5vh,16px)!important;padding:0!important}
+.durak-shell .home-hero,.durak-shell .menu-layout,.durak-shell .setup-panel,.durak-shell .side-panel,.durak-shell .home-quick{
+ border:0!important;outline:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+.durak-shell .home-hero{display:grid!important;grid-template-columns:.85fr 1.15fr!important;align-items:center!important;min-height:clamp(130px,22vh,190px)!important;padding:8px 10px!important}
+.durak-shell .home-title h1{font-family:Georgia,serif!important;color:var(--arcade-cream)!important;font-size:clamp(36px,9vw,54px)!important}
+.durak-shell .hero-art{max-width:100%!important}
+.durak-shell .menu-layout{display:block!important;margin:0!important}
+.durak-shell .setup-panel{padding:8px 10px!important}
+.durak-shell .panel-heading{margin-bottom:10px!important}
+.durak-shell .panel-heading h2{font-family:Georgia,serif!important;color:var(--arcade-cream)!important}
+.durak-shell .setup-panel .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.durak-shell .setup-panel select{width:100%!important;min-width:0!important;min-height:46px!important}
+.durak-shell .side-panel{display:none!important}
+.durak-shell .home-quick{margin:0!important;padding:4px 8px!important}
+.durak-shell .home-quick .menu-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+.durak-shell .home-quick .quiet{min-height:46px!important;padding:8px 4px!important}
+.durak-shell .toast{margin-top:4px!important}
+
+/* Tetris, Snake, Sudoku and Chess share the welcome-card frame. */
+#arcadeWelcome .arcade-welcome-mark{margin-bottom:8px!important}
+#arcadeWelcome .welcome-difficulty,#arcadeWelcome .snake-start-select,#arcadeWelcome .sudoku-start-select{width:100%!important}
+#arcadeWelcome .by{margin-top:12px!important}
+#homePage.arcade-welcome{background:
+ radial-gradient(ellipse at 50% 18%,#2b654a88,transparent 48%),
+ linear-gradient(155deg,#06130f,#10251e 56%,#071711)!important}
+#homePage .arcade-welcome-card{width:min(100%,560px)!important}
+#homePage .menu{display:flex;flex-direction:column;gap:10px!important}
+#homePage .menu button{width:100%;min-height:64px!important;border:1px solid #b99a5a!important;border-radius:18px!important;background:linear-gradient(145deg,#244536,#12271f)!important;color:var(--arcade-cream)!important;box-shadow:inset 0 1px #ffffff18,0 5px 0 #071711,0 9px 18px #0006!important}
+#homePage .menu .ico{background:#315744!important;border-radius:14px!important}
+#homePage .menu .arrow{color:#e5c77b!important}
+
+/* Snake/Sudoku/Tetris compact welcome forms. */
+#arcadeWelcome .snake-start-select,#arcadeWelcome .sudoku-start-select,#arcadeWelcome .welcome-difficulty{
+ min-height:44px!important;margin:0 0 7px!important;
+}
+#arcadeWelcome .snake-start-label,#arcadeWelcome .sudoku-start-label{margin:9px 0 4px!important}
+#arcadeWelcome #arcadeResume{margin-top:8px!important}
+
+/* Tic-Tac-Toe: one outer frame, inner mode list is part of that same surface. */
+body[data-theme] .app{max-width:680px!important}
+#home{
+ width:100%;max-height:calc(100dvh - 22px);overflow:auto;
+ margin:auto!important;padding:clamp(14px,3vh,24px)!important;
+ border:1px solid var(--arcade-gold)!important;border-radius:30px!important;
+ background:linear-gradient(145deg,#214536,#17382d 52%,#10251e)!important;
+ box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 8px 0 #071711,0 20px 42px #0008!important;
+}
+#home>.game-logo{margin-bottom:8px!important}
+#home h1{font-size:clamp(34px,8vw,50px)!important;margin:4px 0!important}
+#home .byline{margin:4px 0 12px!important}
+#home>.panel{padding:10px 0 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#home .menu-grid{gap:8px!important}
+#home .mode{min-height:58px!important;padding:8px 10px!important;border:1px solid #b99a5a!important;border-radius:15px!important;background:linear-gradient(145deg,#244536,#12271f)!important;box-shadow:0 4px 0 #071711!important}
+#home .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;margin-top:9px!important}
+#home .field{min-width:0!important}
+#home select{width:100%!important;min-height:42px!important;padding:7px!important}
+#home #variantHint{margin:8px 0!important;font-size:12px!important}
+#home .row:last-child{margin-top:8px!important}
+
+/* Guess the Card: preserve its mode tiles, unify their material and compress the menu. */
+#home.home-screen{
+ width:min(100%,680px)!important;max-height:calc(100dvh - 22px);overflow:auto;
+ margin:auto!important;padding:clamp(14px,3vh,24px)!important;gap:clamp(8px,1.5vh,14px)!important;
+ border:1px solid var(--arcade-gold)!important;border-radius:30px!important;
+ background:linear-gradient(145deg,#214536,#17382d 52%,#10251e)!important;
+ box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 8px 0 #071711,0 20px 42px #0008!important;
+}
+#home.home-screen h1{font-size:clamp(34px,8vw,52px)!important;margin:4px 0!important}
+#home .game-logo{margin-bottom:4px!important}
+#home .byline{margin:0 0 6px!important}
+#home .home-theme{margin:2px 0!important}
+#home .mode-grid,#home .two-player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+#home .mode-tile{
+ min-width:0!important;min-height:clamp(90px,13vh,116px)!important;padding:10px 7px!important;
+ border:1px solid #b99a5a!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#244536,#12271f)!important;color:var(--arcade-cream)!important;
+ box-shadow:0 5px 0 #071711,0 9px 16px #0005!important;
+}
+#home .mode-tile.red-tile{background:linear-gradient(145deg,#50302f,#2a2023)!important}
+#home .mode-tile.endless-tile{background:linear-gradient(145deg,#244536,#12271f)!important}
+#home .mode-status{font-size:9px!important}
+#home .section-caption{margin:4px 0!important;color:#e5c77b!important}
+
+/* Mastermind: logo and title belong inside one centered outer card. */
+body>main.app:has(#setup){width:min(100%,620px)!important;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:14px!important}
+body>main.app:has(#setup)>header{display:none!important}
+#setup.mastermind-lobby{
+ width:100%!important;max-height:calc(100dvh - 28px);overflow:auto;
+ margin:auto!important;padding:clamp(16px,3.5vh,28px)!important;
+ border:1px solid var(--arcade-gold)!important;border-radius:30px!important;
+ background:linear-gradient(145deg,#214536,#17382d 52%,#10251e)!important;
+ box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 8px 0 #071711,0 20px 42px #0008!important;
+}
+#setup .mastermind-hero-mark{margin:0 auto 8px!important}
+#setup .mastermind-title{font-size:clamp(34px,8vw,50px)!important;margin:2px 0 8px!important;text-align:center}
+#setup h2{font-family:Georgia,serif!important;color:var(--arcade-cream)!important;margin:0 0 10px!important;text-align:center}
+#setup .settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important}
+#setup .field{min-width:0!important;font-size:11px!important}
+#setup select{width:100%!important;min-width:0!important;min-height:44px!important}
+#setup .toggle{margin:10px 0!important}
+#setup .primary{width:100%!important;min-height:52px!important;margin-top:8px!important}
+body>footer.byline{display:none!important}
+
+/* Compact viewport tuning. */
+@media(max-height:760px){
+ .arcade-welcome-card{padding:14px!important}
+ .arcade-welcome-mark,.game-logo{width:94px!important;height:86px!important;margin-bottom:5px!important}
+ .arcade-welcome h1{font-size:34px!important;margin:4px 0 8px!important}
+ .arcade-welcome .by{margin-top:8px!important}
+ #menu.card{padding:14px!important}
+ #menu .connect-hero{width:130px!important}
+ #homeScreen.home-screen{gap:8px!important;padding:14px!important}
+ #homeScreen .home-emblem{width:94px!important;height:86px!important}
+ #homeScreen .home-highlights article{padding:7px 4px!important}
+ .durak-shell{padding:10px!important}
+ .durak-shell .home-hero{min-height:112px!important}
+ .durak-shell .game-logo{width:94px!important;height:86px!important}
+ #home{padding:12px!important}
+ #home .mode{min-height:50px!important}
+ #home.home-screen{padding:12px!important}
+ #home .mode-tile{min-height:82px!important}
+ #setup.mastermind-lobby{padding:12px!important}
+}
+@media(max-width:390px){
+ .arcade-welcome-card{padding:14px!important}
+ #menu .grid2{gap:7px!important}
+ .durak-shell .home-hero{grid-template-columns:.78fr 1.22fr!important}
+ #home .row{gap:7px!important}
+ #home .mode-tile{padding:8px 5px!important}
+}
