@@ -1217,6 +1217,7 @@ body.menu-active .home-hero .art-card-ace em{display:block;position:absolute;rig
  <div class="setup-panel">
   <div class="panel-heading"><h2>Partie konfigurieren</h2><span class="setup-icon">♠</span></div>
   <div class="grid"><div class="field"><label>Spielerzahl</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div><div class="field"><label>Gegner & Persönlichkeit</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div></div><div class="settings-storage" hidden><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select><select id="tableTheme"><option value="green">Smaragdgrün</option><option value="blue">Mitternachtsblau</option><option value="onyx">Onyx & Gold</option><option value="wine">Rubinrot</option></select><select id="cardTheme"><option value="classic">Russisch klassisch</option><option value="gold">Goldornament</option><option value="red">Rubinrücken</option><option value="royal">Königlich</option></select></div>
+  <button class="primary launch-button" id="resumeGame" type="button" hidden style="margin-bottom:10px"><span>Spiel fortsetzen</span><b>↗</b></button>
   <button class="primary launch-button" id="start"><span>Partie starten</span><b>↗</b></button>
   <div class="toast" id="menuToast"></div>
  </div>
@@ -1258,6 +1259,28 @@ const STORE='nfcArcadeDurakV2';
 let profile=loadProfile(),game=null,selected=null,aiTimer=null,seriesState=null,pendingMoves=[];
 function loadProfile(){try{const p=Object.assign({name:'Spieler',mode:'single',tableTheme:'green',cardTheme:'classic',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,history:[],unlockedTables:['green'],unlockedCards:['classic']},JSON.parse(localStorage.getItem(STORE)||'{}'));return p}catch(e){return {name:'Spieler',mode:'single',tableTheme:'green',cardTheme:'classic',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,history:[],unlockedTables:['green'],unlockedCards:['classic']}}}
 function saveProfile(){try{localStorage.setItem(STORE,JSON.stringify(profile))}catch(e){}}
+const GAME_SAVE='nfcArcadeDurakActiveGameV1';
+function saveGameState(){
+ if(!game||game.done){try{localStorage.removeItem(GAME_SAVE)}catch(e){};updateResumeButton();return}
+ try{
+  const pending=pendingMoves.map(m=>({type:m.type,cardId:m.card.id,pairIndex:game.table.indexOf(m.pair),oldDefender:m.oldDefender,oldLimit:m.oldLimit,next:m.next}));
+  localStorage.setItem(GAME_SAVE,JSON.stringify({game,seriesState,pending,savedAt:Date.now()}));
+ }catch(e){}
+ updateResumeButton();
+}
+function readGameState(){try{const s=JSON.parse(localStorage.getItem(GAME_SAVE)||'null');return s&&s.game&&!s.game.done?s:null}catch(e){return null}}
+function updateResumeButton(){
+ const b=$('resumeGame');if(!b)return;const s=readGameState();b.hidden=!s;
+ if(s){const when=new Date(s.savedAt||Date.now()).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});b.querySelector('span').textContent='Spiel fortsetzen · '+when}
+}
+function resumeGame(){
+ const saved=readGameState();if(!saved)return;
+ clearTimeout(aiTimer);game=saved.game;seriesState=saved.seriesState||null;selected=null;
+ pendingMoves=(saved.pending||[]).map(m=>{const card=game.players.flatMap(p=>p.hand).find(c=>c.id===m.cardId)||game.table.flatMap(x=>[x.attack,x.defense]).find(c=>c&&c.id===m.cardId);const pair=game.table[m.pairIndex];return card&&pair?{...m,card,pair}:null}).filter(Boolean);
+ $('players').value=String(game.players.length);$('mode').value=game.roundMode;
+ $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('modal').classList.add('hidden');
+ applyTheme();render();scheduleAI();
+}
 function rankName(r){return RANK_NAME[r]||String(r)}
 function isRed(s){return s==='♥'||s==='♦'}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1286,7 +1309,7 @@ function openStats(){
  $('infoContent').querySelectorAll('[data-design]').forEach(btn=>btn.addEventListener('click',()=>{if(btn.disabled)return;const type=btn.dataset.designType,value=btn.dataset.design;if(!unlocked(value,type))return;if(type==='table'){profile.tableTheme=value;$('tableTheme').value=value}else{profile.cardTheme=value;$('cardTheme').value=value}saveProfile();openStats()}));
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setMenu(){clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');document.body.classList.add('menu-active');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
+function setMenu(){if(game&&!game.done)saveGameState();clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');document.body.classList.add('menu-active');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
 function applyTheme(){const t=$('tableTheme').value;$('gameTable').className='table '+(t==='blue'?'blue':t==='onyx'?'onyx':t==='wine'?'wine':'');}
 function makeDeck(){return shuffle(SUITS.flatMap(s=>RANKS.map(r=>({s,r,id:s+'-'+r+'-'+Math.random().toString(36).slice(2,7)}))))}
 const BOT_NAMES=['Alex','Anna','Ben','Clara','David','Emma','Felix','Finn','Hannah','Jonas','Leon','Lena','Liam','Mia','Noah','Oliver','Sophie','Tom','Zoe','Max','Emily','Jack','Chloe','Ethan','Grace','Harry','Lily','Mason','Ruby','Theo','Ava','Lucas','Mila','Nikita','Sasha','Elena','Boris','Olga','Pavel','Katja','Viktor','Roman'];
@@ -1301,6 +1324,7 @@ function personalityFor(i){
  return ['aggressive','careful','tricky'][Math.floor(Math.random()*3)];
 }
 function startGame(){
+ try{localStorage.removeItem(GAME_SAVE)}catch(e){};updateResumeButton();
  clearTimeout(aiTimer);selected=null;pendingMoves=[];
  const count=Number($('players').value),deck=makeDeck(),trump=deck[deck.length-1],botNames=shuffledBotNames(count-1);
  const players=Array.from({length:count},(_,i)=>({name:i===0?profile.name:botNames[i-1],human:i===0,personality:i===0?'human':personalityFor(i),hand:[]}));
@@ -1352,6 +1376,7 @@ function rememberCardFlight(index,cardId,sourceElement){
 function cardMarkup(c,hand){const suitClass=isRed(c.s)?'red':'';const face=c.r>=11&&c.r<=13;const label=c.r===11?'B':c.r===12?'D':c.r===13?'K':rankName(c.r);const flight=!hand&&cardFlights[c.id];const motion=flight?' card-flying':'',style=flight?' style="--fly-x:'+flight.x+'px;--fly-y:'+flight.y+'px"':'';return '<div class="card '+suitClass+(face?' court-card':' number-card')+motion+'" '+style+' '+(hand?'tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner">'+label+'<br>'+c.s+'</span>'+(face?courtArt(c.r):'<span class="suit">'+c.s+'</span>')+(face?'<span class="card-index">'+label+'</span>':'')+'</div>'}
 function render(){
  if(!game)return;
+ saveGameState();
  $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere':'Einzelpartie';
  const actor=game.phase==='attack'?game.attacker:game.defender;
  $('turnBadge').textContent=actor===0?'Dein Zug':game.players[actor].name+' ist am Zug';
@@ -1407,7 +1432,7 @@ function finishIfNeeded(){
  if(game.deck.length||game.trumpInDeck)return false;
  const alivePlayers=livingPlayers();
  if(alivePlayers.length<=1){
-  game.done=true;const loser=alivePlayers[0];const result=!loser?'Alle haben gewonnen':loser.i===0?'Du bist der Durak!':loser.p.name+' ist der Durak!';
+  game.done=true;saveGameState();const loser=alivePlayers[0];const result=!loser?'Alle haben gewonnen':loser.i===0?'Du bist der Durak!':loser.p.name+' ist der Durak!';
   const won=!!loser&&loser.i!==0;recordResult(won?'Sieg':'Niederlage',result);
   $('modalEyebrow').textContent=game.roundMode==='tournament'?'Turnier abgeschlossen':'Partie beendet';$('result').textContent=result;
   $('detail').textContent=(won?'Du hast gewonnen. ':loser?'Du hast verloren. Wer zuletzt Karten auf der Hand hat, ist der Durak. ':'Die Partie endete ohne Karten auf der Hand. ')+(game.roundMode==='tournament'?'Turnierstand: '+seriesState.score+' Siege aus '+seriesState.round+' Partien.':'Deine Partie wurde in den Statistiken gespeichert.');
@@ -1532,6 +1557,9 @@ function startTournamentNext(){
  setMenu();
 }
 $('start').onclick=()=>{saveProfile();seriesState=null;startGame()};
+$('resumeGame').onclick=resumeGame;
+window.addEventListener('pagehide',saveGameState);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGameState()});
 $('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').onclick=()=>{if(game&&game.roundMode==='tournament'&&seriesState&&seriesState.round<5)startTournamentNext();else{seriesState=null;$('modal').classList.add('hidden');startGame()}};
 $('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
 $('passBtn').onclick=()=>{if(!currentHumanAction())return;if(game.phase==='attack')passAttack();else finishDefense()};
@@ -1573,7 +1601,7 @@ $('hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const 
 $('tableTheme').addEventListener('change',()=>{if(!unlocked($('tableTheme').value,'table'))$('tableTheme').value='green'});
 $('cardTheme').addEventListener('change',()=>{if(!unlocked($('cardTheme').value,'card'))$('cardTheme').value='classic'});
 
-profile.name=profile.name||'Spieler';refreshProfile();
+profile.name=profile.name||'Spieler';refreshProfile();updateResumeButton();
 })();
 </script>
 
