@@ -245,7 +245,6 @@ $("startGame").addEventListener("click",()=>{difficulty=Number($("difficulty").v
 $("defaultTheme").addEventListener("change",()=>renderThemePreview($("defaultTheme").value));
 $("settingsBack").addEventListener("click",()=>showPage("homePage"));
 $("saveSettings").addEventListener("click",()=>{setTheme($("defaultTheme").value);showPage("homePage")});
-$("homeBtn").addEventListener("click",goHome);
 $("undoBtn").addEventListener("click",undoMove);
 $("newBtn").addEventListener("click",()=>modal("Neue Partie?","Möchtest du die aktuelle Partie neu starten?",[{label:"Abbrechen",action:closeModal},{label:"Neu starten",primary:true,action:()=>{closeModal();startGame()}}]));
 // The visible home button is the single navigation control for leaving a game.
