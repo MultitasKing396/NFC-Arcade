@@ -785,6 +785,178 @@ body.menu-active .home-quick button span{color:#b18a48;margin-right:6px}
 .profile-settings{display:grid;gap:12px}.profile-settings .field{display:grid;gap:6px}.profile-settings label{font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:#748178}.profile-settings input,.profile-settings select,#infoContent select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dce4da;border-radius:10px;background:#f8faf7;color:#244538;font:inherit}.settings-storage{display:none!important}
 .design-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.unlock-choice{display:flex;align-items:center;gap:9px;min-height:47px;padding:10px 12px;border:1px solid #435064;border-radius:12px;background:#182233;color:#dce5e0;text-align:left;font:inherit;font-size:13px;transition:border-color .18s,background .18s,transform .18s}.unlock-choice.available{border-color:#718b7d;background:#1d302f;color:#e8f0e8;cursor:pointer}.unlock-choice.available:active{transform:scale(.98)}.unlock-choice.selected{border-color:#d6b46c;background:linear-gradient(110deg,#34483d,#253a35);box-shadow:inset 0 0 0 1px #d6b46c66}.unlock-choice .unlock-icon{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;font-size:13px;color:#d9bb77;background:#ffffff0d}.unlock-choice.locked{opacity:.58;cursor:not-allowed;color:#aab4bd;background:#151e2b;border-color:#364154}.unlock-choice.locked .unlock-icon{color:#b8c0c9}.unlock-choice:disabled{pointer-events:none}
 @media(max-width:420px){.design-choices{grid-template-columns:1fr}.unlock-choice{min-height:44px}}
+
+/* GRAND TABLE — new Durak lobby */
+body.menu-active{
+ background:
+ radial-gradient(ellipse at 50% 8%,#2e765b55 0%,transparent 42%),
+ radial-gradient(ellipse at 50% 100%,#0b2823 0%,transparent 48%),
+ linear-gradient(145deg,#081713 0%,#101d20 48%,#0a1219 100%)!important;
+ color:#f7f0df
+}
+body.menu-active:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.16;
+ background-image:radial-gradient(#e5c57e 0.55px,transparent .55px);background-size:7px 7px;
+ mask-image:linear-gradient(to bottom,black,transparent 85%)
+}
+body.menu-active .wrap{position:relative;z-index:1;width:min(980px,calc(100% - 34px));}
+body.menu-active .menu-header{
+ height:55px;min-height:55px;padding:8px 2px;margin:0 0 12px;
+ border-bottom:1px solid #d9bd7b35
+}
+body.menu-active .brand-suits{font-size:17px;letter-spacing:.28em;color:#f0ce83;text-shadow:0 0 18px #e9c47766}
+body.menu-active .brand-name{font-size:8px;letter-spacing:.25em;color:#aab9ae}
+body.menu-active .back-link{
+ padding:9px 15px;border:1px solid #c9a96a66;border-radius:99px;
+ background:linear-gradient(145deg,#1d3a30,#10251f);color:#e8d6ad;
+ box-shadow:0 5px 0 #07140f,0 8px 17px #0006,inset 0 1px #ffffff20
+}
+body.menu-active #menuScreen{
+ justify-content:space-between;gap:clamp(10px,1.8vh,18px);
+ padding:0 0 12px;overflow:visible
+}
+body.menu-active .home-hero{
+ flex:0 0 clamp(190px,28vh,280px);min-height:0;
+ grid-template-columns:.85fr 1.15fr;gap:0;padding:15px 25px;
+ border:1px solid #d9b66c99;border-radius:25px;
+ background:
+ radial-gradient(ellipse at 70% 48%,#32795b 0%,#1a513f 35%,#0c3027 78%),
+ linear-gradient(135deg,#164536,#0b211c);
+ box-shadow:inset 0 0 0 5px #e3c77b13,inset 0 0 55px #041710b8,
+ 0 8px 0 #071711,0 19px 35px #0008,0 0 50px #b98a3d13;
+ overflow:hidden
+}
+body.menu-active .home-hero:before{inset:9px;border:1px solid #f0d69a45;border-radius:17px}
+body.menu-active .home-hero:after{
+ content:"";position:absolute;inset:-40%;pointer-events:none;
+ background:linear-gradient(112deg,transparent 38%,#fff1 48%,transparent 57%);
+ transform:translateX(-65%);animation:durak-sheen 9s ease-in-out infinite
+}
+body.menu-active .home-title{padding:0 0 0 8px;z-index:2}
+body.menu-active .hero-kicker{font-size:8px;letter-spacing:.18em;font-weight:900;color:#e9cf92;white-space:nowrap}
+body.menu-active .live-dot{width:6px;height:6px;background:#f0cf82;box-shadow:0 0 12px #f0cf82}
+body.menu-active .home-hero h1{
+ margin:12px 0 7px;font:700 clamp(48px,7vw,84px)/.88 Georgia,serif;
+ letter-spacing:-.075em;color:#fff7e5;text-shadow:0 4px 0 #5c4a2e,0 9px 20px #00150f
+}
+body.menu-active .home-hero h1 span{color:#e8c477}
+body.menu-active .hero-subtitle{font:italic clamp(14px,2vw,19px)/1.2 Georgia,serif;color:#e8d8b8;margin:0;text-shadow:0 2px 8px #00150f}
+body.menu-active .hero-facts{display:flex;gap:12px;margin-top:15px;color:#d5c398;font-size:8px;font-weight:900;letter-spacing:.1em}
+body.menu-active .home-hero .hero-art{height:100%;max-height:235px;transform:scale(1);transform-origin:center}
+body.menu-active .art-glow{width:250px;height:190px;background:#f0c66c3a;filter:blur(43px);animation:durak-glow 5s ease-in-out infinite alternate}
+body.menu-active .art-table{
+ width:min(100%,330px);height:190px;border:13px solid #6c482b;
+ background:radial-gradient(ellipse,#23694e 0%,#124632 65%,#0a2b22 100%);
+ box-shadow:inset 0 0 0 3px #d9b779,inset 0 0 0 7px #35271c,
+ 0 0 0 2px #d4ad68,0 15px 25px #0009
+}
+body.menu-active .art-ring{border:1px solid #f0d59b88;box-shadow:0 0 15px #d5b77825}
+body.menu-active .art-card{
+ border:2px solid #fff0d6;border-radius:11px;
+ box-shadow:0 12px 20px #0009,0 2px 0 #c6b89b;
+ animation:durak-card-drift 5.5s ease-in-out infinite
+}
+body.menu-active .art-card-seven{animation-delay:-1.2s}
+body.menu-active .art-card-king{animation-delay:-3s}
+body.menu-active .art-card-ace{animation-delay:-2s}
+body.menu-active .art-card-back{animation-delay:-4s}
+body.menu-active .menu-layout{display:block;flex:0 0 auto;width:100%;margin:0}
+body.menu-active .setup-panel{
+ width:100%;padding:clamp(14px,2.1vh,22px);
+ border:1px solid #d5b87966;border-radius:20px;
+ background:linear-gradient(145deg,#1b2b28f5,#111d20f8);
+ box-shadow:inset 0 1px #ffffff1c,0 7px 0 #07120f,0 17px 30px #0007
+}
+body.menu-active .panel-heading{margin:0 0 12px}
+body.menu-active .panel-heading h2{font:600 clamp(20px,3vw,25px)/1.1 Georgia,serif;color:#f4e8ca}
+body.menu-active .setup-icon{font-size:30px;color:#e2bf75;text-shadow:0 3px 12px #d2a34d66}
+body.menu-active .durak-home .grid{gap:11px 13px;margin:0 0 14px}
+body.menu-active .durak-home .field{gap:6px}
+body.menu-active .durak-home .field label{font-size:8px;letter-spacing:.16em;color:#b9c6bb}
+body.menu-active .durak-home .field select{
+ min-height:48px;padding:10px 13px;border:1px solid #64766a;border-radius:12px;
+ color:#f5eddb;background:linear-gradient(180deg,#23352f,#172620);
+ box-shadow:inset 0 2px 5px #0005,0 3px 0 #09130f,0 6px 12px #0004;
+ font-size:13px
+}
+body.menu-active .durak-home .field select:focus{outline:2px solid #e5c47d;border-color:#e5c47d}
+body.menu-active .launch-button{
+ min-height:58px;padding:14px 20px;border:1px solid #f5d99b66;border-radius:14px;
+ background:linear-gradient(180deg,#f3d995 0%,#d4aa5e 58%,#b9853e 100%);
+ color:#2c2112;font-size:15px;font-weight:950;letter-spacing:.04em;
+ box-shadow:inset 0 2px #fff9,0 4px 0 #775126,0 8px 0 #352719,0 13px 20px #0007;
+ text-shadow:0 1px #fff7;transition:transform .16s,filter .16s,box-shadow .16s
+}
+body.menu-active .launch-button b{font-size:25px}
+body.menu-active .launch-button:active{transform:translateY(5px);box-shadow:inset 0 2px #fff8,0 2px 0 #775126,0 4px 0 #352719,0 7px 12px #0007}
+body.menu-active .toast{color:#e8c77d}
+body.menu-active .side-panel{display:none}
+body.menu-active .home-quick{
+ margin:0;padding:0;border:0;background:transparent;box-shadow:none;
+ display:flex;justify-content:center
+}
+body.menu-active .home-quick .menu-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:0}
+body.menu-active .home-quick button{
+ min-height:48px;padding:10px 8px;border:1px solid #c6a66655;border-radius:13px;
+ background:linear-gradient(180deg,#243a32,#14241f);color:#eadbb9;
+ box-shadow:inset 0 1px #ffffff20,0 4px 0 #07140f,0 8px 14px #0006;
+ font-size:11px;font-weight:850;transition:transform .16s,filter .16s
+}
+body.menu-active .home-quick button:active{transform:translateY(3px);box-shadow:inset 0 1px #ffffff15,0 1px 0 #07140f,0 3px 8px #0006}
+body.menu-active .home-quick button span{color:#e4c47d;margin-right:7px}
+@keyframes durak-card-drift{0%,100%{transform:translateY(0) rotate(var(--tilt,0deg))}50%{transform:translateY(-9px) rotate(calc(var(--tilt,0deg) - 2deg))}}
+@keyframes durak-glow{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+@keyframes durak-sheen{0%,60%{transform:translateX(-65%)}85%,100%{transform:translateX(65%)}}
+@media(max-width:650px){
+ body.menu-active .wrap{width:calc(100% - 24px)}
+ body.menu-active .menu-header{height:48px;min-height:48px;margin-bottom:9px;padding:5px 0}
+ body.menu-active #menuScreen{gap:clamp(9px,1.5vh,14px);justify-content:space-between}
+ body.menu-active .home-hero{flex-basis:clamp(165px,24vh,205px);grid-template-columns:.82fr 1.18fr;padding:10px 10px;border-radius:20px}
+ body.menu-active .home-title{padding-left:5px}
+ body.menu-active .hero-kicker{font-size:7px;letter-spacing:.13em}
+ body.menu-active .home-hero h1{font-size:clamp(43px,10vw,59px);margin:10px 0 6px}
+ body.menu-active .hero-subtitle{font-size:14px}
+ body.menu-active .hero-facts{gap:7px;margin-top:12px;font-size:7px}
+ body.menu-active .home-hero .hero-art{max-height:178px;transform:scale(.9)}
+ body.menu-active .art-table{width:245px;height:148px;border-width:10px}
+ body.menu-active .art-card{width:54px;height:78px}
+ body.menu-active .art-card b{font-size:32px}
+ body.menu-active .art-card-king b{font-size:29px}
+ body.menu-active .setup-panel{padding:14px 13px;border-radius:17px}
+ body.menu-active .panel-heading{margin-bottom:10px}
+ body.menu-active .panel-heading h2{font-size:20px}
+ body.menu-active .setup-icon{font-size:26px}
+ body.menu-active .durak-home .grid{gap:9px;margin-bottom:12px}
+ body.menu-active .durak-home .field label{font-size:7px}
+ body.menu-active .durak-home .field select{min-height:43px;padding:8px 9px;font-size:11px}
+ body.menu-active .launch-button{min-height:53px;padding:12px 15px;font-size:13px}
+ body.menu-active .home-quick .menu-actions{gap:8px}
+ body.menu-active .home-quick button{min-height:45px;padding:9px 4px;font-size:10px}
+}
+@media(max-width:390px){
+ body.menu-active .home-hero{grid-template-columns:.78fr 1.22fr;padding:8px}
+ body.menu-active .home-hero h1{font-size:42px}
+ body.menu-active .home-hero .hero-art{transform:scale(.8)}
+ body.menu-active .hero-kicker{font-size:6px}
+ body.menu-active .durak-home .grid{gap:8px}
+ body.menu-active .home-quick .menu-actions{gap:6px}
+}
+@media(max-height:740px) and (max-width:650px){
+ body.menu-active .menu-header{height:42px;min-height:42px;margin-bottom:6px}
+ body.menu-active #menuScreen{gap:7px}
+ body.menu-active .home-hero{flex-basis:clamp(145px,21vh,175px)}
+ body.menu-active .home-hero .hero-art{max-height:150px;transform:scale(.8)}
+ body.menu-active .setup-panel{padding:10px 12px}
+ body.menu-active .panel-heading{margin-bottom:6px}
+ body.menu-active .durak-home .grid{gap:6px;margin-bottom:8px}
+ body.menu-active .durak-home .field select{min-height:36px}
+ body.menu-active .launch-button{min-height:46px;padding:9px 13px}
+ body.menu-active .home-quick button{min-height:40px;padding:7px 3px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.menu-active *,body.menu-active *:before,body.menu-active *:after{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body class="menu-active">
@@ -795,7 +967,7 @@ body.menu-active .home-quick button span{color:#b18a48;margin-right:6px}
 </header>
 <section id="menuScreen" class="durak-home">
  <div class="home-hero">
-  <div class="home-title"><h1>DURAK<span>.</span></h1></div>
+  <div class="home-title"><div class="hero-kicker"><i class="live-dot"></i> DER KLASSISCHE KARTENKLASSIKER</div><h1>DURAK<span>.</span></h1><p class="hero-subtitle">Mut. Taktik. Der letzte bleibt.</p><div class="hero-facts"><span>♠ 2–4 SPIELER</span><span>♦ DEIN ZUG</span></div></div>
   <div class="hero-art" aria-hidden="true">
    <div class="art-glow"></div><div class="art-table"><div class="art-ring"></div></div>
    <div class="art-card art-card-seven"><small>7</small><b>♥</b></div>
