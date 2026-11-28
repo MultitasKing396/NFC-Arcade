@@ -617,6 +617,9 @@ body.game-active .flight-clone{box-shadow:0 16px 34px #000b,0 0 18px #e7c77b66!i
 body.game-active .seat.receiving-cards{filter:drop-shadow(0 0 13px #f4d58c)!important;transform:scale(1.07)}
 body.game-active .hand.receiving-cards{filter:drop-shadow(0 0 15px #f4d58c);background:linear-gradient(180deg,#3b3524e8,#1b2119f2)!important}
 body.game-active .receiving-cards{transition:filter .25s ease,transform .25s ease,background .25s ease}
+/* Defense resolution: played cards visibly return beneath the deck stack */
+body.game-active #deckBack.collecting-cards{filter:brightness(1.5) drop-shadow(0 0 13px #f4d58c);transform:scale(1.1);transition:filter .25s ease,transform .25s ease}
+body.game-active .battle .pair .card{transition:opacity .2s ease}
 </style>
 </head>
 <body class="menu-active">
@@ -746,7 +749,7 @@ function attackAllowed(card){return game.table.length===0||ranksOnTable().includ
 function beats(attack,defense){return attack.s===defense.s?defense.r>attack.r:defense.s===game.trump.s&&attack.s!==game.trump.s}
 function openPair(){return game.table.findIndex(x=>!x.defense)}
 function limitForDefender(){return game.attackLimit}
-function currentHumanAction(){if(!game||game.done||game.takingCards)return false;return (game.phase==='attack'?game.attacker:game.defender)===0}
+function currentHumanAction(){if(!game||game.done||game.takingCards||game.resolvingDefense)return false;return (game.phase==='attack'?game.attacker:game.defender)===0}
 function canTransfer(card){if(game.phase!=='defend'||game.table.length>=6||game.table.some(x=>x.defense)||!game.table.some(x=>x.attack.r===card.r))return false;const next=nextAlive(game.defender);return next!==game.defender&&game.players[next].hand.length>=game.table.length+1}
 function courtArt(rank){
  const color=rank===11?'#496b8e':rank===12?'#8b4052':'#9a7436',hair=rank===11?'#493528':rank===12?'#30263b':'#4b3021';
@@ -781,7 +784,7 @@ function render(){
  $('deckCount').textContent=(game.deck.length+(game.trumpInDeck?1:0))+' Karten';
  const back=$('cardTheme').value;$('deckBack').className='backcard '+(back==='gold'?'gold':back==='red'?'redback':'');$('deckBack').textContent=back==='royal'?'♛':'✦';
  $('trumpCard').innerHTML='<span class="trump-symbol">'+game.trump.s+'</span>';$('trumpCard').className='trump-mini';
- $('trumpLabel').textContent=game.trump.r===6?'Trumpf · 6':'Trumpfkarte';
+ $('trumpLabel').textContent='Trumpf';
  $('seats').innerHTML=game.players.map((p,i)=>{if(p.human)return '';const pos=game.players.length===3?(i===1?'left':'right'):(i===1?'left':i===2?'right':'top'),theme=$('cardTheme').value,backClass=theme==='gold'?'gold':theme==='red'?'redback':theme==='royal'?'royal':'';return '<div class="seat seat-'+pos+' '+(actor===i?'active':'')+'"><b>'+escapeHtml(p.name)+'</b><div class="opponent-cards" aria-label="'+p.hand.length+' Karten auf der Hand">'+Array.from({length:Math.min(p.hand.length,12)},(_,n)=>'<span class="opponent-card '+backClass+'" style="--fan:'+((n-(Math.min(p.hand.length,12)-1)/2)*1)+'"></span>').join('')+'</div><span class="count">'+p.hand.length+' Karten</span></div>'}).join('');
  $('battle').innerHTML='<div class="battle-title">Kampffeld · '+(game.table.length?'Angriff / Verteidigung':'Bereit für den Angriff')+'</div>'+(game.table.length?game.table.map(x=>'<div class="pair">'+cardMarkup(x.attack,false)+(x.defense?'<div class="defended">'+cardMarkup(x.defense,false)+'</div>':'<div class="empty-card">?</div>')+'</div>').join(''):'<span class="muted small">Noch keine Karten gespielt</span>');
  const me=game.players[0];$('hand').innerHTML=me.hand.map(c=>cardMarkup(c,true)).join('');$('handCount').textContent=me.hand.length+' Karten';
@@ -858,11 +861,19 @@ function collectAndTake(){
  if(game.takingCards)return;game.takingCards=true;const takingIndex=game.defender;
  animateTableToHand(takingIndex,()=>{if(!game||game.done)return;const defender=game.players[takingIndex];game.table.forEach(x=>{defender.hand.push(x.attack);if(x.defense)defender.hand.push(x.defense)});sortHand(defender);log(defender.name+' nimmt alle Karten auf.');const oldAttacker=game.attacker;game.table=[];game.takingCards=false;drawForPlayers();if(finishIfNeeded())return;game.attacker=oldAttacker;game.defender=nextAlive(oldAttacker);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();});
 }
+function animateDefendedCardsToDeck(done){
+ const deck=$('deckBack'),cards=[...$('battle').querySelectorAll('.pair .card')];
+ if(!deck||!cards.length||!Element.prototype.animate){done();return}
+ const target=deck.getBoundingClientRect(),tx=target.left+target.width/2,ty=target.top+target.height/2,animations=[];
+ deck.classList.add('collecting-cards');$('status').textContent='Erfolgreich verteidigt – Karten wandern zurück ins Deck …';
+ cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),clone=card.cloneNode(true);clone.classList.remove('card-flying');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;margin:0!important;z-index:10020!important;pointer-events:none!important;';document.body.appendChild(clone);card.style.opacity='.06';const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const animation=clone.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:'translate('+dx*.48+'px,'+dy*.48+'px) scale(.86) rotate('+(i%2?4:-4)+'deg)',opacity:1,offset:.55},{transform:'translate('+dx+'px,'+dy+'px) scale(.18) rotate('+(i%2?12:-12)+'deg)',opacity:.05}],{duration:900,delay:i*130,easing:'cubic-bezier(.25,.72,.2,1)',fill:'forwards'});animations.push(animation.finished.catch(()=>{}).then(()=>clone.remove()));});
+ Promise.all(animations).then(()=>{deck.classList.remove('collecting-cards');done()});
+}
 function successfulDefense(){
- if(openPair()!==-1)return;
- log(game.players[game.defender].name+' hat erfolgreich verteidigt.');
- game.table=[];const previousDefender=game.defender;drawForPlayers();if(finishIfNeeded())return;
- game.attacker=previousDefender;game.defender=nextAlive(previousDefender);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();
+ if(openPair()!==-1||game.resolvingDefense)return;
+ game.resolvingDefense=true;const previousDefender=game.defender;log(game.players[previousDefender].name+' hat erfolgreich verteidigt.');
+ animateDefendedCardsToDeck(()=>{if(!game||game.done)return;game.table=[];game.resolvingDefense=false;drawForPlayers();if(finishIfNeeded())return;
+ game.attacker=previousDefender;game.defender=nextAlive(previousDefender);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();});
 }
 function passAttack(){
  if(game.phase!=='attack'||game.table.length===0)return;
