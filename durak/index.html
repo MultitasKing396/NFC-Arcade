@@ -437,13 +437,13 @@ function playSelected(c){
  if(!currentHumanAction()||pendingMoves.some(m=>m.card.id===c.id))return;
  const me=game.players[0];
  if(game.phase==='attack'){
-  if(!attackAllowed(c)||game.table.length+pendingMoves.filter(m=>m.type==='attack').length>=limitForDefender())return;
+  if(!attackAllowed(c)||game.table.length>=limitForDefender())return;
   if(!removeCard(me,c))return;const pair={attack:c,defense:null};game.table.push(pair);pendingMoves.push({type:'attack',card:c,pair});
  }else{
   if(openPair()!==-1){
    const pair=game.table.find(x=>!x.defense);
    if(beats(pair.attack,c)){if(!removeCard(me,c))return;pair.defense=c;pendingMoves.push({type:'defense',card:c,pair});}
-   else if(canTransfer(c)){if(!removeCard(me,c))return;const oldDefender=game.defender,oldLimit=game.attackLimit,next=nextAlive(oldDefender),newPair={attack:c,defense:null};game.table.push(newPair);game.defender=next;game.attackLimit=Math.min(6,game.players[next].hand.length);pendingMoves.push({type:'transfer',card:c,pair:newPair,oldDefender,oldLimit});}
+   else if(canTransfer(c)){if(!removeCard(me,c))return;const oldDefender=game.defender,oldLimit=game.attackLimit,next=nextAlive(oldDefender),newPair={attack:c,defense:null};game.table.push(newPair);pendingMoves.push({type:'transfer',card:c,pair:newPair,oldDefender,oldLimit,next});}
    else return;
   }else return;
  }
@@ -454,17 +454,17 @@ function undoPending(){
  const move=pendingMoves.pop(),me=game.players[0],idx=game.table.indexOf(move.pair);
  if(idx>=0)game.table.splice(idx,1);
  if(move.type==='defense')move.pair.defense=null;
- if(move.type==='transfer'){game.defender=move.oldDefender;game.attackLimit=move.oldLimit;}
+ 
  me.hand.push(move.card);sortHand(me);render();
 }
 function confirmPending(){
  if(!pendingMoves.length||!game||!currentHumanAction())return;
  const moves=pendingMoves.splice(0);
- moves.forEach(m=>log(m.type==='defense'?'Du schlägst '+rankName(m.pair.attack.r)+m.pair.attack.s+'.':m.type==='transfer'?'Du gibst den Angriff weiter.':'Du greifst mit '+rankName(m.card.r)+m.card.s+' an.'));
+ moves.forEach(m=>{if(m.type==='transfer'){game.defender=m.next;game.attackLimit=Math.min(6,game.players[m.next].hand.length);}log(m.type==='defense'?'Du schlägst '+rankName(m.pair.attack.r)+m.pair.attack.s+'.':m.type==='transfer'?'Du gibst den Angriff weiter.':'Du greifst mit '+rankName(m.card.r)+m.card.s+' an.');});
  if(game.phase==='attack'&&game.table.length>=limitForDefender())game.phase='defend';
  render();
  if(game.phase==='defend'&&openPair()===-1){successfulDefense();return}
- if(game.phase==='defend'&&moves.some(m=>m.type==='transfer'))scheduleAI();
+ if(game.phase==='defend'&&!game.players[game.defender].human)scheduleAI();
 }
 function startTournamentNext(){
  if(game.roundMode==='tournament'&&seriesState&&seriesState.round<5){$('modal').classList.add('hidden');startGame();return}
@@ -476,7 +476,7 @@ $('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBt
 $('confirmBtn').onclick=confirmPending;$('undoBtn').onclick=undoPending;
 $('passBtn').onclick=()=>{if(!currentHumanAction()||pendingMoves.length)return;if(game.phase==='attack')passAttack();else finishDefense()};
 $('takeBtn').onclick=()=>{if(currentHumanAction()&&game.phase==='defend')collectAndTake()};
-$('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend')return;const c=game.players[0].hand.find(canTransfer);if(c)transferWith(0,c)};
+$('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend'||pendingMoves.length)return;const c=game.players[0].hand.find(canTransfer);if(c)playSelected(c)};
 let pointerDrag=null,suppressHandClick=false;
 $('hand').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-id]');if(!el||!currentHumanAction())return;if(e.pointerType==='mouse'&&e.button!==0)return;pointerDrag={id:el.dataset.id,startX:e.clientX,startY:e.clientY,moved:false,element:el,pointerId:e.pointerId};});
 document.addEventListener('pointermove',e=>{if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;const dx=e.clientX-pointerDrag.startX,dy=e.clientY-pointerDrag.startY;if(Math.abs(dx)+Math.abs(dy)>7)pointerDrag.moved=true;if(pointerDrag.moved){pointerDrag.element.classList.add('dragging');pointerDrag.element.style.transform='translate('+dx+'px,'+(dy-14)+'px) scale(1.06)';pointerDrag.element.style.zIndex='20';$('battle').classList.add('dropzone');}});
