@@ -1295,3 +1295,10 @@
 .board-wrap.isometric-board .piece.red .miniature-sprite{
  filter:hue-rotate(240deg) saturate(1.2) brightness(.96) drop-shadow(0 3px 2px #000b) drop-shadow(0 8px 5px #0009);
 }
+
+/* Stratego lobby — Durak-inspired depth, while leaving the battlefield untouched */
+body{background:radial-gradient(ellipse at 50% 8%,#285a4377,transparent 42%),linear-gradient(155deg,#06130f,#10251e 52%,#08131a)!important}
+.home-screen .home-hero,.home-screen .saved-game-card,.home-screen .home-settings,.home-screen .home-menu-card{background:linear-gradient(145deg,#20392f,#12251e 72%)!important;border:1px solid #c6a96c88!important;border-radius:24px!important;box-shadow:inset 0 1px #ffffff20,0 7px 0 #07140f,0 16px 30px #0008!important}
+.home-screen button,.home-screen .home-button{border:1px solid #d8b97788!important;border-radius:15px!important;background:linear-gradient(155deg,#29483a,#142820 78%)!important;color:#f4e8cc!important;box-shadow:inset 0 1px #ffffff25,0 4px 0 #07140f,0 9px 18px #0007!important}
+.home-screen button.primary,.home-screen #homeStartBtn{background:linear-gradient(180deg,#ffe4a0,#e2bb70 52%,#b98540)!important;color:#2b2114!important;box-shadow:inset 0 2px #fff9,0 5px 0 #79542b,0 9px 0 #352719!important}
+.home-screen h1,.home-screen h2{font-family:Georgia,serif!important;color:#f5ecd8!important}
