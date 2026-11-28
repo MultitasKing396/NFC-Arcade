@@ -80,6 +80,12 @@ h1{margin:0 0 1px!important;font-size:31px!important;line-height:1.05!important}
 .scores>div:last-child{text-align:right}
 .scores b{font-size:18px!important;line-height:1.05}
 .settings{margin:0!important;padding:5px 9px!important}
+.game-toolbar{display:flex!important;align-items:center;justify-content:space-between!important;gap:10px!important}
+.difficulty-control{display:flex;align-items:center;gap:8px;min-width:0}
+.difficulty-control label{white-space:nowrap;color:#e5c77b;font-weight:800}
+.game-toolbar select{min-width:0}
+.game-toolbar .menu-return{flex:0 0 auto;padding:7px 13px!important;font-size:12px!important;border-radius:10px!important;background:linear-gradient(#d8bd83,#a88a53)!important;color:#211b12!important;border:1px solid #8d7955!important;box-shadow:0 3px 0 #100e0b!important}
+
 canvas{max-height: min(42dvh, 340px);width:100%;object-fit:contain}
 .actions{margin-top:1px!important}
 .pad{width:min(100%,300px)!important;flex:1 1 0!important;min-height:0!important;max-height: min(38dvh, 340px)!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:4px auto 0!important;align-content:stretch!important;align-self:center!important}
@@ -118,7 +124,7 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 
 <h1>Snake.</h1>
 <div class="top"><div class="scores"><div>PUNKTE<b id="score">0</b></div><div>HIGHSCORE<b id="best">0</b></div></div></div>
-<div class="settings" hidden><label for="difficulty">Schwierigkeit</label><select id="difficulty"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option></select></div>
+<div class="settings game-toolbar"><div class="difficulty-control"><label for="difficulty">Schwierigkeit</label><select id="difficulty"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option></select></div><button type="button" class="menu-return" id="returnMenu">Menü</button></div>
 <canvas id="game" width="600" height="480" aria-label="Snake Spielfeld"></canvas>
 <div class="actions"><button class="btn" id="start">Start</button></div>
 <div class="pad"><span class="empty"></span><button data-dir="up" aria-label="Hoch">↑</button><span class="empty"></span><button data-dir="left" aria-label="Links">←</button><span class="empty"></span><button data-dir="right" aria-label="Rechts">→</button><span class="empty"></span><button data-dir="down" aria-label="Runter">↓</button><span class="empty"></span></div>
@@ -136,7 +142,25 @@ function clearTimers(){clearInterval(timer);clearInterval(countdownTimer);clearT
 function reset(){clearTimers();c.classList.remove('game-over');c.classList.remove('new-round');void c.offsetWidth;c.classList.add('new-round');snake=[{x:7,y:6},{x:6,y:6},{x:5,y:6}];dir={x:1,y:0};next={...dir};score=0;running=false;paused=false;over=false;countdown=0;slowUntil=0;specialUntil=0;particles=[];scoreEl.textContent='0';startBtn.textContent='Start';loadBest();spawn();draw()}
 function spawn(type='normal'){let p;do{p={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));food={...p,type:type==='special'?(Math.random()<.5?'gold':'blue'):'normal'};specialUntil=food.type==='normal'?0:performance.now()+7000;if(food.type!=='normal'){clearTimeout(foodTimer);foodTimer=setTimeout(()=>{if(food&&food.type!=='normal'){spawn('normal');draw()}},7000)}}
 function addBurst(x,y,color){for(let i=0;i<12;i++){const a=Math.PI*2*i/12;particles.push({x:x*cell+20,y:y*cell+20,vx:Math.cos(a)*(1.2+Math.random()*2),vy:Math.sin(a)*(1.2+Math.random()*2),life:1,color})}}
-function draw(){ctx.clearRect(0,0,600,480);ctx.strokeStyle='#f0f0f0';ctx.lineWidth=1;for(let x=0;x<=cols;x++){ctx.beginPath();ctx.moveTo(x*cell,0);ctx.lineTo(x*cell,480);ctx.stroke()}for(let y=0;y<=rows;y++){ctx.beginPath();ctx.moveTo(0,y*cell);ctx.lineTo(600,y*cell);ctx.stroke()}
+function draw(){ctx.clearRect(0,0,600,480);
+if(wallMode==='classic'){
+ctx.fillStyle='#fffaf5';ctx.fillRect(0,0,600,480);
+ctx.strokeStyle='#efb5a0';ctx.lineWidth=1;
+}else{
+ctx.fillStyle='#effaf7';ctx.fillRect(0,0,600,480);
+ctx.strokeStyle='#c5e7df';ctx.lineWidth=1;
+}for(let x=0;x<=cols;x++){ctx.beginPath();ctx.moveTo(x*cell,0);ctx.lineTo(x*cell,480);ctx.stroke()}for(let y=0;y<=rows;y++){ctx.beginPath();ctx.moveTo(0,y*cell);ctx.lineTo(600,y*cell);ctx.stroke()}
+if(wallMode==='classic'){
+ctx.save();ctx.strokeStyle='#bd493b';ctx.lineWidth=12;ctx.strokeRect(6,6,588,468);
+ctx.strokeStyle='#f4c3a7';ctx.lineWidth=3;ctx.setLineDash([12,9]);ctx.strokeRect(13,13,574,454);ctx.setLineDash([]);
+ctx.fillStyle='#a33b31';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('WAND = GAME OVER',300,25);ctx.restore();
+}else{
+ctx.save();ctx.strokeStyle='#36a994';ctx.lineWidth=8;ctx.shadowColor='#43c9ad';ctx.shadowBlur=13;ctx.strokeRect(4,4,592,472);
+ctx.shadowBlur=0;ctx.fillStyle='#087c6d';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+ctx.fillText('↔ PORTAL',300,23);ctx.fillText('↔',300,471);
+ctx.save();ctx.translate(12,240);ctx.rotate(-Math.PI/2);ctx.fillText('↕ WURMLOCH',0,0);ctx.restore();
+ctx.save();ctx.translate(588,240);ctx.rotate(Math.PI/2);ctx.fillText('↕ WURMLOCH',0,0);ctx.restore();ctx.restore();
+}
 if(food){const pulse=1+Math.sin(performance.now()/230)*.16,col=food.type==='gold'?'#e5a000':food.type==='blue'?'#3478df':'#ef3340';ctx.save();ctx.shadowColor=col;ctx.shadowBlur=10+Math.sin(performance.now()/230)*5;ctx.fillStyle=col;ctx.beginPath();ctx.arc(food.x*cell+20,food.y*cell+20,(food.type==='normal'?10:12)*pulse,0,Math.PI*2);ctx.fill();ctx.restore();if(food.type!=='normal'){ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(food.type==='gold'?'★':'+',food.x*cell+20,food.y*cell+24)}}
 const bodyColor=palettes[Math.floor(score/5)%palettes.length];snake.forEach((s,i)=>{ctx.fillStyle=i===0?'#888':bodyColor;ctx.beginPath();ctx.roundRect(s.x*cell+3,s.y*cell+3,34,34,i===0?10:8);ctx.fill();if(i===0){ctx.fillStyle='#fff';const ex=s.x*cell+20+dir.x*7-dir.y*5,ey=s.y*cell+20+dir.y*7+dir.x*5;ctx.beginPath();ctx.arc(ex,ey,2.8,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(s.x*cell+20+dir.x*7+dir.y*5,s.y*cell+20+dir.y*7-dir.x*5,2.8,0,Math.PI*2);ctx.fill()}});
 particles=particles.filter(p=>p.life>0);particles.forEach(p=>{ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3*p.life,0,Math.PI*2);ctx.fill();p.x+=p.vx;p.y+=p.vy;p.life-=.035});ctx.globalAlpha=1;
