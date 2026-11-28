@@ -248,7 +248,8 @@ $("saveSettings").addEventListener("click",()=>{setTheme($("defaultTheme").value
 $("homeBtn").addEventListener("click",goHome);
 $("undoBtn").addEventListener("click",undoMove);
 $("newBtn").addEventListener("click",()=>modal("Neue Partie?","Möchtest du die aktuelle Partie neu starten?",[{label:"Abbrechen",action:closeModal},{label:"Neu starten",primary:true,action:()=>{closeModal();startGame()}}]));
-$("exitBtn").addEventListener("click",goHome);
+// The visible home button is the single navigation control for leaving a game.
+$("homeBtn").addEventListener("click",goHome);
 window.addEventListener("pagehide",()=>{if(chess&&!gameFinished)saveGame()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&chess&&!gameFinished)saveGame()});
 try{const savedSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");theme=savedSettings.theme||localStorage.getItem("chessTheme")||"minimal";difficulty=Math.max(1,Math.min(5,Number(savedSettings.difficulty)||3))}catch{theme="minimal";difficulty=3}setTheme(theme);$("difficulty").value=String(difficulty);renderThemePreview(theme);showPage("homePage");refreshResumeButton();setTimeout(offerSavedGame,250);
