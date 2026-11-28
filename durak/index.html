@@ -202,33 +202,156 @@ body.game-active .number-card .suit{font-size:28px}
 #hand.dropzone{outline:2px dashed var(--gold);outline-offset:-3px;background:#f4c76b22}
 body.game-active #hand.dropzone{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 16px #f4c76b33}
 body.game-active #battle .card[data-id]{touch-action:none;cursor:grab}
+
+/* DURAK home screen — bespoke felt-and-card-table identity */
+body:has(.durak-home:not(.hidden)){background:radial-gradient(ellipse at 50% 0%,#283b39 0,#151d24 44%,#0c111a 100%);min-height:100vh}
+.menu-header{padding:18px 0 12px;border-bottom:1px solid #ffffff12;margin-bottom:18px}
+.brand-mark{display:flex;flex-direction:column;gap:3px}
+.brand-suits{font-family:Georgia,serif;color:#e9c77d;letter-spacing:.22em;font-size:17px}
+.brand-name{font-size:9px;font-weight:900;letter-spacing:.24em;color:#9da99f}
+.back-link{border:1px solid #ffffff20;border-radius:30px;padding:8px 12px}
+.durak-home{padding-bottom:18px}
+.hero{position:relative;min-height:260px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:12px;padding:28px 34px;border:1px solid #c49a5b55;border-radius:24px;overflow:hidden;background:linear-gradient(115deg,#1c302d 0%,#15241f 46%,#171e25 100%);box-shadow:0 22px 50px #0005,inset 0 1px #ffffff12}
+.hero:before{content:"";position:absolute;inset:8px;border:1px solid #d4b77c20;border-radius:18px;pointer-events:none}
+.hero-copy{position:relative;z-index:2}
+.hero-kicker,.side-eyebrow,.utility-label{font-size:9px;letter-spacing:.2em;font-weight:900;color:#d5b778}
+.live-dot{display:inline-block;width:6px;height:6px;background:#d7b56e;border-radius:50%;margin:0 7px 1px 0;box-shadow:0 0 12px #e5c17b}
+.hero h1{font-family:Georgia,serif;font-size:clamp(62px,10vw,104px);line-height:.94;letter-spacing:-.075em;margin:16px 0 8px;color:#f7f0df;text-shadow:0 5px 20px #0008}
+.hero h1 span{color:#e2bd75}
+.hero-subtitle{font-family:Georgia,serif;font-size:clamp(17px,2.2vw,23px);color:#e4d5b4;margin:0 0 10px}
+.hero-description{max-width:390px;color:#aebbb4;font-size:12px;line-height:1.7;margin:0}
+.hero-facts{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;color:#d4c49f;font-size:10px;letter-spacing:.04em}
+.hero-art{height:230px;position:relative;display:grid;place-items:center;perspective:800px}
+.art-glow{position:absolute;width:240px;height:190px;background:#d6a85a1a;filter:blur(42px);border-radius:50%}
+.art-table{position:relative;width:min(100%,310px);height:190px;border-radius:50%;transform:rotateX(48deg) rotateZ(-8deg);background:radial-gradient(ellipse at 45% 38%,#276451,#174538 65%,#0d2a25);border:12px solid #754d31;box-shadow:inset 0 0 0 3px #d0a36b,inset 0 0 0 6px #39291e,0 25px 25px #0009,0 0 0 2px #bd8c52}
+.art-ring{position:absolute;inset:12px;border:1px solid #c6a66b55;border-radius:50%}
+.art-card{position:absolute;width:70px;height:100px;border:3px solid #f1e4c9;border-radius:9px;background:#fff9eb;box-shadow:0 12px 20px #0008;color:#20283a;display:flex;align-items:center;justify-content:center;transition:transform .35s}
+.art-card small{position:absolute;top:5px;left:6px;font:900 12px/1 Georgia,serif}
+.art-card b{font: bold 44px Georgia,serif}
+.art-card-seven{transform:translate(-57px,-5px) rotate(-18deg) translateZ(14px);color:#bd3446}
+.art-card-king{transform:translate(5px,-22px) rotate(7deg) translateZ(25px);background:linear-gradient(145deg,#fffdf4,#e9d9b7)}
+.art-card-king b{font-size:39px;color:#b48a3f}
+.art-card-king em{position:absolute;bottom:3px;right:7px;font:bold 13px Georgia;color:#b48a3f}
+.art-card-ace{transform:translate(63px,4px) rotate(20deg) translateZ(8px);color:#bd3446}
+.art-card-back{transform:translate(-2px,32px) rotate(-2deg) translateZ(-8px);background:repeating-linear-gradient(45deg,#1e3554 0 5px,#314c70 5px 10px);color:#e7c578;z-index:-1}
+.art-card-back span{font-size:28px}
+.art-chip{position:absolute;bottom:15px;left:50%;transform:translateX(-50%) rotateX(-48deg);font-size:8px;letter-spacing:.2em;color:#d7c39b;text-shadow:0 2px 4px #000}
+.art-chip span{color:#d9b36c}
+.art-caption{position:absolute;bottom:0;font-size:8px;letter-spacing:.28em;color:#8c9d92}
+.menu-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,.75fr);gap:14px;margin-top:16px}
+.setup-panel,.side-panel{border:1px solid #ffffff18;border-radius:19px;background:linear-gradient(145deg,#202a30,#171e26);box-shadow:0 14px 30px #0003;padding:20px}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.panel-heading .eyebrow{font-size:9px}
+.panel-heading h2{font-family:Georgia,serif;font-size:23px;color:#f3e8cf;margin:5px 0 0}
+.setup-icon{font:40px Georgia;color:#c7a568;opacity:.8}
+.durak-home .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:10px 0 16px}
+.durak-home .field{gap:6px}
+.durak-home .field label{font-size:9px;letter-spacing:.13em;color:#b2bcb4}
+.durak-home .field select,.durak-home .field input{background:#101820;border:1px solid #4a5553;color:#f4ead4;border-radius:10px;padding:11px 12px;font-size:12px;min-height:43px}
+.durak-home .field select:focus,.durak-home .field input:focus{outline:1px solid #d5b778;border-color:#d5b778}
+.launch-button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-radius:12px;background:linear-gradient(110deg,#e7ca8d,#bd8e4b);box-shadow:0 8px 22px #b8873d35;color:#201b14;font-size:14px;letter-spacing:.03em}
+.launch-button b{font-size:20px}
+.side-panel{display:flex;flex-direction:column;justify-content:center;padding:23px}
+.side-eyebrow{margin-bottom:15px}
+.side-rule{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #ffffff12}
+.side-rule>span{font:italic 16px Georgia;color:#c7a568}
+.side-rule b{display:block;font:16px Georgia;color:#f0e4ca;margin-bottom:4px}
+.side-rule small{font-size:10px;line-height:1.5;color:#aab6af}
+.side-divider{height:1px;background:#d5b77830;margin:17px 0}
+.side-note{display:flex;gap:12px;align-items:center;color:#d8c49b}
+.side-note>span{font-size:30px;color:#c6a466}
+.side-note p{font:13px/1.6 Georgia;margin:0;color:#aebbb1}
+.side-note b{color:#f1dfba}
+.menu-utility{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 2px 0;padding:12px 15px;border:1px solid #ffffff12;border-radius:14px;background:#ffffff06}
+.utility-label{font-size:8px;color:#9da99f}
+.menu-utility .menu-actions{margin:0;gap:7px;justify-content:flex-end}
+.menu-utility button{padding:9px 12px;border-color:#ffffff20;background:#ffffff08;color:#cbd4cc;font-size:10px}
+.menu-utility button span{color:#d5b778;margin-right:5px}
+@media(max-width:650px){
+ .menu-header{margin-bottom:12px;padding:12px 0}
+ .hero{min-height:0;padding:23px 20px 12px;grid-template-columns:1fr;gap:0}
+ .hero-copy{max-width:100%}
+ .hero h1{font-size:70px;margin:12px 0 5px}
+ .hero-description{max-width:330px}
+ .hero-facts{margin-top:12px;gap:10px}
+ .hero-art{height:165px;margin-top:-1px}
+ .art-table{width:255px;height:150px;border-width:10px}
+ .art-card{width:58px;height:82px}
+ .art-card b{font-size:36px}
+ .art-card-king b{font-size:32px}
+ .art-card-seven{transform:translate(-47px,-4px) rotate(-18deg) translateZ(14px)}
+ .art-card-king{transform:translate(4px,-17px) rotate(7deg) translateZ(25px)}
+ .art-card-ace{transform:translate(53px,4px) rotate(20deg) translateZ(8px)}
+ .art-card-back{transform:translate(-2px,26px) rotate(-2deg) translateZ(-8px)}
+ .art-caption{bottom:0}
+ .menu-layout{grid-template-columns:1fr;gap:10px;margin-top:12px}
+ .setup-panel{padding:16px}
+ .side-panel{padding:16px}
+ .side-rule{padding:8px 0}
+ .side-rule:last-of-type{border-bottom:0}
+ .menu-utility{align-items:flex-start;flex-direction:column;padding:12px}
+ .menu-utility .menu-actions{width:100%;justify-content:space-between;flex-wrap:wrap}
+ .menu-utility button{flex:1 1 auto}
+}
+@media(max-width:370px){.durak-home .grid{gap:8px}.durak-home .field select,.durak-home .field input{font-size:11px;padding:9px}.hero h1{font-size:62px}.hero-facts{font-size:9px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
- <div><a href="../">← NFC Arcade</a><div class="eyebrow" style="margin-top:12px">Card games · by Alp</div><h1>Durak<span style="color:var(--gold)">.</span></h1><div class="muted small">Perevodnoy · 36 Karten · 2–4 Spieler</div></div>
- <span class="badge">NFC ARCADE</span>
+<header class="menu-header">
+ <div class="brand-mark"><span class="brand-suits">♠ ♥ ♦ ♣</span><span class="brand-name">NFC ARCADE <i>·</i> CARD TABLE</span></div>
+ <a class="back-link" href="../">← Arcade</a>
 </header>
-
-<section id="menuScreen">
- <div class="panel">
-  <div class="eyebrow">Dein Kartentisch</div><h2 class="section-title">Neue Partie</h2>
-  <div class="grid">
-   <div class="field"><label>Spielerzahl gesamt</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div>
-   <div class="field"><label>Spielmodus</label><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div>
-   <div class="field"><label>Gegner-Persönlichkeiten</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div>
-   <div class="field"><label>Spieltisch</label><select id="tableTheme"><option value="green">Smaragdgrün · frei</option><option value="blue">Mitternachtsblau · 3 Siege</option><option value="onyx">Onyx & Gold · 7 Siege</option><option value="wine">Rubinrot · 12 Siege</option></select></div>
-   <div class="field"><label>Kartendesign</label><select id="cardTheme"><option value="classic">Russisch klassisch · frei</option><option value="gold">Goldornament · 2 Partien</option><option value="red">Rubinrücken · 5 Partien</option><option value="royal">Königlich · 10 Partien</option></select></div>
-   <div class="field"><label>Spielername</label><input id="playerName" maxlength="18" value="Spieler" autocomplete="nickname"></div>
+<section id="menuScreen" class="durak-home">
+ <div class="hero">
+  <div class="hero-copy">
+   <div class="hero-kicker"><span class="live-dot"></span> DAS KLASSISCHE KARTENDUELL</div>
+   <h1>DURAK<span>.</span></h1>
+   <p class="hero-subtitle">Täusche. Verteidige. Gib den Angriff weiter.</p>
+   <p class="hero-description">Ein Tisch. 36 Karten. Kein Platz für Fehler. Spiele deine Gegner aus – und werde nicht zum Durak.</p>
+   <div class="hero-facts"><span>♠ 2–4 Spieler</span><span>♣ 36 Karten</span><span>♦ Perevodnoy</span></div>
   </div>
-  <div class="menu-actions"><button class="primary" id="start">Partie starten</button></div>
-  <div class="toast" id="menuToast"></div>
+  <div class="hero-art" aria-hidden="true">
+   <div class="art-glow"></div><div class="art-table"><div class="art-ring"></div>
+    <div class="art-card art-card-back"><span>✦</span></div>
+    <div class="art-card art-card-seven"><small>7<br>♦</small><b>♦</b></div>
+    <div class="art-card art-card-king"><small>K<br>♠</small><b>♛</b><em>K</em></div>
+    <div class="art-card art-card-ace"><small>A<br>♥</small><b>♥</b></div>
+    <div class="art-chip">DURAK <span>·</span> 36</div>
+   </div>
+   <div class="art-caption">THE TABLE IS YOURS</div>
+  </div>
  </div>
- <div class="menu-actions" style="justify-content:center;margin:16px 0 4px">
-  <button class="quiet" id="profileBtn">Spielerprofil</button>
-  <button class="quiet" id="statsBtn">Statistik</button>
-  <button class="quiet" id="historyBtn">Spielhistorie</button>
+ <div class="menu-layout">
+  <div class="setup-panel">
+   <div class="panel-heading"><div><div class="eyebrow">DEIN NÄCHSTER ZUG</div><h2>Partie vorbereiten</h2></div><span class="setup-icon">♠</span></div>
+   <div class="grid">
+    <div class="field"><label>Spielerzahl gesamt</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div>
+    <div class="field"><label>Spielmodus</label><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div>
+    <div class="field"><label>Gegner-Persönlichkeiten</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div>
+    <div class="field"><label>Spieltisch</label><select id="tableTheme"><option value="green">Smaragdgrün · frei</option><option value="blue">Mitternachtsblau · 3 Siege</option><option value="onyx">Onyx & Gold · 7 Siege</option><option value="wine">Rubinrot · 12 Siege</option></select></div>
+    <div class="field"><label>Kartendesign</label><select id="cardTheme"><option value="classic">Russisch klassisch · frei</option><option value="gold">Goldornament · 2 Partien</option><option value="red">Rubinrücken · 5 Partien</option><option value="royal">Königlich · 10 Partien</option></select></div>
+    <div class="field"><label>Spielername</label><input id="playerName" maxlength="18" value="Spieler" autocomplete="nickname"></div>
+   </div>
+   <button class="primary launch-button" id="start"><span>Partie starten</span><b>↗</b></button>
+   <div class="toast" id="menuToast"></div>
+  </div>
+  <aside class="side-panel">
+   <div class="side-eyebrow">DEIN SPIEL · DEINE REGELN</div>
+   <div class="side-rule"><span>01</span><div><b>Angreifen</b><small>Lege Karten mit passenden Werten.</small></div></div>
+   <div class="side-rule"><span>02</span><div><b>Verteidigen</b><small>Schlage Karten oder gib den Angriff weiter.</small></div></div>
+   <div class="side-rule"><span>03</span><div><b>Nicht der Durak sein</b><small>Werde als Erster alle Karten los.</small></div></div>
+   <div class="side-divider"></div>
+   <div class="side-note"><span>♜</span><p>Jeder Zug zählt.<br><b>Spiel mit Köpfchen.</b></p></div>
+  </aside>
+ </div>
+ <div class="menu-utility">
+  <div class="utility-label">DEIN SPIELERBEREICH</div>
+  <div class="menu-actions">
+   <button class="quiet" id="profileBtn"><span>♙</span> Spielerprofil</button>
+   <button class="quiet" id="statsBtn"><span>▥</span> Statistik</button>
+   <button class="quiet" id="historyBtn"><span>◷</span> Spielhistorie</button>
+  </div>
  </div>
 </section>
 
