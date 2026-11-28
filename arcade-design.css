@@ -1,5 +1,17 @@
 /* NFC ARCADE · DESIGN STANDARD 1.0
    Shared visual system for all game start screens.
+
+   Architecture / cascade policy:
+   1. Foundation tokens and shared controls come first.
+   2. Shared menu components follow.
+   3. Game-specific compatibility and responsive overrides remain in
+      their original order at the end of this file.
+   4. Repeated selectors near the end are intentional cascade overrides;
+      do not merge them unless their media/query context and computed
+      appearance have been verified on every game.
+   5. Legacy !important declarations are retained where they override
+      older page-local styles. Remove them only alongside those styles.
+
    Keep game logic and gameplay screens outside these menu-scoped rules.
 */
 :root{
@@ -321,13 +333,10 @@ body.menu-active .durak-shell .home-quick .menu-actions{display:grid!important;g
 body:has(#homeScreen:not([hidden])) .app-shell>.topbar{display:none!important}
 body:has(#home:not(.hidden)) .app>.top{display:none!important}
 
-
-
 /* Branding is shown only on the NFC Arcade landing page.
    Individual game pages keep their play area free of footer signatures. */
 body .by,body .byline,body .connect-by,body .hero-subtitle,
 body .footer,body footer{display:none!important}
-
 
 /* NFC ARCADE · unified start-screen frame geometry
    Keep all game menus on the same near-full-viewport outer frame.
