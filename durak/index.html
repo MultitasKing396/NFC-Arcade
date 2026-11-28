@@ -106,7 +106,7 @@ function startGame(){
  players.forEach(p=>{for(let n=0;n<6;n++)p.hand.push(deck.pop());sortHand(p)});
  const lowest=players.reduce((best,p,i)=>{const c=p.hand.find(x=>x.s===trump.s&&x.r===6);return c?i:best},-1);
  const attacker=lowest>=0?lowest:0;
- game={players,deck,trump,trumpInDeck:true,attacker,defender:(attacker+1)%count,table:[],phase:'attack',log:[],done:false,roundMode:$('mode').value,attackLimit:6,attackerPassed:false,turnToken:0,startedAt:Date.now()};
+ game={players,deck,trump,trumpInDeck:true,attacker,defender:(attacker+1)%count,table:[],phase:'attack',log:[],done:false,roundMode:$('mode').value,attackLimit:Math.min(6,players[(attacker+1)%count].hand.length),attackerPassed:false,turnToken:0,startedAt:Date.now()};
  seriesState=game.roundMode==='tournament'?(seriesState||{round:0,score:0}):null;
  if(game.roundMode==='tournament')seriesState.round++;
  log('Die niedrigste Trumpfkarte eröffnet die Partie.');
@@ -120,7 +120,7 @@ function ranksOnTable(){return cardsOnTable().map(c=>c.r)}
 function attackAllowed(card){return game.table.length===0||ranksOnTable().includes(card.r)}
 function beats(attack,defense){return attack.s===defense.s?defense.r>attack.r:defense.s===game.trump.s&&attack.s!==game.trump.s}
 function openPair(){return game.table.findIndex(x=>!x.defense)}
-function limitForDefender(){return Math.min(6,game.players[game.defender].hand.length+game.table.length)}
+function limitForDefender(){return game.attackLimit}
 function currentHumanAction(){if(!game||game.done)return false;return (game.phase==='attack'?game.attacker:game.defender)===0}
 function canTransfer(card){if(game.phase!=='defend'||game.table.some(x=>x.defense)||!game.table.some(x=>x.attack.r===card.r))return false;const next=nextAlive(game.defender);return next!==game.defender&&game.players[next].hand.length>=game.table.length+1}
 function cardMarkup(c,hand){const suitClass=isRed(c.s)?'red':'';const back=$('cardTheme').value;const backClass=back==='gold'?'gold':back==='red'?'redback':back==='royal'?'royal':'';return '<div class="card '+suitClass+'" '+(hand?'draggable="true" tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner">'+rankName(c.r)+'<br>'+c.s+'</span><span class="suit">'+c.s+'</span></div>'}
@@ -130,6 +130,7 @@ function render(){
  const actor=game.phase==='attack'?game.attacker:game.defender;
  $('turnBadge').textContent=actor===0?'Dein Zug':game.players[actor].name+' ist am Zug';
  $('deckCount').textContent=(game.deck.length+(game.trumpInDeck?1:0))+' Karten';
+ const back=$('cardTheme').value;$('deckBack').className='backcard '+(back==='gold'?'gold':back==='red'?'redback':'');$('deckBack').textContent=back==='royal'?'♛':'✦';
  $('trumpCard').textContent=game.trump.s;$('trumpCard').className='backcard '+(isRed(game.trump.s)?'redback':'');
  $('trumpLabel').textContent=game.trump.r===6?'Trumpf · 6':'Trumpfkarte';
  $('seats').innerHTML=game.players.map((p,i)=>'<div class="seat '+(actor===i?'active':'')+'"><b>'+escapeHtml(p.name)+'</b><span class="count">'+p.hand.length+' Karten'+(p.human?' · Du':' · '+personalityLabel(p.personality))+'</span></div>').join('');
@@ -196,13 +197,13 @@ function recordResult(result,title){
 function collectAndTake(){
  const defender=game.players[game.defender];game.table.forEach(x=>{defender.hand.push(x.attack);if(x.defense)defender.hand.push(x.defense)});sortHand(defender);log(defender.name+' nimmt alle Karten auf.');
  const oldAttacker=game.attacker;game.table=[];drawForPlayers();if(finishIfNeeded())return;
- game.attacker=oldAttacker;game.defender=nextAlive(oldAttacker);game.phase='attack';game.attackLimit=6;game.attackerPassed=false;render();scheduleAI();
+ game.attacker=oldAttacker;game.defender=nextAlive(oldAttacker);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();
 }
 function successfulDefense(){
  if(openPair()!==-1)return;
  log(game.players[game.defender].name+' hat erfolgreich verteidigt.');
  game.table=[];const previousDefender=game.defender;drawForPlayers();if(finishIfNeeded())return;
- game.attacker=previousDefender;game.defender=nextAlive(previousDefender);game.phase='attack';game.attackLimit=6;game.attackerPassed=false;render();scheduleAI();
+ game.attacker=previousDefender;game.defender=nextAlive(previousDefender);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();
 }
 function passAttack(){
  if(game.phase!=='attack'||game.table.length===0)return;
@@ -227,6 +228,7 @@ function aiShouldTransfer(p){
 }
 function scheduleAI(){
  clearTimeout(aiTimer);if(!game||game.done)return;
+ if(game.phase==='defend'&&openPair()===-1){if(game.players[game.defender].human){render();return}successfulDefense();return}
  const idx=game.phase==='attack'?game.attacker:game.defender,p=game.players[idx];
  if(p.human){render();return}
  const token=++game.turnToken;
@@ -239,7 +241,7 @@ function scheduleAI(){
   }else{
    if(aiShouldTransfer(p)){const c=p.hand.find(x=>canTransfer(x));if(c){transferWith(idx,c);return}}
    const c=chooseAI(p,'defend');
-   if(c){playDefense(idx,c);if(openPair()!==-1)scheduleAI();else scheduleAI()}
+   if(c){playDefense(idx,c);if(openPair()===-1)successfulDefense();else scheduleAI()}
    else collectAndTake();
   }
  },520+Math.random()*350);
