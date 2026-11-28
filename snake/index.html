@@ -120,7 +120,7 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 .arcade-welcome button{margin-top:2px}
 @media(max-height:680px){.arcade-welcome-card{padding:15px 20px!important}.arcade-welcome-mark{font-size:42px!important}.arcade-welcome h1{font-size:38px!important}.arcade-welcome p{margin-bottom:10px!important}.snake-start-select{height:42px;margin-bottom:8px}.snake-start-label{margin-bottom:4px}.arcade-welcome .by{margin-top:10px}}
 </style></head><body><main class="app">
-<section class="arcade-welcome" id="arcadeWelcome"><div class="arcade-welcome-card"><div class="arcade-welcome-mark" aria-hidden="true">🐍</div><div class="arcade-welcome-kicker">ARCADE · ACTION</div><h1>Snake.</h1><p>Wähle deinen Spielstil und die Geschwindigkeit.</p><label class="snake-start-label" for="welcomeWallMode">SPIELMODUS</label><select id="welcomeWallMode" class="snake-start-select"><option value="classic">Klassisch – Wände stoppen dich</option><option value="wormhole">Wurmloch – durch Wände gleiten</option></select><label class="snake-start-label" for="welcomeDifficulty">SCHWIERIGKEIT</label><select id="welcomeDifficulty" class="snake-start-select"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option></select><button type="button" id="arcadeLaunch">SPIEL STARTEN</button><span class="by">by Alp</span></div></section>
+<section class="arcade-welcome" id="arcadeWelcome"><div class="arcade-welcome-card"><div class="arcade-welcome-mark" aria-hidden="true">🐍</div><div class="arcade-welcome-kicker">ARCADE · ACTION</div><h1>Snake.</h1><p>Wähle deinen Spielstil und die Geschwindigkeit.</p><label class="snake-start-label" for="welcomeWallMode">SPIELMODUS</label><select id="welcomeWallMode" class="snake-start-select"><option value="classic">Klassisch – Wände stoppen dich</option><option value="wormhole">Wurmloch – durch Wände gleiten</option></select><label class="snake-start-label" for="welcomeDifficulty">SCHWIERIGKEIT</label><select id="welcomeDifficulty" class="snake-start-select"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option></select><button type="button" id="arcadeLaunch">NEUES SPIEL STARTEN</button><button type="button" id="arcadeResume" hidden>SPIEL FORTSETZEN</button><span class="by">by Alp</span></div></section>
 
 <h1>Snake.</h1>
 <div class="top"><div class="scores"><div>PUNKTE<b id="score">0</b></div><div>HIGHSCORE<b id="best">0</b></div></div></div>
@@ -135,6 +135,11 @@ const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.
 const modes={easy:{label:'Einfach',speed:174,step:2.5},normal:{label:'Normal',speed:152.25,step:3.15},hard:{label:'Schwer',speed:126,step:2.6}};
 let snake,food,dir,next,score,best,timer=null,countdownTimer=null,foodTimer=null,slowTimer=null,running=false,paused=false,over=false,countdown=0,specialUntil=0,slowUntil=0,particles=[],mode=difficultyEl.value,wallMode='classic';
 const palettes=['#242424','#2563a6','#168477','#8055a5','#c46b25','#54833c'];
+const saveKey='nfcArcadeSnakeSavedGameV1';
+function saveGame(){try{if(over||!snake||!food)return;localStorage.setItem(saveKey,JSON.stringify({snake,food,dir,next,score,mode,wallMode,best,slowRemaining:Math.max(0,slowUntil-performance.now())}));}catch(e){}}
+function readSavedGame(){try{const s=JSON.parse(localStorage.getItem(saveKey)||'null');return s&&Array.isArray(s.snake)&&s.snake.length&&s.food&&s.dir&&s.next&&modes[s.mode]&&['classic','wormhole'].includes(s.wallMode)?s:null}catch(e){return null}}
+function refreshResume(){document.getElementById('arcadeResume').hidden=!readSavedGame()}
+
 function bestKey(){return 'snakeBest_'+mode+'_'+wallMode}
 function loadBest(){try{best=Number(localStorage.getItem(bestKey())||0)}catch(e){best=0}bestEl.textContent=best}
 function speed(){const m=modes[mode];return Math.max(62,m.speed-score*m.step)*(performance.now()<slowUntil?1.22:1)}
@@ -181,16 +186,28 @@ startBtn.addEventListener('click',toggle);
 difficultyEl.addEventListener('change',()=>{mode=difficultyEl.value;reset()});
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 reset();
+refreshResume();
 document.getElementById('returnMenu').addEventListener('click',()=>{
+  if(!over)saveGame();
   clearTimers();
   running=false;paused=false;over=false;countdown=0;
   document.getElementById('welcomeDifficulty').value=mode;
   document.getElementById('welcomeWallMode').value=wallMode;
   startBtn.textContent='Start';
   document.getElementById('arcadeWelcome').hidden=false;
+  refreshResume();
   draw();
 });
 function animate(){if(particles.length||food)draw();requestAnimationFrame(animate)}requestAnimationFrame(animate);
-document.getElementById('arcadeLaunch').addEventListener('click',()=>{const selectedDifficulty=document.getElementById('welcomeDifficulty').value;const selectedWallMode=document.getElementById('welcomeWallMode').value;difficultyEl.value=selectedDifficulty;mode=selectedDifficulty;wallMode=selectedWallMode;document.getElementById('arcadeWelcome').hidden=true;reset();startCountdown();});
+document.getElementById('arcadeLaunch').addEventListener('click',()=>{try{localStorage.removeItem(saveKey)}catch(e){};const selectedDifficulty=document.getElementById('welcomeDifficulty').value;const selectedWallMode=document.getElementById('welcomeWallMode').value;difficultyEl.value=selectedDifficulty;mode=selectedDifficulty;wallMode=selectedWallMode;document.getElementById('arcadeWelcome').hidden=true;reset();refreshResume();startCountdown();});
+document.getElementById('arcadeResume').addEventListener('click',()=>{
+  const s=readSavedGame();if(!s)return;
+  clearTimers();mode=s.mode;wallMode=s.wallMode;difficultyEl.value=mode;
+  snake=s.snake;food=s.food;dir=s.dir;next=s.next;score=Number(s.score)||0;best=Number(s.best)||0;
+  running=false;paused=false;over=false;countdown=0;slowUntil=performance.now()+(Number(s.slowRemaining)||0);particles=[];
+  scoreEl.textContent=String(score);loadBest();startBtn.textContent='Start';
+  document.getElementById('welcomeDifficulty').value=mode;document.getElementById('welcomeWallMode').value=wallMode;
+  document.getElementById('arcadeWelcome').hidden=true;draw();startCountdown();
+});
 })();
 </script></body></html>
