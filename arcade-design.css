@@ -418,3 +418,30 @@ body:has(#setup:not(.hidden)) #setup.mastermind-lobby button{min-height:clamp(42
  body:has(#homePage:not(.hidden)) .arcade-welcome-card button,
  body:has(#arcadeWelcome:not([hidden])) .arcade-welcome-card button{min-height:42px!important;margin-top:4px!important}
 }
+
+/* Other framed game menus: keep the signature below the card, not over it. */
+body:has(.durak-shell) .durak-shell{
+ min-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;
+ max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;
+ overflow-y:auto!important;box-sizing:border-box;padding:clamp(10px,2vh,18px)!important;
+}
+body:has(#home.home-screen) #home.home-screen,
+body:has(#play) #home{
+ min-height:0!important;max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;
+ overflow-y:auto!important;box-sizing:border-box;padding:clamp(10px,2vh,18px)!important;
+}
+body:has(#homeScreen.home-screen) #homeScreen.home-screen{
+ min-height:0!important;max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;
+ overflow-y:auto!important;box-sizing:border-box;padding:clamp(10px,2vh,18px)!important;
+}
+body:has(#menu.card) #menu.card{
+ min-height:0!important;max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;
+ overflow-y:auto!important;box-sizing:border-box;padding:clamp(10px,2vh,18px)!important;
+}
+@media(max-height:700px){
+ body:has(.durak-shell) .durak-shell,
+ body:has(#home.home-screen) #home.home-screen,
+ body:has(#play) #home,
+ body:has(#homeScreen.home-screen) #homeScreen.home-screen,
+ body:has(#menu.card) #menu.card{padding:9px 12px!important}
+}
