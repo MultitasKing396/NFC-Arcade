@@ -445,6 +445,98 @@ body.game-active .hand{overscroll-behavior-x:contain;overscroll-behavior-y:none}
  body.menu-active .home-quick{padding:5px 7px}
 }
 
+
+/* THE CARD TABLE × ANIMATED CARD EXPERIENCE — presentation only */
+body.menu-active{background:
+ radial-gradient(ellipse at 50% 42%,#245846 0%,#163d34 37%,#101e25 72%,#0b111a 100%) fixed!important}
+body.menu-active:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(0deg,transparent 0 5px,#d7bd7a08 6px,transparent 7px 12px);z-index:0}
+body.menu-active .wrap{position:relative;z-index:1}
+body.menu-active .menu-header{border-bottom:1px solid #d5b77825}
+body.menu-active .brand-suits{color:#e5c57e;text-shadow:0 0 18px #e3c17b55}
+body.menu-active .brand-name{color:#c1c9bd}
+body.menu-active .back-link{border:1px solid #d8bd8050;background:#10251f88;color:#e5d7b6}
+body.menu-active #menuScreen{width:100%;max-width:1040px;margin:0 auto}
+body.menu-active .home-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:.72fr 1.28fr;align-items:center;min-height:0;flex:0 0 27%;padding:8px 24px;border:1px solid #d6b36b66;border-radius:24px;background:radial-gradient(ellipse at 68% 54%,#2b765b88 0%,#173c32 48%,#102820 100%);box-shadow:inset 0 0 0 5px #d6b36b12,inset 0 0 38px #061a15aa,0 18px 45px #0005;overflow:hidden}
+body.menu-active .home-hero:before{content:"";position:absolute;inset:9px;border:1px solid #e4c98b33;border-radius:17px;pointer-events:none}
+body.menu-active .home-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 70% 50%,#c8a15b18,transparent 55%);pointer-events:none}
+body.menu-active .home-title{padding-left:8px}
+body.menu-active .home-hero h1{font-size:clamp(48px,7.5vw,86px);text-shadow:0 6px 22px #000a,0 0 32px #e2bd7530}
+body.menu-active .home-hero .hero-art{height:100%;max-height:230px;transform:scale(1.08)}
+body.menu-active .art-glow{background:#d8ad5b35;filter:blur(34px)}
+body.menu-active .art-table{box-shadow:inset 0 0 0 3px #d0a36b,inset 0 0 0 6px #39291e,0 25px 25px #0009,0 0 0 2px #bd8c52,0 0 28px #d8b16b30}
+body.menu-active .art-card{animation:durak-card-float 5s ease-in-out infinite;will-change:transform}
+body.menu-active .art-card-seven{animation-delay:-1.2s}
+body.menu-active .art-card-king{animation-delay:-3.1s}
+body.menu-active .art-card-ace{animation-delay:-2.2s}
+body.menu-active .art-card-back{animation-delay:-.5s}
+@keyframes durak-card-float{
+ 0%,100%{translate:0 0}
+ 50%{translate:0 -8px}
+}
+body.menu-active .menu-layout{flex:1 1 auto;min-height:0;display:flex;gap:0;margin:clamp(10px,2vh,20px) 0}
+body.menu-active .setup-panel{position:relative;isolation:isolate;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:clamp(18px,3vh,30px);border:1px solid #d7b87970;border-radius:22px;background:linear-gradient(145deg,#1b302de8,#111e24ed);box-shadow:inset 0 0 0 5px #d6b36b0d,inset 0 0 45px #07151099,0 18px 42px #0005}
+body.menu-active .setup-panel:before{content:"";position:absolute;inset:8px;border:1px solid #d8bd8022;border-radius:15px;pointer-events:none;z-index:-1}
+body.menu-active .panel-heading{margin-bottom:clamp(12px,2vh,22px)}
+body.menu-active .panel-heading h2{font-size:clamp(20px,2.4vw,27px);color:#f4e7c8}
+body.menu-active .setup-icon{color:#d9b76d;text-shadow:0 0 18px #d9b76d55}
+body.menu-active .durak-home .grid{gap:clamp(10px,1.6vh,16px);margin:0 0 clamp(14px,2vh,22px)}
+body.menu-active .durak-home .field label{color:#c7cbbd;letter-spacing:.16em}
+body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{background:linear-gradient(145deg,#0c1a20dd,#14251fdd);border:1px solid #c5ae7655;border-radius:12px;color:#fff4dc;box-shadow:inset 0 1px #ffffff0b,0 5px 14px #0002}
+body.menu-active .durak-home .field select:focus,body.menu-active .durak-home .field input:focus{border-color:#e5c57e;outline:2px solid #e5c57e33}
+body.menu-active .launch-button{position:relative;overflow:hidden;min-height:54px;border-radius:14px;background:linear-gradient(110deg,#f0d89c,#c3944e 58%,#e3c17a);box-shadow:0 9px 26px #c99b4c35,inset 0 1px #fff8;color:#21190f;font-size:15px;letter-spacing:.04em;transition:filter .2s,transform .2s}
+body.menu-active .launch-button:before{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(105deg,transparent 30%,#ffffff66 50%,transparent 70%);animation:button-sheen 5s ease-in-out infinite}
+@keyframes button-sheen{0%,65%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+body.menu-active .launch-button span,body.menu-active .launch-button b{position:relative;z-index:1}
+body.menu-active .side-panel{flex:0 0 30%;min-height:0;border:1px solid #d7b87945;background:radial-gradient(ellipse,#275b48,#12271f 70%);border-radius:20px}
+body.menu-active .home-quick{position:relative;flex:0 0 auto;justify-content:center;margin:0;padding:8px 0 2px;border:0;border-radius:0;background:transparent;box-shadow:none}
+body.menu-active .home-quick:before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,#d5b77866,transparent)}
+body.menu-active .home-quick .menu-actions{width:100%;justify-content:center;gap:10px}
+body.menu-active .home-quick button{min-width:0;flex:1;max-width:190px;padding:11px 9px;border:1px solid #d5b7783d;border-radius:12px;background:linear-gradient(145deg,#1b302cbb,#101b22bb);color:#e6dcc3;font-size:11px;box-shadow:0 5px 15px #0003}
+body.menu-active .home-quick button span{color:#e1c17a}
+@media(max-width:650px){
+ body.menu-active .wrap{width:calc(100% - 24px);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+ body.menu-active .menu-header{padding:7px 0;margin-bottom:8px;flex-basis:34px;height:34px}
+ body.menu-active #menuScreen{gap:0;justify-content:space-between}
+ body.menu-active .home-hero{flex:0 0 clamp(150px,23vh,205px);grid-template-columns:.74fr 1.26fr;padding:8px 9px;border-radius:20px}
+ body.menu-active .home-title{padding-left:7px}
+ body.menu-active .home-hero h1{font-size:clamp(38px,9vw,55px)}
+ body.menu-active .home-hero .hero-art{max-height:185px;transform:scale(.92)}
+ body.menu-active .menu-layout{display:flex;flex:1 1 auto;min-height:0;margin:clamp(9px,1.6vh,15px) 0;gap:0}
+ body.menu-active .setup-panel{padding:clamp(12px,2.1vh,19px);border-radius:19px}
+ body.menu-active .panel-heading{margin-bottom:clamp(8px,1.5vh,14px)}
+ body.menu-active .panel-heading h2{font-size:19px}
+ body.menu-active .setup-icon{font-size:29px}
+ body.menu-active .durak-home .grid{gap:clamp(7px,1.1vh,10px);margin:0 0 clamp(10px,1.5vh,15px)}
+ body.menu-active .durak-home .field{gap:4px}
+ body.menu-active .durak-home .field label{font-size:8px}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:clamp(38px,5.4vh,46px);padding:7px 9px;font-size:12px}
+ body.menu-active .launch-button{min-height:49px;padding:10px 13px;font-size:13px}
+ body.menu-active .side-panel{display:none}
+ body.menu-active .home-quick{padding:8px 0 3px}
+ body.menu-active .home-quick .menu-actions{gap:7px}
+ body.menu-active .home-quick button{padding:10px 4px;font-size:10px}
+}
+@media(max-width:390px){
+ body.menu-active .wrap{width:calc(100% - 20px)}
+ body.menu-active .home-hero{grid-template-columns:.72fr 1.28fr;flex-basis:clamp(136px,21vh,170px)}
+ body.menu-active .home-hero h1{font-size:clamp(34px,8.7vw,43px)}
+ body.menu-active .home-hero .hero-art{transform:scale(.82)}
+ body.menu-active .setup-panel{padding:10px}
+ body.menu-active .durak-home .field label{font-size:7px}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{font-size:11px}
+}
+@media(max-height:740px) and (max-width:650px){
+ body.menu-active .home-hero{flex-basis:clamp(125px,19vh,155px)}
+ body.menu-active .home-hero .hero-art{transform:scale(.78)}
+ body.menu-active .setup-panel{padding:9px 10px}
+ body.menu-active .panel-heading{margin-bottom:6px}
+ body.menu-active .durak-home .grid{gap:5px 7px;margin-bottom:7px}
+ body.menu-active .durak-home .field select,body.menu-active .durak-home .field input{min-height:32px;padding:5px 7px}
+ body.menu-active .launch-button{min-height:42px;padding:7px 10px}
+ body.menu-active .home-quick button{padding:7px 3px}
+}
+@media(prefers-reduced-motion:reduce){body.menu-active .art-card,body.menu-active .launch-button:before{animation:none!important}}
+
 </style>
 </head>
 <body class="menu-active">
