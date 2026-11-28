@@ -33,6 +33,11 @@ label.field{display:block;color:#e5c77b;font-size:10px;font-weight:850;letter-sp
 .footer{text-align:center;color:#8d9c90;font-size:9px;letter-spacing:.18em;margin-top:auto;padding-top:3px}
 @media(max-width:370px){.app{gap:9px}.card{padding:18px}.board-shell{padding:5px}.board{gap:3px;padding:2px}.cell{border-width:1px}.cell .disc{inset:2px;border-width:1px}.lead{font-size:12px}}
 html{background-color:#06130f;overscroll-behavior:none}body{overscroll-behavior:none}button,select{touch-action:manipulation}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kein Seiten-Scrollen auf Vier Gewinnt – auch nicht durch Wischen oder Overscroll auf iOS. */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;}
+body{position:fixed;inset:0;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));touch-action:pan-x pan-y;}
+.app{height:100%;min-height:0;overflow:hidden;}
 </style>
 </head>
 <body>
@@ -99,5 +104,11 @@ $('boardDesign').onchange=()=>{if(!$('game').classList.contains('hidden'))setThe
 window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 refreshUnlocks();menu();
 })();
+
+// iOS Safari: prevent page scrolling/bounce while keeping taps on controls active.
+document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
+document.addEventListener('gesturechange',function(e){e.preventDefault();},{passive:false});
+document.addEventListener('gestureend',function(e){e.preventDefault();},{passive:false});
 </script>
 </body></html>
