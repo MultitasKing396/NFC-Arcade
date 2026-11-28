@@ -115,10 +115,29 @@ footer,.byline{color:#aaa!important}
 /* Tetris: Steine und Spielfeld behalten ihre individuellen Farben. */
 .overlay{border:1px solid #8d7955!important;border-radius:16px!important;box-shadow:var(--arc-shadow)!important}
 
+
+/* Durak-inspired visual language — landing surfaces only */
+body{background:radial-gradient(ellipse at 50% 8%,#285a4377,transparent 42%),linear-gradient(155deg,#06130f,#10251e 52%,#08131a)!important;color:#f5ecd8!important}
+h1,h2{font-family:Georgia,serif!important;color:#f5ecd8!important}
+button,.btn,.primary,.secondary{border-radius:15px!important}
+.arcade-welcome{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:max(22px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 18%,#2b654a99,transparent 45%),linear-gradient(155deg,#06130f,#10251e 55%,#08131a)}
+.arcade-welcome[hidden]{display:none!important}
+.arcade-welcome-card{width:min(100%,560px);padding:clamp(25px,6vw,46px);border:1px solid #d9b66a99;border-radius:30px;background:linear-gradient(145deg,#214536,#10251e 72%);box-shadow:inset 0 0 0 6px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 9px 0 #071711,0 25px 55px #000b;text-align:center;position:relative;overflow:hidden}
+.arcade-welcome-card:before{content:"";position:absolute;inset:10px;border:1px solid #f0d69a55;border-radius:21px;pointer-events:none}
+.arcade-welcome-mark{font-size:clamp(58px,15vw,90px);line-height:1.1;color:#e5c77b;text-shadow:0 8px 22px #0009;margin-bottom:12px}
+.arcade-welcome-kicker{font:800 10px system-ui;letter-spacing:.24em;color:#e5c77b;text-transform:uppercase}
+.arcade-welcome h1{font-size:clamp(42px,10vw,68px);margin:12px 0}
+.arcade-welcome p{color:#d6d1bd;line-height:1.6;margin:0 auto 24px;max-width:34ch}
+.arcade-welcome button{width:100%;min-height:66px;font-size:17px!important;border:1px solid #fff0c080!important;border-radius:16px!important;background:linear-gradient(180deg,#ffe4a0,#e2bb70 52%,#b98540)!important;color:#2b2114!important;font-weight:900!important;box-shadow:inset 0 2px #fff9,0 5px 0 #79542b,0 9px 0 #352719,0 15px 24px #0008!important}
+.arcade-welcome .by{display:block;margin-top:19px;color:#e2c17b;letter-spacing:.24em;font:700 11px Georgia,serif}
+@media(prefers-reduced-motion:no-preference){.arcade-welcome-mark{animation:arcade-float 4s ease-in-out infinite}@keyframes arcade-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
+
 </style>
 </head>
 <body>
 <main class="app">
+<section class="arcade-welcome" id="arcadeWelcome"><div class="arcade-welcome-card"><div class="arcade-welcome-mark" aria-hidden="true">▦</div><div class="arcade-welcome-kicker">ARCADE · BLOCK PUZZLE</div><h1>Tetris.</h1><p>Drehe und stapel die Steine, schließe Linien und jage den nächsten Rekord.</p><button type="button" id="arcadeLaunch">SPIEL STARTEN</button><span class="by">by Alp</span></div></section>
+
 <h1>Tetris.</h1>
 <div class="stats">
  <div class="stat">PUNKTE<b id="score">0</b></div>
@@ -179,5 +198,6 @@ document.addEventListener('keydown',e=>{const map={ArrowLeft:'left',ArrowRight:'
 
 loadBest();reset();
 })();
+document.getElementById('arcadeLaunch').addEventListener('click',()=>{document.getElementById('arcadeWelcome').hidden=true;document.getElementById('start').click();});
 </script>
 </body></html>
