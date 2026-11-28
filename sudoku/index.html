@@ -165,4 +165,5 @@ $('new').addEventListener('click',newGame);$('erase').addEventListener('click',(
 document.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9')input(Number(e.key));if(e.key==='Backspace'||e.key==='Delete')clearCell();if(e.key.startsWith('Arrow')&&selected>=0){e.preventDefault();let r=Math.floor(selected/9),c=selected%9;if(e.key==='ArrowUp')r=Math.max(0,r-1);if(e.key==='ArrowDown')r=Math.min(8,r+1);if(e.key==='ArrowLeft')c=Math.max(0,c-1);if(e.key==='ArrowRight')c=Math.min(8,c+1);selected=r*9+c;render()}});
 if(!restore()){loadBest();makePuzzle(Number(difficulty.value))}else loadBest();
 })();
-</script></body></html>
+</script><script src="../arcade-progress.js"></script>
+</body></html>
