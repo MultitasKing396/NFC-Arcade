@@ -1120,6 +1120,33 @@ body.menu-active .home-title .hero-subtitle{
  body.menu-active .home-title .hero-subtitle{margin-top:9px;font-size:10px;letter-spacing:.24em}
 }
 
+
+/* Requested hero polish: remove corner suit and show a clear three-card fan */
+body.menu-active .setup-panel:after{content:none!important;display:none!important}
+body.menu-active .hero-art{position:relative;isolation:isolate;transform-style:preserve-3d}
+body.menu-active .art-card{display:flex!important;opacity:1!important;visibility:visible!important;z-index:4!important}
+body.menu-active .art-card-seven{
+ left:50%;top:50%;
+ transform:translate(-50%,-50%) translateX(-48px) rotate(-15deg) translateZ(12px);
+ z-index:4!important
+}
+body.menu-active .art-card-king{
+ left:50%;top:50%;
+ transform:translate(-50%,-50%) translateY(-9px) rotate(0deg) translateZ(28px);
+ z-index:6!important
+}
+body.menu-active .art-card-ace{
+ left:50%;top:50%;
+ transform:translate(-50%,-50%) translateX(48px) rotate(15deg) translateZ(12px);
+ z-index:5!important
+}
+@media(max-width:650px){
+ body.menu-active .art-card{width:54px;height:78px}
+ body.menu-active .art-card-seven{transform:translate(-50%,-50%) translateX(-38px) rotate(-15deg) translateZ(12px)}
+ body.menu-active .art-card-king{transform:translate(-50%,-50%) translateY(-7px) rotate(0deg) translateZ(28px)}
+ body.menu-active .art-card-ace{transform:translate(-50%,-50%) translateX(38px) rotate(15deg) translateZ(12px)}
+}
+
 </style>
 </head>
 <body class="menu-active">
@@ -1136,8 +1163,7 @@ body.menu-active .home-title .hero-subtitle{
    <div class="art-card art-card-seven"><small>7</small><b>♥</b></div>
    <div class="art-card art-card-king"><small>K</small><b>♠</b><em>K</em></div>
    <div class="art-card art-card-ace"><small>A</small><b>♦</b></div>
-   <div class="art-card art-card-back"><span>✦</span></div>
-  </div>
+     </div>
  </div>
    <div class="menu-layout">
  <div class="setup-panel">
