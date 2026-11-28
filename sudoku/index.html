@@ -141,7 +141,7 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 
 <header><h1>Sudoku.</h1></header>
 <section class="topstats"><div class="stat"><button class="time-toggle" id="timeToggle" type="button" aria-label="Timer pausieren">ZEIT<b id="timer">00:00</b><span class="pause-label" id="pauseLabel">TIPPE ZUM PAUSIEREN</span></button></div><div class="stat">FEHLER<b id="mistakes">0 / 3</b></div><div class="stat">BESTZEIT<b id="best">—</b></div></section>
-<div class="toolbar"><label for="difficulty">SCHWIERIGKEIT</label><select id="difficulty"><option value="0">Anfänger</option><option value="1" selected>Einfach</option><option value="2">Mittel</option><option value="3">Schwer</option><option value="4">Meister</option></select><button class="btn light" id="new">Neues Rätsel</button></div>
+<div class="toolbar"><label for="difficulty">SCHWIERIGKEIT</label><select id="difficulty"><option value="0">Anfänger</option><option value="1" selected>Einfach</option><option value="2">Mittel</option><option value="3">Schwer</option><option value="4">Meister</option></select><button class="btn light" id="new">Zurück zum Menü</button></div>
 <div class="progress"><span id="progress"></span></div>
 <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="Sudoku-Spielfeld"></div></div>
 <div class="numbers" id="numbers"></div>
@@ -181,8 +181,15 @@ function restore(){try{let s=JSON.parse(localStorage.getItem(key));if(!s||s.leve
 function loseGame(){completed=true;clockPaused=false;clearInterval(tick);$('win-card-title').textContent='Spiel vorbei';$('wintext').textContent='Du hast die maximale Fehleranzahl von '+maxMistakes()+' erreicht. Starte ein neues Sudoku und versuche es erneut.';$('winnew').textContent='Neues Sudoku';$('win').classList.remove('hidden');save()}
 function winGame(){completed=true;clockPaused=false;clearInterval(tick);$('win-card-title').textContent='Wunderbar gelöst!';$('winnew').textContent='Neues Sudoku';let b=Number(localStorage.getItem(bestKey())||0);if(!b||seconds<b){localStorage.setItem(bestKey(),String(seconds));b=seconds}loadBest();$('wintext').textContent='Du hast das '+names[Number(difficulty.value)]+'-Sudoku in '+formatTime(seconds)+' gelöst – mit '+mistakes+' Fehlern. '+(seconds===b?'Neue Bestzeit!':'Deine Bestzeit: '+formatTime(b)+'.');$('win').classList.remove('hidden');save()}
 function newGame(){difficulty.value=difficulty.value;loadBest();makePuzzle(Number(difficulty.value))}
+function returnToMenu(){
+ clockPaused=true;updateClockControl();save();
+ $('welcomeDifficulty').value=difficulty.value;
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}})();
+ $('arcadeResume').hidden=!(saved&&saved.level===difficulty.value&&Array.isArray(saved.values)&&saved.values.length===81);
+ $('arcadeWelcome').hidden=false;
+}
 $('numbers').innerHTML='';for(let n=1;n<=9;n++){let b=document.createElement('button');b.className='num';b.textContent=n;b.dataset.n=n;b.addEventListener('click',()=>input(n));$('numbers').append(b)}
-$('new').addEventListener('click',newGame);$('erase').addEventListener('click',()=>{disarmHint();clearCell()});$('hint').addEventListener('click',hint);$('timeToggle').addEventListener('click',toggleClock);$('winnew').addEventListener('click',()=>{$('win').classList.add('hidden');newGame()});difficulty.addEventListener('change',()=>{loadBest();newGame()});
+$('new').addEventListener('click',returnToMenu);$('erase').addEventListener('click',()=>{disarmHint();clearCell()});$('hint').addEventListener('click',hint);$('timeToggle').addEventListener('click',toggleClock);$('winnew').addEventListener('click',()=>{$('win').classList.add('hidden');newGame()});difficulty.addEventListener('change',()=>{loadBest();newGame()});
 document.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9')input(Number(e.key));if(e.key==='Backspace'||e.key==='Delete')clearCell();if(e.key.startsWith('Arrow')&&selected>=0){e.preventDefault();let r=Math.floor(selected/9),c=selected%9;if(e.key==='ArrowUp')r=Math.max(0,r-1);if(e.key==='ArrowDown')r=Math.min(8,r+1);if(e.key==='ArrowLeft')c=Math.max(0,c-1);if(e.key==='ArrowRight')c=Math.min(8,c+1);selected=r*9+c;render()}});
 // Einen vorhandenen Spielstand unabhängig von der zuletzt eingestellten Stufe erkennen.
 let hasSavedGame=false;try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Array.isArray(saved.values)&&saved.values.length===81&&Array.isArray(saved.puzzle)&&Array.isArray(saved.solution)){difficulty.value=String(saved.level??1);$('welcomeDifficulty').value=difficulty.value;hasSavedGame=true}}catch(e){}
