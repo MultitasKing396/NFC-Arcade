@@ -592,7 +592,7 @@ body.game-active .table-info{position:absolute;z-index:3;top:5%;display:flex;fle
 body.game-active .deck-info{left:3%}
 body.game-active .trump-info{right:3%}
 body.game-active .table-info .backcard{width:38px;height:54px;margin:0 auto 2px;border-radius:7px}
-body.game-active .table-info #trumpCard{background:transparent;border:0;display:grid;place-items:center;font-size:initial;text-shadow:none;width:38px;height:54px}body.game-active .table-info #trumpCard .card{width:38px;height:54px;font-size:21px;border-radius:7px;border:2px solid #e7d5ad;box-shadow:0 4px 9px #0008}body.game-active .table-info #trumpCard .corner{font-size:8px;top:3px;left:4px}body.game-active .table-info #trumpCard .suit{font-size:20px}
+body.game-active .table-info #trumpCard{background:transparent;border:0;display:grid;place-items:center;font-size:initial;text-shadow:none;width:38px;height:54px}body.game-active .table-info #trumpCard .trump-symbol{display:grid;place-items:center;width:38px;height:54px;border:2px solid #e7d5ad;border-radius:7px;background:#fff8e9;color:#b52f43;font-size:30px;box-shadow:0 4px 9px #0008}
 body.game-active .center{top:51%!important;width:min(72%,650px)!important;grid-template-columns:minmax(0,1fr)!important}
 body.game-active .battle{width:100%;min-height:140px}
 body.game-active .seat.seat-left{left:3%;top:39%;transform:translateY(-50%)}
@@ -601,7 +601,7 @@ body.game-active .seat.seat-top{top:3%;left:50%;transform:translateX(-50%)}
 @media(max-width:700px){
  body.game-active .table-info{top:4%;width:42px;font-size:8px}
  body.game-active .table-info .backcard{width:32px;height:46px}
- body.game-active .table-info #trumpCard{width:32px;height:46px}body.game-active .table-info #trumpCard .card{width:32px;height:46px;font-size:18px}body.game-active .table-info #trumpCard .suit{font-size:17px}
+ body.game-active .table-info #trumpCard{width:32px;height:46px}body.game-active .table-info #trumpCard .trump-symbol{width:32px;height:46px;font-size:25px}
  body.game-active .deck-info{left:2%}
  body.game-active .trump-info{right:2%}
  body.game-active .center{top:51%!important;width:76%!important}
@@ -612,6 +612,11 @@ body.game-active .seat.seat-top{top:3%;left:50%;transform:translateX(-50%)}
 }
 
 
+/* Slower, clearly attributed card choreography */
+body.game-active .flight-clone{box-shadow:0 16px 34px #000b,0 0 18px #e7c77b66!important}
+body.game-active .seat.receiving-cards{filter:drop-shadow(0 0 13px #f4d58c)!important;transform:scale(1.07)}
+body.game-active .hand.receiving-cards{filter:drop-shadow(0 0 15px #f4d58c);background:linear-gradient(180deg,#3b3524e8,#1b2119f2)!important}
+body.game-active .receiving-cards{transition:filter .25s ease,transform .25s ease,background .25s ease}
 </style>
 </head>
 <body class="menu-active">
@@ -762,7 +767,7 @@ function rememberCardFlight(index,cardId,sourceElement){
    {transform:'translate(0,0) rotate(0deg) scale(1)',opacity:1,filter:'brightness(1.12)'},
    {transform:'translate('+dx*.72+'px,'+dy*.72+'px) rotate('+spin+'deg) scale(1.08)',opacity:1,offset:.72},
    {transform:'translate('+dx+'px,'+dy+'px) rotate(0deg) scale(1)',opacity:1,filter:'brightness(1)'}
-  ],{duration:660,easing:'cubic-bezier(.18,.72,.2,1)',fill:'forwards'});
+  ],{duration:1120,easing:'cubic-bezier(.2,.68,.22,1)',fill:'forwards'});
   const battle=$('battle');battle.classList.remove('action-impact');void battle.offsetWidth;battle.classList.add('action-impact');
   anim.finished.catch(()=>{}).then(()=>{clone.remove();target.style.opacity='';});
  }));
@@ -775,7 +780,7 @@ function render(){
  $('turnBadge').textContent=actor===0?'Dein Zug':game.players[actor].name+' ist am Zug';
  $('deckCount').textContent=(game.deck.length+(game.trumpInDeck?1:0))+' Karten';
  const back=$('cardTheme').value;$('deckBack').className='backcard '+(back==='gold'?'gold':back==='red'?'redback':'');$('deckBack').textContent=back==='royal'?'♛':'✦';
- $('trumpCard').innerHTML=cardMarkup(game.trump,false);$('trumpCard').className='trump-mini';
+ $('trumpCard').innerHTML='<span class="trump-symbol">'+game.trump.s+'</span>';$('trumpCard').className='trump-mini';
  $('trumpLabel').textContent=game.trump.r===6?'Trumpf · 6':'Trumpfkarte';
  $('seats').innerHTML=game.players.map((p,i)=>{if(p.human)return '';const pos=game.players.length===3?(i===1?'left':'right'):(i===1?'left':i===2?'right':'top'),theme=$('cardTheme').value,backClass=theme==='gold'?'gold':theme==='red'?'redback':theme==='royal'?'royal':'';return '<div class="seat seat-'+pos+' '+(actor===i?'active':'')+'"><b>'+escapeHtml(p.name)+'</b><div class="opponent-cards" aria-label="'+p.hand.length+' Karten auf der Hand">'+Array.from({length:Math.min(p.hand.length,12)},(_,n)=>'<span class="opponent-card '+backClass+'" style="--fan:'+((n-(Math.min(p.hand.length,12)-1)/2)*1)+'"></span>').join('')+'</div><span class="count">'+p.hand.length+' Karten</span></div>'}).join('');
  $('battle').innerHTML='<div class="battle-title">Kampffeld · '+(game.table.length?'Angriff / Verteidigung':'Bereit für den Angriff')+'</div>'+(game.table.length?game.table.map(x=>'<div class="pair">'+cardMarkup(x.attack,false)+(x.defense?'<div class="defended">'+cardMarkup(x.defense,false)+'</div>':'<div class="empty-card">?</div>')+'</div>').join(''):'<span class="muted small">Noch keine Karten gespielt</span>');
@@ -844,8 +849,10 @@ function animateTableToHand(playerIndex,done){
  const cards=[...$('battle').querySelectorAll('.pair .card')];
  if(!destination||!cards.length||!Element.prototype.animate){done();return}
  const target=destination.getBoundingClientRect(),tx=target.left+target.width/2,ty=target.top+target.height/2,animations=[];destination.classList.add('receiving-cards');
- cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),clone=card.cloneNode(true);clone.classList.remove('card-flying');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;margin:0!important;z-index:9999!important;pointer-events:none!important;';document.body.appendChild(clone);card.style.opacity='.12';const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const animation=clone.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.28) rotate('+(i%2?12:-12)+'deg)',opacity:.08}],{duration:520,delay:i*65,easing:'cubic-bezier(.22,.72,.24,1)',fill:'forwards'});animations.push(animation.finished.catch(()=>{}).then(()=>clone.remove()));});
- Promise.all(animations).then(()=>{destination.classList.remove('receiving-cards');done()});
+ const seat=playerIndex===0?null:document.querySelector('#seats .seat-'+seatPos);if(seat)seat.classList.add('receiving-cards');
+ $('status').textContent=game.players[playerIndex].name+' nimmt die Karten auf …';
+ cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),clone=card.cloneNode(true);clone.classList.remove('card-flying');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;margin:0!important;z-index:9999!important;pointer-events:none!important;';document.body.appendChild(clone);card.style.opacity='.08';const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const animation=clone.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1,filter:'brightness(1)'},{transform:'translate('+dx*.55+'px,'+dy*.55+'px) scale(.78) rotate('+(i%2?5:-5)+'deg)',opacity:1,offset:.58},{transform:'translate('+dx+'px,'+dy+'px) scale(.34) rotate('+(i%2?10:-10)+'deg)',opacity:.12,filter:'brightness(1.2)'}],{duration:1050,delay:i*190,easing:'cubic-bezier(.2,.68,.22,1)',fill:'forwards'});animations.push(animation.finished.catch(()=>{}).then(()=>clone.remove()));});
+ Promise.all(animations).then(()=>{destination.classList.remove('receiving-cards');if(seat)seat.classList.remove('receiving-cards');done()});
 }
 function collectAndTake(){
  if(game.takingCards)return;game.takingCards=true;const takingIndex=game.defender;
@@ -897,7 +904,7 @@ function scheduleAI(){
    if(c){playDefense(idx,c);if(openPair()===-1)successfulDefense();else scheduleAI()}
    else collectAndTake();
   }
- },520+Math.random()*350);
+ },1050+Math.random()*450);
 }
 function playSelected(c){
  if(!currentHumanAction()||pendingMoves.some(m=>m.card.id===c.id))return;
