@@ -104,12 +104,21 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 .arcade-welcome .by{display:block;margin-top:19px;color:#e2c17b;letter-spacing:.24em;font:700 11px Georgia,serif}
 @media(prefers-reduced-motion:no-preference){.arcade-welcome-mark{animation:arcade-float 4s ease-in-out infinite}@keyframes arcade-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
 
+/* Startmenü: Spielmodus und Schwierigkeit direkt vor Spielbeginn wählen */
+.snake-start-label{display:block;text-align:left;color:#e5c77b;font:800 10px system-ui;letter-spacing:.2em;margin:0 0 7px}
+.snake-start-select{display:block;width:100%;height:50px;margin:0 0 13px;padding:0 13px;font-size:14px;font-weight:700;border-radius:14px!important;background:linear-gradient(180deg,#2a4037,#182b24)!important;color:#f8f0df!important;border:1px solid #d8b97788!important}
+.arcade-welcome-card{padding:clamp(20px,5vw,34px)!important}
+.arcade-welcome-mark{font-size:clamp(48px,12vw,70px)!important;margin-bottom:5px!important}
+.arcade-welcome h1{margin:5px 0 8px!important}
+.arcade-welcome p{margin:0 auto 17px!important}
+.arcade-welcome button{margin-top:2px}
+@media(max-height:680px){.arcade-welcome-card{padding:15px 20px!important}.arcade-welcome-mark{font-size:42px!important}.arcade-welcome h1{font-size:38px!important}.arcade-welcome p{margin-bottom:10px!important}.snake-start-select{height:42px;margin-bottom:8px}.snake-start-label{margin-bottom:4px}.arcade-welcome .by{margin-top:10px}}
 </style></head><body><main class="app">
-<section class="arcade-welcome" id="arcadeWelcome"><div class="arcade-welcome-card"><div class="arcade-welcome-mark" aria-hidden="true">🐍</div><div class="arcade-welcome-kicker">ARCADE · CLASSIC</div><h1>Snake.</h1><p>Wachse mit jedem Happen, sammle Bonus-Futter und übertriff deinen Highscore.</p><button type="button" id="arcadeLaunch">SPIEL STARTEN</button><span class="by">by Alp</span></div></section>
+<section class="arcade-welcome" id="arcadeWelcome"><div class="arcade-welcome-card"><div class="arcade-welcome-mark" aria-hidden="true">🐍</div><div class="arcade-welcome-kicker">ARCADE · ACTION</div><h1>Snake.</h1><p>Wähle deinen Spielstil und die Geschwindigkeit.</p><label class="snake-start-label" for="welcomeWallMode">SPIELMODUS</label><select id="welcomeWallMode" class="snake-start-select"><option value="classic">Klassisch – Wände stoppen dich</option><option value="wormhole">Wurmloch – durch Wände gleiten</option></select><label class="snake-start-label" for="welcomeDifficulty">SCHWIERIGKEIT</label><select id="welcomeDifficulty" class="snake-start-select"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option></select><button type="button" id="arcadeLaunch">SPIEL STARTEN</button><span class="by">by Alp</span></div></section>
 
 <h1>Snake.</h1>
 <div class="top"><div class="scores"><div>PUNKTE<b id="score">0</b></div><div>HIGHSCORE<b id="best">0</b></div></div></div>
-<div class="settings"><label for="difficulty">Schwierigkeit</label><select id="difficulty"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option></select></div>
+<div class="settings" hidden><label for="difficulty">Schwierigkeit</label><select id="difficulty"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option></select></div>
 <canvas id="game" width="600" height="480" aria-label="Snake Spielfeld"></canvas>
 <div class="actions"><button class="btn" id="start">Start</button></div>
 <div class="pad"><span class="empty"></span><button data-dir="up" aria-label="Hoch">↑</button><span class="empty"></span><button data-dir="left" aria-label="Links">←</button><span class="empty"></span><button data-dir="right" aria-label="Rechts">→</button><span class="empty"></span><button data-dir="down" aria-label="Runter">↓</button><span class="empty"></span></div>
@@ -118,9 +127,9 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 (()=> {
 const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),startBtn=document.getElementById('start'),difficultyEl=document.getElementById('difficulty'),cols=15,rows=12,cell=40;
 const modes={easy:{label:'Einfach',speed:174,step:2.5},normal:{label:'Normal',speed:152.25,step:3.15},hard:{label:'Schwer',speed:126,step:2.6}};
-let snake,food,dir,next,score,best,timer=null,countdownTimer=null,foodTimer=null,slowTimer=null,running=false,paused=false,over=false,countdown=0,specialUntil=0,slowUntil=0,particles=[],mode=difficultyEl.value;
+let snake,food,dir,next,score,best,timer=null,countdownTimer=null,foodTimer=null,slowTimer=null,running=false,paused=false,over=false,countdown=0,specialUntil=0,slowUntil=0,particles=[],mode=difficultyEl.value,wallMode='classic';
 const palettes=['#242424','#2563a6','#168477','#8055a5','#c46b25','#54833c'];
-function bestKey(){return 'snakeBest_'+mode}
+function bestKey(){return 'snakeBest_'+mode+'_'+wallMode}
 function loadBest(){try{best=Number(localStorage.getItem(bestKey())||0)}catch(e){best=0}bestEl.textContent=best}
 function speed(){const m=modes[mode];return Math.max(62,m.speed-score*m.step)*(performance.now()<slowUntil?1.22:1)}
 function clearTimers(){clearInterval(timer);clearInterval(countdownTimer);clearTimeout(foodTimer);clearTimeout(slowTimer);timer=countdownTimer=foodTimer=slowTimer=null}
@@ -135,7 +144,7 @@ if(paused||over||countdown>0){ctx.fillStyle='#ffffffdf';ctx.fillRect(0,0,600,480
 }
 function updateScore(points){const oldBand=Math.floor(score/5);score+=points;const colorChanged=Math.floor(score/5)>oldBand;scoreEl.textContent=score;scoreEl.classList.remove('pop');void scoreEl.offsetWidth;scoreEl.classList.add('pop');if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem(bestKey(),String(best))}catch(e){}}return colorChanged}
 function hapticFeedback(){try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(8)}catch(e){}}
-function tick(){dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.x>=cols||head.y<0||head.y>=rows||snake.some((s,i)=>i<snake.length-1&&s.x===head.x&&s.y===head.y)){end();return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){const eaten=food;hapticFeedback();clearTimeout(foodTimer);addBurst(eaten.x,eaten.y,eaten.type==='gold'?'#e5a000':eaten.type==='blue'?'#3478df':'#ef3340');let colorChanged=false;if(eaten.type==='gold')colorChanged=updateScore(3);else if(eaten.type==='blue'){colorChanged=updateScore(2);slowUntil=performance.now()+4500;clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(running){clearInterval(timer);timer=setInterval(tick,speed())}},4500)}else colorChanged=updateScore(1);spawn(colorChanged?'special':'normal');clearInterval(timer);timer=setInterval(tick,speed())}else snake.pop();draw()}
+function tick(){dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(wallMode==='wormhole'){head.x=(head.x+cols)%cols;head.y=(head.y+rows)%rows}else if(head.x<0||head.x>=cols||head.y<0||head.y>=rows){end();return}if(snake.some((s,i)=>i<snake.length-1&&s.x===head.x&&s.y===head.y)){end();return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){const eaten=food;hapticFeedback();clearTimeout(foodTimer);addBurst(eaten.x,eaten.y,eaten.type==='gold'?'#e5a000':eaten.type==='blue'?'#3478df':'#ef3340');let colorChanged=false;if(eaten.type==='gold')colorChanged=updateScore(3);else if(eaten.type==='blue'){colorChanged=updateScore(2);slowUntil=performance.now()+4500;clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(running){clearInterval(timer);timer=setInterval(tick,speed())}},4500)}else colorChanged=updateScore(1);spawn(colorChanged?'special':'normal');clearInterval(timer);timer=setInterval(tick,speed())}else snake.pop();draw()}
 function end(){clearTimers();running=false;paused=false;over=true;countdown=0;startBtn.textContent='Start';c.classList.remove('new-round');c.classList.remove('game-over');void c.offsetWidth;c.classList.add('game-over');draw()}
 function startCountdown(){if(over)reset();if(running||countdownTimer)return;paused=false;countdown=3;startBtn.textContent='Pause';draw();countdownTimer=setInterval(()=>{countdown--;draw();if(countdown<=0){clearInterval(countdownTimer);countdownTimer=null;countdown=0;running=true;startBtn.textContent='Pause';timer=setInterval(tick,speed());draw()}},700)}
 function toggle(){if(running){clearInterval(timer);timer=null;running=false;paused=true;startBtn.textContent='Weiter';draw()}else if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;countdown=0;paused=true;startBtn.textContent='Weiter';draw()}else if(paused){startCountdown()}else startCountdown()}
@@ -150,5 +159,5 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 reset();
 function animate(){if(particles.length||food)draw();requestAnimationFrame(animate)}requestAnimationFrame(animate);
 })();
-document.getElementById('arcadeLaunch').addEventListener('click',()=>{document.getElementById('arcadeWelcome').hidden=true;document.getElementById('start').click();});
+document.getElementById('arcadeLaunch').addEventListener('click',()=>{const selectedDifficulty=document.getElementById('welcomeDifficulty').value;const selectedWallMode=document.getElementById('welcomeWallMode').value;difficultyEl.value=selectedDifficulty;mode=selectedDifficulty;wallMode=selectedWallMode;document.getElementById('arcadeWelcome').hidden=true;reset();startCountdown();});
 </script></body></html>
