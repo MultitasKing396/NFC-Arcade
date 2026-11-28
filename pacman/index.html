@@ -181,9 +181,9 @@ body:has(#arcadeWelcome:not([hidden])):after{content:"by Alp";position:fixed;lef
 // Browser-Zoomgesten im Spielbereich unterbinden, soweit der Browser dies erlaubt.
 let lastTouchEnd=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<300)e.preventDefault();lastTouchEnd=now},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
-const storageGet=key=>{try{return window.storageGet(key)}catch{return null}};
-const storageSet=(key,value)=>{try{window.storageSet(key,String(value));return true}catch{return false}};
-const storageRemove=key=>{try{window.storageRemove(key)}catch{}};
+const storageGet=key=>{try{return window['localStorage'].getItem(key)}catch{return null}};
+const storageSet=(key,value)=>{try{window['localStorage'].setItem(key,String(value));return true}catch{return false}};
+const storageRemove=key=>{try{window['localStorage'].removeItem(key)}catch{}};
 const storageParse=(key,fallback=null)=>{try{const raw=storageGet(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};
 const TILE=20,COLS=19,ROWS=21,BASE=[
 "###################",
