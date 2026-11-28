@@ -273,7 +273,7 @@ $('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♫ TON
 document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();setDir(b.dataset.dir)})});
 window.addEventListener('keydown',e=>{let k={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'}[e.key];if(k){e.preventDefault();setDir(k)}if(e.key===' '){e.preventDefault();running?pause():startGame()}if(e.key==='Shift')activateSprint()});
 let sx=0,sy=0;canvas.addEventListener('touchstart',e=>{let t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});canvas.addEventListener('touchend',e=>{let t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>18)setDir(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))},{passive:true});
-fresh();updateStats();if(localStorage.getItem(SAVE_KEY))$('arcadeResume').hidden=false;requestAnimationFrame(loop);
+fresh();updateStats();try{if(localStorage.getItem(SAVE_KEY))$('arcadeResume').hidden=false}catch(e){}requestAnimationFrame(loop);
 })();
 document.getElementById('arcadeLaunch').addEventListener('click',()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}document.getElementById('arcadeResume').hidden=true;document.getElementById('arcadeWelcome').hidden=true;document.getElementById('overlayBtn').click();});
 document.getElementById('arcadeResume').addEventListener('click',()=>{if(!restoreState()){try{localStorage.removeItem(SAVE_KEY)}catch(e){}document.getElementById('arcadeResume').hidden=true;return;}});
