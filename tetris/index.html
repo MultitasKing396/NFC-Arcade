@@ -211,7 +211,7 @@ $('start').addEventListener('click',start);
 difficultyEl.addEventListener('change',()=>{mode=difficultyEl.value;loadBest();reset()});
 document.addEventListener('keydown',e=>{const map={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',' ':'space'};const d=map[e.key];if(d){e.preventDefault();if(d==='space')hardDrop();else action(d)}if(e.key==='Enter'&&!active)start()});
 
-loadBest();reset();if(localStorage.getItem(SAVE_KEY))$('arcadeResume').hidden=false;
+loadBest();reset();try{if(localStorage.getItem(SAVE_KEY))$('arcadeResume').hidden=false}catch(e){}
 window.addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState()});
 })();
 document.getElementById('arcadeLaunch').addEventListener('click',()=>{try{localStorage.removeItem('nfcArcadeTetrisSavedV1')}catch(e){}document.getElementById('arcadeResume').hidden=true;const selected=document.getElementById('welcomeDifficulty').value;const gameDifficulty=document.getElementById('difficulty');if(gameDifficulty.value!==selected){gameDifficulty.value=selected;gameDifficulty.dispatchEvent(new Event('change'));}document.getElementById('arcadeWelcome').hidden=true;document.getElementById('start').click();});
