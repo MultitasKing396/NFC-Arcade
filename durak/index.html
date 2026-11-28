@@ -330,7 +330,7 @@ function render(){
  const me=game.players[0];$('hand').innerHTML=me.hand.map(c=>cardMarkup(c,true)).join('');$('handCount').textContent=me.hand.length+' Karten';
  const humanTurn=currentHumanAction();
  $('status').textContent=pendingMoves.length?(pendingMoves.length+' Karte(n) liegen noch unverbindlich. Du kannst sie bestätigen oder zurücknehmen.'):game.phase==='attack'?(humanTurn?'Du greifst an. Lege Karten oder beende deinen Angriff.':game.players[game.attacker].name+' greift an.'):(humanTurn?'Du verteidigst. Schlage alle offenen Karten oder nimm auf.':game.players[game.defender].name+' verteidigt.');
- $('passBtn').textContent=game.phase==='attack'?'Angriff beenden':'Verteidigung abschließen';
+ $('passBtn').textContent=game.phase==='attack'?'Angriff bestätigen':'Verteidigung abschließen';
  $('passBtn').disabled=!humanTurn||(game.phase==='attack'&&!game.table.length)||(game.phase==='defend'&&openPair()!==-1);
  $('transferBtn').disabled=!humanTurn||game.phase!=='defend'||!me.hand.some(canTransfer)||pendingMoves.length>0;
  $('takeBtn').disabled=!humanTurn||game.phase!=='defend';
@@ -480,7 +480,7 @@ function startTournamentNext(){
 $('start').onclick=()=>{profile.name=($('playerName').value.trim()||'Spieler').slice(0,18);saveProfile();seriesState=null;startGame()};
 $('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').onclick=()=>{if(game&&game.roundMode==='tournament'&&seriesState&&seriesState.round<5)startTournamentNext();else{seriesState=null;$('modal').classList.add('hidden');startGame()}};
 $('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
-$('passBtn').onclick=()=>{if(!currentHumanAction()||pendingMoves.length)return;if(game.phase==='attack')passAttack();else finishDefense()};
+$('passBtn').onclick=()=>{if(!currentHumanAction())return;if(game.phase==='attack')passAttack();else finishDefense()};
 $('takeBtn').onclick=()=>{if(currentHumanAction()&&game.phase==='defend')collectAndTake()};
 $('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend'||pendingMoves.length)return;const c=game.players[0].hand.find(canTransfer);if(c){playSelected(c);commitPendingMoves();render();scheduleAI()}};
 let pointerDrag=null,suppressHandClick=false;
