@@ -783,9 +783,9 @@ function animateTableToHand(playerIndex,done){
  const destination=playerIndex===0?$('hand'):document.querySelector('#seats .seat-'+(playerIndex===1?'top':playerIndex===2?'right':'left')+' .opponent-cards');
  const cards=[...$('battle').querySelectorAll('.pair .card')];
  if(!destination||!cards.length||!Element.prototype.animate){done();return}
- const target=destination.getBoundingClientRect(),tx=target.left+target.width/2,ty=target.top+target.height/2,animations=[];
- cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),clone=card.cloneNode(true);clone.classList.remove('card-flying');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;margin:0!important;z-index:9999!important;pointer-events:none!important;';document.body.appendChild(clone);card.style.opacity='.12';const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const animation=clone.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.28) rotate('+(i%2?12:-12)+'deg)',opacity:.08}],{duration:560,easing:'cubic-bezier(.22,.72,.24,1)',fill:'forwards'});animations.push(animation.finished.catch(()=>{}).then(()=>clone.remove()));});
- Promise.all(animations).then(done);
+ const target=destination.getBoundingClientRect(),tx=target.left+target.width/2,ty=target.top+target.height/2,animations=[];destination.classList.add('receiving-cards');
+ cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),clone=card.cloneNode(true);clone.classList.remove('card-flying');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;margin:0!important;z-index:9999!important;pointer-events:none!important;';document.body.appendChild(clone);card.style.opacity='.12';const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const animation=clone.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.28) rotate('+(i%2?12:-12)+'deg)',opacity:.08}],{duration:520,delay:i*65,easing:'cubic-bezier(.22,.72,.24,1)',fill:'forwards'});animations.push(animation.finished.catch(()=>{}).then(()=>clone.remove()));});
+ Promise.all(animations).then(()=>{destination.classList.remove('receiving-cards');done()});
 }
 function collectAndTake(){
  if(game.takingCards)return;game.takingCards=true;const takingIndex=game.defender;
