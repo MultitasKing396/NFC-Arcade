@@ -10,7 +10,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js', 
 const $ = id => document.getElementById(id);
 const ui = {
   menu:$('menu'), game:$('game'), stats:$('stats'), mode:$('mode'), difficulty:$('difficulty'),
-  target:$('target'), color:$('color'), customField:$('customField'), customTarget:$('customTarget'),
+  target:$('target'), color:$('color'), diceHistory:$('diceHistory'), customField:$('customField'), customTarget:$('customTarget'),
   difficultyField:$('difficultyField'), resume:$('resume'), message:$('message'), moveHelp:$('moveHelp'),
   roll:$('rollButton'), undo:$('undoButton'), finish:$('finishButton'), dice1:$('dice1'), dice2:$('dice2'),
   diceExtras:$('diceExtras'), diceLog:$('diceLog'), turnLabel:$('turnLabel'), score:$('matchScore'),
