@@ -148,7 +148,8 @@ function finishGame(winner,result) {
   $('resultTitle').textContent=wonMatch?(match.mode==='computer'?(winner===1?'PARTIE GEWONNEN!':'COMPUTER GEWINNT!'):(winner===1?'SPIELER 1 GEWINNT!':'SPIELER 2 GEWINNT!')):label+'!';
   $('resultText').textContent=(winner===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' gewinnt das Spiel mit '+label+'. Spielstand '+match.score[0]+' : '+match.score[1]+'.'+(wonMatch?' Das Match ist entschieden.':' Eine neue Runde bringt dich näher ans Ziel von '+match.target+' Punkten.');
   $('matchOverview').innerHTML='';
-  match.gameResults.forEach(game=>{const row=document.createElement('div');row.className='match-overview-row';const left=document.createElement('span');left.textContent='Spiel '+game.number+' · '+(game.result===3?'Dreifachsieg':game.result===2?'Doppelsieg':'Einfacher Sieg');const right=document.createElement('b');right.textContent=game.winner===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2');row.append(left,right);$('matchOverview').append(row);});\n  $('newMatch').textContent=wonMatch?'NEUES MATCH':'NÄCHSTE RUNDE';
+  match.gameResults.forEach(game=>{const row=document.createElement('div');row.className='match-overview-row';const left=document.createElement('span');left.textContent='Spiel '+game.number+' · '+(game.result===3?'Dreifachsieg':game.result===2?'Doppelsieg':'Einfacher Sieg');const right=document.createElement('b');right.textContent=game.winner===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2');row.append(left,right);$('matchOverview').append(row);});
+  $('newMatch').textContent=wonMatch?'NEUES MATCH':'NÄCHSTE RUNDE';
   $('backToMenu').textContent='HAUPTMENÜ';
   $('resultModal').classList.remove('hidden');
   render();
