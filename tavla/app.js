@@ -50,7 +50,7 @@ function readSettings() {
 function startMatch() {
   settings = readSettings();
   match = { score:[0,0], target:settings.target, mode:settings.mode, difficulty:settings.difficulty,
-    colors:[settings.p1Color, settings.p1Color==='black'?'ivory':'black'], games:0, startedAt:Date.now() };
+    colors:[settings.p1Color, settings.p1Color==='black'?'ivory':'black'], games:0, gameResults:[], startedAt:Date.now() };
   gameNumber = 1; diceHistory = []; selectedFrom = null; turnStart = null; turnHasMoved = false;
   state = createInitialState();
   showGame();
@@ -119,7 +119,6 @@ function rollTurn() {
 function completeTurn() {
   if(!state || busy || state.winner)return;
   busy=true; selectedFrom=null; state=finishTurn(state); turnStart=null; turnHasMoved=false;
-  match.games++;
   saveCurrent(); render(); busy=false;
   if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(rollTurn,500);
   else { ui.message.textContent=state.currentPlayer===1?(match.mode==='computer'?'Du bist am Zug.':'Spieler 1 ist am Zug.'):'Spieler 2 ist am Zug.'; saveCurrent(); }
@@ -132,7 +131,7 @@ function runComputer() {
     if(chosen) state=applyTurnSequence(state,chosen);
     busy=false; selectedFrom=null; turnHasMoved=true;
     if(state.winner){finishGame(state.winner,state.result);return;}
-    state=finishTurn(state); turnStart=null; turnHasMoved=false; match.games++;
+    state=finishTurn(state); turnStart=null; turnHasMoved=false;
     saveCurrent(); render();
     ui.message.textContent='Du bist am Zug.';
   },[350,550,800,1100,1400][match.difficulty-1]);
