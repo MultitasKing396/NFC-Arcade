@@ -127,6 +127,7 @@ function completeTurn() {
   else { ui.message.textContent=state.currentPlayer===1?(match.mode==='computer'?'Du bist am Zug.':'Spieler 1 ist am Zug.'):'Spieler 2 ist am Zug.'; saveCurrent(); }
 }
 function runComputer() {
+  if(ui.game.classList.contains('hidden'))return;
   if(!state || state.currentPlayer!==2 || !state.remainingDice.length || busy)return;
   busy=true; ui.message.textContent='Der Computer überlegt …'; render();
   aiTimer=setTimeout(()=>{
