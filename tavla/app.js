@@ -1,0 +1,275 @@
+import {
+  createInitialState, cloneState, rollDice, startOpening, beginTurn,
+  legalNextMoves, playLegalMove, finishTurn, applyTurnSequence, legalTurnSequences
+} from './engine.js';
+import { chooseComputerTurn } from './ai.js';
+import { loadGame, saveGame, clearGame, loadStats, saveStats, loadHistory, addHistory } from './storage.js';
+
+const $ = id => document.getElementById(id);
+const ui = {
+  menu:$('menu'), game:$('game'), stats:$('stats'), mode:$('mode'), difficulty:$('difficulty'),
+  target:$('target'), color:$('color'), customField:$('customField'), customTarget:$('customTarget'),
+  difficultyField:$('difficultyField'), resume:$('resume'), message:$('message'), moveHelp:$('moveHelp'),
+  roll:$('rollButton'), undo:$('undoButton'), finish:$('finishButton'), dice1:$('dice1'), dice2:$('dice2'),
+  diceExtras:$('diceExtras'), diceLog:$('diceLog'), turnLabel:$('turnLabel'), score:$('matchScore'),
+  topLeft:$('topLeft'), topRight:$('topRight'), bottomLeft:$('bottomLeft'), bottomRight:$('bottomRight'),
+  bar1:$('bar1'), bar2:$('bar2'), off1:$('off1'), off2:$('off2'),
+  p1Name:$('player1Name'), p2Name:$('player2Name'), p1Count:$('player1Count'), p2Count:$('player2Count')
+};
+
+let state = null;
+let match = null;
+let settings = null;
+let selectedFrom = null;
+let turnStart = null;
+let turnHasMoved = false;
+let diceHistory = [];
+let busy = false;
+let gameNumber = 1;
+let stats = loadStats();
+
+const playerColor = player => player === 1 ? match.colors[0] : match.colors[1];
+const pointLabel = point => String(point + 1);
+const countOnBoard = (s,p) => s.points.reduce((n,stack)=>n+stack[p-1],0);
+const totalRemaining = (s,p) => countOnBoard(s,p)+s.bar[p-1];
+const opponent = p => p===1?2:1;
+const cloneMatch = m => JSON.parse(JSON.stringify(m));
+
+function targetPoints() {
+  const n = ui.target.value === 'custom' ? Number(ui.customTarget.value) : Number(ui.target.value);
+  return Math.max(1, Math.min(99, Number.isFinite(n) ? Math.round(n) : 5));
+}
+function readSettings() {
+  const mode = ui.mode.value;
+  const chosen = ui.color.value;
+  let p1 = chosen === 'random' ? (Math.random()<.5?'black':'ivory') : chosen;
+  return { mode, difficulty:Number(ui.difficulty.value), target:targetPoints(), p1Color:p1, diceHistory:ui.diceHistory.value==='yes' };
+}
+function startMatch() {
+  settings = readSettings();
+  match = { score:[0,0], target:settings.target, mode:settings.mode, difficulty:settings.difficulty,
+    colors:[settings.p1Color, settings.p1Color==='black'?'ivory':'black'], games:0, startedAt:Date.now() };
+  gameNumber = 1; diceHistory = []; selectedFrom = null; turnStart = null; turnHasMoved = false;
+  state = createInitialState();
+  showGame();
+  saveCurrent();
+  openingThrow();
+}
+function showGame() {
+  ui.menu.classList.add('hidden'); ui.stats.classList.add('hidden'); ui.game.classList.remove('hidden');
+  ui.p1Name.textContent = match.mode==='computer'?'Du':'Spieler 1';
+  ui.p2Name.textContent = match.mode==='computer'?'Computer':'Spieler 2';
+  document.querySelector('#player1Card .stone').className='stone '+playerColor(1);
+  document.querySelector('#player2Card .stone').className='stone '+playerColor(2);
+  render();
+}
+function showMenu() {
+  busy=false; ui.game.classList.add('hidden'); ui.stats.classList.add('hidden'); ui.menu.classList.remove('hidden');
+  const saved=loadGame(); ui.resume.classList.toggle('hidden',!saved);
+}
+function saveCurrent() {
+  if (!match || !state) return;
+  saveGame({ state, match, settings, turnStart, turnHasMoved, diceHistory, gameNumber });
+}
+function resumeMatch() {
+  const saved=loadGame(); if(!saved)return;
+  state=saved.state; match=saved.match; settings=saved.settings; turnStart=saved.turnStart||null;
+  turnHasMoved=!!saved.turnHasMoved; diceHistory=saved.diceHistory||[]; gameNumber=saved.gameNumber||1;
+  showGame();
+  if(state.opening && state.openingRoll?.tied) ui.message.textContent='Gleichstand – erneut würfeln.';
+  else if(state.opening) openingThrow();
+  else if(match.mode==='computer' && state.currentPlayer===2 && state.remainingDice.length) runComputer();
+  else if(!state.remainingDice.length) ui.message.textContent='Würfle, um deinen Zug zu beginnen.';
+  saveCurrent();
+}
+function recordMatch(won) {
+  stats=loadStats(); stats.wins += won?1:0; stats.losses += won?0:1; saveStats(stats);
+  addHistory({ result:won?'Sieg':'Niederlage', score:match.score.join(' : '), target:match.target,
+    date:new Date().toLocaleDateString('de-DE'), mode:match.mode==='computer'?'Computer':'Zwei Spieler' });
+}
+function openingThrow() {
+  if(!state.opening || busy)return;
+  busy=true; selectedFrom=null;
+  const a=rollDice(), b=rollDice();
+  ui.dice1.textContent=a[0]; ui.dice2.textContent=b[0]; ui.diceExtras.innerHTML='';
+  if(a[0]===b[0]) {
+    state.openingRoll={roll1:a[0],roll2:b[0],tied:true};
+    ui.message.textContent='Gleichstand beim Eröffnungswurf – noch einmal!';
+    render(); saveCurrent(); setTimeout(()=>{busy=false;openingThrow()},650); return;
+  }
+  state=startOpening(state,a[0],b[0]);
+  ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt. Für den ersten Zug wird neu gewürfelt.';
+  render(); saveCurrent(); busy=false;
+  if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(rollTurn,700);
+}
+function rollTurn() {
+  if(!state || state.opening || state.winner || state.remainingDice.length || busy)return;
+  busy=true; selectedFrom=null; turnHasMoved=false;
+  const dice=rollDice(); state=beginTurn(state,dice); turnStart=cloneState(state);
+  diceHistory.unshift({player:state.currentPlayer,dice:dice.slice()}); diceHistory=diceHistory.slice(0,8);
+  ui.dice1.textContent=dice[0]; ui.dice2.textContent=dice[1];
+  ui.diceExtras.innerHTML=dice[0]===dice[1]?'<span>×4</span><span>×4</span>':'';
+  ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' ist am Zug.';
+  render(); saveCurrent(); busy=false;
+  if(!legalNextMoves(state).length) { ui.message.textContent='Kein gültiger Zug möglich – der Zug wird übersprungen.'; setTimeout(completeTurn,650); }
+  else if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(runComputer,500);
+}
+function completeTurn() {
+  if(!state || busy || state.winner)return;
+  busy=true; selectedFrom=null; state=finishTurn(state); turnStart=null; turnHasMoved=false;
+  match.games++;
+  saveCurrent(); render(); busy=false;
+  if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(rollTurn,500);
+  else { ui.message.textContent=state.currentPlayer===1?(match.mode==='computer'?'Du bist am Zug.':'Spieler 1 ist am Zug.'):'Spieler 2 ist am Zug.'; saveCurrent(); }
+}
+function runComputer() {
+  if(!state || state.currentPlayer!==2 || !state.remainingDice.length || busy)return;
+  busy=true; ui.message.textContent='Der Computer überlegt …'; render();
+  setTimeout(()=>{
+    const chosen=chooseComputerTurn(state,match.difficulty);
+    if(chosen) state=applyTurnSequence(state,chosen);
+    busy=false; selectedFrom=null; turnHasMoved=true;
+    if(state.winner){finishGame(state.winner,state.result);return;}
+    state=finishTurn(state); turnStart=null; turnHasMoved=false; match.games++;
+    saveCurrent(); render();
+    ui.message.textContent='Du bist am Zug.';
+  },[350,550,800,1100,1400][match.difficulty-1]);
+}
+function finishGame(winner,result) {
+  busy=false; const loser=opponent(winner); match.score[winner-1]+=result||1;
+  match.games++; clearGame();
+  const wonMatch=match.score[winner-1]>=match.target;
+  if(wonMatch) recordMatch(match.mode==='computer'?winner===1:winner===1);
+  const label=result===3?'Dreifachsieg':result===2?'Doppelsieg':'Einfacher Sieg';
+  $('resultTitle').textContent=wonMatch?(match.mode==='computer'?(winner===1?'PARTIE GEWONNEN!':'COMPUTER GEWINNT!'):(winner===1?'SPIELER 1 GEWINNT!':'SPIELER 2 GEWINNT!')):label+'!';
+  $('resultText').textContent=(winner===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' gewinnt das Spiel mit '+label+'. Spielstand '+match.score[0]+' : '+match.score[1]+'.'+(wonMatch?' Das Match ist entschieden.':' Eine neue Runde bringt dich näher ans Ziel von '+match.target+' Punkten.');
+  $('newMatch').textContent=wonMatch?'NEUES MATCH':'NÄCHSTE RUNDE';
+  $('backToMenu').textContent='HAUPTMENÜ';
+  $('resultModal').classList.remove('hidden');
+  render();
+}
+function continueMatch() {
+  $('resultModal').classList.add('hidden');
+  if(match.score[0]>=match.target||match.score[1]>=match.target){match=null;state=null;showMenu();return;}
+  state=createInitialState(); gameNumber++; diceHistory=[]; selectedFrom=null; turnStart=null; turnHasMoved=false;
+  showGame(); openingThrow(); saveCurrent();
+}
+function renderPoint(point,container,bottom) {
+  const player1=state.points[point][0], player2=state.points[point][1];
+  const button=document.createElement('button'); button.type='button'; button.className='point'+(bottom?' bottom':'');
+  button.dataset.point=point; button.setAttribute('aria-label','Punkt '+pointLabel(point)+', '+(player1+player2)+' Steine');
+  if(selectedFrom===point)button.classList.add('selected');
+  const next=selectedFrom===null?[]:legalNextMoves(state).filter(x=>x.move.from===selectedFrom);
+  if(next.some(x=>x.move.to===point))button.classList.add('destination');
+  const number=document.createElement('span'); number.className='point-number'; number.textContent=pointLabel(point); button.append(number);
+  const stack=document.createElement('span'); stack.className='checker-stack';
+  const owner=player1?1:player2?2:0, count=player1+player2;
+  if(owner&&count){
+    const visible=Math.min(count,5);
+    for(let i=0;i<visible;i++){const c=document.createElement('i');c.className='checker '+playerColor(owner);stack.append(c);}
+    if(count>5){const more=document.createElement('b');more.className='overflow-count';more.textContent=count;stack.append(more);}
+  }
+  button.append(stack); button.addEventListener('click',()=>pointTapped(point));
+  container.append(button);
+}
+function renderBoard() {
+  ui.topLeft.innerHTML='';ui.topRight.innerHTML='';ui.bottomLeft.innerHTML='';ui.bottomRight.innerHTML='';
+  [12,13,14,15,16,17].forEach(p=>renderPoint(p,ui.topLeft,false));
+  [18,19,20,21,22,23].forEach(p=>renderPoint(p,ui.topRight,false));
+  [11,10,9,8,7,6].forEach(p=>renderPoint(p,ui.bottomLeft,true));
+  [5,4,3,2,1,0].forEach(p=>renderPoint(p,ui.bottomRight,true));
+  renderBar(ui.bar1,1);renderBar(ui.bar2,2);
+  ui.off1.textContent=state.borneOff[0];ui.off2.textContent=state.borneOff[1];
+  ui.p1Count.textContent=totalRemaining(state,1)+' Steine übrig';
+  ui.p2Count.textContent=totalRemaining(state,2)+' Steine übrig';
+}
+function renderBar(container,player) {
+  container.innerHTML='';
+  const count=state.bar[player-1];
+  if(selectedFrom==='bar'&&state.currentPlayer===player)container.style.outline='1px solid #ffe39a';else container.style.outline='none';
+  if(count){const c=document.createElement('i');c.className='checker '+playerColor(player);container.append(c);if(count>1){const n=document.createElement('b');n.className='overflow-count';n.textContent=count;container.append(n)}}
+  container.parentElement.onclick=()=>{if(state.currentPlayer===player&&count>0)selectSource('bar')};
+}
+function pointTapped(point) {
+  if(busy||!state.remainingDice.length||state.winner || (match.mode==='computer'&&state.currentPlayer===2))return;
+  const legal=legalNextMoves(state);
+  if(selectedFrom!==null){
+    const options=legal.filter(x=>x.move.from===selectedFrom&&x.move.to===point);
+    if(options.length){const unique=options[0];performMove(selectedFrom,unique.move.die);return;}
+  }
+  if(state.bar[state.currentPlayer-1]>0){ui.message.textContent='Du musst zuerst einen Stein von der Stange einsetzen.';return;}
+  if(state.points[point][state.currentPlayer-1]>0)selectSource(point);
+  else if(selectedFrom!==null){selectedFrom=null;render();ui.moveHelp.textContent='Wähle einen eigenen Steinstapel.';}
+}
+function selectSource(from) {
+  if(!state.remainingDice.length || busy)return;
+  const legal=legalNextMoves(state).filter(x=>x.move.from===from);
+  if(!legal.length){ui.message.textContent='Mit diesem Stein ist gerade kein Zug möglich.';return;}
+  selectedFrom=from;render();
+  const destinations=[...new Set(legal.map(x=>x.move.to))].map(to=>to==='off'?'Abtragen':'Punkt '+pointLabel(to));
+  ui.moveHelp.textContent='Mögliche Ziele: '+destinations.join(' · ');
+}
+function performMove(from,die) {
+  const next=playLegalMove(state,from,die);if(!next)return;
+  state=next;selectedFrom=null;turnHasMoved=true;
+  ui.message.textContent=from==='bar'?'Stein von der Stange eingesetzt.':'Zug ausgeführt.';
+  if(state.winner){saveCurrent();finishGame(state.winner,state.result);return;}
+  render();saveCurrent();
+  if(!state.remainingDice.length || !legalNextMoves(state).length){ui.message.textContent='Alle möglichen Würfel genutzt.';setTimeout(completeTurn,400);}
+  else {ui.undo.disabled=false;ui.moveHelp.textContent='Wähle den nächsten Stein für deinen Zug.';}
+}
+function tapOff(player) {
+  if(busy||!state.remainingDice.length||state.currentPlayer!==player)return;
+  const from=selectedFrom; if(from===null)return;
+  const options=legalNextMoves(state).filter(x=>x.move.from===from&&x.move.to==='off');
+  if(options.length)performMove(from,options[0].move.die);
+}
+function render() {
+  if(!state||!match)return;
+  renderBoard();ui.score.textContent=match.score.join(' : ');
+  ui.turnLabel.textContent=state.opening?'Eröffnungswurf':(state.currentPlayer===1?(match.mode==='computer'?'Du am Zug':'Spieler 1 am Zug'):(match.mode==='computer'?'Computer am Zug':'Spieler 2 am Zug'));
+  ui.roll.disabled=busy||state.opening||state.winner||state.remainingDice.length>0||(match.mode==='computer'&&state.currentPlayer===2);
+  ui.undo.disabled=!turnStart||!turnHasMoved||busy||(match.mode==='computer'&&state.currentPlayer===2);
+  ui.finish.disabled=!state.remainingDice.length||busy;
+  ui.diceLog.textContent=settings?.diceHistory?diceHistory.map(x=>(x.player===1?'S1':'S2')+' '+x.dice.join('/') ).join('   ·   '):'';
+  if(state.remainingDice.length){ui.dice1.textContent=state.remainingDice[0]??'–';ui.dice2.textContent=state.remainingDice[1]??'–';ui.diceExtras.innerHTML=state.remainingDice.length>2?'<span>×'+state.remainingDice.length+'</span>':'';}
+  if(!state.remainingDice.length&& !state.opening){ui.dice1.textContent='–';ui.dice2.textContent='–';ui.diceExtras.innerHTML='';}
+}
+function undoTurn() {
+  if(!turnStart||!turnHasMoved||busy)return;
+  state=cloneState(turnStart);selectedFrom=null;turnHasMoved=false;
+  ui.message.textContent='Dein Zug wurde zurückgesetzt. Du kannst erneut ziehen.';
+  render();saveCurrent();
+}
+function showHints() {
+  if(!state.remainingDice.length)return;
+  const moves=legalNextMoves(state);
+  ui.moveHelp.textContent=moves.length?moves.map(x=>(x.move.from==='bar'?'Stange':'Punkt '+pointLabel(x.move.from))+' → '+(x.move.to==='off'?'Abtragen':'Punkt '+pointLabel(x.move.to))+' ('+x.move.die+')').join(' · '):'Kein Zug möglich.';
+}
+function showStats() {
+  stats=loadStats();const total=stats.wins+stats.losses;
+  $('wins').textContent=stats.wins;$('losses').textContent=stats.losses;$('rate').textContent=(total?Math.round(stats.wins/total*100):0)+' %';
+  const rows=loadHistory();$('history').innerHTML='';
+  if(!rows.length){$('history').textContent='Noch keine abgeschlossenen Matches.';}
+  rows.forEach(x=>{const row=document.createElement('div');row.className='history-row';const left=document.createElement('span');left.textContent=x.date+' · '+x.mode;const right=document.createElement('b');right.textContent=x.result+' · '+x.score;row.append(left,right);$('history').append(row);});
+  ui.menu.classList.add('hidden');ui.game.classList.add('hidden');ui.stats.classList.remove('hidden');
+}
+function wire() {
+  ui.mode.addEventListener('change',()=>ui.difficultyField.classList.toggle('hidden',ui.mode.value!=='computer'));
+  ui.target.addEventListener('change',()=>ui.customField.classList.toggle('hidden',ui.target.value!=='custom'));
+  $('newGame').onclick=startMatch;ui.resume.onclick=resumeMatch;$('statsButton').onclick=showStats;
+  $('statsBack').onclick=showMenu;$('rulesButton').onclick=()=>$('rulesModal').classList.remove('hidden');
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
+  ui.roll.onclick=rollTurn;ui.undo.onclick=undoTurn;ui.finish.onclick=completeTurn; $('hintButton').onclick=showHints;
+  $('menuButton').onclick=()=>{saveCurrent();showMenu()};
+  $('resetStats').onclick=()=>$('confirmModal').classList.remove('hidden');
+  $('confirmReset').onclick=()=>{stats={wins:0,losses:0};saveStats(stats);localStorage.removeItem('nfcArcadeTavlaHistoryV1');$('confirmModal').classList.add('hidden');showStats();};
+  $('newMatch').onclick=continueMatch;
+  $('backToMenu').onclick=()=>{$('resultModal').classList.add('hidden');match=null;state=null;showMenu()};
+  document.querySelector('.off-tray>div:first-child').onclick=()=>tapOff(1);
+  document.querySelector('.off-tray>div:last-child').onclick=()=>tapOff(2);
+  window.addEventListener('pagehide',saveCurrent);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCurrent()});
+}
+wire();
+const saved=loadGame();ui.resume.classList.toggle('hidden',!saved);
