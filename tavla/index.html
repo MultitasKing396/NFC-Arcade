@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#081711">
+<meta name="description" content="TAVLA. – klassisches Backgammon in der NFC Arcade.">
+<title>TAVLA. – NFC Arcade</title>
+<link rel="stylesheet" href="../arcade-design.css?v=20261129-tavla1">
+<link rel="stylesheet" href="./style.css?v=20261129-tavla1">
+</head>
+<body>
+<main class="app">
+<section id="menu" class="panel menu">
+  <div class="eyebrow">NFC ARCADE · STRATEGIE</div>
+  <div class="hero-board" aria-hidden="true">
+    <div class="mini-board"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <h1>TAVLA<span>.</span></h1>
+  <p class="by">by Alp</p>
+  <div class="settings-grid">
+    <label>SPIELMODUS<select id="mode"><option value="computer">Gegen Computer</option><option value="local">Zwei Spieler</option></select></label>
+    <label id="difficultyField">SCHWIERIGKEIT<select id="difficulty"><option value="1">Anfänger</option><option value="2">Leicht</option><option value="3" selected>Mittel</option><option value="4">Schwer</option><option value="5">Experte</option></select></label>
+    <label>ZIELPUNKTE<select id="target"><option value="1">1 Punkt</option><option value="3">3 Punkte</option><option value="5" selected>5 Punkte</option><option value="7">7 Punkte</option><option value="custom">Eigener Wert</option></select></label>
+    <label id="customField" class="hidden">EIGENER ZIELWERT<input id="customTarget" type="number" min="1" max="99" value="9" inputmode="numeric"></label>
+    <label>DEINE SPIELFARBE<select id="color"><option value="random">Zufällig</option><option value="black">Schwarz</option><option value="ivory">Elfenbein</option></select></label>
+    <label>WÜRFELVERLAUF<select id="diceHistory"><option value="yes">Anzeigen</option><option value="no">Ausblenden</option></select></label>
+  </div>
+  <div class="menu-actions">
+    <button class="gold-button" id="newGame">NEUE PARTIE STARTEN</button>
+    <button class="quiet hidden" id="resume">PARTIE FORTSETZEN</button>
+    <button class="quiet" id="statsButton">STATISTIKEN</button>
+    <button class="quiet" id="rulesButton">SPIELREGELN</button>
+  </div>
+  <p class="menu-note">Klassische Regeln · Ohne Verdopplungswürfel · Offline spielbar</p>
+</section>
+
+<section id="stats" class="panel hidden">
+  <div class="eyebrow">NFC ARCADE · DEINE STATISTIK</div><h2>Statistiken.</h2>
+  <div class="stats-grid"><div><span>Siege</span><b id="wins">0</b></div><div><span>Niederlagen</span><b id="losses">0</b></div><div><span>Siegquote</span><b id="rate">0 %</b></div></div>
+  <h3>Letzte Partien</h3><div id="history" class="history"></div>
+  <button class="quiet wide" id="resetStats">STATISTIKEN ZURÜCKSETZEN</button><button class="quiet wide" id="statsBack">ZURÜCK</button>
+</section>
+
+<section id="game" class="game hidden">
+  <header class="game-header">
+    <div><div class="eyebrow">TAVLA. · PARTIE</div><div class="match-score" id="matchScore">0 : 0</div></div>
+    <button class="quiet small-button" id="menuButton">MENÜ</button>
+  </header>
+  <div class="player-strip">
+    <div class="player-card" id="player2Card"><span class="stone ivory"></span><div><b id="player2Name">Computer</b><small id="player2Count">15 Steine</small></div></div>
+    <div class="turn-label" id="turnLabel">Am Zug</div>
+    <div class="player-card right" id="player1Card"><span class="stone black"></span><div><b id="player1Name">Du</b><small id="player1Count">15 Steine</small></div></div>
+  </div>
+  <div class="board-frame">
+    <div class="board-top">
+      <div class="quadrant" id="topLeft"></div><div class="bar"><span class="bar-label">MITTE</span><div id="bar2" class="bar-stack"></div></div><div class="quadrant" id="topRight"></div>
+    </div>
+    <div class="board-middle"><span>24</span><span>13</span><span>12</span><span>1</span></div>
+    <div class="board-bottom">
+      <div class="quadrant" id="bottomLeft"></div><div class="bar"><div id="bar1" class="bar-stack"></div></div><div class="quadrant" id="bottomRight"></div>
+    </div>
+    <div class="off-tray"><div><span class="stone black"></span><b id="off1">0</b><small>Abgetragen</small></div><div><span class="stone ivory"></span><b id="off2">0</b><small>Abgetragen</small></div></div>
+  </div>
+  <div class="dice-panel">
+    <div class="dice-area"><div id="dice1" class="die">–</div><div id="dice2" class="die">–</div><div id="diceExtras" class="extra-dice"></div></div>
+    <div class="dice-actions"><button id="rollButton" class="gold-button">WÜRFELN</button><button id="undoButton" class="quiet" disabled>ZUG ZURÜCK</button></div>
+  </div>
+  <div id="message" class="message">Würfle, um deinen Zug zu beginnen.</div>
+  <div id="diceLog" class="dice-log"></div>
+  <div class="move-help" id="moveHelp">Wähle einen deiner Steinstapel und danach das Zielfeld.</div>
+  <div class="game-footer"><button id="hintButton" class="quiet">MÖGLICHE ZÜGE</button><button id="finishButton" class="quiet" disabled>ZUG BEENDEN</button></div>
+</section>
+</main>
+
+<div id="rulesModal" class="modal hidden"><div class="modal-card"><button class="close" data-close="rulesModal">×</button><div class="eyebrow">TAVLA. · SPIELREGELN</div><h2>Klassisches Tavla</h2><div class="rule-content">
+<p><b>Ziel:</b> Bringe alle 15 eigenen Steine in dein Heimfeld und trage sie anschließend vollständig ab.</p>
+<p><b>Würfeln und ziehen:</b> Jeder Würfel zählt als eigener Zug. Bei einem Pasch wird die Augenzahl viermal gespielt. Du musst so viele Würfel wie möglich nutzen; ist nur einer spielbar, gilt bei zwei unterschiedlichen Würfeln der höhere, sofern er gespielt werden kann.</p>
+<p><b>Blockierte Felder:</b> Ein Feld mit mindestens zwei gegnerischen Steinen ist geschlossen. Ein einzelner gegnerischer Stein kann geschlagen werden und landet auf der Stange.</p>
+<p><b>Stange:</b> Solange du Steine auf der Stange hast, musst du diese zuerst wieder ins gegnerische Heimfeld einsetzen.</p>
+<p><b>Abtragen:</b> Erst wenn alle eigenen Steine im Heimfeld sind, darfst du sie abtragen. Überzählige Würfel dürfen nur genutzt werden, wenn kein Stein weiter vom Ausgang entfernt steht.</p>
+<p><b>Wertung:</b> Einfacher Sieg = 1 Punkt. Doppelsieg = 2 Punkte, wenn der Verlierer keinen Stein abgetragen hat. Dreifachsieg = 3 Punkte, wenn der Verlierer keinen Stein abgetragen hat und noch auf der Stange oder im Heimfeld des Siegers steht.</p>
+<p><b>Spielbeginn:</b> Ein separater Eröffnungswurf entscheidet, wer beginnt. Bei Gleichstand wird wiederholt; danach würfelt der startende Spieler für seinen ersten Zug erneut.</p>
+<p><b>Partie:</b> Gespielt wird bis zum eingestellten Zielwert. Es gibt keinen Verdopplungswürfel und kein Zeitlimit.</p>
+</div></div></div>
+<div id="confirmModal" class="modal hidden"><div class="modal-card"><div class="eyebrow">BESTÄTIGUNG</div><h2>Statistiken zurücksetzen?</h2><p>Siege, Niederlagen und der Partieverlauf werden gelöscht.</p><button id="confirmReset" class="gold-button wide">ZURÜCKSETZEN</button><button class="quiet wide" data-close="confirmModal">ABBRECHEN</button></div></div>
+<div id="resultModal" class="modal hidden"><div class="modal-card result-card"><div class="eyebrow">PARTIE BEENDET</div><div class="trophy">✦</div><h2 id="resultTitle">Sieg!</h2><p id="resultText"></p><div class="result-actions"><button id="newMatch" class="gold-button">NEUE PARTIE</button><button id="backToMenu" class="quiet">HAUPTMENÜ</button></div></div></div>
+<script type="module" src="./app.js?v=20261129-tavla1"></script>
+</body></html>
