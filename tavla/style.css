@@ -87,3 +87,22 @@
   .board-dice{left:75%;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.board-die.rolling{animation:none}}
+
+
+/* Würfel beider Spieler auf dem mittleren Zahlenbalken: 12 und 1. */
+.board-dice.top-dice{
+  left:62.5%;
+  top:50%;
+  bottom:auto;
+  transform:translate(-50%,-50%);
+}
+.board-dice.bottom-dice{
+  left:87.5%;
+  top:50%;
+  bottom:auto;
+  transform:translate(-50%,-50%);
+}
+@media(max-width:390px){
+  .board-dice.top-dice{left:62.5%}
+  .board-dice.bottom-dice{left:87.5%}
+}
