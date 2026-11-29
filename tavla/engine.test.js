@@ -48,3 +48,16 @@ test('dice generator always returns two values from one to six', () => {
     assert.ok(dice.every(value => Number.isInteger(value) && value >= 1 && value <= 6));
   }
 });
+
+test('higher die is mandatory when only one of two dice can be used', () => {
+  const state = createInitialState();
+  state.points = Array.from({ length: 24 }, () => [0, 0]);
+  state.points[3][0] = 1;
+  state.points[0][1] = 2;
+  state.borneOff = [14, 13];
+  const rolled = beginTurn(state, [1, 2]);
+  const turns = legalTurnSequences(rolled);
+  assert.ok(turns.length > 0);
+  assert.ok(turns.every(turn => turn.moves.length === 1));
+  assert.ok(turns.every(turn => turn.moves[0].die === 2));
+});
