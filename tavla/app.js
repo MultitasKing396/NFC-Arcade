@@ -147,20 +147,51 @@ function completeTurn() {
   if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(rollTurn,500);
   else { ui.message.textContent=state.currentPlayer===1?(match.mode==='computer'?'Du bist am Zug.':'Spieler 1 ist am Zug.'):'Spieler 2 ist am Zug.'; saveCurrent(); }
 }
-function runComputer() {
+function animateComputerChecker(move) {
+  return new Promise(resolve=>{
+    const frame=document.querySelector('.board-frame');
+    const source=move.from==='bar' ? $(state.currentPlayer===1?'bar1':'bar2') : document.querySelector('.point[data-point="'+move.from+'"] .checker-stack');
+    const target=move.to==='off' ? $(state.currentPlayer===1?'off1':'off2').parentElement : document.querySelector('.point[data-point="'+move.to+'"] .checker-stack');
+    const original=source?.querySelector('.checker');
+    if(!frame||!source||!target||!original){setTimeout(resolve,180);return;}
+    const fr=frame.getBoundingClientRect(), sr=original.getBoundingClientRect(), tr=target.getBoundingClientRect();
+    const ghost=original.cloneNode(false);
+    ghost.style.position='absolute';ghost.style.left=(sr.left-fr.left)+'px';ghost.style.top=(sr.top-fr.top)+'px';
+    ghost.style.width=sr.width+'px';ghost.style.height=sr.height+'px';ghost.style.margin='0';ghost.style.zIndex='30';ghost.style.pointerEvents='none';
+    frame.append(ghost);source.classList.add('computer-move-source');target.classList.add('computer-move-target');
+    const dx=(tr.left+tr.width/2)-(sr.left+sr.width/2), dy=(tr.top+tr.height/2)-(sr.top+sr.height/2);
+    const animation=ghost.animate([
+      {transform:'translate(0,0) scale(1)',offset:0},
+      {transform:'translate(0,-17px) scale(1.18)',offset:.22},
+      {transform:`translate(${dx}px,${dy-17}px) scale(1.12)`,offset:.82},
+      {transform:`translate(${dx}px,${dy}px) scale(1)`,offset:1}
+    ],{duration:560,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});
+    animation.onfinish=()=>{ghost.remove();source.classList.remove('computer-move-source');target.classList.remove('computer-move-target');resolve();};
+    animation.oncancel=()=>{ghost.remove();source.classList.remove('computer-move-source');target.classList.remove('computer-move-target');resolve();};
+  });
+}
+async function runComputer() {
   if(ui.game.classList.contains('hidden'))return;
   if(!state || state.currentPlayer!==2 || !state.remainingDice.length || busy)return;
-  busy=true; ui.message.textContent='Der Computer überlegt …'; render();
-  aiTimer=setTimeout(()=>{
+  busy=true;ui.message.textContent='Der Computer überlegt …';render();
+  aiTimer=setTimeout(async()=>{
     aiTimer=null;
     if(ui.game.classList.contains('hidden')){busy=false;return;}
     const chosen=chooseComputerTurn(state,match.difficulty);
-    if(chosen) state=applyTurnSequence(state,chosen);
-    busy=false; selectedFrom=null; turnHasMoved=true;
+    if(chosen?.moves?.length){
+      for(let i=0;i<chosen.moves.length;i++){
+        if(ui.game.classList.contains('hidden')){busy=false;return;}
+        const move=chosen.moves[i];
+        ui.message.textContent='Computer zieht: '+(move.from==='bar'?'Stange':'Punkt '+pointLabel(move.from))+' → '+(move.to==='off'?'Abtragen':'Punkt '+pointLabel(move.to));
+        await animateComputerChecker(move);
+        state=playLegalMove(state,move.from,move.die);selectedFrom=null;turnHasMoved=true;render();saveCurrent();
+        if(state.winner)break;
+        if(i<chosen.moves.length-1)await new Promise(r=>setTimeout(r,180));
+      }
+    }
+    busy=false;selectedFrom=null;
     if(state.winner){finishGame(state.winner,state.result);return;}
-    state=finishTurn(state); turnStart=null; turnHasMoved=false;
-    saveCurrent(); render();
-    ui.message.textContent='Du bist am Zug.';
+    state=finishTurn(state);turnStart=null;turnHasMoved=false;saveCurrent();render();ui.message.textContent='Du bist am Zug.';
   },[350,550,800,1100,1400][match.difficulty-1]);
 }
 function finishGame(winner,result) {
