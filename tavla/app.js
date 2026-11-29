@@ -284,5 +284,20 @@ function wire() {
   window.addEventListener('pagehide',saveCurrent);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCurrent()});
 }
+// iOS: Doppeltipp-/Pinch-Zoom und Wischbewegungen der Seite unterbinden.
+document.addEventListener('gesturestart', event => event.preventDefault(), { passive:false });
+document.addEventListener('gesturechange', event => event.preventDefault(), { passive:false });
+document.addEventListener('gestureend', event => event.preventDefault(), { passive:false });
+document.addEventListener('dblclick', event => event.preventDefault(), { passive:false });
+let lastTouchEnd = 0;
+document.addEventListener('touchend', event => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 350) event.preventDefault();
+  lastTouchEnd = now;
+}, { passive:false });
+document.addEventListener('touchmove', event => {
+  if (!event.target.closest('.modal-card,.rule-content,.history,.match-overview')) event.preventDefault();
+}, { passive:false });
+
 wire();
 const saved=loadGame();ui.resume.classList.toggle('hidden',!saved);
