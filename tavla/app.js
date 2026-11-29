@@ -120,7 +120,7 @@ function rollTurn() {
   else if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(runComputer,500);
 }
 function completeTurn() {
-  if(!state || busy || state.winner)return;
+  if(!state || busy || state.winner || (!turnHasMoved && !state.remainingDice.length))return;
   busy=true; selectedFrom=null; state=finishTurn(state); turnStart=null; turnHasMoved=false;
   saveCurrent(); render(); busy=false;
   if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(rollTurn,500);
