@@ -230,7 +230,7 @@ function render() {
   ui.turnLabel.textContent=state.opening?'Eröffnungswurf':(state.currentPlayer===1?(match.mode==='computer'?'Du am Zug':'Spieler 1 am Zug'):(match.mode==='computer'?'Computer am Zug':'Spieler 2 am Zug'));
   ui.roll.disabled=busy||state.opening||state.winner||state.remainingDice.length>0||(match.mode==='computer'&&state.currentPlayer===2);
   ui.undo.disabled=!turnStart||!turnHasMoved||busy||(match.mode==='computer'&&state.currentPlayer===2);
-  ui.finish.disabled=!state.remainingDice.length||busy;
+  ui.finish.disabled=!state.remainingDice.length||busy||legalNextMoves(state).length>0;
   ui.diceLog.textContent=settings?.diceHistory?diceHistory.map(x=>(x.player===1?'S1':'S2')+' '+x.dice.join('/') ).join('   ·   '):'';
   if(state.remainingDice.length){ui.dice1.textContent=state.remainingDice[0]??'–';ui.dice2.textContent=state.remainingDice[1]??'–';ui.diceExtras.innerHTML=state.remainingDice.length>2?'<span>×'+state.remainingDice.length+'</span>':'';}
   if(!state.remainingDice.length&& !state.opening){ui.dice1.textContent='–';ui.dice2.textContent='–';ui.diceExtras.innerHTML='';}
@@ -263,7 +263,7 @@ function wire() {
   ui.roll.onclick=rollTurn;ui.undo.onclick=undoTurn;ui.finish.onclick=completeTurn; $('hintButton').onclick=showHints;
   $('menuButton').onclick=()=>{saveCurrent();showMenu()};
   $('resetStats').onclick=()=>$('confirmModal').classList.remove('hidden');
-  $('confirmReset').onclick=()=>{stats={wins:0,losses:0};saveStats(stats);localStorage.removeItem('nfcArcadeTavlaHistoryV1');$('confirmModal').classList.add('hidden');showStats();};
+  $('confirmReset').onclick=()=>{stats={wins:0,losses:0};saveStats(stats);try{localStorage.removeItem('nfcArcadeTavlaHistoryV1')}catch{}$('confirmModal').classList.add('hidden');showStats();};
   $('newMatch').onclick=continueMatch;
   $('backToMenu').onclick=()=>{$('resultModal').classList.add('hidden');match=null;state=null;showMenu()};
   document.querySelector('.off-tray>div:first-child').onclick=()=>tapOff(1);
