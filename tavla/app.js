@@ -13,7 +13,7 @@ const ui = {
   target:$('target'), color:$('color'), diceHistory:$('diceHistory'), customField:$('customField'), customTarget:$('customTarget'),
   difficultyField:$('difficultyField'), resume:$('resume'), message:$('message'), moveHelp:$('moveHelp'),
   roll:$('rollButton'), undo:$('undoButton'), finish:$('finishButton'), dice1:$('dice1'), dice2:$('dice2'),
-  diceExtras:$('diceExtras'), diceLog:$('diceLog'), turnLabel:$('turnLabel'), score:$('matchScore'),
+  diceExtras:$('diceExtras'), diceLog:$('diceLog'), boardDiceTop:$('boardDiceTop'), boardDiceBottom:$('boardDiceBottom'), turnLabel:$('turnLabel'), score:$('matchScore'),
   topLeft:$('topLeft'), topRight:$('topRight'), bottomLeft:$('bottomLeft'), bottomRight:$('bottomRight'),
   bar1:$('bar1'), bar2:$('bar2'), off1:$('off1'), off2:$('off2'),
   p1Name:$('player1Name'), p2Name:$('player2Name'), p1Count:$('player1Count'), p2Count:$('player2Count')
@@ -91,11 +91,33 @@ function recordMatch(won) {
   addHistory({ result:won?'Sieg':'Niederlage', score:match.score.join(' : '), target:match.target,
     date:new Date().toLocaleDateString('de-DE'), mode:match.mode==='computer'?'Computer':'Zwei Spieler' });
 }
+function showBoardDice(player, dice, animate = true) {
+  const target = player === 1 ? ui.boardDiceBottom : ui.boardDiceTop;
+  const other = player === 1 ? ui.boardDiceTop : ui.boardDiceBottom;
+  other.innerHTML = '';
+  target.innerHTML = '';
+  target.classList.add('visible');
+  dice.forEach((value, index) => {
+    const die = document.createElement('span');
+    die.className = 'board-die' + (animate ? ' rolling' : '');
+    die.textContent = String(value);
+    die.style.setProperty('--die-delay', (index * 90) + 'ms');
+    target.append(die);
+  });
+}
+function clearBoardDice() {
+  ui.boardDiceTop.innerHTML = '';
+  ui.boardDiceBottom.innerHTML = '';
+  ui.boardDiceTop.classList.remove('visible');
+  ui.boardDiceBottom.classList.remove('visible');
+}
+
 function openingThrow() {
   if(!state.opening || busy || ui.game.classList.contains('hidden'))return;
   busy=true; selectedFrom=null;
   const a=rollDice(), b=rollDice();
   ui.dice1.textContent=a[0]; ui.dice2.textContent=b[0]; ui.diceExtras.innerHTML='';
+  clearBoardDice(); showBoardDice(1,a); showBoardDice(2,b);
   if(a[0]===b[0]) {
     state.openingRoll={roll1:a[0],roll2:b[0],tied:true};
     ui.message.textContent='Gleichstand beim Eröffnungswurf – noch einmal!';
@@ -113,6 +135,7 @@ function rollTurn() {
   const dice=rollDice(); state=beginTurn(state,dice); turnStart=cloneState(state);
   diceHistory.unshift({player:state.currentPlayer,dice:dice.slice()}); diceHistory=diceHistory.slice(0,8);
   ui.dice1.textContent=dice[0]; ui.dice2.textContent=dice[1];
+  showBoardDice(state.currentPlayer,dice);
   ui.diceExtras.innerHTML=dice[0]===dice[1]?'<span>×4</span><span>×4</span>':'';
   ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' ist am Zug.';
   render(); saveCurrent(); busy=false;
@@ -245,7 +268,7 @@ function render() {
   ui.undo.disabled=!turnStart||!turnHasMoved||busy||(match.mode==='computer'&&state.currentPlayer===2);
   ui.finish.disabled=!state.remainingDice.length||busy||legalNextMoves(state).length>0;
   ui.diceLog.textContent=settings?.diceHistory?diceHistory.map(x=>(x.player===1?'S1':'S2')+' '+x.dice.join('/') ).join('   ·   '):'';
-  if(state.remainingDice.length){ui.dice1.textContent=state.remainingDice[0]??'–';ui.dice2.textContent=state.remainingDice[1]??'–';ui.diceExtras.innerHTML=state.remainingDice.length>2?'<span>×'+state.remainingDice.length+'</span>':'';}
+  if(state.remainingDice.length){showBoardDice(state.currentPlayer,state.remainingDice,false);ui.dice1.textContent=state.remainingDice[0]??'–';ui.dice2.textContent=state.remainingDice[1]??'–';ui.diceExtras.innerHTML=state.remainingDice.length>2?'<span>×'+state.remainingDice.length+'</span>':'';}
   if(!state.remainingDice.length&& !state.opening){ui.dice1.textContent='–';ui.dice2.textContent='–';ui.diceExtras.innerHTML='';}
 }
 function undoTurn() {
