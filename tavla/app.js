@@ -110,29 +110,30 @@ function clearBoardDice() {
   ui.boardDiceBottom.classList.remove('visible');
 }
 
-async function openingThrow() {
+function openingThrow() {
   if(!state.opening || busy || ui.game.classList.contains('hidden'))return;
   busy=true;selectedFrom=null;
   clearBoardDice();
   ui.dice1.textContent='–';ui.dice2.textContent='–';ui.diceExtras.innerHTML='';
   ui.message.textContent='Das Spielbrett ist bereit …';
   render();
-  await new Promise(resolve=>setTimeout(resolve,1000));
-  if(ui.game.classList.contains('hidden')){busy=false;return;}
-  const a=rollDice(),b=rollDice();
-  ui.dice1.textContent=a[0];ui.dice2.textContent=b[0];ui.diceExtras.innerHTML='';
-  showBoardDice(1,a);showBoardDice(2,b);
-  if(a[0]===b[0]){
-    state.openingRoll={roll1:a[0],roll2:b[0],tied:true};
-    ui.message.textContent='Gleichstand beim Eröffnungswurf – noch einmal!';
-    render();saveCurrent();
-    setTimeout(()=>{busy=false;openingThrow()},1100);
-    return;
-  }
-  state=startOpening(state,a[0],b[0]);
-  ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt. Für den ersten Zug wird neu gewürfelt.';
-  render();saveCurrent();busy=false;
-  if(match.mode==='computer'&&state.currentPlayer===2)setTimeout(rollTurn,700);
+  setTimeout(()=>{
+    if(ui.game.classList.contains('hidden')){busy=false;return;}
+    const a=rollDice(),b=rollDice();
+    ui.dice1.textContent=a[0];ui.dice2.textContent=b[0];ui.diceExtras.innerHTML='';
+    showBoardDice(1,a);showBoardDice(2,b);
+    if(a[0]===b[0]){
+      state.openingRoll={roll1:a[0],roll2:b[0],tied:true};
+      ui.message.textContent='Gleichstand beim Eröffnungswurf – noch einmal!';
+      render();saveCurrent();
+      setTimeout(()=>{busy=false;openingThrow()},1100);
+      return;
+    }
+    state=startOpening(state,a[0],b[0]);
+    ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt. Für den ersten Zug wird neu gewürfelt.';
+    render();saveCurrent();busy=false;
+    if(match.mode==='computer'&&state.currentPlayer===2)setTimeout(rollTurn,700);
+  },1000);
 }
 function rollTurn() {
   if(ui.game.classList.contains('hidden'))return;
