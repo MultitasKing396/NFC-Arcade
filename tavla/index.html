@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#081711">
 <meta name="description" content="TAVLA. – klassisches Backgammon in der NFC Arcade.">
 <title>TAVLA. – NFC Arcade</title>
-<link rel="stylesheet" href="../arcade-design.css?v=20261129-tavla2">
-<link rel="stylesheet" href="./style.css?v=20261129-tavla2">
+<link rel="stylesheet" href="../arcade-design.css?v=20261129-tavla3">
+<link rel="stylesheet" href="./style.css?v=20261129-tavla3">
 </head>
 <body>
 <main class="app">
@@ -60,10 +60,12 @@
     <div class="board-bottom">
       <div class="quadrant" id="bottomLeft"></div><div class="bar"><div id="bar1" class="bar-stack"></div></div><div class="quadrant" id="bottomRight"></div>
     </div>
+    <div id="boardDiceTop" class="board-dice top-dice" aria-live="polite"></div>
+    <div id="boardDiceBottom" class="board-dice bottom-dice" aria-live="polite"></div>
     <div class="off-tray"><div><span class="stone black"></span><b id="off1">0</b><small>Abgetragen</small></div><div><span class="stone ivory"></span><b id="off2">0</b><small>Abgetragen</small></div></div>
   </div>
   <div class="dice-panel">
-    <div class="dice-area"><div id="dice1" class="die">–</div><div id="dice2" class="die">–</div><div id="diceExtras" class="extra-dice"></div></div>
+    <div class="dice-area legacy-dice"><div id="dice1" class="die">–</div><div id="dice2" class="die">–</div><div id="diceExtras" class="extra-dice"></div></div>
     <div class="dice-actions"><button id="rollButton" class="gold-button">WÜRFELN</button><button id="undoButton" class="quiet" disabled>ZUG ZURÜCK</button></div>
   </div>
   <div id="message" class="message">Würfle, um deinen Zug zu beginnen.</div>
@@ -85,5 +87,5 @@
 </div></div></div>
 <div id="confirmModal" class="modal hidden"><div class="modal-card"><div class="eyebrow">BESTÄTIGUNG</div><h2>Statistiken zurücksetzen?</h2><p>Siege, Niederlagen und der Partieverlauf werden gelöscht.</p><button id="confirmReset" class="gold-button wide">ZURÜCKSETZEN</button><button class="quiet wide" data-close="confirmModal">ABBRECHEN</button></div></div>
 <div id="resultModal" class="modal hidden"><div class="modal-card result-card"><div class="eyebrow">PARTIE BEENDET</div><div class="trophy">✦</div><h2 id="resultTitle">Sieg!</h2><p id="resultText"></p><div id="matchOverview" class="match-overview"></div><div class="result-actions"><button id="newMatch" class="gold-button">NEUE PARTIE</button><button id="backToMenu" class="quiet">HAUPTMENÜ</button></div></div></div>
-<script type="module" src="./app.js?v=20261129-tavla2"></script>
+<script type="module" src="./app.js?v=20261129-tavla3"></script>
 </body></html>
