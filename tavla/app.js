@@ -5,6 +5,8 @@ import {
 import { chooseComputerTurn } from './ai.js';
 import { loadGame, saveGame, clearGame, loadStats, saveStats, loadHistory, addHistory } from './storage.js';
 
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}); }
+
 const $ = id => document.getElementById(id);
 const ui = {
   menu:$('menu'), game:$('game'), stats:$('stats'), mode:$('mode'), difficulty:$('difficulty'),
