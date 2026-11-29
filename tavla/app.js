@@ -27,6 +27,7 @@ let turnStart = null;
 let turnHasMoved = false;
 let diceHistory = [];
 let busy = false;
+let aiTimer = null;
 let gameNumber = 1;
 let stats = loadStats();
 
@@ -48,6 +49,7 @@ function readSettings() {
   return { mode, difficulty:Number(ui.difficulty.value), target:targetPoints(), p1Color:p1, diceHistory:ui.diceHistory.value==='yes' };
 }
 function startMatch() {
+  if (aiTimer) clearTimeout(aiTimer); aiTimer=null;
   settings = readSettings();
   match = { score:[0,0], target:settings.target, mode:settings.mode, difficulty:settings.difficulty,
     colors:[settings.p1Color, settings.p1Color==='black'?'ivory':'black'], games:0, gameResults:[], startedAt:Date.now() };
@@ -66,7 +68,7 @@ function showGame() {
   render();
 }
 function showMenu() {
-  busy=false; ui.game.classList.add('hidden'); ui.stats.classList.add('hidden'); ui.menu.classList.remove('hidden');
+  if (aiTimer) clearTimeout(aiTimer); aiTimer=null; busy=false; ui.game.classList.add('hidden'); ui.stats.classList.add('hidden'); ui.menu.classList.remove('hidden');
   const saved=loadGame(); ui.resume.classList.toggle('hidden',!saved);
 }
 function saveCurrent() {
@@ -90,7 +92,7 @@ function recordMatch(won) {
     date:new Date().toLocaleDateString('de-DE'), mode:match.mode==='computer'?'Computer':'Zwei Spieler' });
 }
 function openingThrow() {
-  if(!state.opening || busy)return;
+  if(!state.opening || busy || ui.game.classList.contains('hidden'))return;
   busy=true; selectedFrom=null;
   const a=rollDice(), b=rollDice();
   ui.dice1.textContent=a[0]; ui.dice2.textContent=b[0]; ui.diceExtras.innerHTML='';
@@ -105,6 +107,7 @@ function openingThrow() {
   if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(rollTurn,700);
 }
 function rollTurn() {
+  if(ui.game.classList.contains('hidden'))return;
   if(!state || state.opening || state.winner || state.remainingDice.length || busy)return;
   busy=true; selectedFrom=null; turnHasMoved=false;
   const dice=rollDice(); state=beginTurn(state,dice); turnStart=cloneState(state);
@@ -126,7 +129,9 @@ function completeTurn() {
 function runComputer() {
   if(!state || state.currentPlayer!==2 || !state.remainingDice.length || busy)return;
   busy=true; ui.message.textContent='Der Computer überlegt …'; render();
-  setTimeout(()=>{
+  aiTimer=setTimeout(()=>{
+    aiTimer=null;
+    if(ui.game.classList.contains('hidden')){busy=false;return;}
     const chosen=chooseComputerTurn(state,match.difficulty);
     if(chosen) state=applyTurnSequence(state,chosen);
     busy=false; selectedFrom=null; turnHasMoved=true;
@@ -155,6 +160,7 @@ function finishGame(winner,result) {
   render();
 }
 function continueMatch() {
+  if (aiTimer) clearTimeout(aiTimer); aiTimer=null;
   $('resultModal').classList.add('hidden');
   if(match.score[0]>=match.target||match.score[1]>=match.target){match=null;state=null;showMenu();return;}
   state=createInitialState(); gameNumber++; diceHistory=[]; selectedFrom=null; turnStart=null; turnHasMoved=false;
