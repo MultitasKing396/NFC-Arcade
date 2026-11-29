@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createInitialState, beginTurn, legalTurnSequences, startOpening, rollDice } from './engine.js';
+
+test('classic initial setup contains 15 checkers per player', () => {
+  const state = createInitialState();
+  for (const player of [1, 2]) {
+    const onBoard = state.points.reduce((sum, point) => sum + point[player - 1], 0);
+    assert.equal(onBoard + state.bar[player - 1] + state.borneOff[player - 1], 15);
+  }
+  assert.equal(state.points[23][0], 2);
+  assert.equal(state.points[12][0], 5);
+  assert.equal(state.points[7][0], 3);
+  assert.equal(state.points[5][0], 5);
+});
+
+test('opening tie does not select a starting player', () => {
+  const state = startOpening(createInitialState(), 4, 4);
+  assert.equal(state.opening, true);
+  assert.equal(state.openingRoll.tied, true);
+});
+
+test('opening winner is selected, but no turn dice are carried over', () => {
+  const state = startOpening(createInitialState(), 6, 2);
+  assert.equal(state.currentPlayer, 1);
+  assert.equal(state.opening, false);
+  assert.deepEqual(state.remainingDice, []);
+});
+
+test('doubles provide four moves and regular rolls provide two dice', () => {
+  const initial = createInitialState();
+  assert.equal(beginTurn(initial, [3, 3]).remainingDice.length, 4);
+  assert.deepEqual(beginTurn(initial, [2, 5]).remainingDice, [2, 5]);
+});
+
+test('legal turn generator always uses the maximum number of playable dice', () => {
+  const state = beginTurn(createInitialState(), [1, 2]);
+  const turns = legalTurnSequences(state);
+  assert.ok(turns.length > 0);
+  const max = Math.max(...turns.map(turn => turn.moves.length));
+  assert.ok(turns.every(turn => turn.moves.length === max));
+});
+
+test('dice generator always returns two values from one to six', () => {
+  for (let i = 0; i < 100; i++) {
+    const dice = rollDice();
+    assert.equal(dice.length, 2);
+    assert.ok(dice.every(value => Number.isInteger(value) && value >= 1 && value <= 6));
+  }
+});
