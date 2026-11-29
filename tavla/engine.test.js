@@ -61,3 +61,26 @@ test('higher die is mandatory when only one of two dice can be used', () => {
   assert.ok(turns.every(turn => turn.moves.length === 1));
   assert.ok(turns.every(turn => turn.moves[0].die === 2));
 });
+
+test('checkers on the bar must enter before other checkers move', () => {
+  const state = createInitialState();
+  state.bar[0] = 1;
+  const rolled = beginTurn(state, [1, 2]);
+  const moves = legalTurnSequences(rolled).flatMap(turn => turn.moves);
+  assert.ok(moves.length > 0);
+  assert.ok(moves.every(move => move.from === 'bar'));
+});
+
+test('a lone opposing checker is hit and sent to the bar', () => {
+  const { points, bar, borneOff } = createInitialState();
+  const state = createInitialState();
+  state.points = Array.from({ length: 24 }, () => [0, 0]);
+  state.points[5][0] = 1;
+  state.points[3][1] = 1;
+  state.borneOff = [14, 14];
+  const rolled = beginTurn(state, [2, 4]);
+  const next = playLegalMove(rolled, 5, 2);
+  assert.equal(next.points[3][0], 1);
+  assert.equal(next.points[3][1], 0);
+  assert.equal(next.bar[1], 1);
+});
