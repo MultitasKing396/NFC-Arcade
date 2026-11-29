@@ -1,0 +1,6 @@
+{
+  "name": "nfc-arcade-tavla",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test ./engine.test.js" }
+}
