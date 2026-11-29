@@ -136,7 +136,7 @@ function runComputer() {
   },[350,550,800,1100,1400][match.difficulty-1]);
 }
 function finishGame(winner,result) {
-  busy=false; const loser=opponent(winner); match.score[winner-1]+=result||1;
+  busy=false; match.score[winner-1]+=result||1;
   match.games++; clearGame();
   const wonMatch=match.score[winner-1]>=match.target;
   if(wonMatch) recordMatch(match.mode==='computer'?winner===1:winner===1);
