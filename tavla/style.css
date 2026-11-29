@@ -27,3 +27,60 @@
 .bottom-dice .board-die.rolling{--dice-from:75px}
 @keyframes dice-land{0%{opacity:0;transform:translateY(var(--dice-from,0)) rotate(-160deg) scale(.72)}65%{opacity:1;transform:translateY(5px) rotate(18deg) scale(1.08)}82%{transform:translateY(-3px) rotate(-7deg) scale(.98)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.board-die.rolling{animation:none}}
+
+
+/* TAVLA. Würfel-Update: freie Würfel auf den jeweiligen Heimfeldern. */
+.board-dice{
+  left:75%;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  gap:8px;
+}
+.board-dice.top-dice{top:25%;transform:translate(-50%,-18px)}
+.board-dice.bottom-dice{bottom:25%;transform:translate(-50%,18px)}
+.board-die{
+  width:clamp(32px,9vw,43px);
+  height:clamp(32px,9vw,43px);
+  border:1px solid #b8a27b;
+  border-radius:8px;
+  box-shadow:0 4px 8px #0009,inset 0 2px 3px #fff;
+}
+.dice-panel.dice-controls{
+  display:block;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.dice-controls .dice-actions{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 112px;
+  align-items:stretch;
+  gap:9px;
+  width:100%;
+}
+.dice-controls #rollButton{
+  min-height:52px;
+  width:100%;
+  font-size:14px;
+  letter-spacing:.09em;
+}
+.dice-controls #undoButton{
+  width:112px;
+  min-height:38px;
+  align-self:center;
+  justify-self:end;
+  padding:7px 8px;
+  font-size:9px;
+  white-space:nowrap;
+}
+@media(max-width:390px){
+  .dice-controls .dice-actions{grid-template-columns:minmax(0,1fr) 104px;gap:8px}
+  .dice-controls #undoButton{width:104px}
+  .dice-controls #rollButton{min-height:50px;font-size:13px}
+  .board-dice{left:75%;gap:6px}
+}
