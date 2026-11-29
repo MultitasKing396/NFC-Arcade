@@ -1,4 +1,4 @@
-const CACHE = 'nfc-arcade-tavla-v4';
+const CACHE = 'nfc-arcade-tavla-v5';
 const ASSETS = [
   './index.html',
   './style.css',
