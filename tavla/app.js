@@ -289,15 +289,8 @@ document.addEventListener('gesturestart', event => event.preventDefault(), { pas
 document.addEventListener('gesturechange', event => event.preventDefault(), { passive:false });
 document.addEventListener('gestureend', event => event.preventDefault(), { passive:false });
 document.addEventListener('dblclick', event => event.preventDefault(), { passive:false });
-let lastTouchEnd = 0;
-document.addEventListener('touchend', event => {
-  const now = Date.now();
-  if (now - lastTouchEnd <= 350) event.preventDefault();
-  lastTouchEnd = now;
-}, { passive:false });
-document.addEventListener('touchmove', event => {
-  if (!event.target.closest('.modal-card,.rule-content,.history,.match-overview')) event.preventDefault();
-}, { passive:false });
+// Keine touchend-Unterdrückung: Zwei schnelle Taps sind nötig, um einen Stein auszuwählen und zu ziehen.
+// Zoom-Gesten werden über CSS touch-action sowie die iOS gesture-Events unterbunden.
 
 wire();
 const saved=loadGame();ui.resume.classList.toggle('hidden',!saved);
