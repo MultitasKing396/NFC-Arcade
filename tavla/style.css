@@ -106,3 +106,16 @@
   .board-dice.top-dice{left:62.5%}
   .board-dice.bottom-dice{left:87.5%}
 }
+
+
+/* Würfelpaare getrennt auf den beiden Brettseiten, weiterhin auf dem Mittelbalken. */
+.board-dice.top-dice{left:25%;top:50%;bottom:auto;transform:translate(-50%,-50%)}
+.board-dice.bottom-dice{left:75%;top:50%;bottom:auto;transform:translate(-50%,-50%)}
+@media(max-width:390px){
+  .board-dice.top-dice{left:25%}
+  .board-dice.bottom-dice{left:75%}
+}
+/* Sichtbare Markierung während der Computer seinen Stein bewegt. */
+.computer-move-source{filter:brightness(1.35);outline:2px solid #ffe39a;outline-offset:2px;border-radius:8px}
+.computer-move-target{filter:brightness(1.28);outline:2px dashed #ffe39a;outline-offset:2px;border-radius:8px}
+.computer-moving-checker{box-shadow:0 0 0 3px #ffe39a,0 8px 18px #000b,inset 0 2px 3px #fff8}
