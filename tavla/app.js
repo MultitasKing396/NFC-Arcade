@@ -93,8 +93,6 @@ function recordMatch(won) {
 }
 function showBoardDice(player, dice, animate = true) {
   const target = player === 1 ? ui.boardDiceBottom : ui.boardDiceTop;
-  const other = player === 1 ? ui.boardDiceTop : ui.boardDiceBottom;
-  other.innerHTML = '';
   target.innerHTML = '';
   target.classList.add('visible');
   dice.forEach((value, index) => {
@@ -135,7 +133,7 @@ function rollTurn() {
   const dice=rollDice(); state=beginTurn(state,dice); turnStart=cloneState(state);
   diceHistory.unshift({player:state.currentPlayer,dice:dice.slice()}); diceHistory=diceHistory.slice(0,8);
   ui.dice1.textContent=dice[0]; ui.dice2.textContent=dice[1];
-  showBoardDice(state.currentPlayer,dice);
+  clearBoardDice(); showBoardDice(state.currentPlayer,dice);
   ui.diceExtras.innerHTML=dice[0]===dice[1]?'<span>×4</span><span>×4</span>':'';
   ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' ist am Zug.';
   render(); saveCurrent(); busy=false;
