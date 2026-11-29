@@ -221,3 +221,40 @@ export function applyTurnSequence(state, sequence) {
 export function getLegalTurns(state) {
   return legalTurnSequences(state, state.remainingDice);
 }
+
+export function legalNextMoves(state) {
+  const turns = legalTurnSequences(state, state.remainingDice);
+  const player = state.currentPlayer;
+  const unique = new Map();
+  for (const turn of turns) {
+    const move = turn.moves[0];
+    if (!move) continue;
+    const result = applySingle(state, player, move.from, move.die);
+    if (result) unique.set(`${move.from}:${move.to}:${move.die}`, result);
+  }
+  return [...unique.values()];
+}
+
+export function playLegalMove(state, from, die) {
+  const legal = legalNextMoves(state);
+  const chosen = legal.find(item => item.move.from === from && item.move.die === die);
+  if (!chosen) return null;
+  const next = chosen.state;
+  const remaining = next.remainingDice.slice();
+  const index = remaining.indexOf(die);
+  if (index >= 0) remaining.splice(index, 1);
+  next.remainingDice = remaining;
+  if (next.borneOff[next.currentPlayer - 1] === 15) {
+    next.winner = next.currentPlayer;
+    const loser = otherPlayer(next.currentPlayer);
+    const loserOff = next.borneOff[loser - 1];
+    const winnerHomeStart = next.currentPlayer === 1 ? 0 : 18;
+    const winnerHomeEnd = next.currentPlayer === 1 ? 5 : 23;
+    const loserInWinnerHome = next.points
+      .slice(winnerHomeStart, winnerHomeEnd + 1)
+      .some(stack => stack[loser - 1] > 0);
+    next.result = loserOff > 0 ? 1 : (next.bar[loser - 1] > 0 || loserInWinnerHome ? 3 : 2);
+    next.remainingDice = [];
+  }
+  return next;
+}
