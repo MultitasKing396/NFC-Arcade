@@ -169,10 +169,9 @@ export function legalTurnSequences(state, dice = state.remainingDice) {
   const maxUsed = Math.max(...results.map(r => r.moves.length));
   let filtered = results.filter(r => r.moves.length === maxUsed);
   if (dice.length === 2 && dice[0] !== dice[1] && maxUsed === 1) {
-    const playable = new Set(filtered.flatMap(r => r.moves.map(m => m.die)));
-    if (playable.size === 1) {
-      const higher = Math.max(dice[0], dice[1]);
-      if (playable.has(higher)) filtered = filtered.filter(r => r.moves[0].die === higher);
+    const higher = Math.max(dice[0], dice[1]);
+    if (filtered.some(r => r.moves[0].die === higher)) {
+      filtered = filtered.filter(r => r.moves[0].die === higher);
     }
   }
   const unique = new Map();
