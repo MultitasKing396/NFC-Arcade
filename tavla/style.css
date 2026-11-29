@@ -13,3 +13,17 @@
 
 /* Die kleine Würfelchronik wird nicht mehr angezeigt; mehr Platz fürs Brett. */
 .dice-log{display:none!important}
+
+/* Würfel liegen sichtbar auf der jeweiligen Spielhälfte. */
+.legacy-dice{display:none!important}
+.board-frame{position:relative}
+.board-dice{position:absolute;left:50%;display:flex;gap:9px;z-index:9;pointer-events:none;opacity:0;transform:translateX(-50%);padding:5px 9px;border:1px solid #d9b875;border-radius:12px;background:#21170fd9;box-shadow:0 5px 14px #0009}
+.board-dice.top-dice{top:24%;transform:translate(-50%,-18px)}
+.board-dice.bottom-dice{bottom:24%;transform:translate(-50%,18px)}
+.board-dice.visible{opacity:1}
+.board-die{width:clamp(29px,8vw,39px);height:clamp(29px,8vw,39px);display:grid;place-items:center;border-radius:8px;border:1px solid #b8a27b;background:linear-gradient(145deg,#fffdf2,#d7c7a8);color:#211b13;font:900 22px Georgia,serif;box-shadow:inset 0 2px 3px #fff,0 3px 5px #0009}
+.board-die.rolling{animation:dice-land .62s cubic-bezier(.18,.78,.25,1.12) both;animation-delay:var(--die-delay,0ms)}
+.top-dice .board-die.rolling{--dice-from:-75px}
+.bottom-dice .board-die.rolling{--dice-from:75px}
+@keyframes dice-land{0%{opacity:0;transform:translateY(var(--dice-from,0)) rotate(-160deg) scale(.72)}65%{opacity:1;transform:translateY(5px) rotate(18deg) scale(1.08)}82%{transform:translateY(-3px) rotate(-7deg) scale(.98)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.board-die.rolling{animation:none}}
