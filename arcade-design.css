@@ -454,3 +454,8 @@ body:has(#menu.card) #menu.card{
  body:has(#homeScreen.home-screen) #homeScreen.home-screen,
  body:has(#menu.card) #menu.card{padding:9px 12px!important}
 }
+
+
+/* iOS interaction baseline: preserve taps while suppressing accidental double-tap zoom. */
+button,a,[role="button"],select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body:before,body:after{pointer-events:none}
