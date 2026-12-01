@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#10131d">
 <meta name="description" content="NFC Arcade Gamebox – zwölf kleine Spiele direkt im Browser. Erstellt von Alp.">
 <title>NFC Arcade Gamebox – by Alp</title>
@@ -60,5 +60,12 @@ footer{border-top:1px solid var(--line);padding:23px 0 32px;text-align:center;co
  </section>
 </main>
 <footer><div class="wrap">by Alp</div></footer>
+<script>
+// iOS: prevent double-tap and native gesture zoom on the arcade launcher.
+document.addEventListener('dblclick', event => event.preventDefault(), { passive:false });
+for (const type of ['gesturestart','gesturechange','gestureend']) {
+  document.addEventListener(type, event => event.preventDefault(), { passive:false });
+}
+</script>
 </body>
 </html>
