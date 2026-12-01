@@ -1339,7 +1339,7 @@ function resumeGame(){
  clearTimeout(aiTimer);game=saved.game;seriesState=saved.seriesState||null;selected=null;
  pendingMoves=(saved.pending||[]).map(m=>{const card=game.players.flatMap(p=>p.hand).find(c=>c.id===m.cardId)||game.table.flatMap(x=>[x.attack,x.defense]).find(c=>c&&c.id===m.cardId);const pair=game.table[m.pairIndex];return card&&pair?{...m,card,pair}:null}).filter(Boolean);
  $('players').value=String(game.players.length);$('mode').value=game.roundMode;
- $('menuScreen').classList.add('hidden');$('.durak-shell').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('modal').classList.add('hidden');
+ $('menuScreen').classList.add('hidden');document.querySelector('.durak-shell').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('modal').classList.add('hidden');
  applyTheme();render();scheduleAI();
 }
 function rankName(r){return RANK_NAME[r]||String(r)}
@@ -1370,7 +1370,7 @@ function openStats(){
  $('infoContent').querySelectorAll('[data-design]').forEach(btn=>btn.addEventListener('click',()=>{if(btn.disabled)return;const type=btn.dataset.designType,value=btn.dataset.design;if(!unlocked(value,type))return;if(type==='table'){profile.tableTheme=value;$('tableTheme').value=value}else{profile.cardTheme=value;$('cardTheme').value=value}saveProfile();openStats()}));
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setMenu(){if(game&&!game.done)saveGameState();clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');document.body.classList.add('menu-active');$('gameScreen').classList.add('hidden');$('.durak-shell').classList.remove('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
+function setMenu(){if(game&&!game.done)saveGameState();clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');document.body.classList.add('menu-active');$('gameScreen').classList.add('hidden');document.querySelector('.durak-shell').classList.remove('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
 function applyTheme(){const t=$('tableTheme').value;$('gameTable').className='table '+(t==='blue'?'blue':t==='onyx'?'onyx':t==='wine'?'wine':'');}
 function makeDeck(){return shuffle(SUITS.flatMap(s=>RANKS.map(r=>({s,r,id:s+'-'+r+'-'+Math.random().toString(36).slice(2,7)}))))}
 const BOT_NAMES=['Alex','Anna','Ben','Clara','David','Emma','Felix','Finn','Hannah','Jonas','Leon','Lena','Liam','Mia','Noah','Oliver','Sophie','Tom','Zoe','Max','Emily','Jack','Chloe','Ethan','Grace','Harry','Lily','Mason','Ruby','Theo','Ava','Lucas','Mila','Nikita','Sasha','Elena','Boris','Olga','Pavel','Katja','Viktor','Roman'];
@@ -1397,7 +1397,7 @@ function startGame(){
  seriesState=game.roundMode==='tournament'?(seriesState||{round:0,score:0}):null;
  if(game.roundMode==='tournament')seriesState.round++;
  log('Die niedrigste Trumpfkarte eröffnet die Partie.');
- $('menuScreen').classList.add('hidden');$('.durak-shell').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('modal').classList.add('hidden');
+ $('menuScreen').classList.add('hidden');document.querySelector('.durak-shell').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('modal').classList.add('hidden');
  $('gameModeBadge').textContent=game.roundMode==='tournament'?'Turnier · Partie '+seriesState.round+'/5':game.roundMode==='career'?'Karriere':'Einzelpartie';
  applyTheme();render();scheduleAI();
 }
