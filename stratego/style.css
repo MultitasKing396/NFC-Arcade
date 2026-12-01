@@ -1316,7 +1316,7 @@ body{background:radial-gradient(ellipse at 50% 8%,#285a4377,transparent 42%),lin
     height:100dvh; min-height:0; overflow:hidden; overscroll-behavior:none;
   }
   body:has(#gameScreen:not([hidden])) .app-shell {
-    height:100dvh; min-height:0; display:flex; flex-direction:column;
+    height:100dvh; min-height:0!important; display:flex; flex-direction:column;
     overflow:hidden; padding-bottom:max(4px,env(safe-area-inset-bottom));
   }
   body:has(#gameScreen:not([hidden])) .app-shell>.topbar { flex:0 0 62px; }
@@ -1337,5 +1337,10 @@ body{background:radial-gradient(ellipse at 50% 8%,#285a4377,transparent 42%),lin
   }
   body:has(#gameScreen:not([hidden])) #gameScreen .board {
     width:100%; height:100%; aspect-ratio:1;
+  }
+  @media (orientation:landscape) and (max-height:560px) {
+    body:has(#gameScreen:not([hidden])) #gameScreen .board-wrap {
+      width:auto; height:calc(100dvh - 160px); max-width:calc(100dvh - 160px);
+    }
   }
 }
