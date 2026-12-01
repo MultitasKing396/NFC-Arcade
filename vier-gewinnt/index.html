@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#06130f"><title>Vier gewinnt. – NFC Arcade</title>
 <style>
 :root{color-scheme:dark;--bg:#081711;--panel:#173428;--panel2:#214536;--gold:#d8b66a;--cream:#f5ecd8;--muted:#c4bba9;--red:#d94e55;--ivory:#f2e6c9}
@@ -152,4 +152,5 @@ document.addEventListener('gesturestart',function(e){e.preventDefault();},{passi
 document.addEventListener('gesturechange',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gestureend',function(e){e.preventDefault();},{passive:false});
 </script>
+<script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});</script>
 </body></html>
