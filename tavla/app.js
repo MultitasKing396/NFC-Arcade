@@ -15,7 +15,7 @@ const ui = {
   roll:$('rollButton'), undo:$('undoButton'), finish:$('finishButton'), dice1:$('dice1'), dice2:$('dice2'),
   diceExtras:$('diceExtras'), diceLog:$('diceLog'), boardDiceTop:$('boardDiceTop'), boardDiceBottom:$('boardDiceBottom'), turnLabel:$('turnLabel'), score:$('matchScore'),
   topLeft:$('topLeft'), topRight:$('topRight'), bottomLeft:$('bottomLeft'), bottomRight:$('bottomRight'),
-  bar1:$('bar1'), bar2:$('bar2'), off1:$('off1'), off2:$('off2'),
+  bar1:$('bar1'), bar2:$('bar2'), off1:$('off1'), off2:$('off2'), offButton1:$('offButton1'), offButton2:$('offButton2'),
   p1Name:$('player1Name'), p2Name:$('player2Name'), p1Count:$('player1Count'), p2Count:$('player2Count')
 };
 
@@ -254,6 +254,11 @@ function renderBoard() {
   [5,4,3,2,1,0].forEach(p=>renderPoint(p,ui.bottomRight,true));
   renderBar(ui.bar1,1);renderBar(ui.bar2,2);
   ui.off1.textContent=state.borneOff[0];ui.off2.textContent=state.borneOff[1];
+  for(const [player,button] of [[1,ui.offButton1],[2,ui.offButton2]]){
+    const canBearOff=legalNextMoves(state).some(x=>x.move.from!== 'bar'&&x.move.to==='off'&&state.currentPlayer===player);
+    button.classList.toggle('ready',canBearOff);
+    button.setAttribute('aria-label',(player===1?'Spieler 1':'Spieler 2')+' – Stein abtragen, bereits abgetragen: '+state.borneOff[player-1]);
+  }
   ui.p1Count.textContent=totalRemaining(state,1)+' Steine übrig';
   ui.p2Count.textContent=totalRemaining(state,2)+' Steine übrig';
 }
@@ -293,10 +298,15 @@ function performMove(from,die) {
   else {ui.undo.disabled=false;ui.moveHelp.textContent='Wähle den nächsten Stein für deinen Zug.';}
 }
 function tapOff(player) {
-  if(busy||!state.remainingDice.length||state.currentPlayer!==player)return;
-  const from=selectedFrom; if(from===null)return;
-  const options=legalNextMoves(state).filter(x=>x.move.from===from&&x.move.to==='off');
-  if(options.length)performMove(from,options[0].move.die);
+  if(busy||!state.remainingDice.length||state.currentPlayer!==player || state.winner || (match.mode==='computer'&&player===2))return;
+  if(selectedFrom===null){
+    ui.message.textContent='Wähle zuerst einen eigenen Stein im Heimfeld aus und tippe danach hier auf „Abtragen“. ';
+    ui.moveHelp.textContent='Die Abtragen-Fläche ist jetzt aktiv – zuerst Stein auswählen.';
+    return;
+  }
+  const options=legalNextMoves(state).filter(x=>x.move.from===selectedFrom&&x.move.to==='off');
+  if(options.length){performMove(selectedFrom,options[0].move.die);return;}
+  ui.message.textContent='Dieser Stein kann mit den übrigen Würfeln nicht abgetragen werden.';
 }
 function render() {
   if(!state||!match)return;
@@ -340,8 +350,8 @@ function wire() {
   $('confirmReset').onclick=()=>{stats={wins:0,losses:0};saveStats(stats);try{localStorage.removeItem('nfcArcadeTavlaHistoryV1')}catch{}$('confirmModal').classList.add('hidden');showStats();};
   $('newMatch').onclick=continueMatch;
   $('backToMenu').onclick=()=>{$('resultModal').classList.add('hidden');match=null;state=null;showMenu()};
-  document.querySelector('.off-tray>div:first-child').onclick=()=>tapOff(1);
-  document.querySelector('.off-tray>div:last-child').onclick=()=>tapOff(2);
+  ui.offButton1.addEventListener('click',()=>tapOff(1));
+  ui.offButton2.addEventListener('click',()=>tapOff(2));
   window.addEventListener('pagehide',saveCurrent);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCurrent()});
 }
