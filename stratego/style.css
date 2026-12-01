@@ -1308,3 +1308,39 @@ body{background:radial-gradient(ellipse at 50% 8%,#285a4377,transparent 42%),lin
 .home-screen .by{margin:5px 0 18px;text-align:center;color:#e2c17b;font:700 12px Georgia,serif;letter-spacing:.24em}
 
 .home-screen .game-logo svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* NFC Arcade: while a Stratego match is active, keep the complete game inside
+   the device viewport. The board remains the only interactive play surface. */
+@supports (height: 100dvh) {
+  body:has(#gameScreen:not([hidden])) {
+    height:100dvh; min-height:0; overflow:hidden; overscroll-behavior:none;
+  }
+  body:has(#gameScreen:not([hidden])) .app-shell {
+    height:100dvh; min-height:0!important; display:flex; flex-direction:column;
+    overflow:hidden; padding-bottom:max(4px,env(safe-area-inset-bottom));
+  }
+  body:has(#gameScreen:not([hidden])) .app-shell>.topbar { flex:0 0 62px; }
+  body:has(#gameScreen:not([hidden])) #gameScreen {
+    flex:1 1 auto; min-height:0; overflow:hidden;
+  }
+  body:has(#gameScreen:not([hidden])) #gameScreen>main {
+    height:100%; min-height:0; display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  body:has(#gameScreen:not([hidden])) #gameScreen .intro,
+  body:has(#gameScreen:not([hidden])) #gameScreen .statusbar,
+  body:has(#gameScreen:not([hidden])) #gameScreen .game-footer,
+  body:has(#gameScreen:not([hidden])) #gameScreen .legend { flex:0 0 auto; }
+  body:has(#gameScreen:not([hidden])) #gameScreen .board-wrap {
+    width:min(100%,calc(100dvh - 300px)); max-width:850px;
+    aspect-ratio:1; height:auto; min-height:0; flex:0 1 auto;
+  }
+  body:has(#gameScreen:not([hidden])) #gameScreen .board {
+    width:100%; height:100%; aspect-ratio:1;
+  }
+  @media (orientation:landscape) and (max-height:560px) {
+    body:has(#gameScreen:not([hidden])) #gameScreen .board-wrap {
+      width:auto; height:calc(100dvh - 160px); max-width:calc(100dvh - 160px);
+    }
+  }
+}

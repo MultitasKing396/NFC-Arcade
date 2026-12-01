@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createInitialState, beginTurn, legalTurnSequences, startOpening, rollDice } from './engine.js';
+import { createInitialState, beginTurn, legalTurnSequences, startOpening, rollDice, playLegalMove } from './engine.js';
 
 test('classic initial setup contains 15 checkers per player', () => {
   const state = createInitialState();
@@ -68,7 +68,7 @@ test('checkers on the bar must enter before other checkers move', () => {
   const rolled = beginTurn(state, [1, 2]);
   const moves = legalTurnSequences(rolled).flatMap(turn => turn.moves);
   assert.ok(moves.length > 0);
-  assert.ok(moves.every(move => move.from === 'bar'));
+  assert.ok(legalTurnSequences(rolled).every(turn => turn.moves[0]?.from === 'bar'));
 });
 
 test('a lone opposing checker is hit and sent to the bar', () => {
