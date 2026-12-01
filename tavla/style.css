@@ -119,3 +119,17 @@
 .computer-move-source{filter:brightness(1.35);outline:2px solid #ffe39a;outline-offset:2px;border-radius:8px}
 .computer-move-target{filter:brightness(1.28);outline:2px dashed #ffe39a;outline-offset:2px;border-radius:8px}
 .computer-moving-checker{box-shadow:0 0 0 3px #ffe39a,0 8px 18px #000b,inset 0 2px 3px #fff8}
+
+/* A live Tavla match is a fixed one-screen layout; only explicit dialogs and
+   history panels retain their own internal scrolling. */
+@supports (height: 100dvh) {
+  body:has(#game:not(.hidden)) {
+    height:100dvh; min-height:0; overflow:hidden; overscroll-behavior:none;
+  }
+  body:has(#game:not(.hidden)) .app {
+    height:100%; min-height:0; justify-content:flex-start;
+  }
+  body:has(#game:not(.hidden)) #game {
+    flex:1 1 auto; min-height:0; overflow:hidden;
+  }
+}
