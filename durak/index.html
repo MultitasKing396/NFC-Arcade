@@ -469,10 +469,7 @@ body.menu-active .art-card-seven{animation-delay:-1.2s}
 body.menu-active .art-card-king{animation-delay:-3.1s}
 body.menu-active .art-card-ace{animation-delay:-2.2s}
 body.menu-active .art-card-back{animation-delay:-.5s}
-@keyframes durak-card-float{
- 0%,100%{translate:0 0}
- 50%{translate:0 -8px}
-}
+/* Earlier durak-card-float definition removed; the final tuned keyframe below is authoritative. */
 body.menu-active .menu-layout{flex:1 1 auto;min-height:0;display:flex;gap:0;margin:clamp(10px,2vh,20px) 0}
 body.menu-active .setup-panel{position:relative;isolation:isolate;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:clamp(18px,3vh,30px);border:1px solid #d7b87970;border-radius:22px;background:linear-gradient(145deg,#1b302de8,#111e24ed);box-shadow:inset 0 0 0 5px #d6b36b0d,inset 0 0 45px #07151099,0 18px 42px #0005}
 body.menu-active .setup-panel:before{content:"";position:absolute;inset:8px;border:1px solid #d8bd8022;border-radius:15px;pointer-events:none;z-index:-1}
@@ -557,7 +554,7 @@ body.game-active .pair{transform-origin:center;animation:pair-land .42s cubic-be
 body.game-active .defended{animation:defense-settle .5s cubic-bezier(.18,.8,.2,1) both}
 @keyframes defense-settle{0%{transform:translateY(-17px) rotate(-7deg) scale(1.08);filter:brightness(1.8) drop-shadow(0 0 10px #a9d8b8)}62%{transform:translateY(2px) rotate(1deg)}100%{transform:translateY(0) rotate(0) scale(1);filter:none}}
 body.game-active .battle.action-impact{animation:battle-impact .42s ease-out}
-@keyframes battle-impact{0%,100%{filter:none}32%{filter:brightness(1.3) drop-shadow(0 0 12px #f1d28a88)}}
+/* Earlier battle-impact definition removed; the final tuned keyframe below is authoritative. */
 body.game-active .hand .card{animation:hand-card-deal .36s cubic-bezier(.2,.8,.2,1) both}
 @keyframes hand-card-deal{from{opacity:0;transform:translateY(20px) rotate(5deg) scale(.88)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
 body.game-active .seat .opponent-card{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
