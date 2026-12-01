@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f4f4f4">
 <title>Tetris – By Alp</title>
 <style>
@@ -262,4 +262,5 @@ document.getElementById('arcadeLaunch').addEventListener('click',()=>{try{localS
 document.getElementById('arcadeResume').addEventListener('click',()=>{if(!window.restoreTetrisState()){try{localStorage.removeItem('nfcArcadeTetrisSavedV1')}catch(e){}document.getElementById('arcadeResume').hidden=true;}});
 
 </script>
+<script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
 </body></html>
