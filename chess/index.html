@@ -259,5 +259,6 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 try{const savedSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");theme=savedSettings.theme||localStorage.getItem("chessTheme")||"minimal";difficulty=Math.max(1,Math.min(5,Number(savedSettings.difficulty)||3))}catch{theme="minimal";difficulty=3}setTheme(theme);$("difficulty").value=String(difficulty);renderThemePreview(theme);showPage("homePage");refreshResumeButton();setTimeout(offerSavedGame,250);
 })();
 </script>
+<script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
 </body>
 </html>
