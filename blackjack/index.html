@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102b22">
+<title>Blackjack. · NFC Arcade</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1713;--felt:#123b2d;--felt2:#0e3025;--gold:#e4c078;--gold2:#b88943;--cream:#f7f0df;--muted:#b6c0b7;--line:#9b7846;--panel:#17271f;--red:#c94c55}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--cream);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}body{min-height:100svh;background:radial-gradient(ellipse at 50% -18%,#284b3a 0,transparent 55%),var(--bg);padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overscroll-behavior:none}button{font:inherit;touch-action:manipulation;cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}.app{width:min(100%,760px);margin:auto;min-height:calc(100svh - 20px);display:flex;flex-direction:column;justify-content:center;gap:12px}.hidden{display:none!important}.panel{border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#1d4937,#102b22 62%,#0d211a);box-shadow:inset 0 0 0 4px #f0d69a0b,inset 0 0 0 7px #e5c77b18,0 8px 0 #07140f,0 20px 42px #0008;padding:clamp(17px,4vw,27px);position:relative;overflow:hidden}.eyebrow{color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.24em;text-transform:uppercase;text-align:center}.brand{text-align:center}.brand h1{font:800 clamp(40px,10vw,62px)/.98 Georgia,serif;letter-spacing:.055em;margin:9px 0 6px;text-shadow:0 3px #071a12}.brand h1 span{color:var(--gold)}.subtitle{color:#d5d7c9;font:italic 13px Georgia,serif;letter-spacing:.08em}.hero{height:110px;width:min(100%,250px);margin:14px auto 10px;border:4px solid #bd9559;border-radius:48% / 28%;background:radial-gradient(ellipse at 50% 40%,#236248,#0d3024 72%);box-shadow:inset 0 0 0 2px #f4d89955,0 10px 20px #0006;display:flex;align-items:center;justify-content:center;gap:10px;transform:perspective(200px) rotateX(2deg)}.mini-card{width:53px;height:76px;border-radius:7px;background:#fff9ed;color:#15251d;border:2px solid #e8dfce;display:grid;place-items:center;font:800 27px Georgia,serif;box-shadow:0 5px 12px #0008;transform:rotate(-8deg)}.mini-card:last-child{transform:rotate(8deg);color:var(--red)}.mini-card small{font-size:17px}.goldline{height:1px;background:linear-gradient(90deg,transparent,#d8b46c,transparent);margin:13px 0}.menu-copy{text-align:center;color:#c5d0c6;font-size:12px;line-height:1.55;max-width:430px;margin:0 auto}.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.field{display:grid;gap:6px}.field label{font-size:9px;color:var(--gold);font-weight:850;letter-spacing:.12em;text-transform:uppercase}.field select,.field input{width:100%;min-width:0;height:43px;border:1px solid #8e744b;border-radius:11px;background:#0d211a;color:var(--cream);padding:0 10px}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.btn{min-height:43px;border:1px solid #98794a;border-radius:12px;padding:10px 15px;background:linear-gradient(145deg,#263d30,#14251d);color:var(--cream);font-size:11px;font-weight:850;letter-spacing:.04em}.btn.gold{background:linear-gradient(#ffe5a7,#dfb96d 55%,#ad7939);color:#281d10;border:1px solid #fff0c0;box-shadow:inset 0 2px #fff9,0 3px 0 #765329}.btn.ghost{background:#ffffff09;border-color:#ffffff26}.btn.red{border-color:#87454b;color:#ffc3c5}.btn:active:not(:disabled){transform:translateY(1px)}.menu-actions{display:grid;gap:8px;margin-top:14px}.menu-actions .btn{width:100%}.fineprint{text-align:center;color:#9eae9f;font-size:9px;letter-spacing:.06em;margin-top:14px}.game{width:100%;display:flex;flex-direction:column;gap:8px}.game-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.game-head .eyebrow{text-align:left}.bankroll{font:700 15px Georgia,serif;color:var(--gold);white-space:nowrap}.table{border:2px solid #b68b4d;border-radius:42% / 18%;padding:13px 12px 12px;background:radial-gradient(ellipse at 50% 45%,#246348 0,#164a36 45%,#0c3025 100%);box-shadow:inset 0 0 0 3px #f0d69a22,inset 0 0 38px #031b13,0 12px 25px #0006;min-height:360px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;position:relative;overflow:hidden}.table:before{content:"";position:absolute;inset:10px;border:1px solid #d6b36b55;border-radius:42% / 18%;pointer-events:none}.table>*{position:relative;z-index:1}.seat{text-align:center;color:#e3e7d8;font-size:10px;letter-spacing:.14em;text-transform:uppercase}.seat strong{color:var(--gold);font-size:11px}.hand{display:flex;justify-content:center;align-items:center;gap:clamp(3px,1vw,8px);min-height:100px;flex-wrap:nowrap}.playing-card{width:clamp(48px,12vw,66px);height:clamp(70px,17vw,96px);border-radius:8px;background:linear-gradient(145deg,#fffdf6,#e9e1d1);border:2px solid #fff8e9;box-shadow:0 5px 10px #001b;color:#17241d;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;font:800 clamp(15px,4vw,21px) Georgia,serif;flex:none;position:relative;animation:deal .32s cubic-bezier(.2,.8,.2,1) both}.playing-card.red{color:#bd3447}.playing-card .center{align-self:center;font-size:clamp(23px,6vw,32px);line-height:1}.playing-card .corner-bottom{align-self:flex-end;transform:rotate(180deg)}.playing-card.back{background:repeating-linear-gradient(45deg,#173e31 0 5px,#286148 5px 9px);border:3px solid #e8d6a9;box-shadow:inset 0 0 0 2px #d5b66b,0 5px 10px #001b;color:#e5c078;display:grid;place-items:center;font-size:24px}.score{color:#e4d7b5;font:700 12px Georgia,serif;margin-top:4px;min-height:16px}.dealer-area,.player-area{display:grid;gap:4px;justify-items:center}.dealer-area{padding-bottom:6px}.player-area{padding-top:5px}.dividerline{height:1px;width:65%;margin:auto;background:linear-gradient(90deg,transparent,#e0c17a88,transparent)}.table-message{min-height:24px;text-align:center;color:#f5d992;font-size:11px;font-weight:700;line-height:1.35}.table-meta{display:flex;justify-content:space-between;gap:8px;color:#d0d9ca;font-size:9px}.bet-badge{border:1px solid #d4b16a;border-radius:30px;padding:4px 9px;color:#f2d18a;font-size:10px}.hand-tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.hand-tab{border:1px solid #d0ad67;border-radius:20px;padding:5px 10px;background:#0d281e;color:#ead8ae;font-size:10px}.hand-tab.active{background:#e4c078;color:#21190e;font-weight:900}.control-panel{display:grid;gap:8px}.betline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border:1px solid #a17e4b;border-radius:12px;background:#102b21}.betline strong{color:var(--gold);font:700 16px Georgia,serif}.bet-buttons{display:flex;gap:6px}.bet-buttons button{width:36px;height:34px;padding:0;border:1px solid #98794a;border-radius:9px;background:#1b3c2d;color:#f2d18a;font-weight:900}.game-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.game-actions .btn{padding:9px 5px;min-height:44px;font-size:10px}.statusline{text-align:center;color:#b9c9b9;font-size:9px;min-height:14px}.modal{position:fixed;inset:0;background:#030a07df;backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-card{width:min(100%,440px);max-height:85svh;overflow:auto;padding:23px 18px;border:1px solid var(--gold);border-radius:22px;background:linear-gradient(145deg,#1d4937,#10251d);box-shadow:0 18px 45px #000b}.modal-card h2{text-align:center;font:700 26px Georgia,serif;color:var(--gold);margin:3px 0 14px}.modal-card p,.modal-card li{font-size:12px;line-height:1.6;color:#e0e5d8}.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:10px 5px;border:1px solid #a17e4b;border-radius:11px;text-align:center;background:#0d281e}.stat b{display:block;color:var(--gold);font:700 21px Georgia,serif}.stat span{font-size:9px;color:#c5d0c6;text-transform:uppercase;letter-spacing:.06em}.history{display:grid;gap:6px;max-height:300px;overflow:auto}.history-row{display:flex;justify-content:space-between;gap:8px;padding:9px;border:1px solid #ffffff1c;border-radius:9px;font-size:10px;color:#e1e4d8}.history-row b{color:var(--gold)}.hidden{display:none!important}body.game-active{height:100dvh;min-height:0;overflow:hidden;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}body.game-active .app{height:100%;min-height:0;justify-content:flex-start;gap:6px}body.game-active .game{flex:1;min-height:0;overflow:hidden}body.game-active .table{flex:1;min-height:0}.footer{text-align:center;color:#85978a;font-size:9px;letter-spacing:.17em;padding:8px 0 2px}.result-glow{animation:glow 1.2s ease-in-out infinite alternate}@keyframes deal{from{opacity:0;transform:translateY(-13px) rotate(-5deg) scale(.9)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}@keyframes glow{from{filter:drop-shadow(0 0 2px #e6c477)}to{filter:drop-shadow(0 0 14px #ffe2a0)}}@media(max-width:390px){body{padding-left:8px;padding-right:8px}.app{gap:7px}.panel{padding:15px}.table{min-height:330px;padding:10px 8px}.playing-card{width:clamp(43px,11vw,57px);height:clamp(65px,16vw,83px)}.game{gap:6px}.game-actions{gap:5px}.game-actions .btn{font-size:9px}.game-head .eyebrow{font-size:8px}}@media(max-height:740px){body.game-active{height:100dvh;overflow:hidden;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}.app{min-height:0;justify-content:flex-start;gap:5px}.game{gap:5px}.table{min-height:0;flex:1;padding:8px 9px}.hand{min-height:clamp(72px,13vh,92px)}.playing-card{height:clamp(62px,13vh,80px)}.control-panel{gap:5px}.game-actions .btn{min-height:39px}.footer{display:none}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<section id="menu" class="panel">
+ <div class="brand"><div class="eyebrow">NFC ARCADE · CASINO EDITION</div><h1>BLACK<span>JACK.</span></h1><div class="subtitle">The art of the perfect hand</div></div>
+ <div class="hero" aria-hidden="true"><div class="mini-card">A<small>♠</small></div><div class="mini-card">K<small>♥</small></div></div>
+ <p class="menu-copy">Willkommen am Tisch. Spiele mit virtuellen Casino-Chips, knacke die 21 und schlage den Dealer – ganz ohne echtes Geld.</p>
+ <div class="goldline"></div>
+ <div class="menu-grid">
+  <div class="field"><label for="betSelect">Einsatz pro Hand</label><select id="betSelect"><option value="10">10 Chips</option><option value="25">25 Chips</option><option value="50" selected>50 Chips</option><option value="100">100 Chips</option><option value="250">250 Chips</option></select></div>
+  <div class="field"><label>Dein Guthaben</label><input id="menuBankroll" readonly value="1.000 Chips"></div>
+ </div>
+ <div class="menu-actions"><button class="btn gold" id="startBtn">SPIEL STARTEN</button><button class="btn" id="resumeBtn">RUNDE FORTSETZEN</button><div class="actions"><button class="btn ghost" id="statsBtn">STATISTIK</button><button class="btn ghost" id="historyBtn">SPIELVERLAUF</button><button class="btn ghost" id="rulesBtn">SPIELREGELN</button></div></div>
+ <div class="fineprint">6 KARTENDECKS · KLASSISCHE REGELN · VIRTUELLE CHIPS</div>
+ <div class="footer">BY ALP</div>
+</section>
+<section id="game" class="game hidden">
+ <div class="game-head"><div><div class="eyebrow">BLACKJACK · CASINO TABLE</div><div class="statusline" id="roundLabel">Runde bereit</div></div><div class="bankroll" id="bankroll">1.000 Chips</div><button class="btn ghost" id="menuBtn">MENÜ</button></div>
+ <div class="table" id="table">
+  <div class="dealer-area"><div class="seat">DEALER <strong id="dealerScore"></strong></div><div class="hand" id="dealerHand"></div></div>
+  <div class="dividerline"></div>
+  <div class="table-message" id="message" aria-live="polite">Dein Zug.</div>
+  <div class="player-area"><div class="hand-tabs" id="handTabs"></div><div class="hand" id="playerHand"></div><div class="seat">DU <strong id="playerScore"></strong></div></div>
+  <div class="table-meta"><span id="shoeCount">Kartenschuh: 312 Karten</span><span class="bet-badge" id="betBadge">Einsatz: 50</span></div>
+ </div>
+ <div class="control-panel">
+  <div class="betline"><span>Einsatz nächste Runde</span><strong id="activeBet">50 Chips</strong><div class="bet-buttons"><button id="minusBet" aria-label="Einsatz verringern">−</button><button id="plusBet" aria-label="Einsatz erhöhen">+</button></div></div>
+  <div class="game-actions"><button class="btn gold" id="hitBtn">KARTE</button><button class="btn" id="standBtn">HALTEN</button><button class="btn" id="doubleBtn">VERDOPPELN</button><button class="btn" id="splitBtn">TEILEN</button><button class="btn red" id="surrenderBtn">AUFGEBEN</button><button class="btn ghost" id="newRoundBtn">NEUE RUNDE</button></div>
+  <div class="statusline" id="hint">Wähle deine Aktion.</div>
+ </div>
+ <div class="footer">BLACKJACK. · BY ALP</div>
+</section>
+</div>
+<div class="modal hidden" id="modal"><div class="modal-card"><button class="btn ghost" id="closeModal" style="float:right;min-height:30px;padding:4px 10px">SCHLIESSEN</button><div id="modalContent"></div></div></div>
+<script>
+(()=>{
+'use strict';
+const KEY='nfcArcade.blackjack.v1';
+const DEFAULT={bankroll:1000,bet:50,stats:{rounds:0,wins:0,losses:0,pushes:0,blackjacks:0},history:[],game:null};
+let data=loadData(),game=data.game;
+const $=id=>document.getElementById(id);
+const suits=['♠','♥','♦','♣'],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const value=r=>r==='A'?11:['K','Q','J'].includes(r)?10:Number(r);
+function loadData(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&typeof x.bankroll==='number'?{...structuredClone(DEFAULT),...x,stats:{...DEFAULT.stats,...x.stats},history:Array.isArray(x.history)?x.history:[]}:structuredClone(DEFAULT)}catch{return structuredClone(DEFAULT)}}
+function save(){data.game=game;try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
+function fmt(n){return Math.round(n).toLocaleString('de-DE')+' Chips'}
+function makeShoe(){const cards=[];for(let d=0;d<6;d++)for(const suit of suits)for(const rank of ranks)cards.push({suit,rank});for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}return cards}
+function draw(){if(!game.deck.length)game.deck=makeShoe();return game.deck.pop()}
+function points(cards){let total=0,aces=0;for(const c of cards){total+=value(c.rank);if(c.rank==='A')aces++}while(total>21&&aces){total-=10;aces--}return{total,soft:aces>0}}
+function natural(cards){return cards.length===2&&points(cards).total===21}
+function active(){return game?.hands?.[game.active]||null}
+function startRound(){
+ const bet=Number($('betSelect').value)||data.bet||50;
+ if(data.bankroll<bet){alert('Dein Guthaben reicht für diesen Einsatz nicht aus.');return}
+ data.bet=bet;data.bankroll-=bet;
+ game={deck:makeShoe(),dealer:[],hands:[],active:0,phase:'player',hiddenDealer:true,roundBet:bet,started:Date.now(),message:'Dein Zug – ziehe eine Karte oder halte.',roundResult:null};game.dealer=[draw(),draw()];game.hands=[{cards:[draw(),draw()],bet,status:'playing',firstAction:true,splitAces:false}];
+ if(natural(game.dealer)){game.hiddenDealer=false;if(natural(game.hands[0].cards)){data.bankroll+=bet;game.message='Beide haben Blackjack – Push. Dein Einsatz kommt zurück.';finishRound('push')}else{game.message='Dealer hat Blackjack. Runde verloren.';finishRound('loss')}}
+ else if(natural(game.hands[0].cards)){game.hiddenDealer=false;data.bankroll+=bet*2.5;data.stats.blackjacks++;game.message='BLACKJACK! Auszahlung 3:2.';finishRound('win')}
+ save();showGame();render();
+}
+function finishRound(result){
+ game.phase='complete';game.roundResult=result;data.stats.rounds++;
+ if(result==='win')data.stats.wins++;else if(result==='loss')data.stats.losses++;else data.stats.pushes++;
+ data.history.unshift({date:new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}),result,bet:game.hands.reduce((n,h)=>n+h.bet,0),dealer:points(game.dealer).total,player:game.hands.map(h=>points(h.cards).total).join(' / ')});
+ data.history=data.history.slice(0,40);save();
+}
+function settleHands(){
+ game.hiddenDealer=false;
+ if(game.hands.some(h=>h.status!=='bust'&&h.status!=='surrendered')){while(points(game.dealer).total<17)game.dealer.push(draw())}
+ const dealer=points(game.dealer).total;let wins=0,losses=0,pushes=0;
+ for(const h of game.hands){
+  if(h.status==='surrendered'){data.bankroll+=h.bet/2;losses++;continue}
+  const p=points(h.cards).total;
+  if(h.status==='bust'||p>21){losses++;continue}
+  if(dealer>21||p>dealer){data.bankroll+=h.bet*2;wins++}
+  else if(p===dealer){data.bankroll+=h.bet;pushes++}
+  else losses++;
+ }
+ const result=wins>losses?'win':losses>wins?'loss':'push';
+ game.message=dealer>21?'Dealer überkauft – ':''+(wins?'Gewonnen: '+wins+' Hand'+(wins>1?'s':'')+'. ': '')+(losses?'Verloren: '+losses+' Hand'+(losses>1?'s':'')+'. ':'')+(pushes?'Push: '+pushes+' Hand'+(pushes>1?'s':'')+'. ':'');
+ if(!wins&&!losses&&!pushes)game.message='Runde beendet.';
+ finishRound(result);
+}
+function advanceHand(){
+ if(game.active<game.hands.length-1){game.active++;game.message='Deine nächste Hand ist dran.';return}
+ settleHands();
+}
+function hit(){
+ const h=active();if(game.phase!=='player'||!h||h.status!=='playing')return;
+ h.cards.push(draw());h.firstAction=false;const p=points(h.cards);
+ if(p.total>21){h.status='bust';game.message='Überkauft – diese Hand ist verloren.';advanceHand()}
+ else if(p.total===21){h.status='stood';game.message='21 Punkte – Hand bleibt stehen.';advanceHand()}
+ else game.message='Du hast '+p.total+' Punkte.';
+ save();render();
+}
+function stand(){const h=active();if(game.phase!=='player'||!h||h.status!=='playing')return;h.status='stood';game.message='Du hältst bei '+points(h.cards).total+' Punkten.';advanceHand();save();render()}
+function doubleDown(){const h=active();if(game.phase!=='player'||!h||!h.firstAction||h.cards.length!==2||data.bankroll<h.bet)return;data.bankroll-=h.bet;h.bet*=2;h.cards.push(draw());h.firstAction=false;const p=points(h.cards);h.status=p.total>21?'bust':'stood';game.message=p.total>21?'Beim Verdoppeln überkauft.':'Einsatz verdoppelt – eine Karte gezogen.';advanceHand();save();render()}
+function canSplit(h){return game.phase==='player'&&h&&h.firstAction&&h.cards.length===2&&value(h.cards[0].rank)===value(h.cards[1].rank)&&data.bankroll>=h.bet&&game.hands.length===1}
+function splitHand(){const h=active();if(!canSplit(h))return;data.bankroll-=h.bet;const a=h.cards[0],b=h.cards[1],aces=a.rank==='A';h.cards=[a,draw()];h.firstAction=!aces;h.splitAces=aces;const second={cards:[b,draw()],bet:h.bet,status:'playing',firstAction:!aces,splitAces:aces};game.hands.push(second);if(aces){h.status='stood';second.status='stood';game.message='Ass-Paar geteilt – jede Hand erhält genau eine Karte.';settleHands()}else game.message='Karten geteilt. Spiele die erste Hand.';save();render()}
+function surrender(){const h=active();if(game.phase!=='player'||!h||!h.firstAction||h.cards.length!==2||game.hands.length!==1)return;h.status='surrendered';game.message='Aufgegeben – die Hälfte des Einsatzes wird zurückgegeben.';advanceHand();save();render()}
+function newRound(){if(game&&game.phase!=='complete'){if(!confirm('Diese Runde wirklich beenden? Der aktuelle Einsatz geht verloren.'))return;game.phase='complete'}game=null;save();$('betSelect').value=String(data.bet);showMenu();renderMenu()}
+function cardHTML(c,hidden=false){if(hidden)return '<div class="playing-card back">✦</div>';const red=c.suit==='♥'||c.suit==='♦';return '<div class="playing-card '+(red?'red':'')+'"><span>'+c.rank+c.suit+'</span><span class="center">'+c.suit+'</span><span class="corner-bottom">'+c.rank+c.suit+'</span></div>'}
+function renderHand(node,cards,hideSecond=false){node.innerHTML=cards.map((c,i)=>cardHTML(c,hideSecond&&i===1)).join('')}
+function render(){
+ if(!game)return;
+ $('bankroll').textContent=fmt(data.bankroll);$('roundLabel').textContent=game.phase==='complete'?'Runde abgeschlossen':'Deine Runde';$('message').textContent=game.message;
+ renderHand($('dealerHand'),game.dealer,game.hiddenDealer);$('dealerScore').textContent=game.hiddenDealer?points([game.dealer[0]]).total+' + ?':points(game.dealer).total+' Punkte';
+ const h=active();renderHand($('playerHand'),h?.cards||[]);$('playerScore').textContent=h?points(h.cards).total+' Punkte':'';
+ $('handTabs').innerHTML=game.hands.length>1?game.hands.map((x,i)=>'<button class="hand-tab '+(i===game.active?'active':'')+'" data-hand="'+i+'" '+(i!==game.active?'disabled':'')+'>Hand '+(i+1)+' · '+points(x.cards).total+'</button>').join(''):'';
+ $('handTabs').querySelectorAll('[data-hand]').forEach(b=>b.addEventListener('click',()=>{if(game.phase==='player'&&game.hands[Number(b.dataset.hand)]?.status==='playing'){game.active=Number(b.dataset.hand);game.message='Hand '+(game.active+1)+' ausgewählt.';save();render()}}));
+ $('shoeCount').textContent='Kartenschuh: '+game.deck.length+' Karten';$('betBadge').textContent='Einsatz: '+fmt(game.hands.reduce((n,x)=>n+x.bet,0));$('activeBet').textContent=fmt(Number($('betSelect').value)||data.bet);
+ const playing=game.phase==='player'&&h?.status==='playing';$('hitBtn').disabled=!playing;$('standBtn').disabled=!playing;$('doubleBtn').disabled=!playing||!h.firstAction||h.cards.length!==2||data.bankroll<h.bet;$('splitBtn').disabled=!canSplit(h);$('surrenderBtn').disabled=!playing||!h.firstAction||h.cards.length!==2||game.hands.length!==1;$('newRoundBtn').classList.toggle('hidden',game.phase!=='complete');$('minusBet').disabled=game.phase!=='complete';$('plusBet').disabled=game.phase!=='complete';
+ $('hint').textContent=game.phase==='complete'?'Runde beendet · Guthaben '+fmt(data.bankroll):playing?'Wähle deine Aktion. Verdoppeln und Teilen benötigen zusätzliches Guthaben.':'';
+ save();
+}
+function showMenu(){document.body.classList.remove('game-active');$('menu').classList.remove('hidden');$('game').classList.add('hidden')}
+function showGame(){document.body.classList.add('game-active');$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
+function renderMenu(){$('menuBankroll').value=fmt(data.bankroll);$('betSelect').value=String(data.bet);$('resumeBtn').disabled=!game;$('resumeBtn').textContent=game?'RUNDE FORTSETZEN':'KEINE RUNDE ZUM FORTSETZEN';$('startBtn').disabled=data.bankroll<10||!!game&&game.phase!=='complete'}
+function modal(title,body){$('modalContent').innerHTML='<h2>'+title+'</h2>'+body;$('modal').classList.remove('hidden')}
+function stats(){const s=data.stats;modal('Deine Statistik','<div class="stats-grid"><div class="stat"><b>'+s.rounds+'</b><span>Runden</span></div><div class="stat"><b>'+s.wins+'</b><span>Siege</span></div><div class="stat"><b>'+s.losses+'</b><span>Niederlagen</span></div><div class="stat"><b>'+s.pushes+'</b><span>Pushes</span></div><div class="stat"><b>'+s.blackjacks+'</b><span>Blackjacks</span></div><div class="stat"><b>'+fmt(data.bankroll)+'</b><span>Guthaben</span></div></div>')}
+function history(){modal('Spielverlauf',data.history.length?'<div class="history">'+data.history.map(x=>'<div class="history-row"><span>'+x.date+'<br>Dealer '+x.dealer+' · Du '+x.player+'</span><span><b>'+({win:'Sieg',loss:'Niederlage',push:'Push'}[x.result])+'</b><br>'+fmt(x.bet)+'</span></div>').join('')+'</div>':'<p>Noch keine abgeschlossenen Runden.</p>')}
+function rules(){modal('Spielregeln','<ul><li>Ziel: näher an 21 Punkte kommen als der Dealer, ohne zu überkaufen.</li><li>Karten 2–10 zählen ihren Wert, Bube/Dame/König 10, Ass 1 oder 11.</li><li>Ein Blackjack mit den ersten zwei Karten zahlt 3:2.</li><li>Der Dealer zieht bis 17 und bleibt bei jeder 17 stehen (auch Soft 17).</li><li>Verdoppeln: Einsatz verdoppeln und genau eine Karte erhalten.</li><li>Teilen: ein gleichwertiges Kartenpaar in zwei Hände aufteilen. In dieser Version einmal pro Runde; geteilte Asse erhalten je eine Karte.</li><li>Aufgeben: nur mit den ersten zwei Karten, die Hälfte des Einsatzes kommt zurück.</li><li>Bei Gleichstand (Push) wird der Einsatz zurückgegeben.</li></ul><p>Es wird ausschließlich mit virtuellen Chips gespielt – ohne Echtgeld und ohne Käufe.</p>')}
+$('startBtn').addEventListener('click',startRound);$('resumeBtn').addEventListener('click',()=>{if(game){showGame();render()}});$('statsBtn').addEventListener('click',stats);$('historyBtn').addEventListener('click',history);$('rulesBtn').addEventListener('click',rules);$('closeModal').addEventListener('click',()=>$('modal').classList.add('hidden'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
+$('hitBtn').addEventListener('click',hit);$('standBtn').addEventListener('click',stand);$('doubleBtn').addEventListener('click',doubleDown);$('splitBtn').addEventListener('click',splitHand);$('surrenderBtn').addEventListener('click',surrender);$('newRoundBtn').addEventListener('click',newRound);$('minusBet').addEventListener('click',()=>{const v=Number($('betSelect').value);$('betSelect').value=String([10,25,50,100,250][Math.max(0,[10,25,50,100,250].indexOf(v)-1)]);data.bet=Number($('betSelect').value);save();render();});$('plusBet').addEventListener('click',()=>{const v=Number($('betSelect').value);$('betSelect').value=String([10,25,50,100,250][Math.min(4,[10,25,50,100,250].indexOf(v)+1)]);data.bet=Number($('betSelect').value);save();render();});
+$('betSelect').addEventListener('change',e=>{data.bet=Number(e.target.value);save()});
+$('menuBtn').addEventListener('click',()=>{if(game?.phase!=='complete'&&!confirm('Möchtest du die laufende Runde verlassen? Dein Spielstand wird gespeichert.'))return;showMenu();renderMenu()});
+renderMenu();if(game){showMenu();renderMenu()}else showMenu();
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+})();
+</script>
+</body></html>
