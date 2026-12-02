@@ -152,7 +152,7 @@ const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,free
 let state=load();
 let grid=Array.isArray(state.game?.grid)&&state.game.grid.length?state.game.grid:makeGrid();
 let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false;
-function load(){try{return {...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...defaultState}}}
+function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;return saved}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
 function affordableBet(balance){return [50,25,10,5,2,1].find(v=>v<=balance)||1}
