@@ -138,12 +138,12 @@ function makeGrid(){const [cols,rows]=SIZES[state.size]||SIZES['5x3'];return Arr
 function symbol(id){if(id===SCAT)return {e:'𓋹',name:'Scatter'};if(id===WILD)return {e:'★',name:'Wild'};return S.find(x=>x.id===id)||S[0]}
 function lineForSize(line,rows){return line.map(v=>Math.round(v*(rows-1)/2))}
 function getLines(){return LINES.slice(0,Number(state.lines)).map(line=>lineForSize(line,SIZES[state.size][1]))}
-function getLineCoords(line,cols){return line.map((row,col)=>[row,Math.min(col,cols-1)])}
+function getLineCoords(line,cols){return Array.from({length:cols},(_,col)=>{const source=Math.round(col*4/Math.max(1,cols-1));return [line[source],col]})}
 function calculate(){
  const [cols,rows]=SIZES[state.size],lines=getLines(),payout=adjustPayout(Number(state.lines));let total=0,wins=[];
  lines.forEach((line,index)=>{
   const cells=getLineCoords(line,cols);let first=null,count=0;
-  for(const [r,c] of cells){const id=grid[r][c];if(id===SCAT)break;if(id===WILD) {count++;continue}if(!first)first=id;if(id===first||id===WILD)count++;else break}
+  for(const [r,c] of cells){let id=grid[r][c];if(state.freeSpins>0&&state.freeSymbol&&grid.some(row=>row[c]===state.freeSymbol))id=state.freeSymbol;if(id===SCAT)break;if(id===WILD){count++;continue}if(!first)first=id;if(id===first)count++;else break}
   if(!first){const firstWild=cells.find(([r,c])=>grid[r][c]===WILD);if(firstWild)first=WILD}
   if(count>=3&&first){const sym=first===WILD?S[0]:symbol(first);const multiplier=sym.pay[Math.min(4,count-1)]||0;const amount=Math.floor(state.bet*multiplier*payout);if(amount){total+=amount;wins.push({line:index+1,cells:cells.slice(0,count),amount})}}
  });
@@ -151,7 +151,7 @@ function calculate(){
  return {total,wins,scatters};
 }
 function renderGrid(){
- const [cols,rows]=SIZES[state.size];$('reels').style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';$('reels').innerHTML=grid.flatMap((row,r)=>row.map((id,c)=>{const s=symbol(id);return '<div class="reel-cell '+(id===WILD?'wild':'')+'" data-cell="'+r+'-'+c+'"><span class="sym">'+s.e+'</span></div>'})).join('');
+ const [cols,rows]=SIZES[state.size];$('reels').style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';$('reels').innerHTML=grid.flatMap((row,r)=>row.map((id,c)=>{const expanded=state.freeSpins>0&&state.freeSymbol&&grid.some(line=>line[c]===state.freeSymbol);const shown=expanded?state.freeSymbol:id;const s=symbol(shown);return '<div class="reel-cell '+(shown===WILD?'wild':'')+(expanded?' wild':'')+'" data-cell="'+r+'-'+c+'"><span class="sym">'+s.e+'</span></div>'})).join('');
  $('sizeLabel').textContent=cols+' WALZEN · '+rows+' REIHEN';$('lineLabel').textContent=state.lines+' GEWINNLINIEN';
  $('linePills').innerHTML=getLines().slice(0,Math.min(10,Number(state.lines))).map((_,i)=>'<span class="line-pill">LINIE '+(i+1)+'</span>').join('')+(Number(state.lines)>10?'<span class="line-pill">+'+(Number(state.lines)-10)+' WEITERE</span>':'');
 }
@@ -173,7 +173,7 @@ async function spin(){
  if(spinning||(!state.freeSpins&&state.balance<state.bet))return;
  spinning=true;stopping=false;state.lastWin=0;
  const free=state.freeSpins>0;if(free)state.freeSpins--;else state.balance-=state.bet;
- render();$('message').textContent=free?'Freispiel wird gedreht …':'Die Walzen drehen sich …';
+ render();$('message').textContent=free?'Freispiel · '+symbol(state.freeSymbol).name+' expandiert auf jeder Walze, auf der es erscheint.':'Die Walzen drehen sich …';
  $('reels').classList.add('spinning');
  const [cols,rows]=SIZES[state.size];const next=Array.from({length:rows},()=>Array.from({length:cols},randomSymbol));
  for(let c=0;c<cols;c++){if(stopping)break;await wait(360+c*105);for(let r=0;r<rows;r++)grid[r][c]=next[r][c];renderGrid()}
@@ -181,7 +181,7 @@ async function spin(){
  const result=calculate();highlighted=result.wins;
  result.wins.forEach(w=>w.cells.forEach(([r,c])=>{const el=$('reels').querySelector('[data-cell="'+r+'-'+c+'"]');if(el)el.classList.add('win')}));
  let win=result.total;
- if(result.scatters>=3){const awarded=result.scatters>=5?12:result.scatters===4?8:6;state.freeSpins+=awarded;state.freeSymbol=S[Math.floor(Math.random()*S.length)].id;$('message').textContent=awarded+' Freispiele! '+symbol(state.freeSymbol).name+' wird zum expandierenden Symbol.'}
+ if(result.scatters>=3){const awarded=result.scatters>=5?12:result.scatters===4?8:6;state.freeSpins+=awarded;state.freeSymbol=S[Math.floor(Math.random()*S.length)].id;$('message').textContent=awarded+' Freispiele! '+symbol(state.freeSymbol).name+' ist das expandierende Symbol. Erscheint es auf einer Walze, füllt es diese vollständig.'}
  else if(win>0)$('message').textContent='Gewonnen! '+fmt(win)+' Chips · '+result.wins.length+' Gewinnlinie(n).';
  else $('message').textContent='Diesmal kein Gewinn. Der Tempel wartet …';
  if(win>0){state.balance+=win;state.wins++}
