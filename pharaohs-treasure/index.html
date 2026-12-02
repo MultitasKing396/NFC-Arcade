@@ -38,14 +38,29 @@ h1 span{color:var(--gold)}
 .game{display:flex;flex-direction:column;gap:8px;width:100%}
 .reel-cabinet{border:2px solid #b68b4d;border-radius:23px;padding:11px 10px 10px;background:radial-gradient(ellipse at 50% 35%,#246348 0,#164a36 45%,#0c3025 100%);box-shadow:inset 0 0 0 3px #f0d69a22,inset 0 0 38px #031b13,0 10px 22px #0007;position:relative}
 .reel-cabinet:before{content:"";position:absolute;inset:8px;border:1px solid #d6b36b55;border-radius:17px;pointer-events:none}
+.reel-cabinet:after{content:"";position:absolute;left:12px;right:12px;top:44px;height:7px;border-radius:8px;background:linear-gradient(90deg,#5b3b20,#f2d18a,#5b3b20);box-shadow:0 3px 8px #0008;opacity:.5;pointer-events:none}
 .reel-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 3px 9px;color:#e9d39b;font:700 10px Georgia,serif;letter-spacing:.12em}
-.reel-grid{display:grid;gap:5px;padding:7px;border:2px solid #c9a65e;border-radius:13px;background:linear-gradient(145deg,#76552a,#d3ad65 45%,#60431f);box-shadow:inset 0 2px 7px #000b,0 4px 8px #0007;position:relative}
-.reel-cell{min-width:0;min-height:54px;aspect-ratio:1/1.05;border-radius:7px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#f9f0d9,#d8c49b 68%,#9f8355);border:1px solid #fff3d4;box-shadow:inset 0 2px 5px #fff9,inset 0 -5px 8px #51381855,0 2px 3px #0008;font-size:clamp(23px,7vw,39px);text-shadow:0 2px 2px #6b4d2366}
-.reel-cell .sym{filter:drop-shadow(0 2px 2px #51381866)}
-.reel-cell.wild{background:linear-gradient(145deg,#fff1b5,#d8a94e 55%,#7f5124);box-shadow:inset 0 0 0 2px #fff0b8,0 0 12px #f6d477aa}
+.reel-grid{display:grid;grid-auto-flow:column;gap:7px;padding:9px 8px;border:2px solid #d5b36c;border-radius:16px;background:linear-gradient(180deg,#302016,#98703b 8%,#55371f 15%,#18372b 50%,#55371f 85%,#98703b 92%,#24170f);box-shadow:inset 0 5px 12px #000d,inset 0 -5px 12px #000b,0 5px 12px #0009;position:relative;overflow:hidden}
+.reel-column{display:grid;gap:5px;min-width:0;padding:3px;border-radius:11px;background:linear-gradient(90deg,#090f0c88,#f5d28a22 12%,#fff5 50%,#0005 88%,#090f0c88);box-shadow:inset 0 0 10px #000b,0 0 0 1px #e6c77a88;position:relative;overflow:hidden}
+.reel-column:before,.reel-column:after{content:"";position:absolute;left:0;right:0;height:12px;z-index:3;pointer-events:none}
+.reel-column:before{top:0;background:linear-gradient(#09150fe8,transparent)}
+.reel-column:after{bottom:0;background:linear-gradient(transparent,#09150ff0)}
+.reel-cell{min-width:0;min-height:54px;aspect-ratio:1/1.05;border-radius:8px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#fff4d8 0%,#d8c49b 46%,#8c704a 100%);border:1px solid #fff0c8;box-shadow:inset 0 2px 5px #fff9,inset 0 -7px 10px #3b281c66,0 2px 4px #000a;font-size:clamp(23px,7vw,39px);text-shadow:0 2px 2px #25170e99}
+.reel-cell:after{content:"";position:absolute;inset:0;border-radius:7px;background:linear-gradient(115deg,#fff8,transparent 34%,transparent 68%,#38231355);pointer-events:none}
+.reel-cell .sym{position:relative;z-index:1;filter:drop-shadow(0 2px 1px #fff9) drop-shadow(0 4px 3px #24170eaa);font-weight:900}
+.reel-cell[data-symbol="pharaoh"]{background:linear-gradient(145deg,#fff0bd,#d7a54c 55%,#70451f);color:#4b2517}
+.reel-cell[data-symbol="book"]{background:linear-gradient(145deg,#e8edff,#9aadd0 55%,#4a5678);color:#202c50}
+.reel-cell[data-symbol="scarab"]{background:linear-gradient(145deg,#d9f4d0,#68a66a 55%,#24533a);color:#153b2a}
+.reel-cell[data-symbol="ankh"]{background:linear-gradient(145deg,#fff0c6,#d4a84e 55%,#795022);color:#583312}
+.reel-cell[data-symbol="eye"]{background:linear-gradient(145deg,#d9f1f8,#71b9c9 55%,#275d76);color:#123c54}
+.reel-cell[data-symbol="mask"]{background:linear-gradient(145deg,#f9e1d0,#cf8d67 55%,#713d32);color:#52251d}
+.reel-cell[data-symbol="gold"]{background:linear-gradient(145deg,#fff6bd,#e4bb4d 55%,#96651f);color:#65400c}
+.reel-cell[data-symbol="papyrus"]{background:linear-gradient(145deg,#f5edcf,#c5b27b 55%,#75603c);color:#3f321e}
+.reel-cell[data-symbol="scatter"]{background:linear-gradient(145deg,#f8d8a0,#ca7845 55%,#71352c);color:#5d1f20}
+.reel-cell.wild{background:linear-gradient(145deg,#fff7c8,#e0b84c 55%,#89521f);color:#6b3511;box-shadow:inset 0 0 0 2px #fff0b8,0 0 15px #f6d477aa}
 .reel-cell.win{animation:winpulse .75s ease-in-out infinite alternate;z-index:2}
 @keyframes winpulse{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.35);transform:scale(.96)}}
-.reel-grid.spinning .reel-cell .sym{animation:symbol-roll .12s linear infinite;filter:blur(1px)}
+.reel-grid.spinning .reel-cell .sym{animation:symbol-roll .12s linear infinite;filter:blur(1.5px) brightness(1.2)}
 @keyframes symbol-roll{0%{transform:translateY(-13px);opacity:.5}100%{transform:translateY(13px);opacity:1}}
 .paylines{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:9px 0 0}
 .line-pill{border:1px solid #d8b66a66;border-radius:20px;padding:3px 7px;font-size:8px;color:#e6d6ad;background:#09271d88}
@@ -80,13 +95,13 @@ h1 span{color:var(--gold)}
  <div class="menu-grid">
   <div class="field"><label for="sizeSelect">Walzengröße</label><select id="sizeSelect"><option value="3x3">3 × 3</option><option value="4x3">4 × 3</option><option value="5x3" selected>5 × 3</option><option value="5x4">5 × 4</option><option value="6x4">6 × 4</option></select></div>
   <div class="field"><label for="linesSelect">Gewinnlinien · Empfehlung</label><select id="linesSelect"><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option><option>40</option><option>50</option></select></div>
-  <div class="field" style="grid-column:1/-1"><label for="stackInput">Chips aufladen · Startguthaben</label><input id="stackInput" type="number" min="1" max="100" step="1" value="100" inputmode="numeric"></div>
+  <div class="field" style="grid-column:1/-1"><label for="stackInput">€ aufladen · Startguthaben</label><input id="stackInput" type="number" min="1" max="100" step="1" value="100" inputmode="numeric"></div>
  </div>
  <div class="menu-actions"><button class="btn" id="startBtn">SPIEL STARTEN</button><button class="btn secondary" id="resumeBtn">SPIEL FORTSETZEN</button></div>
- <div class="mini-note">Virtuelle Chips · Freispiele · Expandierendes Symbol · Spielstand wird lokal gespeichert</div>
+ <div class="mini-note">Virtuelle € · Freispiele · Expandierendes Symbol · Spielstand wird lokal gespeichert</div>
 </section>
 <section id="game" class="game hidden">
- <div class="topline"><span class="brand-small">PHARAOH'S TREASURE.</span><span class="balance" id="balance">1.000 Chips</span></div>
+ <div class="topline"><span class="brand-small">PHARAOH'S TREASURE.</span><span class="balance" id="balance">1.000 €</span></div>
  <div class="reel-cabinet">
   <div class="reel-head"><span id="sizeLabel">5 WALZEN · 3 REIHEN</span><span id="lineLabel">20 GEWINNLINIEN</span></div>
   <div id="reels" class="reel-grid"></div>
@@ -95,7 +110,7 @@ h1 span{color:var(--gold)}
  <div class="info-strip"><div class="info"><small>Einsatz</small><strong id="betInfo">10</strong></div><div class="info"><small>Letzter Gewinn</small><strong id="winInfo">0</strong></div><div class="info"><small>Freispiele</small><strong id="freeInfo">0</strong></div></div>
  <div class="message" id="message">Wähle deinen Einsatz und drehe die Walzen.</div>
  <div class="controls">
-  <div class="bet-row" style="grid-template-columns:1fr"><div class="field"><label for="betSelect">Einsatz pro Drehung</label><select id="betSelect" class="bet-select"><option value="1">1 Chip</option><option value="2">2 Chips</option><option value="5">5 Chips</option><option value="10" selected>10 Chips</option><option value="25">25 Chips</option><option value="50">50 Chips</option></select></div></div>
+  <div class="bet-row" style="grid-template-columns:1fr"><div class="field"><label for="betSelect">Einsatz pro Drehung</label><select id="betSelect" class="bet-select"><option value="1">1 €</option><option value="2">2 €</option><option value="5">5 €</option><option value="10" selected>10 €</option><option value="25">25 €</option><option value="50">50 €</option></select></div></div>
   <div class="action-row"><button class="btn secondary" id="autoBtn">AUTO</button><button class="btn" id="spinBtn">DREHEN</button><button class="btn secondary" id="stopBtn" disabled>STOPP</button></div>
   <div class="secondary-row"><button class="btn secondary" id="paytableBtn">GEWINNE</button><button class="btn secondary" id="menuBtn">MENÜ</button></div>
  </div>
@@ -154,15 +169,15 @@ function renderGrid(){
  const [cols,rows]=SIZES[state.size]||SIZES['5x3'];
  if(!Array.isArray(grid)||grid.length!==rows||grid.some(row=>!Array.isArray(row)||row.length!==cols)){grid=makeGrid();save()}
  $('reels').style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
- $('reels').style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';
- $('reels').innerHTML=grid.map((row,r)=>row.map((id,c)=>{const expanded=freeSpinActive&&state.freeSymbol&&grid.some(line=>line[c]===state.freeSymbol);const shown=expanded?state.freeSymbol:id;const s=symbol(shown);return '<div class="reel-cell '+(shown===WILD?'wild':'')+(expanded?' wild':'')+'" data-cell="'+r+'-'+c+'"><span class="sym">'+s.e+'</span></div>'}).join('')).join('');
- if($('reels').children.length!==cols*rows){grid=makeGrid();$('reels').innerHTML=grid.map((row,r)=>row.map((id,c)=>'<div class="reel-cell" data-cell="'+r+'-'+c+'"><span class="sym">'+symbol(id).e+'</span></div>').join('')).join('');save()}
+ $('reels').style.gridTemplateRows='none';
+ $('reels').innerHTML=Array.from({length:cols},(_,col)=>'<div class="reel-column" style="grid-template-rows:repeat('+rows+',minmax(0,1fr))">'+Array.from({length:rows},(_,r)=>{const id=grid[r][col];const expanded=freeSpinActive&&state.freeSymbol&&grid.some(line=>line[col]===state.freeSymbol);const shown=expanded?state.freeSymbol:id;const s=symbol(shown);return '<div class="reel-cell '+(shown===WILD?'wild':'')+(expanded?' wild':'')+'" data-symbol="'+shown+'" data-cell="'+r+'-'+col+'"><span class="sym">'+s.e+'</span></div>'}).join('')+'</div>').join('');
+ if($('reels').children.length!==cols){grid=makeGrid();renderGrid();save()}
 
  $('sizeLabel').textContent=cols+' WALZEN · '+rows+' REIHEN';$('lineLabel').textContent=state.lines+' GEWINNLINIEN';
  $('linePills').innerHTML=getLines().slice(0,Math.min(10,Number(state.lines))).map((_,i)=>'<span class="line-pill">LINIE '+(i+1)+'</span>').join('')+(Number(state.lines)>10?'<span class="line-pill">+'+(Number(state.lines)-10)+' WEITERE</span>':'');
 }
 function render(){
- if(!state.freeSpins&&state.bet>state.balance)state.bet=affordableBet(state.balance);$('balance').textContent=fmt(state.balance)+' Chips';$('betInfo').textContent=fmt(state.bet);$('betSelect').value=String(state.bet);Array.from($('betSelect').options).forEach(o=>o.disabled=Number(o.value)>state.balance);$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;
+ if(!state.freeSpins&&state.bet>state.balance)state.bet=affordableBet(state.balance);$('balance').textContent=fmt(state.balance)+' €';$('betInfo').textContent=fmt(state.bet);$('betSelect').value=String(state.bet);Array.from($('betSelect').options).forEach(o=>o.disabled=Number(o.value)>state.balance);$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;
  $('betSelect').disabled=spinning||state.freeSpins>0;
  $('spinBtn').disabled=spinning||(!state.freeSpins&&state.balance<state.bet);$('autoBtn').disabled=spinning||state.balance<state.bet&&state.freeSpins===0;$('stopBtn').disabled=!state.auto;
  $('autoBtn').textContent=state.auto?'AUTO AKTIV':'AUTO';$('status').textContent=state.freeSpins?'FREISPIELE · Einsatz pausiert':state.auto?'Autoplay läuft · jederzeit stoppbar':state.lines+' Gewinnlinien · Einsatz pro Drehung';
@@ -189,7 +204,7 @@ async function spin(){
  result.wins.forEach(w=>w.cells.forEach(([r,c])=>{const el=$('reels').querySelector('[data-cell="'+r+'-'+c+'"]');if(el)el.classList.add('win')}));
  let win=result.total;
  if(result.scatters>=3){const awarded=result.scatters>=5?12:result.scatters===4?8:6;state.freeSpins+=awarded;state.freeSymbol=S[Math.floor(Math.random()*S.length)].id;$('message').textContent=awarded+' Freispiele! '+symbol(state.freeSymbol).name+' ist das expandierende Symbol. Erscheint es auf einer Walze, füllt es diese vollständig.'}
- else if(win>0)$('message').textContent='Gewonnen! '+fmt(win)+' Chips · '+result.wins.length+' Gewinnlinie(n).';
+ else if(win>0)$('message').textContent='Gewonnen! '+fmt(win)+' € · '+result.wins.length+' Gewinnlinie(n).';
  else $('message').textContent='Diesmal kein Gewinn. Der Tempel wartet …';
  if(win>0){state.balance+=win;state.wins++}
  state.lastWin=win;state.spins++;freeSpinActive=false;save();render();
