@@ -99,9 +99,8 @@ body:has(#menu:not(.hidden)):after{letter-spacing:.12em;font-size:11px;font-weig
 @keyframes reel-land{0%{transform:translateY(-12px);filter:brightness(1.8)}48%{transform:translateY(5px);filter:brightness(1.5)}75%{transform:translateY(-2px)}100%{transform:translateY(0);filter:brightness(1)}}
 @keyframes cell-land{0%{transform:scaleY(1.12)}55%{transform:scaleY(.92)}100%{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.reel-column.spinning,.reel-column.spinning .sym,.reel-column.landed,.reel-column.landed .reel-cell{animation-duration:.01ms!important}}
-.paylines{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:9px 0 0}
-.line-pill{border:1px solid #d8b66a66;border-radius:20px;padding:3px 7px;font-size:8px;color:#e6d6ad;background:#09271d88}
-.line-pill.active{background:#e2c17b;color:#20190f}
+.paylines-toggle{width:100%;margin-top:9px;min-height:40px;font-size:10px;letter-spacing:.1em}
+.paylines-toggle[aria-pressed="false"]{opacity:.68}
 .info-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .info{border:1px solid #d5b66b55;border-radius:10px;background:#0a241a;padding:7px 5px;text-align:center;min-width:0}
 .info small{display:block;color:#b9c5b7;font-size:8px;letter-spacing:.1em;text-transform:uppercase}
@@ -142,7 +141,7 @@ body:has(#menu:not(.hidden)):after{letter-spacing:.12em;font-size:11px;font-weig
  <div class="reel-cabinet">
   <div class="reel-head"><span id="sizeLabel">5 WALZEN · 3 REIHEN</span><span id="lineLabel">20 GEWINNLINIEN</span></div>
   <div id="reels" class="reel-grid"></div>
-  <div id="linePills" class="paylines"></div>
+  <button class="btn secondary paylines-toggle" id="paylinesToggle" type="button" aria-pressed="true">GEWINNLINIEN</button>
  </div>
  <div class="info-strip"><div class="info"><small>Einsatz</small><strong id="betInfo">10</strong></div><div class="info"><small>Letzter Gewinn</small><strong id="winInfo">0</strong></div><div class="info"><small>Freispiele</small><strong id="freeInfo">0</strong></div></div>
  <div class="message" id="message">Wähle deinen Einsatz und drehe die Walzen.</div>
@@ -178,7 +177,7 @@ const LINES=[
 const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
 let state=load();
 let grid=Array.isArray(state.game?.grid)&&state.game.grid.length?state.game.grid:makeGrid();
-let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false;
+let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=true;
 function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;return saved}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
@@ -210,16 +209,16 @@ function renderGrid(){
  $('reels').innerHTML=Array.from({length:cols},(_,col)=>'<div class="reel-column" style="grid-template-rows:repeat('+rows+',minmax(0,1fr))">'+Array.from({length:rows},(_,r)=>{const id=grid[r][col];const expanded=freeSpinActive&&state.freeSymbol&&grid.some(line=>line[col]===state.freeSymbol);const shown=expanded?state.freeSymbol:id;const s=symbol(shown);const isWin=highlighted.some(w=>w.cells.some(([wr,wc])=>wr===r&&wc===col));return '<div class="reel-cell '+(shown===WILD?'wild':'')+(expanded?' wild':'')+(isWin?' win':'')+'" data-symbol="'+shown+'" data-cell="'+r+'-'+col+'"><span class="sym">'+s.e+'</span></div>'}).join('')+'</div>').join('');
  if($('reels').children.length!==cols){grid=makeGrid();renderGrid();save()}
  const winning=new Map(highlighted.map(w=>[w.line,w]));
- const paths=getLines().map((line,i)=>{const coords=getLineCoords(line,cols);const d=coords.map(([row,col],j)=>(j?'L':'M')+' '+((col+.5)*100)+' '+((row+.5)*100)).join(' ');const win=winning.has(i+1);return '<path class="'+(win?'winning':'')+'" d="'+d+'"></path>'+ (win?coords.map(([row,col])=>'<circle class="winning" cx="'+((col+.5)*100)+'" cy="'+((row+.5)*100)+'" r="5"></circle>').join(''):'')}).join('');
- $('reels').insertAdjacentHTML('beforeend','<svg class="payline-overlay" viewBox="0 0 '+(cols*100)+' '+(rows*100)+'" preserveAspectRatio="none" aria-hidden="true">'+paths+'</svg>');
+ const paths=showPaylines?getLines().map((line,i)=>{const coords=getLineCoords(line,cols);const d=coords.map(([row,col],j)=>(j?'L':'M')+' '+((col+.5)*100)+' '+((row+.5)*100)).join(' ');const win=winning.has(i+1);return '<path class="'+(win?'winning':'')+'" d="'+d+'"></path>'+ (win?coords.map(([row,col])=>'<circle class="winning" cx="'+((col+.5)*100)+'" cy="'+((row+.5)*100)+'" r="5"></circle>').join(''):'')}).join(''):'';
+ if(showPaylines)$('reels').insertAdjacentHTML('beforeend','<svg class="payline-overlay" viewBox="0 0 '+(cols*100)+' '+(rows*100)+'" preserveAspectRatio="none" aria-hidden="true">'+paths+'</svg>');
 
  $('sizeLabel').textContent=cols+' WALZEN · '+rows+' REIHEN';$('lineLabel').textContent=state.lines+' GEWINNLINIEN';
- $('linePills').innerHTML=getLines().slice(0,Math.min(10,Number(state.lines))).map((_,i)=>'<span class="line-pill">LINIE '+(i+1)+'</span>').join('')+(Number(state.lines)>10?'<span class="line-pill">+'+(Number(state.lines)-10)+' WEITERE</span>':'');
+ $('paylinesToggle').setAttribute('aria-pressed',String(showPaylines));$('paylinesToggle').textContent=showPaylines?'GEWINNLINIEN · AN':'GEWINNLINIEN · AUS';
 }
 function render(){
  if(!state.freeSpins&&state.bet>state.balance)state.bet=affordableBet(state.balance);$('balance').textContent=fmt(state.balance)+' €';$('betInfo').textContent=fmt(state.bet);$('betSelect').value=String(state.bet);Array.from($('betSelect').options).forEach(o=>o.disabled=Number(o.value)>state.balance);$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;
  $('betSelect').disabled=spinning||state.freeSpins>0;
- $('spinBtn').disabled=spinning||(!state.freeSpins&&state.balance<state.bet);$('autoBtn').disabled=spinning||state.balance<state.bet&&state.freeSpins===0;$('stopBtn').disabled=!state.auto;
+ $('spinBtn').disabled=!spinning&&(!state.freeSpins&&state.balance<state.bet);$('spinBtn').textContent=spinning?'SOFORT STOPP':'DREHEN';$('autoBtn').disabled=spinning||state.balance<state.bet&&state.freeSpins===0;$('stopBtn').disabled=!state.auto;
  $('autoBtn').textContent=state.auto?'AUTO AKTIV':'AUTO';$('status').textContent=state.freeSpins?'FREISPIELE · Einsatz pausiert':state.auto?'Autoplay läuft · jederzeit stoppbar':state.lines+' Gewinnlinien · Einsatz pro Drehung';
  renderGrid();
 }
@@ -231,7 +230,8 @@ function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add
 function showGame(){$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function spin(){
- if(spinning||(!state.freeSpins&&state.balance<state.bet))return;
+ if(spinning){stopping=true;$('spinBtn').textContent='STOPPT …';return}
+ if(!state.freeSpins&&state.balance<state.bet)return;
  const [expectedCols,expectedRows]=SIZES[state.size];if(!Array.isArray(grid)||grid.length!==expectedRows||grid.some(row=>!Array.isArray(row)||row.length!==expectedCols))grid=makeGrid();
  spinning=true;stopping=false;highlighted=[];state.lastWin=0;
  const free=state.freeSpins>0;freeSpinActive=free;if(free)state.freeSpins--;else state.balance-=state.bet;
@@ -240,13 +240,14 @@ async function spin(){
  const [cols,rows]=SIZES[state.size];const next=Array.from({length:rows},()=>Array.from({length:cols},randomSymbol));
  $('reels').querySelectorAll('.reel-column').forEach(el=>el.classList.add('spinning'));
  for(let c=0;c<cols;c++){
-  await wait(820+c*260);
+  let elapsed=0;const delay=820+c*260;
+  while(elapsed<delay&&!stopping){const step=Math.min(25,delay-elapsed);await wait(step);elapsed+=step}
+  if(stopping){for(let rest=c;rest<cols;rest++)for(let rr=0;rr<rows;rr++)grid[rr][rest]=next[rr][rest];renderGrid();break}
   for(let r=0;r<rows;r++)grid[r][c]=next[r][c];
   renderGrid();
   const reels=Array.from($('reels').querySelectorAll('.reel-column'));
   reels.forEach((el,index)=>{if(index>c)el.classList.add('spinning');else if(index===c)el.classList.add('landed')});
-  if(stopping){for(let rest=c+1;rest<cols;rest++){for(let rr=0;rr<rows;rr++)grid[rr][rest]=next[rr][rest]}renderGrid();break}
-  await wait(170);
+  await wait(140);
  }
  $('reels').classList.remove('spinning');$('reels').querySelectorAll('.reel-column').forEach(el=>el.classList.remove('spinning'));spinning=false;
  const result=calculate();highlighted=result.wins;
@@ -271,6 +272,7 @@ $('startBtn').addEventListener('click',configure);
 $('resumeBtn').addEventListener('click',()=>{if(!localStorage.getItem(KEY))return;showGame();render()});
 $('betSelect').addEventListener('change',()=>{state.bet=Number($('betSelect').value)||1;save();render()});
 $('spinBtn').addEventListener('click',spin);
+$('paylinesToggle').addEventListener('click',()=>{showPaylines=!showPaylines;renderGrid()});
 $('autoBtn').addEventListener('click',startAuto);
 $('stopBtn').addEventListener('click',stopSpinning);
 $('paytableBtn').addEventListener('click',openPaytable);
