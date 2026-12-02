@@ -254,7 +254,7 @@ async function spin(){
   renderGrid();
   const reels=Array.from($('reels').querySelectorAll('.reel-column'));
   reels.forEach((el,index)=>{if(index>c)el.classList.add('spinning');else if(index===c)el.classList.add('landed')});
-  await wait(125);
+  await wait(62.5);
  }
  $('reels').classList.remove('spinning');$('reels').querySelectorAll('.reel-column').forEach(el=>el.classList.remove('spinning'));spinning=false;
  const result=calculate();highlighted=result.wins;
