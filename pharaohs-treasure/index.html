@@ -87,8 +87,18 @@ body:has(#menu:not(.hidden)):after{letter-spacing:.12em;font-size:11px;font-weig
 .payline-overlay circle{fill:#fff0a0;stroke:#754b1f;stroke-width:1.5;opacity:.75}
 .payline-overlay circle.winning{fill:#fff8be;stroke:#b66d17;stroke-width:2;opacity:1;filter:drop-shadow(0 0 4px #ffcf38)}
 @keyframes winpulse{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.35);transform:scale(.96)}}
-.reel-grid.spinning .reel-cell .sym{animation:symbol-roll .12s linear infinite;filter:blur(1.5px) brightness(1.2)}
-@keyframes symbol-roll{0%{transform:translateY(-13px);opacity:.5}100%{transform:translateY(13px);opacity:1}}
+.reel-grid.spinning{box-shadow:inset 0 7px 18px #000f,inset 0 -7px 18px #000f,0 0 18px #d8b66a55}
+.reel-column.spinning{animation:reel-shake .16s linear infinite;box-shadow:inset 0 0 16px #000f,0 0 0 1px #f4d58c,0 0 14px #f0c66b88}
+.reel-column.spinning .reel-cell{filter:brightness(1.16) saturate(1.12)}
+.reel-column.spinning .sym{animation:symbol-roll .085s linear infinite;filter:blur(2.5px) brightness(1.35);text-shadow:0 0 8px #fff8}
+.reel-column.spinning .reel-cell:after{background:linear-gradient(180deg,#fff8,transparent 28%,#fff3 52%,transparent 75%,#38231366)}
+.reel-column.landed{animation:reel-land .34s cubic-bezier(.18,.85,.25,1.2);box-shadow:inset 0 0 10px #000b,0 0 0 1px #f6dda0,0 0 12px #f4d58c99}
+.reel-column.landed .reel-cell{animation:cell-land .28s ease-out}
+@keyframes symbol-roll{0%{transform:translateY(-38px) scaleY(.78);opacity:.3}45%{opacity:.72}100%{transform:translateY(38px) scaleY(1.18);opacity:1}}
+@keyframes reel-shake{0%,100%{transform:translateY(-1px)}50%{transform:translateY(1px)}}
+@keyframes reel-land{0%{transform:translateY(-12px);filter:brightness(1.8)}48%{transform:translateY(5px);filter:brightness(1.5)}75%{transform:translateY(-2px)}100%{transform:translateY(0);filter:brightness(1)}}
+@keyframes cell-land{0%{transform:scaleY(1.12)}55%{transform:scaleY(.92)}100%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.reel-column.spinning,.reel-column.spinning .sym,.reel-column.landed,.reel-column.landed .reel-cell{animation-duration:.01ms!important}}
 .paylines{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:9px 0 0}
 .line-pill{border:1px solid #d8b66a66;border-radius:20px;padding:3px 7px;font-size:8px;color:#e6d6ad;background:#09271d88}
 .line-pill.active{background:#e2c17b;color:#20190f}
@@ -228,8 +238,17 @@ async function spin(){
  render();$('message').textContent=free?'Freispiel · '+symbol(state.freeSymbol).name+' expandiert auf jeder Walze, auf der es erscheint.':'Die Walzen drehen sich …';
  $('reels').classList.add('spinning');
  const [cols,rows]=SIZES[state.size];const next=Array.from({length:rows},()=>Array.from({length:cols},randomSymbol));
- for(let c=0;c<cols;c++){if(stopping)break;await wait(360+c*105);for(let r=0;r<rows;r++)grid[r][c]=next[r][c];renderGrid()}
- $('reels').classList.remove('spinning');spinning=false;
+ $('reels').querySelectorAll('.reel-column').forEach(el=>el.classList.add('spinning'));
+ for(let c=0;c<cols;c++){
+  await wait(820+c*260);
+  for(let r=0;r<rows;r++)grid[r][c]=next[r][c];
+  renderGrid();
+  const reels=Array.from($('reels').querySelectorAll('.reel-column'));
+  reels.forEach((el,index)=>{if(index>c)el.classList.add('spinning');else if(index===c)el.classList.add('landed')});
+  if(stopping){for(let rest=c+1;rest<cols;rest++){for(let rr=0;rr<rows;rr++)grid[rr][rest]=next[rr][rest]}renderGrid();break}
+  await wait(170);
+ }
+ $('reels').classList.remove('spinning');$('reels').querySelectorAll('.reel-column').forEach(el=>el.classList.remove('spinning'));spinning=false;
  const result=calculate();highlighted=result.wins;
  result.wins.forEach(w=>w.cells.forEach(([r,c])=>{const el=$('reels').querySelector('[data-cell="'+r+'-'+c+'"]');if(el)el.classList.add('win')}));
  let win=result.total;
