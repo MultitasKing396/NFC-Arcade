@@ -127,7 +127,7 @@ const LINES=[
 const defaultState={balance:1000,startBalance:1000,bet:10,size:'5x3',lines:20,freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
 let state=load();
 let grid=state.game?.grid||makeGrid();
-let spinning=false,autoTimer=null,stopping=false,highlighted=[];
+let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false;
 function load(){try{return {...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
@@ -143,7 +143,7 @@ function calculate(){
  const [cols,rows]=SIZES[state.size],lines=getLines(),payout=adjustPayout(Number(state.lines));let total=0,wins=[];
  lines.forEach((line,index)=>{
   const cells=getLineCoords(line,cols);let first=null,count=0;
-  for(const [r,c] of cells){let id=grid[r][c];if(state.freeSpins>0&&state.freeSymbol&&grid.some(row=>row[c]===state.freeSymbol))id=state.freeSymbol;if(id===SCAT)break;if(id===WILD){count++;continue}if(!first)first=id;if(id===first)count++;else break}
+  for(const [r,c] of cells){let id=grid[r][c];if(freeSpinActive&&state.freeSymbol&&grid.some(row=>row[c]===state.freeSymbol))id=state.freeSymbol;if(id===SCAT)break;if(id===WILD){count++;continue}if(!first)first=id;if(id===first)count++;else break}
   if(!first){const firstWild=cells.find(([r,c])=>grid[r][c]===WILD);if(firstWild)first=WILD}
   if(count>=3&&first){const sym=first===WILD?S[0]:symbol(first);const multiplier=sym.pay[Math.min(4,count-1)]||0;const amount=Math.floor(state.bet*multiplier*payout);if(amount){total+=amount;wins.push({line:index+1,cells:cells.slice(0,count),amount})}}
  });
@@ -151,7 +151,7 @@ function calculate(){
  return {total,wins,scatters};
 }
 function renderGrid(){
- const [cols,rows]=SIZES[state.size];$('reels').style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';$('reels').innerHTML=grid.flatMap((row,r)=>row.map((id,c)=>{const expanded=state.freeSpins>0&&state.freeSymbol&&grid.some(line=>line[c]===state.freeSymbol);const shown=expanded?state.freeSymbol:id;const s=symbol(shown);return '<div class="reel-cell '+(shown===WILD?'wild':'')+(expanded?' wild':'')+'" data-cell="'+r+'-'+c+'"><span class="sym">'+s.e+'</span></div>'})).join('');
+ const [cols,rows]=SIZES[state.size];$('reels').style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';$('reels').innerHTML=grid.flatMap((row,r)=>row.map((id,c)=>{const expanded=freeSpinActive&&state.freeSymbol&&grid.some(line=>line[c]===state.freeSymbol);const shown=expanded?state.freeSymbol:id;const s=symbol(shown);return '<div class="reel-cell '+(shown===WILD?'wild':'')+(expanded?' wild':'')+'" data-cell="'+r+'-'+c+'"><span class="sym">'+s.e+'</span></div>'})).join('');
  $('sizeLabel').textContent=cols+' WALZEN · '+rows+' REIHEN';$('lineLabel').textContent=state.lines+' GEWINNLINIEN';
  $('linePills').innerHTML=getLines().slice(0,Math.min(10,Number(state.lines))).map((_,i)=>'<span class="line-pill">LINIE '+(i+1)+'</span>').join('')+(Number(state.lines)>10?'<span class="line-pill">+'+(Number(state.lines)-10)+' WEITERE</span>':'');
 }
@@ -172,7 +172,7 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function spin(){
  if(spinning||(!state.freeSpins&&state.balance<state.bet))return;
  spinning=true;stopping=false;state.lastWin=0;
- const free=state.freeSpins>0;if(free)state.freeSpins--;else state.balance-=state.bet;
+ const free=state.freeSpins>0;freeSpinActive=free;if(free)state.freeSpins--;else state.balance-=state.bet;
  render();$('message').textContent=free?'Freispiel · '+symbol(state.freeSymbol).name+' expandiert auf jeder Walze, auf der es erscheint.':'Die Walzen drehen sich …';
  $('reels').classList.add('spinning');
  const [cols,rows]=SIZES[state.size];const next=Array.from({length:rows},()=>Array.from({length:cols},randomSymbol));
@@ -185,7 +185,7 @@ async function spin(){
  else if(win>0)$('message').textContent='Gewonnen! '+fmt(win)+' Chips · '+result.wins.length+' Gewinnlinie(n).';
  else $('message').textContent='Diesmal kein Gewinn. Der Tempel wartet …';
  if(win>0){state.balance+=win;state.wins++}
- state.lastWin=win;state.spins++;save();render();
+ state.lastWin=win;state.spins++;freeSpinActive=false;save();render();
  if(state.auto&&!stopping&&(state.freeSpins>0||state.balance>=state.bet)){await wait(800);if(state.auto)spin()}else if(state.auto){stopAuto()}
 }
 function stopAuto(){state.auto=false;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;render()}
