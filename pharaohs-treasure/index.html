@@ -58,7 +58,12 @@ h1 span{color:var(--gold)}
 .reel-cell[data-symbol="papyrus"]{background:linear-gradient(145deg,#f5edcf,#c5b27b 55%,#75603c);color:#3f321e}
 .reel-cell[data-symbol="scatter"]{background:linear-gradient(145deg,#f8d8a0,#ca7845 55%,#71352c);color:#5d1f20}
 .reel-cell.wild{background:linear-gradient(145deg,#fff7c8,#e0b84c 55%,#89521f);color:#6b3511;box-shadow:inset 0 0 0 2px #fff0b8,0 0 15px #f6d477aa}
-.reel-cell.win{animation:winpulse .75s ease-in-out infinite alternate;z-index:2}
+.reel-cell.win{animation:winpulse .75s ease-in-out infinite alternate;z-index:2;outline:3px solid #fff2a1;outline-offset:-4px;box-shadow:inset 0 0 18px #fff4a8,0 0 13px #ffe27a}
+.payline-overlay{position:absolute;inset:9px 8px;width:calc(100% - 16px);height:calc(100% - 18px);z-index:5;overflow:visible;pointer-events:none}
+.payline-overlay path{fill:none;stroke:#f6dfa0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.22;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 2px #000)}
+.payline-overlay path.winning{stroke:#fff17b;stroke-width:4;opacity:1;filter:drop-shadow(0 0 4px #ffcf38) drop-shadow(0 1px 3px #000)}
+.payline-overlay circle{fill:#fff0a0;stroke:#754b1f;stroke-width:1.5;opacity:.75}
+.payline-overlay circle.winning{fill:#fff8be;stroke:#b66d17;stroke-width:2;opacity:1;filter:drop-shadow(0 0 4px #ffcf38)}
 @keyframes winpulse{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.35);transform:scale(.96)}}
 .reel-grid.spinning .reel-cell .sym{animation:symbol-roll .12s linear infinite;filter:blur(1.5px) brightness(1.2)}
 @keyframes symbol-roll{0%{transform:translateY(-13px);opacity:.5}100%{transform:translateY(13px);opacity:1}}
@@ -172,6 +177,9 @@ function renderGrid(){
  $('reels').style.gridTemplateRows='none';
  $('reels').innerHTML=Array.from({length:cols},(_,col)=>'<div class="reel-column" style="grid-template-rows:repeat('+rows+',minmax(0,1fr))">'+Array.from({length:rows},(_,r)=>{const id=grid[r][col];const expanded=freeSpinActive&&state.freeSymbol&&grid.some(line=>line[col]===state.freeSymbol);const shown=expanded?state.freeSymbol:id;const s=symbol(shown);return '<div class="reel-cell '+(shown===WILD?'wild':'')+(expanded?' wild':'')+'" data-symbol="'+shown+'" data-cell="'+r+'-'+col+'"><span class="sym">'+s.e+'</span></div>'}).join('')+'</div>').join('');
  if($('reels').children.length!==cols){grid=makeGrid();renderGrid();save()}
+ const winning=new Map(highlighted.map(w=>[w.line,w]));
+ const paths=getLines().map((line,i)=>{const coords=getLineCoords(line,cols);const d=coords.map(([row,col],j)=>(j?'L':'M')+' '+((col+.5)*100)+' '+((row+.5)*100)).join(' ');const win=winning.has(i+1);return '<path class="'+(win?'winning':'')+'" d="'+d+'"></path>'+ (win?coords.map(([row,col])=>'<circle class="winning" cx="'+((col+.5)*100)+'" cy="'+((row+.5)*100)+'" r="5"></circle>').join(''):'')}).join('');
+ $('reels').insertAdjacentHTML('beforeend','<svg class="payline-overlay" viewBox="0 0 '+(cols*100)+' '+(rows*100)+'" preserveAspectRatio="none" aria-hidden="true">'+paths+'</svg>');
 
  $('sizeLabel').textContent=cols+' WALZEN · '+rows+' REIHEN';$('lineLabel').textContent=state.lines+' GEWINNLINIEN';
  $('linePills').innerHTML=getLines().slice(0,Math.min(10,Number(state.lines))).map((_,i)=>'<span class="line-pill">LINIE '+(i+1)+'</span>').join('')+(Number(state.lines)>10?'<span class="line-pill">+'+(Number(state.lines)-10)+' WEITERE</span>':'');
@@ -193,7 +201,7 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function spin(){
  if(spinning||(!state.freeSpins&&state.balance<state.bet))return;
  const [expectedCols,expectedRows]=SIZES[state.size];if(!Array.isArray(grid)||grid.length!==expectedRows||grid.some(row=>!Array.isArray(row)||row.length!==expectedCols))grid=makeGrid();
- spinning=true;stopping=false;state.lastWin=0;
+ spinning=true;stopping=false;highlighted=[];state.lastWin=0;
  const free=state.freeSpins>0;freeSpinActive=free;if(free)state.freeSpins--;else state.balance-=state.bet;
  render();$('message').textContent=free?'Freispiel · '+symbol(state.freeSymbol).name+' expandiert auf jeder Walze, auf der es erscheint.':'Die Walzen drehen sich …';
  $('reels').classList.add('spinning');
@@ -204,7 +212,7 @@ async function spin(){
  result.wins.forEach(w=>w.cells.forEach(([r,c])=>{const el=$('reels').querySelector('[data-cell="'+r+'-'+c+'"]');if(el)el.classList.add('win')}));
  let win=result.total;
  if(result.scatters>=3){const awarded=result.scatters>=5?12:result.scatters===4?8:6;state.freeSpins+=awarded;state.freeSymbol=S[Math.floor(Math.random()*S.length)].id;$('message').textContent=awarded+' Freispiele! '+symbol(state.freeSymbol).name+' ist das expandierende Symbol. Erscheint es auf einer Walze, füllt es diese vollständig.'}
- else if(win>0)$('message').textContent='Gewonnen! '+fmt(win)+' € · '+result.wins.length+' Gewinnlinie(n).';
+ else if(win>0)$('message').textContent='GEWONNEN: '+fmt(win)+' € · '+result.wins.map(w=>'Linie '+w.line+': '+fmt(w.amount)+' €').join(' | ');
  else $('message').textContent='Diesmal kein Gewinn. Der Tempel wartet …';
  if(win>0){state.balance+=win;state.wins++}
  state.lastWin=win;state.spins++;freeSpinActive=false;save();render();
