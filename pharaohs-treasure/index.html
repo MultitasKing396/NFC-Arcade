@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#06130f">
-<title>Pharaoh's Treasure. – NFC Arcade</title>
+<title>Book of Ra. – NFC Arcade</title>
 <style>
 :root{color-scheme:dark;--bg:#06130f;--panel:#173428;--panel2:#214536;--gold:#d8b66a;--cream:#f5ecd8;--muted:#c4bba9;--red:#c9574c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -100,8 +100,8 @@ body:has(#menu:not(.hidden)):after{content:"By Alp";position:fixed;left:0;right:
 <body>
 <div class="app">
 <section id="menu" class="panel">
- <div class="connect-hero" aria-hidden="true"><svg viewBox="0 0 260 190"><defs><linearGradient id="frame" x2="1" y2="1"><stop stop-color="#f8e6a8"/><stop offset=".5" stop-color="#bd8b3c"/><stop offset="1" stop-color="#6e451e"/></linearGradient><radialGradient id="orb"><stop stop-color="#f9e3a0"/><stop offset=".65" stop-color="#b98035"/><stop offset="1" stop-color="#392514"/></radialGradient></defs><rect x="17" y="9" width="226" height="172" rx="22" fill="#102b20" stroke="url(#frame)" stroke-width="6"/><rect x="26" y="18" width="208" height="154" rx="15" fill="none" stroke="#f3d991" stroke-opacity=".55" stroke-width="2"/><path d="M130 27l14 20 24 4-17 17 4 25-25-12-25 12 4-25-17-17 24-4z" fill="#d9b66a"/><circle cx="130" cy="93" r="42" fill="url(#orb)" stroke="#f8e6a8" stroke-width="4"/><path d="M130 54l8 24 24 2-18 15 6 24-20-13-20 13 6-24-18-15 24-2z" fill="#173c2c" stroke="#f6dda0" stroke-width="2"/><path d="M67 143h126" stroke="#d8b66a" stroke-width="3"/><text x="130" y="158" fill="#f3d991" text-anchor="middle" font-family="Georgia" font-size="12" letter-spacing="3">PHARAOH</text></svg></div>
- <h1>PHARAOH'S <span>TREASURE.</span></h1>
+ <div class="connect-hero" aria-hidden="true"><svg viewBox="0 0 280 190"><defs><linearGradient id="cabinet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e6a8"/><stop offset=".42" stop-color="#bd8b3c"/><stop offset="1" stop-color="#6e451e"/></linearGradient><linearGradient id="reelFace" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#fff3c9"/><stop offset=".45" stop-color="#d5aa5b"/><stop offset="1" stop-color="#80502a"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs><path d="M42 20Q42 10 55 10H225Q238 10 238 23V157Q238 170 225 170H55Q42 170 42 157Z" fill="#0b2118" stroke="url(#cabinet)" stroke-width="7"/><path d="M51 27Q51 19 61 19H219Q229 19 229 29V145Q229 160 216 160H64Q51 160 51 147Z" fill="#173a2b" stroke="#f1d99b" stroke-opacity=".6" stroke-width="2"/><rect x="66" y="37" width="148" height="91" rx="10" fill="#090f0c" stroke="#d8b66a" stroke-width="4"/><rect x="73" y="44" width="134" height="77" rx="6" fill="#281d13" stroke="#f5d992" stroke-width="1.5"/><g stroke="#f8e5b3" stroke-width="1.4"><rect x="78" y="49" width="37" height="67" rx="5" fill="url(#reelFace)"/><rect x="121" y="49" width="37" height="67" rx="5" fill="url(#reelFace)"/><rect x="164" y="49" width="37" height="67" rx="5" fill="url(#reelFace)"/></g><g fill="#4a2d18" text-anchor="middle" font-family="Georgia" font-weight="bold"><text x="96.5" y="91" font-size="30">☥</text><text x="139.5" y="91" font-size="29">𓂀</text><text x="182.5" y="91" font-size="29">𓆣</text></g><path d="M79 51h135v18H79Z" fill="url(#glass)" opacity=".8"/><path d="M224 53l20-13" stroke="#e5c77b" stroke-width="7" stroke-linecap="round"/><circle cx="247" cy="36" r="10" fill="url(#cabinet)" stroke="#fff0b8" stroke-width="2"/><path d="M91 139h98" stroke="#e0bf70" stroke-width="3" stroke-linecap="round"/><text x="140" y="153" fill="#f3d991" text-anchor="middle" font-family="Georgia" font-size="10" letter-spacing="3">BOOK OF RA</text></svg></div>
+ <h1>BOOK OF <span>RA.</span></h1>
  <div class="menu-grid">
   <div class="field"><label for="sizeSelect">Walzengröße</label><select id="sizeSelect"><option value="3x3">3 × 3</option><option value="4x3">4 × 3</option><option value="5x3" selected>5 × 3</option><option value="5x4">5 × 4</option><option value="6x4">6 × 4</option></select></div>
   <div class="field"><label for="linesSelect">Gewinnlinien</label><select id="linesSelect"><option>10</option><option>15</option><option selected>20</option><option>25</option></select></div>
@@ -111,7 +111,7 @@ body:has(#menu:not(.hidden)):after{content:"By Alp";position:fixed;left:0;right:
  
 </section>
 <section id="game" class="game hidden">
- <div class="topline"><span class="brand-small">PHARAOH'S TREASURE.</span><span class="balance" id="balance">1.000 €</span></div>
+ <div class="topline"><span class="brand-small">BOOK OF RA.</span><span class="balance" id="balance">1.000 €</span></div>
  <div class="reel-cabinet">
   <div class="reel-head"><span id="sizeLabel">5 WALZEN · 3 REIHEN</span><span id="lineLabel">20 GEWINNLINIEN</span></div>
   <div id="reels" class="reel-grid"></div>
