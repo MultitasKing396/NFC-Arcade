@@ -130,6 +130,7 @@ let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=f
 function load(){try{return {...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
+function affordableBet(balance){return [50,25,10,5,2,1].find(v=>v<=balance)||1}
 function recommend(size){return ({'3x3':10,'4x3':15,'5x3':20,'5x4':30,'6x4':40})[size]||20}
 function adjustPayout(){return 1}
 function randomSymbol(){const r=Math.random();if(r<.025)return SCAT;if(r<.065)return WILD;return S[Math.floor(Math.random()*S.length)].id}
@@ -155,7 +156,7 @@ function renderGrid(){
  $('linePills').innerHTML=getLines().slice(0,Math.min(10,Number(state.lines))).map((_,i)=>'<span class="line-pill">LINIE '+(i+1)+'</span>').join('')+(Number(state.lines)>10?'<span class="line-pill">+'+(Number(state.lines)-10)+' WEITERE</span>':'');
 }
 function render(){
- $('balance').textContent=fmt(state.balance)+' Chips';$('betInfo').textContent=fmt(state.bet);$('betSelect').value=String(state.bet);$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;$('betValue').textContent=fmt(state.bet)+' Chips';
+ if(!state.freeSpins&&state.bet>state.balance)state.bet=affordableBet(state.balance);$('balance').textContent=fmt(state.balance)+' Chips';$('betInfo').textContent=fmt(state.bet);$('betSelect').value=String(state.bet);Array.from($('betSelect').options).forEach(o=>o.disabled=Number(o.value)>state.balance);$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;$('betValue').textContent=fmt(state.bet)+' Chips';
  $('betSelect').disabled=spinning||state.freeSpins>0;
  $('spinBtn').disabled=spinning||(!state.freeSpins&&state.balance<state.bet);$('autoBtn').disabled=spinning||state.balance<state.bet&&state.freeSpins===0;$('stopBtn').disabled=!state.auto;
  $('autoBtn').textContent=state.auto?'AUTO AKTIV':'AUTO';$('status').textContent=state.freeSpins?'FREISPIELE · Einsatz pausiert':state.auto?'Autoplay läuft · jederzeit stoppbar':state.lines+' Gewinnlinien · Einsatz pro Drehung';
@@ -163,7 +164,7 @@ function render(){
 }
 function chooseLines(size){const allowed=[10,15,20,25,30,40,50];return allowed.reduce((best,n)=>Math.abs(n-recommend(size))<Math.abs(best-recommend(size))?n:best,allowed[0])}
 function configure(){
- state.size=$('sizeSelect').value;state.lines=Number($('linesSelect').value)||recommend(state.size);state.startBalance=Math.max(1,Math.min(100,Math.floor(Number($('stackInput').value)||100)));state.balance=state.startBalance;state.bet=Number($('betSelect').value)||10;state.freeSpins=0;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
+ state.size=$('sizeSelect').value;state.lines=Number($('linesSelect').value)||recommend(state.size);state.startBalance=Math.max(1,Math.min(100,Math.floor(Number($('stackInput').value)||100)));state.balance=state.startBalance;state.bet=Math.min(Number($('betSelect').value)||10,affordableBet(state.startBalance));state.freeSpins=0;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
 }
 function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add('hidden')}
 function showGame(){$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
@@ -190,7 +191,6 @@ async function spin(){
 function stopAuto(){state.auto=false;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;render()}
 function startAuto(){if(spinning)return;if(state.balance<state.bet&&!state.freeSpins)return;state.auto=true;render();spin()}
 function openPaytable(){
- const factor=95.1;
  $('modalBody').innerHTML='<h2>Schatzkammer · Gewinntabelle</h2><p>'+state.lines+' Gewinnlinien. Dein eingestellter Betrag ist der Gesamteinsatz pro Drehung und wird rechnerisch auf die aktiven Linien verteilt.</p><table class="paytable"><tr><th>Symbol</th><th>3 gleiche</th><th>4 gleiche</th><th>5 gleiche</th></tr>'+S.map(x=>'<tr><td>'+x.e+' '+x.name+'</td><td>'+x.pay[2]+'×</td><td>'+x.pay[3]+'×</td><td>'+x.pay[4]+'×</td></tr>').join('')+'</table><p>Scatter: 3 Symbole = 6 Freispiele, 4 = 8, 5 oder mehr = 12. In Freispielen wird ein zufälliges Symbol erweitert.</p>';
  $('modal').classList.remove('hidden');
 }
