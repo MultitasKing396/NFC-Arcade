@@ -142,6 +142,7 @@ button.info:disabled{opacity:.65;cursor:default}
  <div class="menu-grid">
   <div class="field"><label for="sizeSelect">Walzengröße</label><select id="sizeSelect"><option value="3x3">3 × 3</option><option value="4x3">4 × 3</option><option value="5x3" selected>5 × 3</option><option value="5x4">5 × 4</option><option value="6x4">6 × 4</option></select></div>
   <div class="field"><label for="linesSelect">Gewinnlinien</label><select id="linesSelect"><option>10</option><option>15</option><option selected>20</option><option>25</option></select></div>
+  <div class="field" style="grid-column:1/-1"><label for="skinSelect">Walzenstil</label><select id="skinSelect"><option value="bookofra">Book of Ra</option><option value="fruit">Obstkorb</option></select></div>
   <div class="field" style="grid-column:1/-1"><label for="stackInput">€ aufladen · Startguthaben</label><input id="stackInput" type="number" min="1" max="100" step="1" value="100" inputmode="numeric"></div>
  </div>
  <div class="menu-actions"><button class="btn" id="startBtn">SPIEL STARTEN</button><button class="btn secondary" id="resumeBtn">SPIEL FORTSETZEN</button></div>
@@ -183,7 +184,7 @@ const LINES=[
 [2,1,1,0,0],[0,0,2,2,2],[2,2,0,0,0],[0,2,2,2,0],[2,0,0,0,2],
 [1,0,2,1,0],[1,2,0,1,2],[0,1,2,0,1],[2,1,0,2,1],[1,1,1,2,2]
 ];
-const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
+const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,skin:'bookofra',freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
 let state=load();
 let grid=Array.isArray(state.game?.grid)&&state.game.grid.length?state.game.grid:makeGrid();
 let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=true;
@@ -196,6 +197,12 @@ function adjustPayout(){return 1}
 function randomSymbol(){const r=Math.random();if(r<.025)return SCAT;if(r<.065)return WILD;return S[Math.floor(Math.random()*S.length)].id}
 function makeGrid(){const [cols,rows]=SIZES[state.size]||SIZES['5x3'];return Array.from({length:rows},()=>Array.from({length:cols},randomSymbol))}
 function symbol(id){
+ if(state.skin==='fruit'){
+  const fruits={pharaoh:'🍒',book:'🍓',scarab:'🍇',ankh:'🍉',eye:'🍊',mask:'🍋',gold:'🍎',papyrus:'🍌',scatter:'🍍',wild:'🥝'};
+  const names={pharaoh:'Kirschen',book:'Erdbeeren',scarab:'Trauben',ankh:'Wassermelone',eye:'Orange',mask:'Zitrone',gold:'Apfel',papyrus:'Banane',scatter:'Ananas',wild:'Kiwi'};
+  return {e:fruits[id]||'🍒',name:names[id]||'Kirschen'};
+ }
+
  const art={
  pharaoh:`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="pGold" x2="0.9" y2="1"><stop stop-color="#fff5b9"/><stop offset=".38" stop-color="#e6b94e"/><stop offset=".72" stop-color="#a96b24"/><stop offset="1" stop-color="#633719"/></linearGradient><linearGradient id="pBlue" x2="0" y2="1"><stop stop-color="#65e5e9"/><stop offset=".45" stop-color="#187eaa"/><stop offset="1" stop-color="#12365f"/></linearGradient></defs><path d="M17 89Q20 70 34 66L50 61 66 66Q81 71 84 89Z" fill="url(#pGold)" stroke="#633719" stroke-width="3"/><path d="M25 19Q50 2 75 19L82 57 68 78 50 68 32 78 18 57Z" fill="url(#pBlue)" stroke="#f8d879" stroke-width="4"/><path d="M28 22L43 18 37 64 29 70 22 56Z M72 22L57 18 63 64 71 70 78 56Z" fill="url(#pGold)" stroke="#70451e" stroke-width="2"/><path d="M38 31Q50 24 62 31L61 56Q50 67 39 56Z" fill="url(#pGold)" stroke="#70451e" stroke-width="2"/><path d="M39 39L48 37 45 42 39 42 M52 37L61 39 61 42 55 42" fill="#192d3c"/><path d="M49 42L45 53 53 53Z" fill="#8a481f"/><path d="M39 59Q50 64 61 59L58 70 50 75 42 70Z" fill="url(#pBlue)" stroke="#f8d879" stroke-width="2"/><path d="M30 25L50 14 70 25" fill="none" stroke="#fff1ae" stroke-width="3" opacity=".8"/></svg>`,
  book:`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bCover" x2="1" y2="1"><stop stop-color="#ffcf83"/><stop offset=".35" stop-color="#b83d37"/><stop offset="1" stop-color="#541d32"/></linearGradient><linearGradient id="bPage" x2="0" y2="1"><stop stop-color="#fff7d9"/><stop offset="1" stop-color="#cba96b"/></linearGradient></defs><path d="M13 24Q32 15 50 27Q68 15 87 24V78Q66 69 50 84Q33 69 13 78Z" fill="url(#bCover)" stroke="#f6d27c" stroke-width="4"/><path d="M18 29Q34 22 47 31V76Q31 65 18 71Z M53 31Q67 22 82 29V71Q67 65 53 76Z" fill="url(#bPage)" stroke="#6b3828" stroke-width="2"/><path d="M50 29V81" stroke="#fbe8a8" stroke-width="4"/><path d="M25 39Q35 35 42 40M25 48Q35 44 42 49M58 40Q68 35 76 39M58 49Q68 44 76 48" fill="none" stroke="#9a6337" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="52" r="10" fill="#d9a83f" stroke="#70401d" stroke-width="2"/><path d="M50 43V61M42 52H58M44 46L56 58M56 46L44 58" stroke="#fff0b0" stroke-width="2"/></svg>`,
@@ -248,7 +255,7 @@ function render(){
 }
 function chooseLines(size){const allowed=[10,15,20,25];return allowed.reduce((best,n)=>Math.abs(n-recommend(size))<Math.abs(best-recommend(size))?n:best,allowed[0])}
 function configure(){
- state.size=$('sizeSelect').value;state.lines=Number($('linesSelect').value)||recommend(state.size);state.startBalance=Math.max(1,Math.min(100,Math.floor(Number($('stackInput').value)||100)));state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
+ state.size=$('sizeSelect').value;state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(1,Math.min(100,Math.floor(Number($('stackInput').value)||100)));state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
 }
 function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add('hidden')}
 function showGame(){$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
@@ -315,7 +322,8 @@ $('menuBtn').addEventListener('click',()=>{if(spinning){$('message').textContent
 $('closeModal').addEventListener('click',()=>$('modal').classList.add('hidden'));
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
 $('linesSelect').addEventListener('change',()=>{state.lines=Number($('linesSelect').value);});
-$('sizeSelect').value=state.size;$('linesSelect').value=String(state.lines);$('stackInput').value=state.startBalance;$('resumeBtn').disabled=!localStorage.getItem(KEY);
+$('skinSelect').addEventListener('change',()=>{state.skin=$('skinSelect').value;save()});
+$('sizeSelect').value=state.size;$('linesSelect').value=String(state.lines);$('skinSelect').value=state.skin||'bookofra';$('stackInput').value=state.startBalance;$('resumeBtn').disabled=!localStorage.getItem(KEY);
 render();
 if(state.game){showMenu()}else showMenu();
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
