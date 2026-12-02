@@ -40,7 +40,7 @@ h1 span{color:var(--gold)}
 .reel-cabinet:before{content:"";position:absolute;inset:8px;border:1px solid #d6b36b55;border-radius:17px;pointer-events:none}
 .reel-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 3px 9px;color:#e9d39b;font:700 10px Georgia,serif;letter-spacing:.12em}
 .reel-grid{display:grid;gap:5px;padding:7px;border:2px solid #c9a65e;border-radius:13px;background:linear-gradient(145deg,#76552a,#d3ad65 45%,#60431f);box-shadow:inset 0 2px 7px #000b,0 4px 8px #0007;position:relative}
-.reel-cell{min-width:0;aspect-ratio:1/1.05;border-radius:7px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#f9f0d9,#d8c49b 68%,#9f8355);border:1px solid #fff3d4;box-shadow:inset 0 2px 5px #fff9,inset 0 -5px 8px #51381855,0 2px 3px #0008;font-size:clamp(23px,7vw,39px);text-shadow:0 2px 2px #6b4d2366}
+.reel-cell{min-width:0;min-height:54px;aspect-ratio:1/1.05;border-radius:7px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#f9f0d9,#d8c49b 68%,#9f8355);border:1px solid #fff3d4;box-shadow:inset 0 2px 5px #fff9,inset 0 -5px 8px #51381855,0 2px 3px #0008;font-size:clamp(23px,7vw,39px);text-shadow:0 2px 2px #6b4d2366}
 .reel-cell .sym{filter:drop-shadow(0 2px 2px #51381866)}
 .reel-cell.wild{background:linear-gradient(145deg,#fff1b5,#d8a94e 55%,#7f5124);box-shadow:inset 0 0 0 2px #fff0b8,0 0 12px #f6d477aa}
 .reel-cell.win{animation:winpulse .75s ease-in-out infinite alternate;z-index:2}
@@ -125,7 +125,7 @@ const LINES=[
 ];
 const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
 let state=load();
-let grid=state.game?.grid||makeGrid();
+let grid=Array.isArray(state.game?.grid)&&state.game.grid.length?state.game.grid:makeGrid();
 let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false;
 function load(){try{return {...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
@@ -151,7 +151,13 @@ function calculate(){
  return {total,wins,scatters};
 }
 function renderGrid(){
- const [cols,rows]=SIZES[state.size];$('reels').style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';$('reels').innerHTML=grid.flatMap((row,r)=>row.map((id,c)=>{const expanded=freeSpinActive&&state.freeSymbol&&grid.some(line=>line[c]===state.freeSymbol);const shown=expanded?state.freeSymbol:id;const s=symbol(shown);return '<div class="reel-cell '+(shown===WILD?'wild':'')+(expanded?' wild':'')+'" data-cell="'+r+'-'+c+'"><span class="sym">'+s.e+'</span></div>'})).join('');
+ const [cols,rows]=SIZES[state.size]||SIZES['5x3'];
+ if(!Array.isArray(grid)||grid.length!==rows||grid.some(row=>!Array.isArray(row)||row.length!==cols)){grid=makeGrid();save()}
+ $('reels').style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+ $('reels').style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';
+ $('reels').innerHTML=grid.map((row,r)=>row.map((id,c)=>{const expanded=freeSpinActive&&state.freeSymbol&&grid.some(line=>line[c]===state.freeSymbol);const shown=expanded?state.freeSymbol:id;const s=symbol(shown);return '<div class="reel-cell '+(shown===WILD?'wild':'')+(expanded?' wild':'')+'" data-cell="'+r+'-'+c+'"><span class="sym">'+s.e+'</span></div>'}).join('')).join('');
+ if($('reels').children.length!==cols*rows){grid=makeGrid();$('reels').innerHTML=grid.map((row,r)=>row.map((id,c)=>'<div class="reel-cell" data-cell="'+r+'-'+c+'"><span class="sym">'+symbol(id).e+'</span></div>').join('')).join('');save()}
+
  $('sizeLabel').textContent=cols+' WALZEN · '+rows+' REIHEN';$('lineLabel').textContent=state.lines+' GEWINNLINIEN';
  $('linePills').innerHTML=getLines().slice(0,Math.min(10,Number(state.lines))).map((_,i)=>'<span class="line-pill">LINIE '+(i+1)+'</span>').join('')+(Number(state.lines)>10?'<span class="line-pill">+'+(Number(state.lines)-10)+' WEITERE</span>':'');
 }
@@ -171,6 +177,7 @@ function showGame(){$('menu').classList.add('hidden');$('game').classList.remove
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function spin(){
  if(spinning||(!state.freeSpins&&state.balance<state.bet))return;
+ const [expectedCols,expectedRows]=SIZES[state.size];if(!Array.isArray(grid)||grid.length!==expectedRows||grid.some(row=>!Array.isArray(row)||row.length!==expectedCols))grid=makeGrid();
  spinning=true;stopping=false;state.lastWin=0;
  const free=state.freeSpins>0;freeSpinActive=free;if(free)state.freeSpins--;else state.balance-=state.bet;
  render();$('message').textContent=free?'Freispiel · '+symbol(state.freeSymbol).name+' expandiert auf jeder Walze, auf der es erscheint.':'Die Walzen drehen sich …';
