@@ -101,12 +101,12 @@ body:has(#menu:not(.hidden)):after{letter-spacing:.12em;font-size:11px;font-weig
 @media(prefers-reduced-motion:reduce){.reel-column.spinning,.reel-column.spinning .sym,.reel-column.landed,.reel-column.landed .reel-cell{animation-duration:.01ms!important}}
 .paylines-toggle{width:100%;margin-top:9px;min-height:40px;font-size:10px;letter-spacing:.1em}
 .paylines-toggle[aria-pressed="false"]{opacity:.68}
-.info-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;transition:grid-template-rows .2s ease}
-.bet-inline{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px;border:1px solid #d5b66b88;border-radius:12px;background:linear-gradient(145deg,#102d22,#081b14);box-shadow:inset 0 2px 8px #0008;animation:bet-expand .2s ease-out}
+.info-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative}
+.bet-inline{position:absolute;left:0;bottom:calc(100% + 7px);width:calc((100% - 12px)/3);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px;border:1px solid #d5b66b;border-radius:12px;background:linear-gradient(145deg,#173b2c,#091c15);box-shadow:0 8px 18px #000b,inset 0 1px 3px #fff2;z-index:20;transform-origin:bottom left;animation:bet-expand .16s ease-out}
 .bet-inline.hidden{display:none}
-.bet-inline .btn{min-height:40px;padding:7px 4px;font-size:13px}
+.bet-inline .btn{min-height:38px;padding:6px 3px;font-size:12px}
 .bet-inline .btn.selected{background:linear-gradient(180deg,#ffe6a0,#c18b3b);color:#21170b;border-color:#ffe8a6;box-shadow:inset 0 1px 2px #fff9,0 3px 0 #65421d}
-@keyframes bet-expand{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bet-expand{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .info{border:1px solid #d5b66b55;border-radius:10px;background:#0a241a;padding:7px 5px;text-align:center;min-width:0}
 button.info{width:100%;font:inherit;color:inherit;cursor:pointer;appearance:none;-webkit-appearance:none}
 button.info:active:not(:disabled){background:#173c2b;box-shadow:inset 0 0 0 1px #e6c77b}
@@ -247,14 +247,14 @@ async function spin(){
  const [cols,rows]=SIZES[state.size];const next=Array.from({length:rows},()=>Array.from({length:cols},randomSymbol));
  $('reels').querySelectorAll('.reel-column').forEach(el=>el.classList.add('spinning'));
  for(let c=0;c<cols;c++){
-  let elapsed=0;const delay=776+c*246;
+  let elapsed=0;const delay=776+c*123;
   while(elapsed<delay&&!stopping){const step=Math.min(25,delay-elapsed);await wait(step);elapsed+=step}
   if(stopping){for(let rest=c;rest<cols;rest++)for(let rr=0;rr<rows;rr++)grid[rr][rest]=next[rr][rest];renderGrid();break}
   for(let r=0;r<rows;r++)grid[r][c]=next[r][c];
   renderGrid();
   const reels=Array.from($('reels').querySelectorAll('.reel-column'));
   reels.forEach((el,index)=>{if(index>c)el.classList.add('spinning');else if(index===c)el.classList.add('landed')});
-  await wait(132);
+  await wait(125);
  }
  $('reels').classList.remove('spinning');$('reels').querySelectorAll('.reel-column').forEach(el=>el.classList.remove('spinning'));spinning=false;
  const result=calculate();highlighted=result.wins;
