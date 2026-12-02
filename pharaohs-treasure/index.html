@@ -316,7 +316,7 @@ $('betPicker').addEventListener('click',openBetPicker);
 $('spinBtn').addEventListener('click',spin);
 $('paylinesToggle').addEventListener('click',()=>{showPaylines=!showPaylines;renderGrid()});
 $('autoBtn').addEventListener('click',startAuto);
-$('stopBtn').addEventListener('click',stopSpinning);
+$('stopBtn').addEventListener('click',stopAuto);
 $('paytableBtn').addEventListener('click',openPaytable);
 $('menuBtn').addEventListener('click',()=>{if(spinning){$('message').textContent='Bitte warte, bis der Dreh beendet ist.';return}stopAuto();showMenu()});
 $('closeModal').addEventListener('click',()=>$('modal').classList.add('hidden'));
