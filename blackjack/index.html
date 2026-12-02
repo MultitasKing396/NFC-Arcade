@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#102b22">
+<meta name="nfc-arcade-build" content="blackjack-unified-menu-20261202">
 <title>Blackjack. · NFC Arcade</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1713;--felt:#123b2d;--felt2:#0e3025;--gold:#e4c078;--gold2:#b88943;--cream:#f7f0df;--muted:#b6c0b7;--line:#9b7846;--panel:#17271f;--red:#c94c55}
@@ -40,7 +41,22 @@ body.menu-active .app{height:100%;min-height:0;justify-content:center}
 <body>
 <div class="app">
 <section id="menu" class="panel card">
- <div class="connect-hero" aria-hidden="true"><svg viewBox="0 0 280 190"><defs><linearGradient id="bjcard" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#315b45"/><stop offset="1" stop-color="#10271d"/></linearGradient><linearGradient id="bjgold" x1="0" x2="1"><stop stop-color="#fff0c0"/><stop offset=".48" stop-color="#e7bd65"/><stop offset="1" stop-color="#795126"/></linearGradient></defs><rect x="19" y="12" width="242" height="166" rx="19" fill="url(#bjcard)" stroke="#d8b66a" stroke-width="4"/><rect x="25" y="18" width="230" height="154" rx="14" fill="none" stroke="#f4dfaa" stroke-opacity=".3"/><g transform="translate(67 29) rotate(-12 48 65)"><rect x="0" y="0" width="88" height="126" rx="9" fill="#f5ecd8" stroke="#d8b66a" stroke-width="3"/><text x="12" y="29" font-family="Georgia,serif" font-size="25" font-weight="bold" fill="#bd3447">A</text><text x="43" y="82" text-anchor="middle" font-family="Georgia,serif" font-size="53" fill="#bd3447">♥</text><text x="76" y="116" text-anchor="end" font-family="Georgia,serif" font-size="19" fill="#bd3447">A</text></g><g transform="translate(126 30) rotate(12 48 65)"><rect x="0" y="0" width="88" height="126" rx="9" fill="#f5ecd8" stroke="#d8b66a" stroke-width="3"/><text x="12" y="29" font-family="Georgia,serif" font-size="25" font-weight="bold" fill="#142b20">K</text><text x="43" y="82" text-anchor="middle" font-family="Georgia,serif" font-size="53" fill="#142b20">♠</text><text x="76" y="116" text-anchor="end" font-family="Georgia,serif" font-size="19" fill="#142b20">K</text></g><path d="M216 48l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="url(#bjgold)" stroke="#fff0c0" stroke-width="1"/></svg></div>
+ <div class="connect-hero" aria-hidden="true"><svg viewBox="0 0 280 190" role="img">
+ <defs>
+  <linearGradient id="bjframe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#315b45"/><stop offset="1" stop-color="#10271d"/></linearGradient>
+  <linearGradient id="bjgold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c0"/><stop offset=".5" stop-color="#e7bd65"/><stop offset="1" stop-color="#795126"/></linearGradient>
+ </defs>
+ <rect x="19" y="12" width="242" height="166" rx="19" fill="url(#bjframe)" stroke="#d8b66a" stroke-width="4"/>
+ <rect x="25" y="18" width="230" height="154" rx="14" fill="none" stroke="#f4dfaa" stroke-opacity=".3"/>
+ <g transform="translate(91 25) rotate(-5 49 70)">
+  <rect x="0" y="0" width="98" height="140" rx="11" fill="#f5ecd8" stroke="#d8b66a" stroke-width="4"/>
+  <path d="M12 12h74v116H12z" fill="none" stroke="#c5a36a" stroke-opacity=".45" stroke-width="1.5" rx="5"/>
+  <text x="49" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="55" font-weight="bold" fill="#173a2b">21</text>
+  <text x="49" y="111" text-anchor="middle" font-family="Georgia,serif" font-size="27" fill="#bd3447">♥</text>
+ </g>
+ <g transform="translate(42 105)"><circle r="23" fill="#10271d" stroke="url(#bjgold)" stroke-width="5"/><circle r="16" fill="none" stroke="#f4dfaa" stroke-opacity=".6" stroke-width="1.5"/><path d="M0-10l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="url(#bjgold)"/></g>
+ <path d="M208 47l5 11 12 1-9 7 3 12-11-6-10 6 3-12-9-7 12-1z" fill="url(#bjgold)" stroke="#fff0c0" stroke-width="1"/>
+ </svg></div>
  <h1 class="connect-title">BLACKJACK<span>.</span></h1><p class="connect-by">by Alp</p>
  <div class="menu-grid">
   <div class="field"><label for="stackSelect">STARTKAPITAL</label><select id="stackSelect"><option value="500">500 Chips</option><option value="1000" selected>1.000 Chips</option><option value="1500">1.500 Chips</option><option value="2000">2.000 Chips</option></select></div>
