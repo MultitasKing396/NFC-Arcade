@@ -162,7 +162,7 @@ function renderGrid(){
  $('linePills').innerHTML=getLines().slice(0,Math.min(10,Number(state.lines))).map((_,i)=>'<span class="line-pill">LINIE '+(i+1)+'</span>').join('')+(Number(state.lines)>10?'<span class="line-pill">+'+(Number(state.lines)-10)+' WEITERE</span>':'');
 }
 function render(){
- if(!state.freeSpins&&state.bet>state.balance)state.bet=affordableBet(state.balance);$('balance').textContent=fmt(state.balance)+' Chips';$('betInfo').textContent=fmt(state.bet);$('betSelect').value=String(state.bet);Array.from($('betSelect').options).forEach(o=>o.disabled=Number(o.value)>state.balance);$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;$('betValue').textContent=fmt(state.bet)+' Chips';
+ if(!state.freeSpins&&state.bet>state.balance)state.bet=affordableBet(state.balance);$('balance').textContent=fmt(state.balance)+' Chips';$('betInfo').textContent=fmt(state.bet);$('betSelect').value=String(state.bet);Array.from($('betSelect').options).forEach(o=>o.disabled=Number(o.value)>state.balance);$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;
  $('betSelect').disabled=spinning||state.freeSpins>0;
  $('spinBtn').disabled=spinning||(!state.freeSpins&&state.balance<state.bet);$('autoBtn').disabled=spinning||state.balance<state.bet&&state.freeSpins===0;$('stopBtn').disabled=!state.auto;
  $('autoBtn').textContent=state.auto?'AUTO AKTIV':'AUTO';$('status').textContent=state.freeSpins?'FREISPIELE · Einsatz pausiert':state.auto?'Autoplay läuft · jederzeit stoppbar':state.lines+' Gewinnlinien · Einsatz pro Drehung';
