@@ -167,6 +167,7 @@ function render(){
  if(!game)return;
  $('roundLabel').textContent=game.phase==='complete'?'Runde abgeschlossen':game.phase==='dealing'?'Karten werden verteilt':'Deine Runde';$('message').textContent=game.message;
  renderHand($('dealerHand'),game.dealer,game.hiddenDealer);$('dealerScore').textContent=game.hiddenDealer?(game.dealer.length?points([game.dealer[0]]).total+' + ?':'') :points(game.dealer).total+' Punkte';
+ (game.opponents||[]).forEach((p,i)=>{if(!Number.isFinite(p.bankroll))p.bankroll=Number(data.aiBankrolls?.[i])||Number(data.startStack)||1000;if(!Number.isFinite(p.bet))p.bet=0});
  $('opponentsArea').innerHTML=(game.opponents||[]).map(p=>'<div class="opponent-seat"><div class="seat"><strong>'+p.name+'</strong> · '+(p.status==='bust'?'ÜBERKAUFT':p.status==='stood'?'STEHT':p.status==='sitting'?'PAUSIERT':'KI')+'</div><div class="hand" id="opponentHand'+(game.opponents||[]).indexOf(p)+'">'+p.cards.map(c=>cardHTML(c)).join('')+'</div><div class="score">'+(p.cards.length?points(p.cards).total+' Punkte':'')+'</div><div class="seat-bankroll">'+fmt(p.bankroll)+'</div></div>').join('');
  const h=active();renderHand($('playerHand'),h?.cards||[]);$('playerScore').textContent=h?points(h.cards).total+' Punkte':'';$('playerBankroll').textContent=fmt(data.bankroll);
  $('handTabs').innerHTML=game.hands.length>1?game.hands.map((x,i)=>'<button class="hand-tab '+(i===game.active?'active':'')+'" data-hand="'+i+'" '+(i!==game.active?'disabled':'')+'>Hand '+(i+1)+' · '+points(x.cards).total+'</button>').join(''):'';
