@@ -187,7 +187,7 @@ async function startRound(){
  for(const player of game.opponents){if(player.bet>0)player.bankroll-=player.bet;}
  syncAIBankrolls();showGame();render();save();
  await tossChips('playerChipStack');
- for(let i=0;i<game.opponents.length;i++)if(game.opponents[i].bet>0)await tossChips('opponentHand'+i);
+ for(let i=0;i<game.opponents.length;i++)if(game.opponents[i].bet>0)await tossChips('opponentChipStack'+i);
  // A card visibly flies from the shoe to each seat in dealing order.
  for(let pass=0;pass<2;pass++){
   await flyCardTo('playerHand');game.hands[0].cards.push(draw());render();await wait(120);
@@ -270,7 +270,7 @@ function render(){
  $('roundLabel').textContent=game.phase==='complete'?'Runde abgeschlossen':game.phase==='dealing'?'Karten werden verteilt':'Deine Runde';$('message').textContent=game.message;
  renderHand($('dealerHand'),game.dealer,game.hiddenDealer);$('dealerScore').textContent=game.hiddenDealer?(game.dealer.length?points([game.dealer[0]]).total+' + ?':'') :points(game.dealer).total+' Punkte';
  (game.opponents||[]).forEach((p,i)=>{if(!Number.isFinite(p.bankroll))p.bankroll=Number(data.aiBankrolls?.[i])||Number(data.startStack)||1000;if(!Number.isFinite(p.bet))p.bet=0});
- $('opponentsArea').innerHTML=(game.opponents||[]).map((p,i)=>'<div class="opponent-seat"><div class="seat"><strong>'+p.name+'</strong> · '+(p.status==='bust'?'ÜBERKAUFT':p.status==='stood'?'STEHT':p.status==='sitting'?'PAUSIERT':'KI')+'</div><div class="hand" id="opponentHand'+i+'">'+p.cards.map(c=>cardHTML(c)).join('')+'</div><div class="score">'+(p.cards.length?points(p.cards).total+' Punkte':'')+'</div><div class="seat-bankroll-wrap">'+chipStackHTML(p.bankroll)+'<span class="seat-bankroll">'+fmt(p.bankroll)+'</span></div></div>').join('');
+ $('opponentsArea').innerHTML=(game.opponents||[]).map((p,i)=>'<div class="opponent-seat"><div class="seat"><strong>'+p.name+'</strong> · '+(p.status==='bust'?'ÜBERKAUFT':p.status==='stood'?'STEHT':p.status==='sitting'?'PAUSIERT':'KI')+'</div><div class="hand" id="opponentHand'+i+'">'+p.cards.map(c=>cardHTML(c)).join('')+'</div><div class="score">'+(p.cards.length?points(p.cards).total+' Punkte':'')+'</div><div class="seat-bankroll-wrap">'+chipStackHTML(p.bankroll).replace('class="chip-stack"','class="chip-stack" id="opponentChipStack'+i+'"')+'<span class="seat-bankroll">'+fmt(p.bankroll)+'</span></div></div>').join('');
  const h=active();renderHand($('playerHand'),h?.cards||[]);$('playerScore').textContent=h?points(h.cards).total+' Punkte':'';$('playerBankroll').textContent=fmt(data.bankroll);$('playerChipStack').outerHTML=chipStackHTML(data.bankroll).replace('class="chip-stack"','class="chip-stack" id="playerChipStack"');
  $('handTabs').innerHTML=game.hands.length>1?game.hands.map((x,i)=>'<button class="hand-tab '+(i===game.active?'active':'')+'" data-hand="'+i+'" '+(i!==game.active?'disabled':'')+'>Hand '+(i+1)+' · '+points(x.cards).total+'</button>').join(''):'';
  $('handTabs').querySelectorAll('[data-hand]').forEach(b=>b.addEventListener('click',()=>{if(game.phase==='player'&&game.hands[Number(b.dataset.hand)]?.status==='playing'){game.active=Number(b.dataset.hand);game.message='Hand '+(game.active+1)+' ausgewählt.';save();render()}}));
