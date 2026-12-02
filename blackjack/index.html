@@ -87,6 +87,135 @@ body.menu-active .app{height:100%;min-height:0;justify-content:center}
 @keyframes chip-toss{0%{transform:translate(0,0) rotate(0) scale(1)}70%{opacity:1}100%{transform:translate(var(--chip-dx),var(--chip-dy)) rotate(300deg) scale(.65);opacity:.2}}
 @media(max-width:390px){.game-actions{gap:7px}.game-actions #hitBtn,.game-actions #standBtn{min-height:54px}.game-actions #doubleBtn,.game-actions #splitBtn,.game-actions #surrenderBtn{min-height:44px;font-size:9px}}
 
+
+/* Tischlayout für zwei Computergegner: feste, getrennte Sitzbereiche */
+#table{
+ display:grid;
+ grid-template-rows:auto auto auto auto auto;
+ justify-content:stretch;
+ align-content:start;
+ gap:clamp(7px,1.3vh,12px);
+ min-height:0;
+ padding:14px 12px 12px;
+ overflow:visible;
+}
+#table .dealer-area{grid-row:1;min-width:0;padding:0 0 2px}
+#table #opponentsArea{
+ grid-row:2;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ align-items:start;
+ justify-items:stretch;
+ gap:10px;
+ width:100%;
+ min-height:0;
+ padding:2px 3px 4px;
+}
+#table #opponentsArea:empty{display:none}
+#table .opponent-seat{
+ display:grid;
+ grid-template-rows:auto auto auto auto;
+ align-content:start;
+ justify-items:center;
+ gap:5px;
+ width:100%;
+ min-width:0;
+ padding:5px 2px 7px;
+ border:1px solid #d5b66b33;
+ border-radius:12px;
+ background:linear-gradient(180deg,#0b302455,#09271e22);
+}
+#table .opponent-seat .seat{
+ width:100%;
+ min-height:14px;
+ font-size:9px;
+ letter-spacing:.08em;
+ white-space:nowrap;
+}
+#table .opponent-seat .hand{
+ width:100%;
+ min-height:clamp(55px,8vh,68px);
+ height:auto;
+ gap:3px;
+ justify-content:center;
+ align-items:center;
+}
+#table .opponent-seat .playing-card{
+ width:clamp(34px,8.5vw,43px);
+ height:clamp(50px,12vw,62px);
+ padding:3px;
+ border-radius:7px;
+ font-size:13px;
+}
+#table .opponent-seat .playing-card .center{font-size:18px}
+#table .opponent-seat .score{margin:0;min-height:14px;font-size:11px}
+#table .opponent-seat .seat-bankroll-wrap{
+ display:flex;
+ flex-direction:row;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ min-height:27px;
+ max-width:100%;
+}
+#table .opponent-seat .seat-bankroll{font-size:9px;padding:3px 6px}
+#table .dividerline{grid-row:3;width:72%;margin:1px auto}
+#table .table-message{grid-row:4;min-height:24px;padding:0 4px}
+#table .player-area{
+ grid-row:5;
+ width:100%;
+ min-width:0;
+ padding-top:2px;
+ gap:5px;
+}
+#table .player-area>.hand{
+ min-height:clamp(78px,12vh,100px);
+}
+#table .player-bankroll{gap:6px}
+#table .player-bankroll .chip-stack{
+ border:0;background:transparent;padding:0;box-shadow:none;border-radius:0;
+}
+#table .player-bankroll #playerBankroll{white-space:nowrap}
+#table .table-meta{grid-row:6}
+#table .chip-stack{
+ display:flex;
+ flex-direction:column-reverse;
+ align-items:center;
+ justify-content:flex-start;
+ flex-wrap:nowrap;
+ width:30px;
+ height:34px;
+ min-width:30px;
+ padding:0;
+ gap:0;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
+ filter:drop-shadow(0 3px 3px #000b);
+ overflow:visible;
+}
+#table .chip-stack .chip{
+ width:25px;
+ height:8px;
+ flex:none;
+ margin:0 0 -4px 0;
+ border-width:1px;
+}
+#table .opponent-seat .chip-stack{width:24px;min-width:24px;height:27px}
+#table .opponent-seat .chip-stack .chip{width:20px;height:7px;margin-bottom:-3px}
+#table .player-bankroll span:not(.chip-stack){padding:4px 8px}
+#table .opponent-seat .seat-bankroll-wrap .chip-stack{border:0}
+@media(max-width:390px){
+ #table{padding:11px 9px 10px;gap:7px}
+ #table #opponentsArea{gap:7px;padding-inline:1px}
+ #table .opponent-seat{padding:4px 1px 6px;gap:4px}
+ #table .opponent-seat .playing-card{width:35px;height:52px;font-size:12px}
+ #table .opponent-seat .playing-card .center{font-size:16px}
+ #table .opponent-seat .seat{font-size:8px}
+ #table .player-area>.hand{min-height:76px}
+}
+
 </style>
 </head>
 <body>
