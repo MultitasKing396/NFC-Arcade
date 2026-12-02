@@ -133,3 +133,12 @@
     flex:1 1 auto; min-height:0; overflow:hidden;
   }
 }
+
+
+/* Große, echte Touch-Flächen zum Abtragen der eigenen Steine. */
+.off-tray{gap:10px;padding:8px 2px 0}
+.off-tray .off-button{appearance:none;-webkit-appearance:none;display:flex;flex:1 1 0;min-width:0;min-height:44px;align-items:center;justify-content:center;gap:7px;padding:6px 9px;border:1px solid #9d845866;border-radius:10px;background:linear-gradient(145deg,#172b22,#101f19);color:#f1d59a;font:700 10px system-ui;cursor:pointer;touch-action:manipulation;user-select:none}
+.off-tray .off-button small{font-size:9px;letter-spacing:.08em;color:#cbbda5}
+.off-tray .off-button.ready{border-color:#ffe39a;background:linear-gradient(145deg,#66502c,#342719);box-shadow:0 0 0 2px #ffe39a44,0 0 14px #ffe39a33}
+.off-tray .off-button:active{transform:translateY(1px);filter:brightness(1.2)}
+.off-tray .off-button:focus-visible{outline:2px solid #ffe39a;outline-offset:2px}
