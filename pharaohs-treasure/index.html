@@ -60,7 +60,7 @@ body:has(#menu:not(.hidden)):after{letter-spacing:.12em;font-size:11px;font-weig
 .game{display:flex;flex-direction:column;gap:8px;width:100%}
 .reel-cabinet{border:2px solid #b68b4d;border-radius:23px;padding:11px 10px 10px;background:radial-gradient(ellipse at 50% 35%,#246348 0,#164a36 45%,#0c3025 100%);box-shadow:inset 0 0 0 3px #f0d69a22,inset 0 0 38px #031b13,0 10px 22px #0007;position:relative}
 .reel-cabinet:before{content:"";position:absolute;inset:8px;border:1px solid #d6b36b55;border-radius:17px;pointer-events:none}
-.reel-cabinet:after{content:"";position:absolute;left:12px;right:12px;top:44px;height:7px;border-radius:8px;background:linear-gradient(90deg,#5b3b20,#f2d18a,#5b3b20);box-shadow:0 3px 8px #0008;opacity:.5;pointer-events:none}
+.reel-cabinet:after{content:none;display:none}
 .reel-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 3px 9px;color:#e9d39b;font:700 10px Georgia,serif;letter-spacing:.12em}
 .reel-grid{display:grid;grid-auto-flow:column;gap:7px;padding:9px 8px;border:2px solid #d5b36c;border-radius:16px;background:linear-gradient(180deg,#302016,#98703b 8%,#55371f 15%,#18372b 50%,#55371f 85%,#98703b 92%,#24170f);box-shadow:inset 0 5px 12px #000d,inset 0 -5px 12px #000b,0 5px 12px #0009;position:relative;overflow:hidden}
 .reel-column{display:grid;gap:5px;min-width:0;padding:3px;border-radius:11px;background:linear-gradient(90deg,#090f0c88,#f5d28a22 12%,#fff5 50%,#0005 88%,#090f0c88);box-shadow:inset 0 0 10px #000b,0 0 0 1px #e6c77a88;position:relative;overflow:hidden}
