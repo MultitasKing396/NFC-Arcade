@@ -342,7 +342,7 @@ function openBetPicker(){
  }else{panel.classList.add('hidden');button.setAttribute('aria-expanded','false')}
 }
 function openPaytable(){
- $('modalBody').innerHTML='<h2>Schatzkammer · Gewinntabelle</h2><p>'+state.lines+' Gewinnlinien. Dein eingestellter Betrag ist der Gesamteinsatz pro Drehung und wird rechnerisch auf die aktiven Linien verteilt.</p><table class="paytable"><tr><th>Symbol</th><th>3 gleiche</th><th>4 gleiche</th><th>5 gleiche</th></tr>'+S.map(x=>'<tr><td>'+x.e+' '+x.name+'</td><td>'+x.pay[2]+'×</td><td>'+x.pay[3]+'×</td><td>'+x.pay[4]+'×</td></tr>').join('')+'</table><p>Scatter: 3 Symbole = 6 Freispiele, 4 = 8, 5 oder mehr = 12. In Freispielen wird ein zufälliges Symbol erweitert.</p>';
+ $('modalBody').innerHTML='<h2>Schatzkammer · Gewinntabelle</h2><p>'+state.lines+' Gewinnlinien. Dein eingestellter Betrag ist der Gesamteinsatz pro Drehung und wird rechnerisch auf die aktiven Linien verteilt.</p><table class="paytable"><tr><th>Symbol</th><th>3 gleiche</th><th>4 gleiche</th><th>5 gleiche</th></tr>'+S.map(x=>{const current=symbol(x.id);return '<tr><td><span class="sym" style="display:inline-grid;width:28px;height:28px;vertical-align:middle">'+current.e+'</span> '+current.name+'</td><td>'+x.pay[2]+'×</td><td>'+x.pay[3]+'×</td><td>'+x.pay[4]+'×</td></tr>'}).join('')+'</table><p>Scatter: 3 Symbole = 6 Freispiele, 4 = 8, 5 oder mehr = 12. In Freispielen wird ein zufälliges Symbol erweitert.</p>';
  $('modal').classList.remove('hidden');
 }
 function stopSpinning(){if(spinning){stopping=true;return}stopAuto()}
