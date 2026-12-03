@@ -200,6 +200,43 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 @keyframes olympian-win{from{transform:scale(1);filter:drop-shadow(0 0 2px #fff1bd)}to{transform:scale(1.12);filter:drop-shadow(0 0 10px #ffe39a) brightness(1.35)}}
 @keyframes arcane-win{from{transform:scale(1);filter:drop-shadow(0 0 4px #7af8f4)}to{transform:scale(1.14);filter:drop-shadow(0 0 13px #b9a0ff) brightness(1.45)}}
 @media(prefers-reduced-motion:reduce){#game[data-skin="greek"] .reel-cell .sym,#game[data-skin="fantasy"] .reel-cell .sym{animation:none!important}}
+
+/* BOOK OF RA: geschnitzte Grabkammer und antike Reliquien */
+#game[data-skin="bookofra"] .reel-cabinet{border:3px solid #d5a84e;background:radial-gradient(ellipse at 50% 18%,#34785a 0,#174936 35%,#08271d 82%);box-shadow:inset 0 0 0 4px #f4d98a22,inset 0 0 45px #03170f,0 0 0 2px #4c3219,0 12px 25px #000b}
+#game[data-skin="bookofra"] .reel-cabinet:before{inset:7px;border:2px solid #f1d58a77;box-shadow:inset 0 0 0 4px #805a2c55,inset 0 0 0 6px #f6dfa633}
+#game[data-skin="bookofra"] .reel-grid{border-color:#e4bd67;background:linear-gradient(180deg,#21150e,#a87935 7%,#56351e 15%,#102d22 50%,#56351e 85%,#a87935 93%,#1d130d);box-shadow:inset 0 7px 16px #000f,inset 0 -7px 16px #000e,0 0 18px #e4b85c33}
+#game[data-skin="bookofra"] .reel-cell{background:radial-gradient(ellipse at 32% 17%,#fff5d2,#e3c17b 48%,#80552d);border-color:#fff0b0;box-shadow:inset 0 2px 5px #fff,inset 0 -9px 14px #39200e99,0 3px 6px #000b}
+#game[data-skin="bookofra"] .reel-cell[data-symbol="scatter"]{background:radial-gradient(ellipse at 30% 15%,#fff4c9,#d98c36 54%,#702a24)}
+#game[data-skin="bookofra"] .reel-cell.wild{background:radial-gradient(ellipse at 30% 15%,#fff8cb,#e6bd4b 52%,#6f4219);box-shadow:inset 0 0 0 2px #fff0b8,0 0 18px #f4d16a99}
+#game[data-skin="bookofra"] .reel-cell .sym{filter:drop-shadow(0 4px 3px #24170e) drop-shadow(0 0 4px #ffe4a0aa)}
+#game[data-skin="bookofra"] .reel-head,#game[data-skin="bookofra"] .brand-small{color:#f4d78f}
+#game[data-skin="fruit"] .reel-cabinet{border-color:#f0b65e;background:radial-gradient(ellipse at 50% 15%,#9a552b 0,#542b22 42%,#24151c 100%);box-shadow:inset 0 0 0 3px #ffe0a333,inset 0 0 42px #1a0808,0 10px 24px #000b}
+#game[data-skin="fruit"] .reel-cabinet:before{border:2px solid #ffdc9b88;box-shadow:inset 0 0 0 4px #6c352c88,inset 0 0 0 6px #ffe0a044}
+#game[data-skin="fruit"] .reel-grid{border-color:#ffd17d;background:linear-gradient(180deg,#3b1b19,#d28a3c 8%,#70351e 15%,#4a281e 50%,#70351e 85%,#d28a3c 92%,#291516);box-shadow:inset 0 5px 16px #000e,inset 0 -5px 16px #000e,0 0 18px #f5a64c44}
+#game[data-skin="fruit"] .reel-cell{background:radial-gradient(ellipse at 35% 18%,#fff4d8,#f2c77b 50%,#8c4a2a);border-color:#ffe7b0;box-shadow:inset 0 2px 5px #fff,inset 0 -8px 12px #4d251688,0 3px 5px #000b}
+#game[data-skin="fruit"] .reel-cell .sym{filter:drop-shadow(0 5px 3px #35130e) drop-shadow(0 0 3px #fff1bd)}
+#game[data-skin="fruit"] .reel-cell[data-symbol="scatter"]{background:radial-gradient(ellipse at 30% 15%,#fff3c6,#e9a23c 52%,#7c3519)}
+#game[data-skin="fruit"] .reel-cell.wild{background:radial-gradient(ellipse at 30% 15%,#f8ffdb,#9bc34d 52%,#3b5a24);box-shadow:inset 0 0 0 2px #f4ffd0,0 0 18px #b5e36d99}
+#game[data-skin="fruit"] .reel-head,#game[data-skin="fruit"] .brand-small{color:#ffd58b}
+#game[data-skin="pokemon"] .reel-cabinet{border-color:#9bd8f2;background:radial-gradient(ellipse at 50% 15%,#385b83 0,#182d50 46%,#0a142a 100%);box-shadow:inset 0 0 0 3px #d4f4ff22,inset 0 0 44px #050d1e,0 10px 24px #000c}
+#game[data-skin="pokemon"] .reel-cabinet:before{border:2px solid #b7eaff88;box-shadow:inset 0 0 0 4px #3d689a,inset 0 0 0 6px #b9f1ff44}
+#game[data-skin="pokemon"] .reel-grid{border-color:#a6e4ff;background:linear-gradient(180deg,#0b1730,#477ca7 8%,#1e426b 15%,#142b4b 50%,#1e426b 85%,#477ca7 92%,#09152b);box-shadow:inset 0 5px 16px #000f,inset 0 -5px 16px #000f,0 0 20px #65c9f455}
+#game[data-skin="pokemon"] .reel-cell{background:radial-gradient(ellipse at 35% 18%,#f7ffff,#a8c9dc 48%,#3e5b79);border-color:#d6f6ff;box-shadow:inset 0 2px 5px #fff,inset 0 -8px 13px #12253eaa,0 3px 6px #000c}
+#game[data-skin="pokemon"] .reel-cell .sym{filter:drop-shadow(0 0 5px #b8edff99) drop-shadow(0 5px 3px #081529)}
+#game[data-skin="pokemon"] .reel-cell[data-symbol="scatter"]{background:radial-gradient(ellipse at 35% 18%,#fff4ec,#e66a66 55%,#6b263f)}
+#game[data-skin="pokemon"] .reel-cell.wild{background:radial-gradient(ellipse at 35% 18%,#fff6d8,#c2a0ed 52%,#4c3579);box-shadow:inset 0 0 0 2px #fff0ce,0 0 18px #d6b3ffbb}
+#game[data-skin="pokemon"] .reel-head,#game[data-skin="pokemon"] .brand-small{color:#bdeeff}
+#game[data-skin="fruit"] .reel-cell .sym{animation=fruit-bob 4.1s ease-in-out infinite}
+@keyframes fruit-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-2px) rotate(1deg)}}
+#game[data-skin="pokemon"] .reel-cell .sym{animation=pokemon-charge 3.2s ease-in-out infinite}
+@keyframes pokemon-charge{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.045);filter:brightness(1.24) drop-shadow(0 0 8px #b9f7ff)}}
+#game[data-skin="bookofra"] .reel-cell .sym{animation=relic-hover 4.6s ease-in-out infinite}
+@keyframes relic-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) scale(1.025)}}
+#game[data-skin="fruit"] .reel-cell.win .sym{animation=fruit-win .55s ease-in-out infinite alternate}
+@keyframes fruit-win{from{transform:scale(1)}to{transform:scale(1.15) rotate(4deg);filter:brightness(1.35) drop-shadow(0 0 9px #ffcf63)}}
+#game[data-skin="pokemon"] .reel-cell.win .sym{animation=pokemon-win .6s ease-in-out infinite alternate}
+@keyframes pokemon-win{from{transform:scale(1);filter:drop-shadow(0 0 3px #fff)}to{transform:scale(1.13);filter:drop-shadow(0 0 14px #7defff) brightness(1.45)}}
+@media(prefers-reduced-motion:reduce){#game[data-skin="bookofra"] .reel-cell .sym,#game[data-skin="fruit"] .reel-cell .sym,#game[data-skin="pokemon"] .reel-cell .sym{animation:none!important}}
 </style>
 </head>
 <body>
@@ -316,9 +353,21 @@ function symbol(id){
   return {e,name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
  if(state.skin==='fruit'){
-  const fruits={pharaoh:'🍒',book:'🍓',scarab:'🍇',ankh:'🍉',eye:'🍊',mask:'🍋',gold:'🍎',papyrus:'🍌',scatter:'🍍',wild:'🥝'};
-  const names={pharaoh:'Kirschen',book:'Erdbeeren',scarab:'Trauben',ankh:'Wassermelone',eye:'Orange',mask:'Zitrone',gold:'Apfel',papyrus:'Banane',scatter:'Ananas',wild:'Kiwi'};
-  return {e:fruits[id]||'🍒',name:names[id]||'Kirschen',pay:(S.find(x=>x.id===id)||S[0]).pay};
+  const fruitArt={
+   pharaoh:['Kirschen','#b91f3d','#5a1028','<path d="M50 28Q46 10 34 8M51 29Q55 8 70 10" fill="none" stroke="#674522" stroke-width="5" stroke-linecap="round"/><path d="M48 30Q30 18 21 32Q12 48 30 66Q44 77 51 60Q59 77 73 66Q91 48 77 32Q66 18 51 30Z" fill="url(#fruitBody)" stroke="#67172b" stroke-width="3"/><path d="M28 34Q37 27 43 39M59 38Q68 28 76 37" fill="none" stroke="#ffd0ce" stroke-width="5" stroke-linecap="round"/><path d="M48 20Q35 8 24 16Q32 29 48 20Z" fill="#4d9a48" stroke="#276139" stroke-width="2"/>'],
+   book:['Erdbeere','#ed4c57','#7d1736','<path d="M50 22Q29 12 20 31Q12 54 50 86Q88 54 80 31Q71 12 50 22Z" fill="url(#fruitBody)" stroke="#7b1d32" stroke-width="3"/><path d="M50 23Q32 9 23 19L42 30 50 24 58 30 77 19Q68 9 50 23Z" fill="#3f963e" stroke="#28602e" stroke-width="2"/><g fill="#ffe5a0"><ellipse cx="34" cy="39" rx="2" ry="3"/><ellipse cx="51" cy="35" rx="2" ry="3"/><ellipse cx="66" cy="42" rx="2" ry="3"/><ellipse cx="42" cy="54" rx="2" ry="3"/><ellipse cx="59" cy="58" rx="2" ry="3"/><ellipse cx="50" cy="72" rx="2" ry="3"/></g><path d="M27 37Q31 29 39 30" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>'],
+   scarab:['Trauben','#8b4bc1','#35145f','<path d="M49 18Q44 9 56 7" fill="none" stroke="#72502c" stroke-width="5" stroke-linecap="round"/><path d="M49 22Q35 8 24 18Q35 29 49 25Q63 7 78 17Q67 30 52 27" fill="#56a64d" stroke="#286339" stroke-width="2"/><g fill="url(#fruitBody)" stroke="#4b236d" stroke-width="2"><circle cx="35" cy="34" r="13"/><circle cx="58" cy="34" r="13"/><circle cx="24" cy="53" r="13"/><circle cx="47" cy="54" r="14"/><circle cx="70" cy="53" r="13"/><circle cx="36" cy="74" r="13"/><circle cx="59" cy="74" r="13"/><circle cx="48" cy="89" r="9"/></g><g fill="#fff" opacity=".55"><circle cx="31" cy="29" r="4"/><circle cx="54" cy="29" r="4"/><circle cx="20" cy="48" r="4"/><circle cx="43" cy="48" r="4"/><circle cx="66" cy="48" r="4"/></g>'],
+   ankh:['Wassermelone','#5fbd69','#14583b','<path d="M12 52A38 38 0 0 0 88 52Z" fill="url(#fruitBody)" stroke="#17583b" stroke-width="4"/><path d="M16 52A34 34 0 0 0 84 52" fill="none" stroke="#d7f0a2" stroke-width="7"/><path d="M21 52A29 29 0 0 0 79 52" fill="#e94e58" stroke="#9e293b" stroke-width="2"/><g fill="#34202a"><ellipse cx="34" cy="54" rx="2" ry="5" transform="rotate(-20 34 54)"/><ellipse cx="48" cy="63" rx="2" ry="5"/><ellipse cx="63" cy="53" rx="2" ry="5" transform="rotate(20 63 53)"/></g><path d="M50 15V31" stroke="#76502a" stroke-width="5" stroke-linecap="round"/>'],
+   eye:['Orange','#ff9e22','#b9430e','<circle cx="50" cy="51" r="37" fill="url(#fruitBody)" stroke="#a84912" stroke-width="3"/><path d="M50 15Q37 27 35 50Q36 73 50 87Q64 73 65 50Q63 27 50 15Z" fill="none" stroke="#ffd46a" stroke-width="2"/><path d="M18 48Q50 36 82 48M18 58Q50 70 82 58" fill="none" stroke="#ffd46a" stroke-width="2" opacity=".8"/><path d="M50 15Q51 5 61 7" fill="none" stroke="#6b4a2a" stroke-width="4"/><path d="M51 15Q69 1 80 13Q68 26 51 15Z" fill="#4b9b48" stroke="#28623a" stroke-width="2"/><ellipse cx="36" cy="34" rx="9" ry="5" fill="#fff" opacity=".35"/>'],
+   mask:['Zitrone','#ffdf45','#a77a10','<path d="M14 52Q25 23 50 22Q75 23 86 52Q75 81 50 82Q25 81 14 52Z" fill="url(#fruitBody)" stroke="#94700d" stroke-width="3"/><path d="M14 52L5 44 8 57 16 58M86 52L95 44 92 57 84 58" fill="#eabf2e" stroke="#94700d" stroke-width="2"/><path d="M25 37Q42 25 60 33" fill="none" stroke="#fff5a8" stroke-width="6" stroke-linecap="round"/><path d="M51 24Q57 11 72 14Q67 29 51 24Z" fill="#4d9a45" stroke="#27623a" stroke-width="2"/>'],
+   gold:['Apfel','#e84b37','#7a1720','<path d="M50 29Q30 13 17 34Q8 54 25 77Q37 92 50 80Q63 92 75 77Q92 54 83 34Q70 13 50 29Z" fill="url(#fruitBody)" stroke="#771d25" stroke-width="3"/><path d="M49 30Q45 13 56 8" fill="none" stroke="#674421" stroke-width="5" stroke-linecap="round"/><path d="M53 19Q70 5 81 17Q68 32 53 19Z" fill="#5aa34a" stroke="#2d6839" stroke-width="2"/><path d="M25 42Q31 30 42 35" fill="none" stroke="#ffd3a6" stroke-width="5" stroke-linecap="round"/>'],
+   papyrus:['Banane','#ffe36a','#ad7319','<path d="M17 25Q34 34 47 28Q62 21 79 12Q86 9 88 17Q76 40 56 61Q39 79 19 75Q8 71 11 59Q27 65 39 53Q51 40 17 25Z" fill="url(#fruitBody)" stroke="#8b611b" stroke-width="4"/><path d="M17 25L10 19M11 59L8 68M79 12L87 7" stroke="#4d3a23" stroke-width="5" stroke-linecap="round"/><path d="M23 33Q44 47 66 27" fill="none" stroke="#fff4b0" stroke-width="5" stroke-linecap="round"/>'],
+   scatter:['Ananas','#e5b53f','#8b4d18','<path d="M50 30Q29 21 29 45Q22 76 50 86Q78 76 71 45Q71 21 50 30Z" fill="url(#fruitBody)" stroke="#895019" stroke-width="3"/><path d="M50 30Q31 18 35 5Q49 12 50 26Q55 7 69 5Q69 20 54 31Q77 17 81 28Q67 39 50 34Q29 40 19 28Q29 16 50 30Z" fill="#4f9a43" stroke="#286139" stroke-width="2"/><path d="M32 40L68 69M29 56L62 79M68 40L32 69M71 56L38 79" stroke="#fff0a0" stroke-width="3" opacity=".7"/>'],
+   wild:['Kiwi','#7d9d3e','#344d20','<ellipse cx="50" cy="53" rx="34" ry="39" fill="url(#fruitBody)" stroke="#354d25" stroke-width="3"/><ellipse cx="50" cy="53" rx="24" ry="29" fill="#b9d77c" stroke="#e4efb0" stroke-width="3"/><ellipse cx="50" cy="53" rx="8" ry="12" fill="#fff4d1"/><g fill="#302b20"><circle cx="50" cy="33" r="2"/><circle cx="64" cy="40" r="2"/><circle cx="69" cy="55" r="2"/><circle cx="61" cy="69" r="2"/><circle cx="39" cy="69" r="2"/><circle cx="31" cy="54" r="2"/><circle cx="36" cy="40" r="2"/></g><path d="M29 29Q40 14 54 17" fill="none" stroke="#e4efb0" stroke-width="4" stroke-linecap="round"/>']
+  };
+  const [name,light,dark,mark]=fruitArt[id]||fruitArt.pharaoh;
+  const e='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="fruitBody" cx="30%" cy="20%"><stop stop-color="#fff5c8"/><stop offset=".24" stop-color="'+light+'"/><stop offset="1" stop-color="'+dark+'"/></radialGradient><linearGradient id="fruitRim" x2=".8" y2="1"><stop stop-color="#fff5d5"/><stop offset=".35" stop-color="#d8b66a"/><stop offset="1" stop-color="#67401e"/></linearGradient></defs><circle cx="50" cy="52" r="47" fill="#24180f" opacity=".75"/><circle cx="50" cy="48" r="44" fill="url(#fruitRim)" stroke="#fff0bc" stroke-width="2"/><circle cx="50" cy="48" r="37" fill="#382619" stroke="#80512c" stroke-width="2"/><g transform="translate(0 1)" filter="drop-shadow(0 4px 3px #24130eaa)">'+mark+'</g><path d="M20 22Q43 8 67 18" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/></svg>';
+  return {e,name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
 
  const art={
