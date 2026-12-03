@@ -218,9 +218,21 @@ function randomSymbol(){const r=Math.random();if(r<.04)return SCAT;if(r<.105)ret
 function makeGrid(){const [cols,rows]=SIZES[state.size]||SIZES['5x3'];return Array.from({length:rows},()=>Array.from({length:cols},randomSymbol))}
 function symbol(id){
  if(state.skin==='pokemon'){
-  const pokemon={pharaoh:'🔥',book:'💧',scarab:'🌿',ankh:'⚡',eye:'🔮',mask:'🐉',gold:'🪨',papyrus:'✨',scatter:'🔴',wild:'🌈'};
-  const names={pharaoh:'Feuer-Energie',book:'Wasser-Energie',scarab:'Pflanzen-Energie',ankh:'Elektro-Energie',eye:'Psycho-Energie',mask:'Drachen-Energie',gold:'Gesteins-Energie',papyrus:'Feen-Energie',scatter:'Pokéball',wild:'Regenbogen-Wildsymbol'};
-  return {e:pokemon[id]||'🔥',name:names[id]||'Feuer-Energie',pay:(S.find(x=>x.id===id)||S[0]).pay};
+  const energy={
+   pharaoh:{name:'Feuer-Energie',a:'#ffdc55',b:'#d83b18',mark:'<path d="M50 13C53 29 69 34 66 54C64 70 55 82 43 82C27 82 20 69 25 54C28 44 37 37 39 25C47 32 48 39 47 45C56 37 53 24 50 13Z" fill="#fff7d9" stroke="#8e2818" stroke-width="3"/>'},
+   book:{name:'Wasser-Energie',a:'#b9f5ff',b:'#0877c8',mark:'<path d="M50 14C42 29 27 44 27 59A23 23 0 0 0 73 59C73 44 58 29 50 14Z" fill="#f3ffff" stroke="#07518f" stroke-width="4"/><path d="M37 61Q40 73 53 73" fill="none" stroke="#75dfff" stroke-width="4" stroke-linecap="round"/>'},
+   scarab:{name:'Pflanzen-Energie',a:'#d7ff8b',b:'#279447',mark:'<path d="M50 78C22 67 19 39 25 22C49 22 70 34 72 54C73 68 62 77 50 78Z" fill="#f5ffd8" stroke="#155c32" stroke-width="4"/><path d="M27 27L68 66M47 48L46 28M49 49L69 43" fill="none" stroke="#48a85b" stroke-width="4" stroke-linecap="round"/>'},
+   ankh:{name:'Elektro-Energie',a:'#fff49a',b:'#d8a900',mark:'<path d="M56 12L29 54H47L41 87L73 42H53Z" fill="#fffde1" stroke="#8c6900" stroke-width="4" stroke-linejoin="round"/>'},
+   eye:{name:'Psycho-Energie',a:'#efc4ff',b:'#7a36b7',mark:'<path d="M13 50Q31 22 50 22Q69 22 87 50Q69 78 50 78Q31 78 13 50Z" fill="#fff0ff" stroke="#57217f" stroke-width="4"/><circle cx="50" cy="50" r="17" fill="#a75bdb" stroke="#57217f" stroke-width="4"/><circle cx="50" cy="50" r="7" fill="#fff"/>'},
+   mask:{name:'Drachen-Energie',a:'#d5f6ff',b:'#3474a8',mark:'<path d="M22 68L29 30L45 42L50 15L62 43L79 29L76 69L59 83L42 82Z" fill="#f4ffff" stroke="#173f68" stroke-width="4" stroke-linejoin="round"/><path d="M39 59L50 69L62 57" fill="none" stroke="#5b9cc9" stroke-width="4"/>'},
+   gold:{name:'Gesteins-Energie',a:'#f4d5a0',b:'#91613a',mark:'<path d="M17 66L31 36L45 45L57 20L82 65L70 78H29Z" fill="#fff5df" stroke="#694126" stroke-width="4" stroke-linejoin="round"/><path d="M31 65L45 45L55 66M57 20L61 65" fill="none" stroke="#bd9160" stroke-width="4"/>'},
+   papyrus:{name:'Feen-Energie',a:'#ffd7f1',b:'#cf67b1',mark:'<path d="M50 12L59 38L86 39L65 56L73 83L50 67L27 83L35 56L14 39L41 38Z" fill="#fff8ff" stroke="#8e397d" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="8" fill="#f2a6d9"/>'},
+   scatter:{name:'Pokéball',a:'#ffb2a7',b:'#d52d36',mark:'<circle cx="50" cy="50" r="30" fill="#fff" stroke="#6b2026" stroke-width="5"/><path d="M20 50A30 30 0 0 1 80 50Z" fill="#e94143"/><path d="M20 50H80" stroke="#6b2026" stroke-width="7"/><circle cx="50" cy="50" r="10" fill="#fff" stroke="#6b2026" stroke-width="5"/>'},
+   wild:{name:'Regenbogen-Wildsymbol',a:'#fff0a8',b:'#8e55cf',mark:'<path d="M50 13L60 37L86 37L66 54L73 81L50 65L27 81L34 54L14 37L40 37Z" fill="#fff" stroke="#6b398e" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="#f6c94b" stroke="#6b398e" stroke-width="3"/>'}
+  };
+  const x=energy[id]||energy.pharaoh;
+  const e='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="energyOrb" cx="30%" cy="22%"><stop stop-color="'+x.a+'"/><stop offset="1" stop-color="'+x.b+'"/></radialGradient><linearGradient id="energyRim" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#d8dce2"/><stop offset="1" stop-color="#65717e"/></linearGradient></defs><circle cx="50" cy="51" r="45" fill="#16212a" opacity=".55"/><circle cx="50" cy="48" r="43" fill="url(#energyRim)" stroke="#fff" stroke-width="2"/><circle cx="50" cy="48" r="37" fill="url(#energyOrb)" stroke="#273746" stroke-width="2.5"/><circle cx="50" cy="48" r="31" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><path d="M24 23Q44 10 66 20" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>'+x.mark+'</svg>';
+  return {e,name:x.name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
  if(state.skin==='fruit'){
   const fruits={pharaoh:'🍒',book:'🍓',scarab:'🍇',ankh:'🍉',eye:'🍊',mask:'🍋',gold:'🍎',papyrus:'🍌',scatter:'🍍',wild:'🥝'};
