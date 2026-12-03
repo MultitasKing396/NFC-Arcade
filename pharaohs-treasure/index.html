@@ -228,7 +228,7 @@ const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,skin
 let state=load();
 let grid=Array.isArray(state.game?.grid)&&state.game.grid.length?state.game.grid:makeGrid();
 let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=true,bonusActive=false;
-function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;if(!['normal','fast','turbo'].includes(saved.speed))saved.speed='normal';if(!['bookofra','fruit','pokemon','greek','fantasy'].includes(saved.skin))saved.skin='bookofra';return saved}catch{return {...defaultState}}}
+function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;if(!['normal','fast','turbo'].includes(saved.speed))saved.speed='normal';if(!['bookofra','fruit','pokemon','greek','fantasy'].includes(saved.skin))saved.skin='bookofra';saved.auto=false;return saved}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
 function affordableBet(balance){return [50,25,10,5,2,1].find(v=>v<=balance)||1}
@@ -251,7 +251,7 @@ function symbol(id){
    wild:{name:'Regenbogen-Wildsymbol',a:'#fff0a8',b:'#8e55cf',mark:'<path d="M50 13L60 37L86 37L66 54L73 81L50 65L27 81L34 54L14 37L40 37Z" fill="#fff" stroke="#6b398e" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="#f6c94b" stroke="#6b398e" stroke-width="3"/>'}
   };
   const x=energy[id]||energy.pharaoh;
-  const e='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="energyOrb" cx="30%" cy="22%"><stop stop-color="'+x.a+'"/><stop offset="1" stop-color="'+x.b+'"/></radialGradient><linearGradient id="energyRim" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#d8dce2"/><stop offset="1" stop-color="#65717e"/></linearGradient></defs><circle cx="50" cy="51" r="45" fill="#16212a" opacity=".55"/><circle cx="50" cy="48" r="43" fill="url(#energyRim)" stroke="#fff" stroke-width="2"/><circle cx="50" cy="48" r="37" fill="url(#energyOrb)" stroke="#273746" stroke-width="2.5"/><circle cx="50" cy="48" r="31" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><path d="M24 23Q44 10 66 20" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>'+x.mark+'</svg>';
+  const e='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="energyOrb-'+id+'" cx="30%" cy="22%"><stop stop-color="'+x.a+'"/><stop offset="1" stop-color="'+x.b+'"/></radialGradient><linearGradient id="energyRim-'+id+'" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#d8dce2"/><stop offset="1" stop-color="#65717e"/></linearGradient></defs><circle cx="50" cy="51" r="45" fill="#16212a" opacity=".55"/><circle cx="50" cy="48" r="43" fill="url(#energyRim-'+id+')" stroke="#fff" stroke-width="2"/><circle cx="50" cy="48" r="37" fill="url(#energyOrb-'+id+')" stroke="#273746" stroke-width="2.5"/><circle cx="50" cy="48" r="31" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><path d="M24 23Q44 10 66 20" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>'+x.mark+'</svg>';
   return {e,name:x.name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
  if(state.skin==='greek'||state.skin==='fantasy'){
@@ -275,8 +275,12 @@ function symbol(id){
    ['Phönix',' #ffd9a8','#c15b25','<path d="M50 83Q15 65 22 31L43 48 50 13 57 48 78 31Q85 65 50 83Z" fill="#fff0c8" stroke="#9d451f" stroke-width="4"/><path d="M50 34V78M34 52L50 66 66 52" stroke="#d87936" stroke-width="4"/>'],
    ['Runen',' #e4d7ff','#7152a1','<circle cx="50" cy="50" r="34" fill="#e8dcff" stroke="#49366f" stroke-width="5"/><path d="M50 23V77M31 36L69 64M69 36L31 64" stroke="#8065b2" stroke-width="5" stroke-linecap="round"/>']
   ];
-  const d=palettes[S.findIndex(q=>q.id===id)]||palettes[0],name=d[0],a=d[1].trim(),b=d[2],mark=d[3];
-  const e='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="themedOrb" cx="30%" cy="20%"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient><linearGradient id="themedRim" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#d9e0e5"/><stop offset="1" stop-color="#64717d"/></linearGradient></defs><circle cx="50" cy="51" r="45" fill="#09131c" opacity=".55"/><circle cx="50" cy="48" r="43" fill="url(#themedRim)" stroke="#fff" stroke-width="2"/><circle cx="50" cy="48" r="37" fill="url(#themedOrb)" stroke="#283746" stroke-width="2.5"/><circle cx="50" cy="48" r="31" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="1.5"/><path d="M24 23Q44 10 66 20" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>'+mark+'</svg>';
+  const specials={
+   scatter:greek?['Sonnen-Siegel','#fff1a8','#d56a24','<circle cx="50" cy="50" r="31" fill="#ffe59a" stroke="#8a481c" stroke-width="5"/><path d="M50 23L57 43 78 43 61 56 67 77 50 64 33 77 39 56 22 43 43 43Z" fill="#fff9dc" stroke="#a65c25" stroke-width="3"/>']:['Drachenauge','#ffd0a0','#b43c2d','<path d="M13 50Q31 20 50 20Q69 20 87 50Q69 80 50 80Q31 80 13 50Z" fill="#fff0d6" stroke="#76251f" stroke-width="4"/><circle cx="50" cy="50" r="17" fill="#c94d35" stroke="#76251f" stroke-width="4"/><circle cx="50" cy="50" r="7" fill="#fff4c9"/>'],
+   wild:greek?['Olympischer Stern','#fff3b0','#8c68bb','<path d="M50 10L61 37 90 38 68 57 76 86 50 69 24 86 32 57 10 38 39 37Z" fill="#fff8d7" stroke="#74549c" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="8" fill="#d9b8ff"/>']:['Magischer Stern','#f4d2ff','#7043aa','<path d="M50 9L62 36 91 37 69 57 77 87 50 70 23 87 31 57 9 37 38 36Z" fill="#fff4ff" stroke="#50317e" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="#f8d46a"/>']
+  };
+  const d=specials[id]||palettes[S.findIndex(q=>q.id===id)]||palettes[0],name=d[0],a=d[1].trim(),b=d[2],mark=d[3];
+  const e='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="themedOrb-'+id+'" cx="30%" cy="20%"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient><linearGradient id="themedRim-'+id+'" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#d9e0e5"/><stop offset="1" stop-color="#64717d"/></linearGradient></defs><circle cx="50" cy="51" r="45" fill="#09131c" opacity=".55"/><circle cx="50" cy="48" r="43" fill="url(#themedRim-'+id+')" stroke="#fff" stroke-width="2"/><circle cx="50" cy="48" r="37" fill="url(#themedOrb-'+id+')" stroke="#283746" stroke-width="2.5"/><circle cx="50" cy="48" r="31" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="1.5"/><path d="M24 23Q44 10 66 20" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>'+mark+'</svg>';
   return {e,name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
  if(state.skin==='fruit'){
@@ -397,8 +401,9 @@ async function openTreasureBonus(){
   $('modalBody').innerHTML='<h2>Schatzkammer geöffnet!</h2><p>Wähle eine der drei versiegelten Truhen. Darin wartet ein zusätzlicher virtueller Schatz.</p><div class="treasure-choices"><button class="treasure-chest" data-chest="0"><span>♜</span><b>TRUHE I</b></button><button class="treasure-chest" data-chest="1"><span>♜</span><b>TRUHE II</b></button><button class="treasure-chest" data-chest="2"><span>♜</span><b>TRUHE III</b></button></div><p class="treasure-hint">Der Schatz wird nach deiner Wahl enthüllt.</p>';
   $('modal').classList.remove('hidden');
   $('modalBody').querySelectorAll('[data-chest]').forEach(btn=>btn.addEventListener('click',()=>{
-   const prizes=[Math.max(1,Math.floor(state.bet*.5)),Math.max(1,state.bet),Math.max(1,Math.floor(state.bet*2))];
-   const prize=prizes[Math.floor(Math.random()*prizes.length)];
+   const multipliers=[.5,1,2];
+   for(let i=multipliers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[multipliers[i],multipliers[j]]=[multipliers[j],multipliers[i]]}
+   const prize=Math.max(1,Math.floor(state.bet*multipliers[Number(btn.dataset.chest)]));
    btn.classList.add('opened');btn.querySelector('span').textContent='💰';
    $('modalBody').querySelectorAll('[data-chest]').forEach(x=>x.disabled=true);
    $('modalBody').querySelector('.treasure-hint').textContent='Du hast '+fmt(prize)+' € gefunden!';
