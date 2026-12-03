@@ -152,6 +152,25 @@ button.info:disabled{opacity:.65;cursor:default}
  .game .controls{margin-top:2px}
  .game .balance{min-height:32px;padding:5px 12px}
 }
+
+/* Atmosphäre, Symbol-Polish und Schatzkammer-Bonus */
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 22%,#d4a84b16,transparent 35%),linear-gradient(90deg,transparent 0 8%,#d8b66a08 8.2% 8.5%,transparent 8.7% 91%,#d8b66a08 91.2% 91.5%,transparent 91.7%),repeating-linear-gradient(115deg,transparent 0 74px,#d8b66a06 75px 77px,transparent 78px 150px);animation:temple-glow 12s ease-in-out infinite alternate}
+@keyframes temple-glow{from{filter:brightness(.75);transform:translateY(0)}to{filter:brightness(1.25);transform:translateY(-7px)}}
+.reel-cell .sym{animation:symbol-idle 4.2s ease-in-out infinite;transform-origin:50% 55%}
+.reel-cell:nth-child(2n) .sym{animation-delay:-1.6s}
+.reel-cell .sym svg{filter:drop-shadow(0 2px 2px #1a120b99)}
+.reel-cell.win .sym{animation:symbol-win .55s ease-in-out infinite alternate}
+.reel-column.spinning .sym{animation:symbol-roll .0804s linear infinite!important}
+@keyframes symbol-idle{0%,100%{transform:translateY(0) scale(1) rotate(0)}50%{transform:translateY(-2px) scale(1.035) rotate(-1deg)}}
+@keyframes symbol-win{from{transform:scale(1) rotate(-3deg);filter:brightness(1.05) drop-shadow(0 0 3px #fff)}to{transform:scale(1.13) rotate(3deg);filter:brightness(1.65) drop-shadow(0 0 9px #ffe16b)}}
+.treasure-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0 10px}
+.treasure-chest{min-width:0;border:1px solid #e6c77b;border-radius:14px;padding:12px 4px;background:linear-gradient(145deg,#8b5a27,#3a2518);color:#ffe7a7;box-shadow:inset 0 0 0 3px #f7d58b22,0 5px 0 #20150e;display:grid;gap:7px;place-items:center}
+.treasure-chest span{font-size:36px;line-height:1.2;text-shadow:0 3px 4px #0008}
+.treasure-chest b{font-size:9px;letter-spacing:.08em}
+.treasure-chest:disabled{opacity:.55}
+.treasure-chest.opened{opacity:1;box-shadow:0 0 18px #f8d36c;background:linear-gradient(145deg,#b9893c,#5c3a1c)}
+.treasure-hint{text-align:center;color:#f5d992;font-weight:700}
+@media(prefers-reduced-motion:reduce){body:before,.reel-cell .sym,.reel-cell.win .sym{animation:none!important}}
 </style>
 </head>
 <body>
@@ -162,7 +181,8 @@ button.info:disabled{opacity:.65;cursor:default}
  <div class="menu-grid">
   <div class="field"><label for="sizeSelect">Walzengröße</label><select id="sizeSelect"><option value="3x3">3 × 3</option><option value="4x3">4 × 3</option><option value="5x3" selected>5 × 3</option><option value="5x4">5 × 4</option><option value="6x4">6 × 4</option></select></div>
   <div class="field"><label for="linesSelect">Gewinnlinien</label><select id="linesSelect"><option>10</option><option>15</option><option selected>20</option><option>25</option></select></div>
-  <div class="field" style="grid-column:1/-1"><label for="skinSelect">Walzenstil</label><select id="skinSelect"><option value="bookofra">Book of Ra</option><option value="fruit">Obstkorb</option><option value="pokemon">Pokemon Elemente</option></select></div>
+  <div class="field" style="grid-column:1/-1"><label for="skinSelect">Walzenstil</label><select id="skinSelect"><option value="bookofra">Book of Ra</option><option value="fruit">Obstkorb</option><option value="pokemon">Pokemon Elemente</option><option value="greek">Griechische Mythologie</option><option value="fantasy">Fantasy</option></select></div>
+  <div class="field" style="grid-column:1/-1"><label for="speedSelect">Drehgeschwindigkeit</label><select id="speedSelect"><option value="normal">Normal</option><option value="fast">Schnell</option><option value="turbo">Turbo</option></select></div>
   <div class="field" style="grid-column:1/-1"><label for="stackInput">€ aufladen · Startguthaben</label><input id="stackInput" type="number" min="10" max="250" step="1" value="100" inputmode="numeric"></div>
  </div>
  <div class="menu-actions"><button class="btn" id="startBtn">SPIEL STARTEN</button><button class="btn secondary" id="resumeBtn">SPIEL FORTSETZEN</button></div>
@@ -204,11 +224,11 @@ const LINES=[
 [2,1,1,0,0],[0,0,2,2,2],[2,2,0,0,0],[0,2,2,2,0],[2,0,0,0,2],
 [1,0,2,1,0],[1,2,0,1,2],[0,1,2,0,1],[2,1,0,2,1],[1,1,1,2,2]
 ];
-const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,skin:'bookofra',freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
+const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,skin:'bookofra',speed:'normal',freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
 let state=load();
 let grid=Array.isArray(state.game?.grid)&&state.game.grid.length?state.game.grid:makeGrid();
 let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=true;
-function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;return saved}catch{return {...defaultState}}}
+function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;if(!['normal','fast','turbo'].includes(saved.speed))saved.speed='normal';if(!['bookofra','fruit','pokemon','greek','fantasy'].includes(saved.skin))saved.skin='bookofra';return saved}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
 function affordableBet(balance){return [50,25,10,5,2,1].find(v=>v<=balance)||1}
@@ -233,6 +253,31 @@ function symbol(id){
   const x=energy[id]||energy.pharaoh;
   const e='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="energyOrb" cx="30%" cy="22%"><stop stop-color="'+x.a+'"/><stop offset="1" stop-color="'+x.b+'"/></radialGradient><linearGradient id="energyRim" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#d8dce2"/><stop offset="1" stop-color="#65717e"/></linearGradient></defs><circle cx="50" cy="51" r="45" fill="#16212a" opacity=".55"/><circle cx="50" cy="48" r="43" fill="url(#energyRim)" stroke="#fff" stroke-width="2"/><circle cx="50" cy="48" r="37" fill="url(#energyOrb)" stroke="#273746" stroke-width="2.5"/><circle cx="50" cy="48" r="31" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><path d="M24 23Q44 10 66 20" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>'+x.mark+'</svg>';
   return {e,name:x.name,pay:(S.find(x=>x.id===id)||S[0]).pay};
+ }
+ if(state.skin==='greek'||state.skin==='fantasy'){
+  const greek=state.skin==='greek';
+  const palettes=greek?[
+   ['Zeus',' #fff0a6','#b88b2d','<path d="M58 10L31 52H48L41 89L73 39H54Z" fill="#fff9db" stroke="#80551b" stroke-width="4" stroke-linejoin="round"/>'],
+   ['Poseidon',' #c8f7ff','#0877a7','<path d="M50 13V82M34 30Q50 20 66 30M29 43L50 57 71 43M35 83L50 57 65 83" fill="none" stroke="#f4ffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'],
+   ['Athena',' #f7e4bd','#98713c','<path d="M50 14L74 28 68 70 50 86 32 70 26 28Z" fill="#fff2d0" stroke="#745126" stroke-width="4"/><path d="M33 35L50 25 67 35M38 52H62M42 65H58" stroke="#bd914f" stroke-width="4"/>'],
+   ['Pegasus',' #f6f1ff','#9a8acb','<path d="M22 65Q27 40 48 40L42 21 59 34 77 25 69 47Q84 59 68 76L51 69 36 83Z" fill="#fff" stroke="#64558d" stroke-width="4" stroke-linejoin="round"/>'],
+   ['Amphore',' #ffe0bb','#a94d32','<path d="M38 18H62L58 29Q78 38 73 66Q68 83 50 84Q32 83 27 66Q22 38 42 29Z" fill="#f8d7a2" stroke="#7d3529" stroke-width="4"/><path d="M39 20Q25 23 25 42M61 20Q75 23 75 42M34 53H66M39 66H61" fill="none" stroke="#a94d32" stroke-width="4"/>'],
+   ['Schild',' #e8f4ff','#47769b','<path d="M50 12L79 25V53Q75 76 50 88Q25 76 21 53V25Z" fill="#d9efff" stroke="#345b7a" stroke-width="4"/><path d="M50 25L57 43 76 44 61 56 66 75 50 64 34 75 39 56 24 44 43 43Z" fill="#fff" stroke="#527b9c" stroke-width="3"/>'],
+   ['Lorbeer',' #e7f4c9','#658b43','<path d="M50 82Q17 65 27 23Q63 25 66 54Q68 70 50 82Z" fill="#f3ffd9" stroke="#426d35" stroke-width="4"/><path d="M27 27L66 74M39 43L58 42M46 55L63 55" stroke="#6e9a4e" stroke-width="4"/>'],
+   ['Münze',' #fff0a8','#a87825','<circle cx="50" cy="50" r="34" fill="#ffdf81" stroke="#80551b" stroke-width="5"/><circle cx="50" cy="50" r="26" fill="none" stroke="#fff4c4" stroke-width="3"/><path d="M50 29L56 43 72 44 60 54 64 70 50 61 36 70 40 54 28 44 44 43Z" fill="#fff4c4" stroke="#a87825" stroke-width="2"/>']
+  ]:[
+   ['Drache',' #ffd2a2','#b63d2d','<path d="M23 70L30 37 47 44 52 15 64 43 81 30 75 70 57 84 39 82Z" fill="#ffe5c7" stroke="#813126" stroke-width="4"/><path d="M39 60L50 68 63 58" fill="none" stroke="#b94d35" stroke-width="4"/>'],
+   ['Schwert',' #e8f5ff','#577ca8','<path d="M67 13L75 21 45 63 36 65 38 54Z" fill="#f8ffff" stroke="#365779" stroke-width="4"/><path d="M25 67L43 49 53 59 35 77Z" fill="#d9a95e" stroke="#76502a" stroke-width="4"/><path d="M19 82L31 70" stroke="#fff0bd" stroke-width="7" stroke-linecap="round"/>'],
+   ['Krone',' #fff0a3','#b77a26','<path d="M18 34L36 49 50 20 64 49 82 34 75 78H25Z" fill="#ffe39a" stroke="#80521f" stroke-width="4" stroke-linejoin="round"/><path d="M25 66H75" stroke="#fff4c8" stroke-width="4"/>'],
+   ['Zaubertrank',' #f4d0ff','#8448b2','<path d="M39 15H61V31L72 48V76Q50 89 28 76V48L39 31Z" fill="#f8eaff" stroke="#57316f" stroke-width="4"/><path d="M31 58Q50 48 69 58V75Q50 86 31 75Z" fill="#b46ad8"/><path d="M40 15H60" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'],
+   ['Kristall',' #d6faff','#438ab8','<path d="M50 10L78 37 61 83 39 83 22 37Z" fill="#efffff" stroke="#326c98" stroke-width="4"/><path d="M50 10L50 83M22 37H78M50 10L39 83M50 10L61 83" fill="none" stroke="#8fd6ee" stroke-width="3"/>'],
+   ['Schild',' #e6e5ff','#6b5b9c','<path d="M50 12L79 25V53Q75 76 50 88Q25 76 21 53V25Z" fill="#e7e2ff" stroke="#514477" stroke-width="4"/><path d="M50 28L57 43 73 44 61 55 65 72 50 63 35 72 39 55 27 44 43 43Z" fill="#fff" stroke="#7a6bb1" stroke-width="3"/>'],
+   ['Phönix',' #ffd9a8','#c15b25','<path d="M50 83Q15 65 22 31L43 48 50 13 57 48 78 31Q85 65 50 83Z" fill="#fff0c8" stroke="#9d451f" stroke-width="4"/><path d="M50 34V78M34 52L50 66 66 52" stroke="#d87936" stroke-width="4"/>'],
+   ['Runen',' #e4d7ff','#7152a1','<circle cx="50" cy="50" r="34" fill="#e8dcff" stroke="#49366f" stroke-width="5"/><path d="M50 23V77M31 36L69 64M69 36L31 64" stroke="#8065b2" stroke-width="5" stroke-linecap="round"/>']
+  ];
+  const d=palettes[S.findIndex(q=>q.id===id)]||palettes[0],name=d[0],a=d[1].trim(),b=d[2],mark=d[3];
+  const e='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="themedOrb" cx="30%" cy="20%"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient><linearGradient id="themedRim" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#d9e0e5"/><stop offset="1" stop-color="#64717d"/></linearGradient></defs><circle cx="50" cy="51" r="45" fill="#09131c" opacity=".55"/><circle cx="50" cy="48" r="43" fill="url(#themedRim)" stroke="#fff" stroke-width="2"/><circle cx="50" cy="48" r="37" fill="url(#themedOrb)" stroke="#283746" stroke-width="2.5"/><circle cx="50" cy="48" r="31" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="1.5"/><path d="M24 23Q44 10 66 20" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>'+mark+'</svg>';
+  return {e,name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
  if(state.skin==='fruit'){
   const fruits={pharaoh:'🍒',book:'🍓',scarab:'🍇',ankh:'🍉',eye:'🍊',mask:'🍋',gold:'🍎',papyrus:'🍌',scatter:'🍍',wild:'🥝'};
@@ -292,7 +337,7 @@ function render(){
 }
 function chooseLines(size){const allowed=[10,15,20,25];return allowed.reduce((best,n)=>Math.abs(n-recommend(size))<Math.abs(best-recommend(size))?n:best,allowed[0])}
 function configure(){
- state.size=$('sizeSelect').value;state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(10,Math.min(250,Math.floor(Number($('stackInput').value)||100)));state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
+ state.size=$('sizeSelect').value;state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(10,Math.min(250,Math.floor(Number($('stackInput').value)||100)));state.speed=$('speedSelect').value||'normal';state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
 }
 function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add('hidden')}
 function showGame(){$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
@@ -308,14 +353,14 @@ async function spin(){
  const [cols,rows]=SIZES[state.size];const next=Array.from({length:rows},()=>Array.from({length:cols},randomSymbol));
  $('reels').querySelectorAll('.reel-column').forEach(el=>el.classList.add('spinning'));
  for(let c=0;c<cols;c++){
-  let elapsed=0;const delay=776+c*18.45;
+  let elapsed=0;const speedFactor=state.speed==='turbo'?.34:state.speed==='fast'?.62:1;const delay=(776+c*18.45)*speedFactor;
   while(elapsed<delay&&!stopping){const step=Math.min(25,delay-elapsed);await wait(step);elapsed+=step}
   if(stopping){for(let rest=c;rest<cols;rest++)for(let rr=0;rr<rows;rr++)grid[rr][rest]=next[rr][rest];renderGrid();break}
   for(let r=0;r<rows;r++)grid[r][c]=next[r][c];
   renderGrid();
   const reels=Array.from($('reels').querySelectorAll('.reel-column'));
   reels.forEach((el,index)=>{if(index>c)el.classList.add('spinning');else if(index===c)el.classList.add('landed')});
-  await wait(62.5);
+  await wait(62.5*speedFactor);
  }
  $('reels').classList.remove('spinning');$('reels').querySelectorAll('.reel-column').forEach(el=>el.classList.remove('spinning'));spinning=false;
  const result=calculate();highlighted=result.wins;
@@ -326,6 +371,7 @@ async function spin(){
  else $('message').textContent='Diesmal kein Gewinn. Der Tempel wartet …';
  if(win>0){state.balance+=win;state.wins++}
  state.lastWin=win;state.spins++;freeSpinActive=false;save();render();
+ if(result.scatters>=4)await openTreasureBonus();
  if(state.auto&&!stopping&&(state.freeSpins>0||state.balance>=state.bet)){await wait(757);if(state.auto)spin()}else if(state.auto){stopAuto()}
 }
 function stopAuto(){state.auto=false;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;render()}
@@ -345,6 +391,21 @@ function openPaytable(){
  $('modalBody').innerHTML='<h2>Schatzkammer · Gewinntabelle</h2><p>'+state.lines+' Gewinnlinien. Dein eingestellter Betrag ist der Gesamteinsatz pro Drehung und wird rechnerisch auf die aktiven Linien verteilt.</p><table class="paytable"><tr><th>Symbol</th><th>3 gleiche</th><th>4 gleiche</th><th>5 gleiche</th></tr>'+S.map(x=>{const current=symbol(x.id);return '<tr><td><span class="sym" style="display:inline-grid;width:28px;height:28px;vertical-align:middle">'+current.e+'</span> '+current.name+'</td><td>'+x.pay[2]+'×</td><td>'+x.pay[3]+'×</td><td>'+x.pay[4]+'×</td></tr>'}).join('')+'</table><p>Scatter: 3 Symbole = 6 Freispiele, 4 = 8, 5 oder mehr = 12. In Freispielen wird ein zufälliges Symbol erweitert.</p>';
  $('modal').classList.remove('hidden');
 }
+async function openTreasureBonus(){
+ return new Promise(resolve=>{
+  $('modalBody').innerHTML='<h2>Schatzkammer geöffnet!</h2><p>Wähle eine der drei versiegelten Truhen. Darin wartet ein zusätzlicher virtueller Schatz.</p><div class="treasure-choices"><button class="treasure-chest" data-chest="0"><span>♜</span><b>TRUHE I</b></button><button class="treasure-chest" data-chest="1"><span>♜</span><b>TRUHE II</b></button><button class="treasure-chest" data-chest="2"><span>♜</span><b>TRUHE III</b></button></div><p class="treasure-hint">Der Schatz wird nach deiner Wahl enthüllt.</p>';
+  $('modal').classList.remove('hidden');
+  $('modalBody').querySelectorAll('[data-chest]').forEach(btn=>btn.addEventListener('click',()=>{
+   const prizes=[Math.max(1,Math.floor(state.bet*.5)),Math.max(1,state.bet),Math.max(1,Math.floor(state.bet*2))];
+   const prize=prizes[Math.floor(Math.random()*prizes.length)];
+   btn.classList.add('opened');btn.querySelector('span').textContent='💰';
+   $('modalBody').querySelectorAll('[data-chest]').forEach(x=>x.disabled=true);
+   $('modalBody').querySelector('.treasure-hint').textContent='Du hast '+fmt(prize)+' € gefunden!';
+   state.balance+=prize;state.lastWin+=prize;state.wins++;save();render();
+   const close=document.createElement('button');close.className='btn';close.textContent='WEITER';close.style.width='100%';close.style.marginTop='12px';close.addEventListener('click',()=>{$('modal').classList.add('hidden');resolve()});$('modalBody').appendChild(close);
+  }));
+ });
+}
 function stopSpinning(){if(spinning){stopping=true;return}stopAuto()}
 $('sizeSelect').addEventListener('change',()=>{$('linesSelect').value=String(Math.min(25,recommend($('sizeSelect').value)))});
 $('startBtn').addEventListener('click',configure);
@@ -360,6 +421,7 @@ $('closeModal').addEventListener('click',()=>$('modal').classList.add('hidden'))
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
 $('linesSelect').addEventListener('change',()=>{state.lines=Number($('linesSelect').value);});
 $('skinSelect').addEventListener('change',()=>{state.skin=$('skinSelect').value;save()});
+$('speedSelect').addEventListener('change',()=>{state.speed=$('speedSelect').value;save()});
 $('sizeSelect').value=state.size;$('linesSelect').value=String(state.lines);$('skinSelect').value=state.skin||'bookofra';state.startBalance=Math.max(10,Math.min(250,Number(state.startBalance)||100));$('stackInput').value=state.startBalance;$('resumeBtn').disabled=!localStorage.getItem(KEY);
 render();
 if(state.game){showMenu()}else showMenu();
