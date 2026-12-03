@@ -353,7 +353,7 @@ const LINES=[
 const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,skin:'bookofra',speed:'normal',freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
 let state=load();
 let grid=Array.isArray(state.game?.grid)&&state.game.grid.length?state.game.grid:makeGrid();
-let spinning=false,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=true,bonusActive=false;
+let spinning=false,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=false,bonusActive=false;
 function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;if(!['normal','fast','turbo'].includes(saved.speed))saved.speed='normal';if(!['bookofra','fruit','greek','fantasy'].includes(saved.skin))saved.skin='bookofra';saved.auto=false;return saved}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
@@ -422,9 +422,20 @@ function symbol(id){
   const e='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="energyOrb-'+id+'" cx="30%" cy="22%"><stop stop-color="'+x.a+'"/><stop offset="1" stop-color="'+x.b+'"/></radialGradient><linearGradient id="energyRim-'+id+'" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#d8dce2"/><stop offset="1" stop-color="#65717e"/></linearGradient></defs><circle cx="50" cy="51" r="45" fill="#16212a" opacity=".55"/><circle cx="50" cy="48" r="43" fill="url(#energyRim-'+id+')" stroke="#fff" stroke-width="2"/><circle cx="50" cy="48" r="37" fill="url(#energyOrb-'+id+')" stroke="#273746" stroke-width="2.5"/><circle cx="50" cy="48" r="31" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><path d="M24 23Q44 10 66 20" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>'+x.mark+'</svg>';
   return {e,name:x.name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
- if(state.skin==='fantasy'&&['pharaoh','book','scarab','ankh','eye','mask','gold','papyrus'].includes(id)){
-  const images={pharaoh:['01_elfenkoenigin.jpg','Elfenkönigin'],book:['02_ork_kriegshaeuptling.jpg','Ork-Kriegshäuptling'],scarab:['03_drachenritter.jpg','Drachenritter'],ankh:['04_erzmagier.jpg','Erzmagier'],eye:['05_lichtpriesterin.jpg','Lichtpriesterin'],mask:['06_drache.jpg','Uralter Drache'],gold:['07_drachenburg.jpg','Drachenburg'],papyrus:['08_phoenix_elixier.jpg','Phönix-Elixier']};
-  const [file,name]=images[id];
+ if(state.skin==='fantasy'){
+  const images={
+   pharaoh:['01_elfenkoenigin.jpg','Elfenkönigin'],
+   book:['02_ork_kriegshaeuptling.jpg','Ork-Kriegshäuptling'],
+   scarab:['03_drachenritter.jpg','Drachenritter'],
+   ankh:['04_erzmagier.jpg','Erzmagier'],
+   eye:['05_lichtpriesterin.jpg','Lichtpriesterin'],
+   mask:['06_drache.jpg','Uralter Drache'],
+   gold:['07_drachenburg.jpg','Drachenburg'],
+   papyrus:['08_phoenix_elixier.jpg','Phönix-Elixier'],
+   scatter:['10_scatter_tempel.jpg','Fantasy-Tempel · Scatter'],
+   wild:['09_wild_phoenix.jpg','Phönix · Wildsymbol']
+  };
+  const [file,name]=images[id]||images.pharaoh;
   const e='<img class="fantasy-photo" src="./'+file+'" alt="'+name+'" draggable="false">';
   return {e,name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
