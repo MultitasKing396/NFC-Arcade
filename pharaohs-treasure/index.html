@@ -226,15 +226,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 #game[data-skin="pokemon"] .reel-cell[data-symbol="scatter"]{background:radial-gradient(ellipse at 35% 18%,#fff4ec,#e66a66 55%,#6b263f)}
 #game[data-skin="pokemon"] .reel-cell.wild{background:radial-gradient(ellipse at 35% 18%,#fff6d8,#c2a0ed 52%,#4c3579);box-shadow:inset 0 0 0 2px #fff0ce,0 0 18px #d6b3ffbb}
 #game[data-skin="pokemon"] .reel-head,#game[data-skin="pokemon"] .brand-small{color:#bdeeff}
-#game[data-skin="fruit"] .reel-cell .sym{animation=fruit-bob 4.1s ease-in-out infinite}
+#game[data-skin="fruit"] .reel-cell .sym{animation:fruit-bob 4.1s ease-in-out infinite}
 @keyframes fruit-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-2px) rotate(1deg)}}
-#game[data-skin="pokemon"] .reel-cell .sym{animation=pokemon-charge 3.2s ease-in-out infinite}
+#game[data-skin="pokemon"] .reel-cell .sym{animation:pokemon-charge 3.2s ease-in-out infinite}
 @keyframes pokemon-charge{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.045);filter:brightness(1.24) drop-shadow(0 0 8px #b9f7ff)}}
-#game[data-skin="bookofra"] .reel-cell .sym{animation=relic-hover 4.6s ease-in-out infinite}
+#game[data-skin="bookofra"] .reel-cell .sym{animation:relic-hover 4.6s ease-in-out infinite}
 @keyframes relic-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) scale(1.025)}}
-#game[data-skin="fruit"] .reel-cell.win .sym{animation=fruit-win .55s ease-in-out infinite alternate}
+#game[data-skin="fruit"] .reel-cell.win .sym{animation:fruit-win .55s ease-in-out infinite alternate}
 @keyframes fruit-win{from{transform:scale(1)}to{transform:scale(1.15) rotate(4deg);filter:brightness(1.35) drop-shadow(0 0 9px #ffcf63)}}
-#game[data-skin="pokemon"] .reel-cell.win .sym{animation=pokemon-win .6s ease-in-out infinite alternate}
+#game[data-skin="pokemon"] .reel-cell.win .sym{animation:pokemon-win .6s ease-in-out infinite alternate}
 @keyframes pokemon-win{from{transform:scale(1);filter:drop-shadow(0 0 3px #fff)}to{transform:scale(1.13);filter:drop-shadow(0 0 14px #7defff) brightness(1.45)}}
 @media(prefers-reduced-motion:reduce){#game[data-skin="bookofra"] .reel-cell .sym,#game[data-skin="fruit"] .reel-cell .sym,#game[data-skin="pokemon"] .reel-cell .sym{animation:none!important}}
 </style>
