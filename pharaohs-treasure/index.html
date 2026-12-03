@@ -582,7 +582,10 @@ function openBetPicker(){
  }else{panel.classList.add('hidden');button.setAttribute('aria-expanded','false')}
 }
 function openPaytable(){
- $('modalBody').innerHTML='<h2>Schatzkammer · Gewinntabelle</h2><p>'+state.lines+' Gewinnlinien. Dein eingestellter Betrag ist der Gesamteinsatz pro Drehung und wird rechnerisch auf die aktiven Linien verteilt.</p><table class="paytable"><tr><th>Symbol</th><th>3 gleiche</th><th>4 gleiche</th><th>5 gleiche</th></tr>'+S.map(x=>{const current=symbol(x.id);return '<tr><td><span class="sym" style="display:inline-grid;width:28px;height:28px;vertical-align:middle">'+current.e+'</span> '+current.name+'</td><td>'+x.pay[2]+'×</td><td>'+x.pay[3]+'×</td><td>'+x.pay[4]+'×</td></tr>'}).join('')+'</table><p>Scatter: 3 Symbole = 6 Freispiele, 4 = 8, 5 oder mehr = 12. In Freispielen wird ein zufälliges Symbol erweitert.</p>';
+ const symbolCell=id=>{const current=symbol(id);return '<span class="sym" style="display:inline-grid;width:28px;height:28px;max-width:28px;max-height:28px;vertical-align:middle;overflow:hidden;position:relative">'+current.e+'</span> '+current.name};
+ const rows=S.map(x=>'<tr><td>'+symbolCell(x.id)+'</td><td>'+x.pay[2]+'×</td><td>'+x.pay[3]+'×</td><td>'+x.pay[4]+'×</td></tr>').join('');
+ const special='<tr class="special-symbol"><td>'+symbol(SCAT).e+' '+symbol(SCAT).name+'</td><td colspan="3">3 Symbole = 6 Freispiele · 4 = 8 · 5 oder mehr = 12</td></tr><tr class="special-symbol"><td>'+symbol(WILD).e+' '+symbol(WILD).name+'</td><td colspan="3">Wildsymbol – ersetzt reguläre Symbole bei Gewinnkombinationen</td></tr>';
+ $('modalBody').innerHTML='<h2>Schatzkammer · Gewinntabelle</h2><p>'+state.lines+' Gewinnlinien. Dein eingestellter Betrag ist der Gesamteinsatz pro Drehung und wird rechnerisch auf die aktiven Linien verteilt.</p><table class="paytable"><tr><th>Symbol</th><th>3 gleiche</th><th>4 gleiche</th><th>5 gleiche</th></tr>'+rows+special+'</table><p>Scatter lösen Freispiele aus. In Freispielen wird ein zufälliges Symbol erweitert.</p>';
  $('modal').classList.remove('hidden');
 }
 async function openTreasureBonus(){
