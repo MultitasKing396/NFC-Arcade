@@ -163,7 +163,7 @@ button.info:disabled{opacity:.65;cursor:default}
   <div class="field"><label for="sizeSelect">Walzengröße</label><select id="sizeSelect"><option value="3x3">3 × 3</option><option value="4x3">4 × 3</option><option value="5x3" selected>5 × 3</option><option value="5x4">5 × 4</option><option value="6x4">6 × 4</option></select></div>
   <div class="field"><label for="linesSelect">Gewinnlinien</label><select id="linesSelect"><option>10</option><option>15</option><option selected>20</option><option>25</option></select></div>
   <div class="field" style="grid-column:1/-1"><label for="skinSelect">Walzenstil</label><select id="skinSelect"><option value="bookofra">Book of Ra</option><option value="fruit">Obstkorb</option><option value="pokemon">Pokemon Elemente</option></select></div>
-  <div class="field" style="grid-column:1/-1"><label for="stackInput">€ aufladen · Startguthaben</label><input id="stackInput" type="number" min="1" max="100" step="1" value="100" inputmode="numeric"></div>
+  <div class="field" style="grid-column:1/-1"><label for="stackInput">€ aufladen · Startguthaben</label><input id="stackInput" type="number" min="10" max="250" step="1" value="100" inputmode="numeric"></div>
  </div>
  <div class="menu-actions"><button class="btn" id="startBtn">SPIEL STARTEN</button><button class="btn secondary" id="resumeBtn">SPIEL FORTSETZEN</button></div>
  
@@ -292,7 +292,7 @@ function render(){
 }
 function chooseLines(size){const allowed=[10,15,20,25];return allowed.reduce((best,n)=>Math.abs(n-recommend(size))<Math.abs(best-recommend(size))?n:best,allowed[0])}
 function configure(){
- state.size=$('sizeSelect').value;state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(1,Math.min(100,Math.floor(Number($('stackInput').value)||100)));state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
+ state.size=$('sizeSelect').value;state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(10,Math.min(250,Math.floor(Number($('stackInput').value)||100)));state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
 }
 function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add('hidden')}
 function showGame(){$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
@@ -360,7 +360,7 @@ $('closeModal').addEventListener('click',()=>$('modal').classList.add('hidden'))
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
 $('linesSelect').addEventListener('change',()=>{state.lines=Number($('linesSelect').value);});
 $('skinSelect').addEventListener('change',()=>{state.skin=$('skinSelect').value;save()});
-$('sizeSelect').value=state.size;$('linesSelect').value=String(state.lines);$('skinSelect').value=state.skin||'bookofra';$('stackInput').value=state.startBalance;$('resumeBtn').disabled=!localStorage.getItem(KEY);
+$('sizeSelect').value=state.size;$('linesSelect').value=String(state.lines);$('skinSelect').value=state.skin||'bookofra';state.startBalance=Math.max(10,Math.min(250,Number(state.startBalance)||100));$('stackInput').value=state.startBalance;$('resumeBtn').disabled=!localStorage.getItem(KEY);
 render();
 if(state.game){showMenu()}else showMenu();
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
