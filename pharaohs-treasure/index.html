@@ -162,7 +162,7 @@ button.info:disabled{opacity:.65;cursor:default}
  <div class="menu-grid">
   <div class="field"><label for="sizeSelect">Walzengröße</label><select id="sizeSelect"><option value="3x3">3 × 3</option><option value="4x3">4 × 3</option><option value="5x3" selected>5 × 3</option><option value="5x4">5 × 4</option><option value="6x4">6 × 4</option></select></div>
   <div class="field"><label for="linesSelect">Gewinnlinien</label><select id="linesSelect"><option>10</option><option>15</option><option selected>20</option><option>25</option></select></div>
-  <div class="field" style="grid-column:1/-1"><label for="skinSelect">Walzenstil</label><select id="skinSelect"><option value="bookofra">Book of Ra</option><option value="fruit">Obstkorb</option></select></div>
+  <div class="field" style="grid-column:1/-1"><label for="skinSelect">Walzenstil</label><select id="skinSelect"><option value="bookofra">Book of Ra</option><option value="fruit">Obstkorb</option><option value="pokemon">Pokémon</option></select></div>
   <div class="field" style="grid-column:1/-1"><label for="stackInput">€ aufladen · Startguthaben</label><input id="stackInput" type="number" min="1" max="100" step="1" value="100" inputmode="numeric"></div>
  </div>
  <div class="menu-actions"><button class="btn" id="startBtn">SPIEL STARTEN</button><button class="btn secondary" id="resumeBtn">SPIEL FORTSETZEN</button></div>
@@ -217,6 +217,11 @@ function adjustPayout(){return 1}
 function randomSymbol(){const r=Math.random();if(r<.04)return SCAT;if(r<.105)return WILD;return S[Math.floor(Math.random()*S.length)].id}
 function makeGrid(){const [cols,rows]=SIZES[state.size]||SIZES['5x3'];return Array.from({length:rows},()=>Array.from({length:cols},randomSymbol))}
 function symbol(id){
+ if(state.skin==='pokemon'){
+  const pokemon={pharaoh:'🔥',book:'💧',scarab:'🌿',ankh:'⚡',eye:'🔮',mask:'🐉',gold:'🪨',papyrus:'✨',scatter:'🔴',wild:'🌈'};
+  const names={pharaoh:'Feuer-Energie',book:'Wasser-Energie',scarab:'Pflanzen-Energie',ankh:'Elektro-Energie',eye:'Psycho-Energie',mask:'Drachen-Energie',gold:'Gesteins-Energie',papyrus:'Feen-Energie',scatter:'Pokéball',wild:'Regenbogen-Wildsymbol'};
+  return {e:pokemon[id]||'🔥',name:names[id]||'Feuer-Energie',pay:(S.find(x=>x.id===id)||S[0]).pay};
+ }
  if(state.skin==='fruit'){
   const fruits={pharaoh:'🍒',book:'🍓',scarab:'🍇',ankh:'🍉',eye:'🍊',mask:'🍋',gold:'🍎',papyrus:'🍌',scatter:'🍍',wild:'🥝'};
   const names={pharaoh:'Kirschen',book:'Erdbeeren',scarab:'Trauben',ankh:'Wassermelone',eye:'Orange',mask:'Zitrone',gold:'Apfel',papyrus:'Banane',scatter:'Ananas',wild:'Kiwi'};
