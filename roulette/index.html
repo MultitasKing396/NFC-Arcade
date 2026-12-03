@@ -71,7 +71,7 @@
 .wheel-frame:before{content:"";position:absolute;inset:1px;border-radius:50%;border:3px solid #b68b49;box-shadow:0 0 0 2px #302719,0 0 0 5px #d5b66d,0 0 0 7px #171511, inset 0 0 7px #000;z-index:3;pointer-events:none}
 .pointer{top:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:16px solid #ffe6a1;z-index:6}
 .ball-track{position:absolute;inset:8%;border-radius:50%;border:4px solid #b7a16f;box-shadow:inset 0 2px 6px #000,0 1px 2px #fff3;z-index:2;pointer-events:none}
-.ball{position:absolute;left:50%;top:15%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#e9e7dc 48%,#8d8a7f 78%,#fff);box-shadow:0 0 4px #fff,0 1px 4px #000;opacity:0;z-index:7;transform:translateX(-50%);transition:top .45s ease,left .45s ease}
+.ball{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#e9e7dc 48%,#8d8a7f 78%,#fff);box-shadow:0 0 4px #fff,0 1px 4px #000;opacity:0;z-index:7;transform:translateX(-50%);transition:top .45s ease,left .45s ease}
 .wheel-frame.spinning .ball{opacity:1;animation:ballOrbit 1.05s linear infinite}
 @keyframes ballOrbit{from{transform:translate(-50%,-50%) rotate(0) translateY(-62px)}to{transform:translate(-50%,-50%) rotate(360deg) translateY(-62px)}}
 .wheel-frame.landed .ball{opacity:1;animation:none;top:15%;left:50%;transform:translateX(-50%);box-shadow:0 0 7px #fff,0 0 13px #ffe7a3,0 2px 3px #000}
@@ -124,10 +124,10 @@
 </main>
 <main id="game" class="shell game hidden">
 <header class="game-top"><button class="back" id="toMenu">‹ MENÜ</button><div class="brand"><small>ROYAL CASINO</small><strong>ROULETTE.</strong></div><div class="top-right">EUROPEAN<br>37 FELDER</div></header>
-<section class="top-tools"><button class="wallet-btn" id="walletBtn"><span>◉</span><b id="balance">50 Cr</b></button><span class="msg" id="message">Jeton wählen und platzieren</span><span class="last-result"><span id="lastWin">—</span><b id="resultColor">LETZTER GEWINN</b></span></section>
+<section class="top-tools"><button class="wallet-btn" id="walletBtn"><span>◉</span><b id="balance">50 Cr</b></button><span class="msg" id="message">Jeton wählen und platzieren</span><span class="last-result"><span id="lastWin">—</span><b>LETZTER GEWINN</b></span></section>
 <section class="wheel-panel"><div class="wheel-frame" id="wheelFrame"><div class="wheel-shadow"></div><div class="pointer"></div><svg id="wheel" viewBox="0 0 240 240" aria-label="Europäisches Rouletterad"></svg><div class="ball-track"></div><div class="ball" id="ball"></div><div class="wheel-cap"></div></div></section>
 <div class="result-strip"><span>LETZTE ZAHL</span><strong id="result" class="result-pill">—</strong><span id="resultColorText">BEREIT</span></div>
-<div class="result-strip"><span>LETZTE ZAHL</span><strong id="result" class="result-pill">—</strong><span id="resultColor">NOCH KEIN DREH</span></div>
+<div class="result-strip"><span>LETZTE ZAHL</span><strong id="result" class="result-pill">—</strong><span id="resultColorText">BEREIT</span></div>
 <section class="table-wrap"><div class="table-label"><span>EUROPÄISCHES ROULETTE</span><span id="betModeLabel">EINZELZAHL</span></div>
 <div class="modebar" id="modebar"><button class="active" data-mode="straight">ZAHL</button><button data-mode="split">SPLIT</button><button data-mode="street">STREET</button><button data-mode="corner">CORNER</button><button data-mode="sixline">6ER</button></div>
 <div class="outside-top" id="outsideTop">
