@@ -227,7 +227,7 @@ const LINES=[
 const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,skin:'bookofra',speed:'normal',freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
 let state=load();
 let grid=Array.isArray(state.game?.grid)&&state.game.grid.length?state.game.grid:makeGrid();
-let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=true,bonusActive=false;
+let spinning=false,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=true,bonusActive=false;
 function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;if(!['normal','fast','turbo'].includes(saved.speed))saved.speed='normal';if(!['bookofra','fruit','pokemon','greek','fantasy'].includes(saved.skin))saved.skin='bookofra';saved.auto=false;return saved}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
@@ -339,7 +339,6 @@ function render(){
  $('autoBtn').textContent=state.auto?'AUTO AKTIV':'AUTO';$('status').textContent='';
  renderGrid();
 }
-function chooseLines(size){const allowed=[10,15,20,25];return allowed.reduce((best,n)=>Math.abs(n-recommend(size))<Math.abs(best-recommend(size))?n:best,allowed[0])}
 function configure(){
  state.size=$('sizeSelect').value;state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(10,Math.min(250,Math.floor(Number($('stackInput').value)||100)));state.speed=$('speedSelect').value||'normal';state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
 }
@@ -378,7 +377,7 @@ async function spin(){
  if(result.scatters>=4)await openTreasureBonus();
  if(state.auto&&!stopping&&(state.freeSpins>0||state.balance>=state.bet)){await wait(757);if(state.auto)spin()}else if(state.auto){stopAuto()}
 }
-function stopAuto(){state.auto=false;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;render()}
+function stopAuto(){state.auto=false;render()}
 function startAuto(){if(spinning)return;if(state.balance<state.bet&&!state.freeSpins)return;state.auto=true;render();spin()}
 function openBetPicker(){
  if(spinning||state.freeSpins>0)return;
@@ -412,7 +411,6 @@ async function openTreasureBonus(){
   }));
  });
 }
-function stopSpinning(){if(spinning){stopping=true;return}stopAuto()}
 $('sizeSelect').addEventListener('change',()=>{$('linesSelect').value=String(Math.min(25,recommend($('sizeSelect').value)))});
 $('startBtn').addEventListener('click',configure);
 $('resumeBtn').addEventListener('click',()=>{if(!localStorage.getItem(KEY))return;showGame();render()});
