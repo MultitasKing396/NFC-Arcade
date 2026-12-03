@@ -64,6 +64,21 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}butto
 .historyrow{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff19;padding:8px 0;font-size:10px}.win{color:#9fe0a7}.loss{color:#e9a1a1}.wallet-balance{font:30px Georgia,serif;color:#f3d996;text-align:center;padding:8px}
 @media(max-height:780px){.game{gap:3px}.wheel-frame{width:calc((clamp(150px,22svh,180px) + 15px) * 1.36)}.number-board{grid-template-rows:repeat(3,32px)!important}.outside-top button{padding:4px 0}.dozens button{padding:4px 1px}.chip{width:28px;height:28px}.control{min-height:29px;padding:5px 2px}.table-wrap{padding:4px}}
 @media(max-width:370px){.shell{padding-left:8px;padding-right:8px}.number-board{grid-template-columns:18px repeat(12,minmax(0,1fr)) 18px!important;grid-template-rows:repeat(3,29px)!important}.num{font-size:8px}.column-bet{font-size:6px}.chips{gap:4px}.chip{width:27px;height:27px}.credit-panel{min-width:62px;padding:3px 4px}.credit-panel b{font-size:11px}.outside-top button{font-size:5.5px}}
+
+/* Layout-Feinschliff: Rad und Tisch nutzen die freie Höhe statt Abstand zu lassen */
+.wheel-panel{margin-bottom:0;padding-top:2px}
+.wheel-frame{width:calc((clamp(164px,26svh,220px) + 15px) * 1.52)}
+.table-wrap{margin-top:0}
+.number-board{grid-template-rows:repeat(3,41px)!important}
+@media(max-height:780px){
+ .wheel-frame{width:calc((clamp(150px,22svh,180px) + 15px) * 1.52)}
+ .number-board{grid-template-rows:repeat(3,36px)!important}
+ .table-wrap{padding:5px}
+}
+@media(max-height:700px){
+ .wheel-frame{width:calc((clamp(142px,21svh,165px) + 15px) * 1.48)}
+ .number-board{grid-template-rows:repeat(3,33px)!important}
+}
 </style></head>
 <body>
 <main id="menu" class="shell menu">
