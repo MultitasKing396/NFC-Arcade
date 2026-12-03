@@ -363,6 +363,27 @@ function adjustPayout(){return 1}
 function randomSymbol(){const r=Math.random();if(r<.04)return SCAT;if(r<.105)return WILD;return S[Math.floor(Math.random()*S.length)].id}
 function makeGrid(){const [cols,rows]=SIZES[state.size]||SIZES['5x3'];return Array.from({length:rows},()=>Array.from({length:cols},randomSymbol))}
 function symbol(id){
+ if(state.skin==='bookofra'){
+  const images={
+   pharaoh:['01_pharao.jpg','Pharao · Herrscher Ägyptens'],
+   book:['02_koenigin.jpg','Königin Nofretete'],
+   scarab:['03_anubis.jpg','Anubis · Wächter der Toten'],
+   ankh:['04_horus.jpg','Horus · Gott des Himmels'],
+   eye:['05_isis.jpg','Isis · Göttin der Magie'],
+   mask:['06_skarabaeus.jpg','Heiliger Skarabäus'],
+   gold:['07_auge_des_horus.jpg','Auge des Horus'],
+   papyrus:['08_ankh.jpg','Ankh · Zeichen des Lebens'],
+   scatter:['09_sonnenfalke.jpg','Sonnenfalke · Scatter'],
+   wild:['10_fluegelkaefer.jpg','Geflügelter Käfer · Wildsymbol']
+  };
+  const item=images[id];
+  if(item){
+   const [file,name]=item;
+   const e='<img class="fantasy-photo" src="./'+file+'" alt="'+name+'" draggable="false">';
+   return {e,name,pay:(S.find(x=>x.id===id)||S[0]).pay};
+  }
+ }
+
  if(state.skin==='greek'){
   const images={
    pharaoh:['01_zeus.jpg','Zeus · König des Olymp'],
