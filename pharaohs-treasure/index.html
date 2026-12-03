@@ -72,8 +72,8 @@ body:has(#menu:not(.hidden)):after{letter-spacing:.12em;font-size:11px;font-weig
 .reel-cell:after{content:"";position:absolute;inset:0;border-radius:7px;background:linear-gradient(125deg,#fff9 0%,transparent 25%,transparent 65%,#24160c66 100%);pointer-events:none;z-index:1}
 .reel-cell .sym{position:relative;z-index:1;width:100%;height:100%;display:grid;place-items:center;filter:drop-shadow(0 3px 2px #24170eaa) drop-shadow(0 0 3px #fff8)}
 .reel-cell .sym svg{display:block;width:91%;height:91%;overflow:visible}
-.reel-cell .sym .fantasy-photo{display:block;width:100%;height:100%;background-image:url('./fantasy-reel-sprites.webp');background-size:400% 200%;background-repeat:no-repeat;border-radius:4px;}
-.reel-cell .sym .fantasy-special{background-size:400% 200%;filter:saturate(1.08) contrast(1.06);}
+.reel-cell .sym .fantasy-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:4px;image-rendering:auto;filter:saturate(1.04) contrast(1.04);}
+.reel-cell .sym .fantasy-special{filter:saturate(1.1) contrast(1.07);}
 .reel-cell[data-symbol="pharaoh"]{background:radial-gradient(ellipse at 35% 20%,#fff2c4,#d6a64e 54%,#70431f)}
 .reel-cell[data-symbol="book"]{background:radial-gradient(ellipse at 35% 20%,#fff0d6,#c65c43 55%,#55252a)}
 .reel-cell[data-symbol="scarab"]{background:radial-gradient(ellipse at 35% 20%,#e4ffd7,#51a878 55%,#123e3c)}
@@ -380,9 +380,9 @@ function symbol(id){
   return {e,name:x.name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
  if(state.skin==='fantasy'&&['pharaoh','book','scarab','ankh','eye','mask','gold','papyrus'].includes(id)){
-  const frames={pharaoh:[0,0,'Elfenkönigin'],book:[1,0,'Ork-Kriegshäuptling'],scarab:[2,0,'Drachenritter'],ankh:[3,0,'Erzmagier'],eye:[0,1,'Lichtpriesterin'],mask:[1,1,'Uralter Drache'],gold:[2,1,'Drachenburg'],papyrus:[3,1,'Phönix-Elixier']};
-  const [col,row,name]=frames[id];
-  const e='<span class="fantasy-photo" style="background-position:'+((col/3)*100)+'% '+(row*100)+'%"></span>';
+  const images={pharaoh:['01_elfenkoenigin.jpg','Elfenkönigin'],book:['02_ork_kriegshaeuptling.jpg','Ork-Kriegshäuptling'],scarab:['03_drachenritter.jpg','Drachenritter'],ankh:['04_erzmagier.jpg','Erzmagier'],eye:['05_lichtpriesterin.jpg','Lichtpriesterin'],mask:['06_drache.jpg','Uralter Drache'],gold:['07_drachenburg.jpg','Drachenburg'],papyrus:['08_phoenix_elixier.jpg','Phönix-Elixier']};
+  const [file,name]=images[id];
+  const e='<img class="fantasy-photo" src="./'+file+'" alt="'+name+'" draggable="false">';
   return {e,name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
  if(state.skin==='greek'||state.skin==='fantasy'){
@@ -444,9 +444,9 @@ function symbol(id){
  wild:`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wStar" x2="1" y2="1"><stop stop-color="#fffbd1"/><stop offset=".38" stop-color="#ffe06a"/><stop offset=".72" stop-color="#d88a26"/><stop offset="1" stop-color="#74351d"/></linearGradient></defs><path d="M50 5L61 34 92 25 73 51 94 73 62 68 50 97 38 68 6 73 27 51 8 25 39 34Z" fill="url(#wStar)" stroke="#fff2b0" stroke-width="4" stroke-linejoin="round"/><path d="M50 24L56 44 77 42 62 55 68 75 50 63 32 75 38 55 23 42 44 44Z" fill="#fff1a3" opacity=".72"/><circle cx="50" cy="51" r="8" fill="#fff" opacity=".9"/></svg>`
  };
  if(state.skin==='fantasy'&&(id==='scatter'||id==='wild')){
-  const col=id==='scatter'?1:3,row=1;
-  const name=id==='scatter'?'Drachen-Scatter':'Phönix-Wildsymbol';
-  const e='<span class="fantasy-photo fantasy-special" style="background-position:'+((col/3)*100)+'% 100%"></span>';
+  const file=id==='scatter'?'10_scatter_tempel.jpg':'09_wild_phoenix.jpg';
+  const name=id==='scatter'?'Tempel-Scatter':'Phönix-Wildsymbol';
+  const e='<img class="fantasy-photo fantasy-special" src="./'+file+'" alt="'+name+'" draggable="false">';
   return {e,name,pay:(S.find(x=>x.id===id)||S[0]).pay};
  }
  const names={pharaoh:'Pharao',book:'Buch des Ra',scarab:'Skarabäus',ankh:'Anch',eye:'Auge des Horus',mask:'Horusfalke',gold:'Gold',papyrus:'Papyrus',scatter:'Scatter',wild:'Wild'};
