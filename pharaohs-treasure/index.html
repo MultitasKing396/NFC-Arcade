@@ -297,6 +297,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 #game[data-skin="pokemon"] .reel-cell.wild{background:conic-gradient(from 25deg,#fff2a8,#f5a6d9,#9edfff,#b4f4b7,#fff2a8);box-shadow:inset 0 0 0 2px #fff,0 0 22px #e7c4ff}
 #game[data-skin="pokemon"] .reel-cell.win .sym{animation:pokemon-relic-win .65s ease-in-out infinite alternate}
 @keyframes pokemon-relic-win{from{transform:scale(1);filter:brightness(1) drop-shadow(0 0 3px #fff)}to{transform:scale(1.1);filter:brightness(1.5) drop-shadow(0 0 13px #fff)}}
+
+/* Regelwerk: alle zehn Symbole in einer festen, begrenzten Bildzelle halten */
+.paytable{table-layout:fixed;width:100%;border-collapse:collapse}
+.paytable th:first-child,.paytable td:first-child{width:48%}
+.paytable th:not(:first-child),.paytable td:not(:first-child){width:17.33%;text-align:center;white-space:nowrap}
+.paytable .pay-symbol{display:inline-grid!important;place-items:center;vertical-align:middle;width:32px!important;height:32px!important;min-width:32px;max-width:32px;min-height:32px;max-height:32px;overflow:hidden;position:relative;isolation:isolate;border-radius:5px;border:1px solid #d8b66a66;background:#0b1b14;flex:none}
+.paytable .pay-symbol img,.paytable .pay-symbol .fantasy-photo,.paytable .pay-symbol svg{display:block!important;position:static!important;inset:auto!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:4px;overflow:hidden}
+.paytable .pay-symbol-name{display:inline-block;vertical-align:middle;margin-left:6px;max-width:calc(100% - 42px);font-size:10px;line-height:1.15;overflow-wrap:anywhere}
+.paytable .special-symbol td{vertical-align:middle}
+.paytable .special-symbol td[colspan]{font-size:10px;line-height:1.35;white-space:normal}
+.paytable td{overflow:hidden}
+@media(max-width:390px){.modal-card{padding:14px}.paytable{font-size:10px}.paytable .pay-symbol{width:28px!important;height:28px!important;min-width:28px;max-width:28px;min-height:28px;max-height:28px}.paytable .pay-symbol-name{font-size:9px;max-width:calc(100% - 35px);margin-left:4px}.paytable td,.paytable th{padding:6px 3px}}
 </style>
 </head>
 <body>
@@ -582,10 +594,14 @@ function openBetPicker(){
  }else{panel.classList.add('hidden');button.setAttribute('aria-expanded','false')}
 }
 function openPaytable(){
- const symbolCell=id=>{const current=symbol(id);return '<span class="sym" style="display:inline-grid;width:28px;height:28px;max-width:28px;max-height:28px;vertical-align:middle;overflow:hidden;position:relative">'+current.e+'</span> '+current.name};
+ const symbolCell=id=>{
+  const current=symbol(id);
+  return '<span class="pay-symbol" aria-label="'+current.name+'">'+current.e+'</span><span class="pay-symbol-name">'+current.name+'</span>';
+ };
  const rows=S.map(x=>'<tr><td>'+symbolCell(x.id)+'</td><td>'+x.pay[2]+'×</td><td>'+x.pay[3]+'×</td><td>'+x.pay[4]+'×</td></tr>').join('');
- const special='<tr class="special-symbol"><td>'+symbol(SCAT).e+' '+symbol(SCAT).name+'</td><td colspan="3">3 Symbole = 6 Freispiele · 4 = 8 · 5 oder mehr = 12</td></tr><tr class="special-symbol"><td>'+symbol(WILD).e+' '+symbol(WILD).name+'</td><td colspan="3">Wildsymbol – ersetzt reguläre Symbole bei Gewinnkombinationen</td></tr>';
- $('modalBody').innerHTML='<h2>Schatzkammer · Gewinntabelle</h2><p>'+state.lines+' Gewinnlinien. Dein eingestellter Betrag ist der Gesamteinsatz pro Drehung und wird rechnerisch auf die aktiven Linien verteilt.</p><table class="paytable"><tr><th>Symbol</th><th>3 gleiche</th><th>4 gleiche</th><th>5 gleiche</th></tr>'+rows+special+'</table><p>Scatter lösen Freispiele aus. In Freispielen wird ein zufälliges Symbol erweitert.</p>';
+ const scatter=symbol(SCAT),wild=symbol(WILD);
+ const special='<tr class="special-symbol"><td>'+symbolCell(SCAT)+'</td><td colspan="3">3 Symbole = 6 Freispiele · 4 = 8 · 5 oder mehr = 12</td></tr><tr class="special-symbol"><td>'+symbolCell(WILD)+'</td><td colspan="3">Wildsymbol – ersetzt reguläre Symbole bei Gewinnkombinationen</td></tr>';
+ $('modalBody').innerHTML='<h2>Schatzkammer · Gewinntabelle</h2><p>'+state.lines+' Gewinnlinien. Der eingestellte Betrag ist der Gesamteinsatz pro Drehung.</p><table class="paytable"><thead><tr><th>Symbol</th><th>3 gleiche</th><th>4 gleiche</th><th>5 gleiche</th></tr></thead><tbody>'+rows+special+'</tbody></table>';
  $('modal').classList.remove('hidden');
 }
 async function openTreasureBonus(){
