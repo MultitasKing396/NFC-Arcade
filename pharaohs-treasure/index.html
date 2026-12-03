@@ -362,6 +362,27 @@ function adjustPayout(){return 1}
 function randomSymbol(){const r=Math.random();if(r<.04)return SCAT;if(r<.105)return WILD;return S[Math.floor(Math.random()*S.length)].id}
 function makeGrid(){const [cols,rows]=SIZES[state.size]||SIZES['5x3'];return Array.from({length:rows},()=>Array.from({length:cols},randomSymbol))}
 function symbol(id){
+ if(state.skin==='greek'){
+  const images={
+   pharaoh:['01_zeus.jpg','Zeus · König des Olymp'],
+   book:['02_hera.jpg','Hera · Königin des Olymp'],
+   scarab:['03_poseidon.jpg','Poseidon · Gebieter der Meere'],
+   ankh:['04_athena.jpg','Athena · Göttin der Weisheit'],
+   eye:['05_ares.jpg','Ares · Gott des Krieges'],
+   mask:['06_aphrodite.jpg','Aphrodite · Göttin der Liebe'],
+   gold:['07_hades_cerberus.jpg','Hades · Herrscher der Unterwelt'],
+   papyrus:['08_pegasus.jpg','Pegasus · Göttliches Flügelpferd'],
+   scatter:['09_olymp.jpg','Olymp · Sitz der Götter'],
+   wild:['10_omega_wild.jpg','Omega · Göttliches Wildsymbol']
+  };
+  const item=images[id];
+  if(item){
+   const [file,name]=item;
+   const e='<img class="fantasy-photo" src="./'+file+'" alt="'+name+'" draggable="false">';
+   return {e,name,pay:(S.find(x=>x.id===id)||S[0]).pay};
+  }
+ }
+
  if(state.skin==='pokemon'){
   const energy={
    pharaoh:{name:'Feuer-Energie',a:'#ffdc55',b:'#b92d1e',mark:'<path d="M50 10C52 26 70 34 68 55C67 74 57 87 43 87C25 87 17 72 22 54C26 40 38 34 39 19C47 27 49 37 47 45C57 37 55 22 50 10Z" fill="#fff4c4" stroke="#7d241b" stroke-width="4"/><path d="M49 42C51 53 60 58 57 70C55 78 49 81 43 78C36 74 37 65 42 57C45 52 47 48 49 42Z" fill="#ff9d35"/><path d="M19 72Q7 48 23 28M81 72Q93 48 77 28" fill="none" stroke="#ffdf76" stroke-width="3"/>'},
