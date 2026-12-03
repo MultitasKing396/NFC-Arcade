@@ -227,7 +227,7 @@ const LINES=[
 const defaultState={balance:100,startBalance:100,bet:10,size:'5x3',lines:20,skin:'bookofra',speed:'normal',freeSpins:0,freeSymbol:null,spins:0,wins:0,lastWin:0,game:null,auto:false};
 let state=load();
 let grid=Array.isArray(state.game?.grid)&&state.game.grid.length?state.game.grid:makeGrid();
-let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=true;
+let spinning=false,autoTimer=null,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=true,bonusActive=false;
 function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;if(!['normal','fast','turbo'].includes(saved.speed))saved.speed='normal';if(!['bookofra','fruit','pokemon','greek','fantasy'].includes(saved.skin))saved.skin='bookofra';return saved}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
@@ -393,6 +393,7 @@ function openPaytable(){
 }
 async function openTreasureBonus(){
  return new Promise(resolve=>{
+  bonusActive=true;$('closeModal').style.display='none';
   $('modalBody').innerHTML='<h2>Schatzkammer geöffnet!</h2><p>Wähle eine der drei versiegelten Truhen. Darin wartet ein zusätzlicher virtueller Schatz.</p><div class="treasure-choices"><button class="treasure-chest" data-chest="0"><span>♜</span><b>TRUHE I</b></button><button class="treasure-chest" data-chest="1"><span>♜</span><b>TRUHE II</b></button><button class="treasure-chest" data-chest="2"><span>♜</span><b>TRUHE III</b></button></div><p class="treasure-hint">Der Schatz wird nach deiner Wahl enthüllt.</p>';
   $('modal').classList.remove('hidden');
   $('modalBody').querySelectorAll('[data-chest]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -402,7 +403,7 @@ async function openTreasureBonus(){
    $('modalBody').querySelectorAll('[data-chest]').forEach(x=>x.disabled=true);
    $('modalBody').querySelector('.treasure-hint').textContent='Du hast '+fmt(prize)+' € gefunden!';
    state.balance+=prize;state.lastWin+=prize;state.wins++;save();render();
-   const close=document.createElement('button');close.className='btn';close.textContent='WEITER';close.style.width='100%';close.style.marginTop='12px';close.addEventListener('click',()=>{$('modal').classList.add('hidden');resolve()});$('modalBody').appendChild(close);
+   const close=document.createElement('button');close.className='btn';close.textContent='WEITER';close.style.width='100%';close.style.marginTop='12px';close.addEventListener('click',()=>{bonusActive=false;$('closeModal').style.display='';$('modal').classList.add('hidden');resolve()});$('modalBody').appendChild(close);
   }));
  });
 }
@@ -417,12 +418,12 @@ $('autoBtn').addEventListener('click',startAuto);
 $('stopBtn').addEventListener('click',stopAuto);
 $('paytableBtn').addEventListener('click',openPaytable);
 $('menuBtn').addEventListener('click',()=>{if(spinning){$('message').textContent='Bitte warte, bis der Dreh beendet ist.';return}stopAuto();showMenu()});
-$('closeModal').addEventListener('click',()=>$('modal').classList.add('hidden'));
-$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
+$('closeModal').addEventListener('click',()=>{if(!bonusActive)$('modal').classList.add('hidden')});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!bonusActive)$('modal').classList.add('hidden')});
 $('linesSelect').addEventListener('change',()=>{state.lines=Number($('linesSelect').value);});
 $('skinSelect').addEventListener('change',()=>{state.skin=$('skinSelect').value;save()});
 $('speedSelect').addEventListener('change',()=>{state.speed=$('speedSelect').value;save()});
-$('sizeSelect').value=state.size;$('linesSelect').value=String(state.lines);$('skinSelect').value=state.skin||'bookofra';state.startBalance=Math.max(10,Math.min(250,Number(state.startBalance)||100));$('stackInput').value=state.startBalance;$('resumeBtn').disabled=!localStorage.getItem(KEY);
+$('sizeSelect').value=state.size;$('linesSelect').value=String(state.lines);$('skinSelect').value=state.skin||'bookofra';$('speedSelect').value=state.speed||'normal';state.startBalance=Math.max(10,Math.min(250,Number(state.startBalance)||100));$('stackInput').value=state.startBalance;$('resumeBtn').disabled=!localStorage.getItem(KEY);
 render();
 if(state.game){showMenu()}else showMenu();
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
