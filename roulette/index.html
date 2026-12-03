@@ -104,9 +104,9 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}butto
 
 <div class="balance-title">STARTGUTHABEN</div>
 <div class="start-choices" id="startChoices">
-<button class="start-choice active" data-start="50">50<small>CREDITS</small></button>
+<button class="start-choice" data-start="50">50<small>CREDITS</small></button>
 <button class="start-choice" data-start="100">100<small>CREDITS</small></button>
-<button class="start-choice" data-start="150">150<small>CREDITS</small></button>
+<button class="start-choice active" data-start="150">150<small>CREDITS</small></button>
 <button class="start-choice" data-start="200">200<small>CREDITS</small></button>
 <button class="start-choice" data-start="250">250<small>CREDITS</small></button>
 </div>
@@ -142,7 +142,7 @@ const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const chips=[1,5,10,25,50,100],chipClasses=['c1','c5','c10','c25','c50','c100'];
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('de-DE')+' Cr',color=n=>n===0?'green':RED.has(n)?'red':'black';
-let startBalance=50,balance=50,selected=1,mode='straight',bets=[],history=[],spinning=false,locked=false,round=1,pendingSplit=null,lastWin=0,lastResult=null,rotation=0,selectedNumbers=[],removeMode=false;
+let startBalance=150,balance=150,selected=1,mode='straight',bets=[],history=[],spinning=false,locked=false,round=1,pendingSplit=null,lastWin=0,lastResult=null,rotation=0,selectedNumbers=[],removeMode=false;
 function polar(r,a){const t=(a-90)*Math.PI/180;return [120+r*Math.cos(t),120+r*Math.sin(t)]}
 function annularPath(r1,r2,a1,a2){const p1=polar(r2,a1),p2=polar(r2,a2),p3=polar(r1,a2),p4=polar(r1,a1);return `M${p1[0]} ${p1[1]} A${r2} ${r2} 0 0 1 ${p2[0]} ${p2[1]} L${p3[0]} ${p3[1]} A${r1} ${r1} 0 0 0 ${p4[0]} ${p4[1]} Z`}
 function drawMenuWheel(){const svg=$('menuWheel');if(!svg)return;const mp=(r,deg)=>{const t=(deg-90)*Math.PI/180;return [56+r*Math.cos(t),56+r*Math.sin(t)]};let out='<defs><radialGradient id="menuHub"><stop stop-color="#28553b"/><stop offset="1" stop-color="#080d0a"/></radialGradient><linearGradient id="menuGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b2"/><stop offset=".5" stop-color="#9b7138"/><stop offset="1" stop-color="#e5c57e"/></linearGradient></defs><circle cx="56" cy="56" r="54" fill="#08090b" stroke="url(#menuGold)" stroke-width="3"/><circle cx="56" cy="56" r="50" fill="#181714" stroke="#b48b4b" stroke-width="1.5"/>';ORDER.forEach((n,i)=>{const a=i*360/37,b=(i+1)*360/37,mid=(a+b)/2,co=color(n)==='red'?'#a8202b':color(n)==='black'?'#17191b':'#087448',p1=mp(48,a),p2=mp(48,b),q1=mp(22,b),q2=mp(22,a);out+='<path d="M'+p1[0]+' '+p1[1]+' A48 48 0 0 1 '+p2[0]+' '+p2[1]+' L'+q1[0]+' '+q1[1]+' A22 22 0 0 0 '+q2[0]+' '+q2[1]+' Z" fill="'+co+'" stroke="#d8b66a" stroke-width=".65"/>';const pt=mp(35,mid);out+='<text x="'+pt[0]+'" y="'+(pt[1]+1.6)+'" fill="#fff0cf" font-size="5.2" font-weight="900" text-anchor="middle" transform="rotate('+mid+' '+pt[0]+' '+pt[1]+')">'+n+'</text>'});out+='<circle cx="56" cy="56" r="21" fill="url(#menuHub)" stroke="url(#menuGold)" stroke-width="2"/><circle cx="56" cy="56" r="15" fill="none" stroke="#b88f4f" stroke-width="1"/><circle cx="56" cy="56" r="4" fill="url(#menuGold)"/>';svg.innerHTML=out}
