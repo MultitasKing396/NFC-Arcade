@@ -178,7 +178,7 @@ body:has(#arcadeWelcome:not([hidden])):after{content:"by Alp";position:fixed;lef
 </head>
 <body><main class="app">
 <section class="arcade-welcome" id="arcadeWelcome">
-<div class="pacman-kicker">✦ &nbsp; NFC ARCADE &nbsp; · &nbsp; THE MAZE RUNNER &nbsp; ✦</div><div class="arcade-welcome-card"><div class="arcade-welcome-mark game-logo pacman" aria-hidden="true"><svg viewBox="0 0 160 140" role="img" aria-label="Pac-Man-Labyrinth"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ffe9a5"/><stop offset="1" stop-color="#c78d35"/></linearGradient></defs><path d="M27 22h106v96H27z" fill="#10251e" stroke="#d9b86c" stroke-width="4" rx="12"/><path d="M44 39h72v62H44z" fill="none" stroke="#d9b86c" stroke-width="5" stroke-linejoin="round"/><path d="M44 60h20v20H44m52-41v20h20m-52 42V81h20m32 0H96" fill="none" stroke="#e7c778" stroke-width="4"/><path d="M73 69a25 25 0 1 0 0 2l-21-1z" fill="url(#g)" stroke="#fff0bd" stroke-width="2"/><circle cx="78" cy="59" r="3" fill="#1c2921"/><circle cx="107" cy="69" r="4" fill="#f5d47d"/><circle cx="107" cy="88" r="4" fill="#f5d47d"/><circle cx="85" cy="104" r="4" fill="#f5d47d"/></svg></div><h1>Pac-Man.</h1><button type="button" id="arcadeLaunch">NEUES SPIEL</button><button type="button" id="arcadeResume" hidden>SPIEL FORTSETZEN</button><span class="by">by Alp</span></div></section>
+<div class="arcade-welcome-card"><div class="arcade-welcome-mark game-logo pacman" aria-hidden="true"><svg viewBox="0 0 160 140" role="img" aria-label="Pac-Man-Labyrinth"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ffe9a5"/><stop offset="1" stop-color="#c78d35"/></linearGradient></defs><path d="M27 22h106v96H27z" fill="#10251e" stroke="#d9b86c" stroke-width="4" rx="12"/><path d="M44 39h72v62H44z" fill="none" stroke="#d9b86c" stroke-width="5" stroke-linejoin="round"/><path d="M44 60h20v20H44m52-41v20h20m-52 42V81h20m32 0H96" fill="none" stroke="#e7c778" stroke-width="4"/><path d="M73 69a25 25 0 1 0 0 2l-21-1z" fill="url(#g)" stroke="#fff0bd" stroke-width="2"/><circle cx="78" cy="59" r="3" fill="#1c2921"/><circle cx="107" cy="69" r="4" fill="#f5d47d"/><circle cx="107" cy="88" r="4" fill="#f5d47d"/><circle cx="85" cy="104" r="4" fill="#f5d47d"/></svg></div><h1>Pac-Man.</h1><button type="button" id="arcadeLaunch">NEUES SPIEL</button><button type="button" id="arcadeResume" hidden>SPIEL FORTSETZEN</button><span class="by">by Alp</span></div></section>
 
 <header><h1>Pac-Man.</h1></header>
 <div class="topline"><span id="levelLabel">LEVEL 1</span><div class="topActions"><button id="start" class="miniAction">Ⅱ PAUSE</button><button id="restart" class="miniAction">↻ NEU</button><button class="sound" id="sound">♫ TON AN</button></div></div>
@@ -302,4 +302,14 @@ document.getElementById('arcadeLaunch').addEventListener('click',()=>{try{storag
 document.getElementById('arcadeResume').addEventListener('click',()=>{if(!window.restorePacmanState()){try{storageRemove(SAVE_KEY)}catch(e){}document.getElementById('arcadeResume').hidden=true;return;}});
 window.addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState()});
 </script><script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
+
+<style id="individual-emblem-layout">
+/* Individuelles Emblem- und Titelverhältnis: nicht vom globalen Kompakt-Override verkleinern. */
+#arcadeWelcome .arcade-welcome-card{gap:0!important;padding:clamp(18px,4vh,30px)!important}
+#arcadeWelcome .arcade-welcome-mark{display:flex!important;width:clamp(132px,19vh,158px)!important;height:clamp(120px,17vh,145px)!important;margin:0 auto 8px!important;border-radius:24px!important;flex:0 0 auto!important}
+#arcadeWelcome .arcade-welcome-mark svg{display:block!important;width:100%!important;height:100%!important}
+#arcadeWelcome h1{font-size:clamp(39px,6.5vh,52px)!important;line-height:1.04!important;margin:4px 0 14px!important}
+#arcadeWelcome button,#arcadeWelcome select{min-height:48px!important;margin-top:6px!important}
+@media(max-height:700px){#arcadeWelcome .arcade-welcome-mark{width:112px!important;height:104px!important;margin-bottom:5px!important}#arcadeWelcome h1{font-size:36px!important;margin:3px 0 8px!important}#arcadeWelcome button,#arcadeWelcome select{min-height:42px!important}}
+</style>
 </body></html>
