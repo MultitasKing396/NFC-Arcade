@@ -259,3 +259,20 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 #arcadeWelcome h1{margin:4px 0 16px!important}
 @media(max-height:760px){#arcadeWelcome .arcade-welcome-mark{width:clamp(220px,40vh,310px)!important;height:clamp(155px,27vh,220px)!important}}
 </style>
+<style id="sudoku-emblem-size-final">
+/* Force the actual illustration (not just its wrapper) to use the available upper space. */
+body #arcadeWelcome .arcade-welcome-card>.arcade-welcome-mark.game-logo.sudoku{
+ display:flex!important;width:min(86vw,440px)!important;height:clamp(250px,38vh,330px)!important;
+ min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;
+ margin:0 auto 6px!important;padding:0!important;overflow:visible!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+body #arcadeWelcome .arcade-welcome-card>.arcade-welcome-mark.game-logo.sudoku>svg{
+ display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ transform:scale(1.28)!important;transform-origin:center!important;overflow:visible!important;
+}
+body #arcadeWelcome .arcade-welcome-card{gap:0!important}
+@media(max-height:760px){
+ body #arcadeWelcome .arcade-welcome-card>.arcade-welcome-mark.game-logo.sudoku{height:clamp(220px,34vh,280px)!important}
+}
+</style>
