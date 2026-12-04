@@ -1687,3 +1687,10 @@ profile.name=profile.name||'Spieler';refreshProfile();updateResumeButton();
 <script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
 </body>
 </html>
+<style id="durak-restore-established-lobby">/* Restore the earlier balanced hero; undo the later forced full-height centering. */
+body.menu-active .wrap{width:min(1100px,calc(100% - 28px))!important;height:auto!important;min-height:0!important;padding:0 0 calc(24px + env(safe-area-inset-bottom))!important;display:block!important}
+body.menu-active .durak-shell{width:100%!important;min-height:0!important;height:auto!important;margin:12px auto 0!important;padding:clamp(16px,3vh,28px) clamp(18px,3vw,34px)!important;display:block!important;overflow:visible!important}
+body.menu-active #menuScreen{min-height:0!important;max-height:none!important;overflow:visible!important;padding:0!important}
+body.menu-active .home-hero{margin-bottom:clamp(8px,2vh,18px)!important}
+@media(max-width:700px){body.menu-active .home-hero{grid-template-columns:1fr!important;gap:0!important;padding:10px 8px!important;min-height:0!important}body.menu-active .home-title{text-align:center!important}body.menu-active .hero-art{height:150px!important;max-width:100%!important}}
+</style>
