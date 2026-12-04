@@ -1270,7 +1270,13 @@ body.menu-active #menuScreen{
 }
 body.menu-active #menuScreen{width:100%;box-sizing:border-box}
 </style>
-</head>
+<style id="durak-fullscreen-menu-fix">/* Restore the spacious full-screen Durak lobby; do not compress it into a short card. */
+html:has(body.menu-active),body.menu-active{height:100dvh!important;min-height:100dvh!important;max-height:none!important;overflow:hidden!important}
+body.menu-active .wrap{width:100%!important;height:100dvh!important;min-height:100dvh!important;max-height:none!important;padding:12px 14px!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+body.menu-active .durak-shell{width:min(100%,1100px)!important;min-height:calc(100dvh - 24px)!important;max-height:none!important;height:auto!important;margin:auto!important;padding:clamp(16px,3vh,28px) clamp(18px,3vw,34px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;overflow:visible!important}
+body.menu-active #menuScreen{width:100%!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:clamp(10px,2vh,20px) 0!important}
+body.menu-active .home-hero{margin-bottom:clamp(8px,2vh,18px)!important}
+</style></head>
 <body class="menu-active">
 <div class="wrap">
 <div class="durak-shell">
