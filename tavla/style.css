@@ -173,3 +173,6 @@
 #menu.panel.menu{padding:clamp(12px,2vh,20px) clamp(14px,4vw,24px)!important}
 @media(max-height:740px){#menu .hero-board{width:min(100%,220px)!important;height:82px!important}#menu h1{font-size:34px!important}}
 
+
+/* Nur der Seitenhintergrund wird an das gewohnte Smaragdgrün angepasst. */
+html,body{background-color:#06130f!important}body{background:radial-gradient(ellipse at 50% 0,#285a43 0,#10251e 42%,#06130f 100%)!important;background-attachment:fixed!important}
