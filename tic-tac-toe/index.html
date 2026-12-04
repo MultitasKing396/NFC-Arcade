@@ -161,3 +161,39 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 <style id="tic-tac-toe-one-screen">html,body{height:100dvh!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-y!important}body{display:flex!important;align-items:center!important}#home{width:calc(100% - 24px)!important;height:calc(100dvh - 18px)!important;min-height:0!important;max-height:calc(100dvh - 18px)!important;margin:0 auto!important;padding:9px 12px!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-y!important;gap:2px!important;justify-content:center!important}#home>.game-logo{width:108px!important;height:82px!important;margin:0 auto 1px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 8px 12px #0008)}#home h1{font-size:34px!important;margin:0 0 2px!important}#home .byline{margin:0 0 5px!important}#home>.panel{min-height:0!important;max-height:none!important;overflow:hidden!important;padding:7px 0 0!important;display:flex!important;flex-direction:column!important;gap:5px!important}#home .brand{font-size:8px!important}#home .menu-grid{gap:5px!important}#home .mode{min-height:48px!important;padding:7px 10px!important}#home .mode strong{font-size:13px!important}#home .mode small{font-size:10px!important}#home .row{gap:6px!important;margin-top:4px!important}#home .field{font-size:9px!important;gap:3px!important}#home select{min-height:34px!important;padding:5px 7px!important;font-size:11px!important}#home .description{font-size:10px!important;line-height:1.2!important;margin:4px 0!important}#home .actions{gap:6px!important;margin-top:4px!important}#home .actions button{min-height:42px!important;padding:6px 8px!important;font-size:12px!important}@media(max-height:740px){#home>.game-logo{width:90px!important;height:68px!important}#home h1{font-size:30px!important}#home .mode{min-height:43px!important}#home .actions button{min-height:36px!important}}</style>
 
 <style id="tic-tac-toe-hide-menu-on-start">#home.hidden,.app.playing #home{display:none!important;visibility:hidden!important;pointer-events:none!important}.app.playing #play{display:block!important}.app.playing .footer{display:none!important}</style>
+<style id="tic-tac-toe-menu-fit">
+/* Fit the complete setup on an iPhone screen; keep the menu non-scrollable. */
+@media(max-width:560px){
+ html,body{height:100%!important;min-height:0!important;overflow:hidden!important}
+ .app:not(.playing){height:100dvh!important;min-height:0!important;padding:7px 0 max(7px,env(safe-area-inset-bottom))!important;overflow:hidden!important;gap:0!important}
+ .app:not(.playing)>.footer{display:none!important}
+ #home:not(.hidden){width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;flex:1 1 auto!important;margin:0!important;
+  padding:clamp(8px,1.4vh,14px) clamp(10px,3vw,16px)!important;overflow:hidden!important;justify-content:center!important;gap:0!important}
+ #home .game-logo.tictactoe{width:clamp(72px,10vh,92px)!important;height:clamp(66px,9vh,84px)!important;margin:0 auto 2px!important;flex:0 0 auto!important;animation:none!important}
+ #home h1{font-size:clamp(29px,5vh,38px)!important;line-height:1!important;margin:0 0 2px!important}
+ #home .byline{font-size:9px!important;margin:1px 0 5px!important}
+ #home>.panel{width:100%!important;max-width:none!important;min-height:0!important;flex:0 1 auto!important;margin:0 auto!important;padding:clamp(7px,1.1vh,11px)!important;overflow:hidden!important}
+ #home .brand{font-size:9px!important;line-height:1.1!important}
+ #home .menu-grid{gap:5px!important;margin:6px 0!important}
+ #home .mode{min-height:0!important;height:clamp(43px,6.3vh,54px)!important;padding:5px 8px!important;gap:9px!important;border-radius:10px!important;box-shadow:0 2px 0 #090909,0 4px 8px #0003!important}
+ #home .mode .symbol{font-size:20px!important;line-height:1!important;min-width:42px!important}
+ #home .mode strong{font-size:12px!important;line-height:1.1!important}
+ #home .mode small{font-size:9px!important;line-height:1.15!important;margin-top:2px!important}
+ #home .row{gap:5px!important}
+ #home .field{font-size:8px!important;gap:3px!important;margin:4px 0!important}
+ #home .field select,#home select{min-height:34px!important;padding:5px 7px!important;font-size:11px!important;border-radius:8px!important}
+ #home .design-field{margin-top:3px!important}
+ #home #variantHint{font-size:9px!important;line-height:1.2!important;min-height:0!important;margin:3px 0!important}
+ #home .row[style*="margin-top"]{margin-top:3px!important}
+ #home .primary,#home .secondary{min-height:39px!important;padding:7px 9px!important;font-size:12px!important}
+}
+@media(max-height:850px) and (max-width:560px){
+ #home .game-logo.tictactoe{width:68px!important;height:62px!important}
+ #home h1{font-size:28px!important}
+ #home .menu-grid{margin:4px 0!important;gap:4px!important}
+ #home .mode{height:42px!important;padding:4px 7px!important}
+ #home .mode .symbol{font-size:18px!important}
+ #home .field select,#home select{min-height:30px!important}
+ #home .primary,#home .secondary{min-height:35px!important}
+}
+</style>
