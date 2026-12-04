@@ -143,7 +143,7 @@ function recordResult(p){if(mode==='ai'){if(p===1)results.ai.wins++;else if(p===
 let board=empty(),turn=1,mode='ai',level=3,over=false,history=[],lastMove=null,winning=[],thinking=false,animating=false,sessionWins=[0,0],wins=storageParse(STATS,{red:0,yellow:0}),saveTimer=null;
 const themes={classic:['#d94e55','#e8bd55'],gold:['#d8b66a','#f2e6c9'],jade:['#54b98b','#c9e4a1'],ruby:['#e45b78','#8e9fe8']};
 function unlockCount(){return wins.red+wins.yellow}
-function refreshUnlocks(){const count=unlockCount(),sel=$('pieceDesign');[...sel.options].forEach(o=>{const req={gold:1,jade:3,ruby:6}[o.value];if(req){o.disabled=count<req;o.textContent=o.value==='gold'?'Gold & Elfenbein · '+(count>=1?'freigeschaltet':'1 Sieg'):o.value==='jade'?'Jade · '+(count>=3?'freigeschaltet':'3 Siege'):'Rubin & Saphir · '+(count>=6?'freigeschaltet':'6 Siege')}});$('unlockInfo').textContent='Freigeschaltet: '+(count>=6?'alle Spielstein-Designs':count>=3?'Klassisch, Gold & Jade':count>=1?'Klassisch & Gold':'Klassisch')+' · Noch mehr Designs durch Siege.'}
+function refreshUnlocks(){const sel=$('pieceDesign');[...sel.options].forEach(o=>{o.disabled=false;o.textContent=({classic:'Klassisch',gold:'Gold & Elfenbein',jade:'Jade',ruby:'Rubin & Saphir'})[o.value]||o.textContent})}
 function save(){if(over)return;const data={board,turn,mode,level,over,history,lastMove,winning,sessionWins,boardDesign:$('boardDesign').value,pieceDesign:$('pieceDesign').value,updated:Date.now()};storageSet(KEY,JSON.stringify(data));$('resumeGame').classList.remove('hidden')}
 function clearSave(){storageRemove(KEY);$('resumeGame').classList.add('hidden')}
 function validSave(s){return s&&Array.isArray(s.board)&&s.board.length===ROWS&&s.board.every(r=>Array.isArray(r)&&r.length===COLS)&&[1,2].includes(s.turn)&&Array.isArray(s.history)}
@@ -187,3 +187,4 @@ document.addEventListener('gestureend',function(e){e.preventDefault();},{passive
 #menu .unlocks{display:none!important}
 </style>
 </body></html>
+<style id="four-wins-all-designs">#menu .unlocks,#menu .unlock-info,[id*="unlockInfo"]{display:none!important}</style>
