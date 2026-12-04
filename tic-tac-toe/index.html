@@ -69,9 +69,7 @@ body:has(#home:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
 </head>
 <body data-theme="minimal">
 <div class="app">
- <div class="top"><div class="brand">NFC <b>ARCADE</b> · BY ALP</div></div>
  <section id="home">
-  <div class="ttt-kicker">✦ &nbsp; NFC ARCADE &nbsp; · &nbsp; THREE WAYS TO PLAY &nbsp; ✦</div>
   <div class="game-logo tictactoe" aria-hidden="true"><svg viewBox="0 0 160 140" role="img" aria-label="Tic-Tac-Toe-Spielbrett"><rect x="24" y="14" width="112" height="112" rx="13" fill="#10251e" stroke="#d9b86c" stroke-width="4"/><path d="M61 25v90M99 25v90M35 51h90M35 89h90" stroke="#e6cf91" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#bd5b55" stroke-width="7" stroke-linecap="round"><path d="M39 30l16 16m0-16L39 46M105 95l18 18m0-18l-18 18"/></g><circle cx="80" cy="70" r="13" fill="none" stroke="#e5c77b" stroke-width="7"/><circle cx="80" cy="70" r="4" fill="#e5c77b"/></svg></div><h1>Tic-Tac-Toe.</h1><p class="byline">by Alp</p>
   <div class="panel">
    <div class="brand">SPIELMODUS WÄHLEN</div>
@@ -148,4 +146,15 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 })();
 </script>
 <script>document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
+
+<style id="tictactoe-individual-layout">
+#home{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:clamp(18px,4vh,30px)!important}
+#home>.game-logo{display:flex!important;width:clamp(138px,19vh,160px)!important;height:clamp(122px,17vh,145px)!important;margin:0 auto 7px!important;border-radius:24px!important}
+#home>.game-logo svg{width:100%!important;height:100%!important}
+#home h1{font-size:clamp(39px,6.5vh,52px)!important;margin:3px 0 4px!important}
+#home .byline{margin:0 0 12px!important}
+#home>.panel{padding:12px 0 0!important}
+#home .mode{min-height:58px!important}
+@media(max-height:700px){#home>.game-logo{width:112px!important;height:104px!important}#home h1{font-size:36px!important}}
+</style>
 </body></html>
