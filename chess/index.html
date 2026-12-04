@@ -133,6 +133,19 @@ footer,.byline{color:#aaa!important}
 
 .menu button,.panel{border-radius:18px!important;border-color:#c6a96c77!important;background:linear-gradient(145deg,#20392f,#12251e 72%)!important;box-shadow:inset 0 1px #ffffff20,0 5px 0 #07140f,0 12px 22px #0008!important}.intro strong,.intro h1{font-family:Georgia,serif!important;color:#f5ecd8!important}.intro .sub{color:#d6d1bd!important}#homePage{background:radial-gradient(ellipse at 50% 10%,#285a4355,transparent 50%)}.game-logo{display:flex;align-items:center;justify-content:center;margin:0 auto 12px;width:116px;height:104px;border:1px solid #d8b66a;border-radius:22px;background:linear-gradient(145deg,#315744,#10251e);box-shadow:inset 0 0 0 5px #f0d69a14,0 10px 24px #0008;color:#e5c77b;font:700 64px Georgia,serif;text-shadow:0 5px 12px #0008}.game-logo.mastermind{font:700 19px system-ui;letter-spacing:3px;color:#e5c77b}.game-logo.tictactoe{font-size:62px;gap:12px}.game-logo.tictactoe span{color:#e5c77b}.game-logo.higherlower{font-size:66px;gap:7px}.game-logo.higherlower span{font-size:48px;color:#e5c77b}.byline{margin:4px 0 18px;color:#e2c17b;font:700 12px Georgia,serif;letter-spacing:.24em;text-align:center}
 .game-logo svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* Schach: Springer-Emblem und königliche Titelkarte */
+#homePage{padding:clamp(10px,3vh,24px) 14px}
+#homePage .arcade-welcome-card{width:min(100%,650px);padding:clamp(18px,4vh,32px) clamp(16px,4vw,30px);border:1px solid #d9b66a;border-radius:28px;background:linear-gradient(145deg,#214536,#17382d 52%,#10251e);box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 9px 0 #071711,0 25px 55px #000b}
+#homePage .chess-kicker{color:#e5c77b;font:900 9px system-ui;letter-spacing:.22em;margin:0 auto 6px}
+#homePage .arcade-welcome-mark{width:clamp(150px,27vh,200px);height:clamp(135px,24vh,180px);margin:0 auto 4px;filter:drop-shadow(0 13px 20px #0009);animation:chess-knight-float 4.7s ease-in-out infinite}
+#homePage .arcade-welcome-mark svg{width:100%;height:100%;overflow:visible}
+#homePage h1{font:800 clamp(40px,9vw,58px)/1 Georgia,serif!important;letter-spacing:.05em!important;color:#f5ecd8!important;text-shadow:0 3px 0 #6b5836!important;margin:0 0 16px}
+#homePage .menu button{min-height:62px;border-radius:15px!important}
+@keyframes chess-knight-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@media(max-height:740px){#homePage .arcade-welcome-card{padding:10px 14px}#homePage .chess-kicker{font-size:8px;margin-bottom:0}#homePage .arcade-welcome-mark{width:clamp(105px,18vh,140px);height:clamp(95px,17vh,130px);margin-bottom:0}#homePage h1{font-size:clamp(33px,7vw,45px)!important;margin-bottom:8px}#homePage .menu button{min-height:51px}}
+@media(prefers-reduced-motion:reduce){#homePage .arcade-welcome-mark{animation:none!important}}
+
 </style>
 <link rel="stylesheet" href="../arcade-design.css?v=20261201-quality10">
 
@@ -145,6 +158,7 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 <main class="app">
 <header class="top"><button id="homeBtn" class="hidden" aria-label="Hauptmenü">⌂</button></header>
 <section id="homePage" class="arcade-welcome">
+<div class="chess-kicker">✦ &nbsp; NFC ARCADE &nbsp; · &nbsp; THE ROYAL GAME &nbsp; ✦</div>
 <div class="arcade-welcome-card">
 <div class="arcade-welcome-mark game-logo chess" aria-hidden="true"><svg viewBox="0 0 160 140" role="img" aria-label="Schachfigur Springer"><defs><linearGradient id="k" x2="1" y2="1"><stop stop-color="#fff0c5"/><stop offset=".55" stop-color="#d9b86c"/><stop offset="1" stop-color="#9a682f"/></linearGradient></defs><path d="M38 117h84l-7-12H45z" fill="#d9b86c" stroke="#fff0c5" stroke-width="2"/><path d="M48 104c8-9 13-17 12-27-2-18 5-34 22-47 1 13 9 18 20 21 12 4 17 15 11 27l-9 15 12 11z" fill="url(#k)" stroke="#fff0c5" stroke-width="3" stroke-linejoin="round"/><path d="M73 42l-5-17 18 12M95 56l14 5-11 7" fill="none" stroke="#80552e" stroke-width="4" stroke-linecap="round"/><circle cx="93" cy="48" r="3.5" fill="#17251d"/><path d="M53 104h57" stroke="#80552e" stroke-width="3"/><path d="M34 123h92" stroke="#d9b86c" stroke-width="4" stroke-linecap="round"/></svg></div>
 <h1>Schach.</h1>
