@@ -158,7 +158,7 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 <main class="app">
 <header class="top"><button id="homeBtn" class="hidden" aria-label="Hauptmenü">⌂</button></header>
 <section id="homePage" class="arcade-welcome">
-<div class="chess-kicker">✦ &nbsp; NFC ARCADE &nbsp; · &nbsp; THE ROYAL GAME &nbsp; ✦</div>
+
 <div class="arcade-welcome-card">
 <div class="arcade-welcome-mark game-logo chess" aria-hidden="true"><svg viewBox="0 0 160 140" role="img" aria-label="Schachfigur Springer"><defs><linearGradient id="k" x2="1" y2="1"><stop stop-color="#fff0c5"/><stop offset=".55" stop-color="#d9b86c"/><stop offset="1" stop-color="#9a682f"/></linearGradient></defs><path d="M38 117h84l-7-12H45z" fill="#d9b86c" stroke="#fff0c5" stroke-width="2"/><path d="M48 104c8-9 13-17 12-27-2-18 5-34 22-47 1 13 9 18 20 21 12 4 17 15 11 27l-9 15 12 11z" fill="url(#k)" stroke="#fff0c5" stroke-width="3" stroke-linejoin="round"/><path d="M73 42l-5-17 18 12M95 56l14 5-11 7" fill="none" stroke="#80552e" stroke-width="4" stroke-linecap="round"/><circle cx="93" cy="48" r="3.5" fill="#17251d"/><path d="M53 104h57" stroke="#80552e" stroke-width="3"/><path d="M34 123h92" stroke="#d9b86c" stroke-width="4" stroke-linecap="round"/></svg></div>
 <h1>Schach.</h1>
@@ -274,5 +274,15 @@ try{const savedSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");the
 })();
 </script>
 <script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
+
+<style id="individual-emblem-layout">
+/* Individuelles Emblem- und Titelverhältnis: nicht vom globalen Kompakt-Override verkleinern. */
+#arcadeWelcome .arcade-welcome-card{gap:0!important;padding:clamp(18px,4vh,30px)!important}
+#arcadeWelcome .arcade-welcome-mark{display:flex!important;width:clamp(132px,19vh,158px)!important;height:clamp(120px,17vh,145px)!important;margin:0 auto 8px!important;border-radius:24px!important;flex:0 0 auto!important}
+#arcadeWelcome .arcade-welcome-mark svg{display:block!important;width:100%!important;height:100%!important}
+#arcadeWelcome h1{font-size:clamp(39px,6.5vh,52px)!important;line-height:1.04!important;margin:4px 0 14px!important}
+#arcadeWelcome button,#arcadeWelcome select{min-height:48px!important;margin-top:6px!important}
+@media(max-height:700px){#arcadeWelcome .arcade-welcome-mark{width:112px!important;height:104px!important;margin-bottom:5px!important}#arcadeWelcome h1{font-size:36px!important;margin:3px 0 8px!important}#arcadeWelcome button,#arcadeWelcome select{min-height:42px!important}}
+</style>
 </body>
 </html>
