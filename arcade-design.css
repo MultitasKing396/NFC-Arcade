@@ -484,7 +484,7 @@ body:has(.menu-card) .menu-icon{
 }
 
 /* Blackjack and Book of Ra: same full-frame composition as Durak. */
-body:has(.connect-hero) .app{
+body:has(#menu:not(.hidden)) .app{
  width:min(100%,680px)!important;min-height:100dvh!important;
  display:flex!important;flex-direction:column!important;justify-content:center!important;
  padding:12px 14px!important;box-sizing:border-box;
@@ -537,7 +537,7 @@ body:has(.connect-hero) #menu .menu-actions>.btn{
 }
 body:has(.connect-hero) #menu .menu-actions .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 body:has(.connect-hero) #menu .menu-actions .actions .btn{min-width:0;min-height:42px;padding:7px 4px;font-size:10px}
-body:has(.connect-hero):after{
+body:has(#menu:not(.hidden)):after{
  content:"By Alp";position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));
  z-index:100000;color:#9aa49e;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.24em;
  text-align:center;opacity:.88;pointer-events:none;
@@ -590,7 +590,7 @@ body:has(.menu-card) .menu-card .rules-btn{
  min-height:44px!important;margin-top:7px!important;border:1px solid #b99a5a!important;
  border-radius:14px!important;background:linear-gradient(145deg,#244536,#12271f)!important;color:var(--arcade-cream)!important;
 }
-body:has(.menu-card):after{
+body:has(#menu:not(.hidden)):has(.menu-card):after{
  content:"By Alp";position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));
  z-index:100000;color:#9aa49e;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.24em;text-align:center;opacity:.88;pointer-events:none;
 }
