@@ -1698,3 +1698,23 @@ body.menu-active .home-hero{margin-bottom:clamp(8px,2vh,18px)!important}
 
 
 <style id="durak-final-no-swipe">html:has(body.menu-active),body.menu-active{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}body.menu-active .wrap{position:absolute!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;padding:12px 14px max(8px,env(safe-area-inset-bottom))!important;touch-action:none!important}body.menu-active .durak-shell{width:min(100%,1100px)!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;margin:0 auto!important;touch-action:none!important}body.menu-active #menuScreen{height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;touch-action:none!important}body.menu-active *{overscroll-behavior:none!important}body.menu-active .durak-shell{display:flex!important;flex-direction:column!important;justify-content:center!important}</style>
+<style id="durak-stacked-hero-layout">
+/* DURAK mobile title composition: name first, existing playing-card emblem beneath. */
+@media(max-width:700px){
+ body.menu-active .durak-shell .home-hero{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-height:0!important;height:auto!important;padding:17px 10px 8px!important;gap:0!important;
+  grid-template-columns:none!important;text-align:center!important;
+ }
+ body.menu-active .durak-shell .home-title{width:100%!important;padding:0!important;text-align:center!important;order:0!important}
+ body.menu-active .durak-shell .home-hero h1{font-size:clamp(43px,11vw,62px)!important;line-height:1!important;letter-spacing:-.055em!important;text-align:center!important;margin:0!important}
+ body.menu-active .durak-shell .home-title .hero-subtitle{display:none!important}
+ body.menu-active .durak-shell .home-hero .hero-art{
+  order:1!important;display:block!important;position:relative!important;width:min(100%,310px)!important;height:clamp(130px,19vh,165px)!important;
+  min-height:0!important;max-height:none!important;margin:0 auto!important;transform:none!important;transform-origin:center!important;
+ }
+ body.menu-active .durak-shell .home-hero .art-table{width:min(88%,260px)!important;height:145px!important}
+ body.menu-active .durak-shell .home-hero .art-card{transform-origin:center!important}
+ body.menu-active .durak-shell .menu-layout{margin-top:0!important}
+}
+</style>
