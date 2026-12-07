@@ -169,3 +169,12 @@
 
 /* Nur der Seitenhintergrund wird an das gewohnte Smaragdgrün angepasst. */
 html,body{background-color:#06130f!important}body{background:radial-gradient(ellipse at 50% 0,#285a43 0,#10251e 42%,#06130f 100%)!important;background-attachment:fixed!important}
+
+
+/* Touch reliability: keep the actual point buttons above board decoration. */
+.board-top,.board-bottom{position:relative}
+.quadrant{position:relative;z-index:2;pointer-events:auto}
+.point{position:relative;z-index:1;pointer-events:auto;isolation:isolate}
+.point>*{pointer-events:none}
+.board-dice{pointer-events:none!important;z-index:9}
+.board-middle{position:relative;z-index:1}
