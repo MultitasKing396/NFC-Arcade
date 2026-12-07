@@ -20,11 +20,15 @@ test('opening tie does not select a starting player', () => {
   assert.equal(state.openingRoll.tied, true);
 });
 
-test('opening winner is selected, but no turn dice are carried over', () => {
+test('opening winner starts with both opening dice', () => {
   const state = startOpening(createInitialState(), 6, 2);
   assert.equal(state.currentPlayer, 1);
   assert.equal(state.opening, false);
-  assert.deepEqual(state.remainingDice, []);
+  assert.deepEqual(state.dice, [6, 2]);
+  assert.deepEqual(state.remainingDice, [6, 2]);
+  const secondWins = startOpening(createInitialState(), 2, 6);
+  assert.equal(secondWins.currentPlayer, 2);
+  assert.deepEqual(secondWins.remainingDice, [2, 6]);
 });
 
 test('doubles provide four moves and regular rolls provide two dice', () => {
