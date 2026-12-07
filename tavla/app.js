@@ -212,9 +212,16 @@ async function runComputer() {
         if(i<chosen.moves.length-1)await new Promise(r=>setTimeout(r,180));
       }
     }
-    busy=false;selectedFrom=null;
-    if(state.winner){finishGame(state.winner,state.result);return;}
-    state=finishTurn(state);turnStart=null;turnHasMoved=false;saveCurrent();render();ui.message.textContent='Du bist am Zug.';
+    if(state.winner){busy=false;finishGame(state.winner,state.result);return;}
+    // Always pass an unplayable computer turn and release the human roll control.
+    state=finishTurn(state);turnStart=null;turnHasMoved=false;selectedFrom=null;
+    busy=false;saveCurrent();
+    ui.message.textContent=state.currentPlayer===1?'Du bist am Zug.':'Spieler 2 ist am Zug.';
+    render();
+    if(match?.mode==='computer' && state.currentPlayer===1 && !state.opening && !state.winner && state.remainingDice.length===0){
+      ui.roll.disabled=false;
+      ui.roll.removeAttribute('disabled');
+    }
   },[350,550,800,1100,1400][match.difficulty-1]);
 }
 function finishGame(winner,result) {
