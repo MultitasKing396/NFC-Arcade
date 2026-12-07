@@ -130,6 +130,7 @@ function openingThrow() {
       return;
     }
     state=startOpening(state,roll1,roll2);
+    clearBoardDice();
     turnStart=cloneState(state);turnHasMoved=false;
     ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt und spielt mit beiden Eröffnungswürfeln.';
     render();saveCurrent();busy=false;
