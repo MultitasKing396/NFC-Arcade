@@ -119,20 +119,21 @@ function openingThrow() {
   render();
   setTimeout(()=>{
     if(ui.game.classList.contains('hidden')){busy=false;return;}
-    const a=rollDice(),b=rollDice();
-    ui.dice1.textContent=a[0];ui.dice2.textContent=b[0];ui.diceExtras.innerHTML='';
-    showBoardDice(1,a);showBoardDice(2,b);
-    if(a[0]===b[0]){
-      state.openingRoll={roll1:a[0],roll2:b[0],tied:true};
-      ui.message.textContent='Gleichstand beim Eröffnungswurf – noch einmal!';
+    const [roll1,roll2]=rollDice();
+    ui.dice1.textContent=roll1;ui.dice2.textContent=roll2;ui.diceExtras.innerHTML='';
+    showBoardDice(1,[roll1]);showBoardDice(2,[roll2]);
+    if(roll1===roll2){
+      state.openingRoll={roll1,roll2,tied:true};
+      ui.message.textContent='Gleichstand beim Eröffnungswurf – beide würfeln erneut!';
       render();saveCurrent();
       setTimeout(()=>{busy=false;openingThrow()},1100);
       return;
     }
-    state=startOpening(state,a[0],b[0]);
-    ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt. Für den ersten Zug wird neu gewürfelt.';
+    state=startOpening(state,roll1,roll2);
+    turnStart=cloneState(state);turnHasMoved=false;
+    ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt und spielt mit beiden Eröffnungswürfeln.';
     render();saveCurrent();busy=false;
-    if(match.mode==='computer'&&state.currentPlayer===2)setTimeout(rollTurn,700);
+    if(match.mode==='computer'&&state.currentPlayer===2)setTimeout(runComputer,700);
   },1000);
 }
 function rollTurn() {
