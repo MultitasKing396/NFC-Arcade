@@ -36,8 +36,10 @@ export function startOpening(state, roll1, roll2) {
   next.currentPlayer = roll1 > roll2 ? 1 : 2;
   next.opening = false;
   next.openingRoll = { roll1, roll2, tied: false };
-  next.dice = [];
-  next.remainingDice = [];
+  next.dice = [roll1, roll2];
+  next.remainingDice = [roll1, roll2];
+  next.winner = null;
+  next.result = null;
   return next;
 }
 
