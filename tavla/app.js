@@ -121,35 +121,47 @@ function openingThrow() {
     if(ui.game.classList.contains('hidden')){busy=false;return;}
     const [roll1,roll2]=rollDice();
     ui.dice1.textContent=roll1;ui.dice2.textContent=roll2;ui.diceExtras.innerHTML='';
-    showBoardDice(1,[roll1]);showBoardDice(2,[roll2]);
+    // Exactly one animated die per player during the opening throw.
+    showBoardDice(1,[roll1],true);showBoardDice(2,[roll2],true);
     if(roll1===roll2){
       state.openingRoll={roll1,roll2,tied:true};
       ui.message.textContent='Gleichstand beim Eröffnungswurf – beide würfeln erneut!';
-      render();saveCurrent();
-      setTimeout(()=>{busy=false;openingThrow()},1100);
+      saveCurrent();
+      setTimeout(()=>{clearBoardDice();busy=false;openingThrow()},1450);
       return;
     }
-    state=startOpening(state,roll1,roll2);
-    clearBoardDice();
-    turnStart=cloneState(state);turnHasMoved=false;
-    ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt und spielt mit beiden Eröffnungswürfeln.';
-    render();saveCurrent();busy=false;
-    if(match.mode==='computer'&&state.currentPlayer===2)setTimeout(runComputer,700);
+    // Keep both dice visible until the animation lands, then award the opening turn.
+    setTimeout(()=>{
+      if(ui.game.classList.contains('hidden')){busy=false;return;}
+      state=startOpening(state,roll1,roll2);
+      clearBoardDice();
+      turnStart=cloneState(state);turnHasMoved=false;
+      ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt und spielt mit beiden Eröffnungswürfeln.';
+      render();saveCurrent();busy=false;
+      if(match.mode==='computer'&&state.currentPlayer===2)setTimeout(runComputer,700);
+    },950);
   },1000);
 }
 function rollTurn() {
   if(ui.game.classList.contains('hidden'))return;
   if(!state || state.opening || state.winner || state.remainingDice.length || busy)return;
-  busy=true; selectedFrom=null; turnHasMoved=false;
-  const dice=rollDice(); state=beginTurn(state,dice); turnStart=cloneState(state);
-  diceHistory.unshift({player:state.currentPlayer,dice:dice.slice()}); diceHistory=diceHistory.slice(0,8);
-  ui.dice1.textContent=dice[0]; ui.dice2.textContent=dice[1];
-  clearBoardDice(); showBoardDice(state.currentPlayer,dice);
+  busy=true;selectedFrom=null;turnHasMoved=false;
+  const dice=rollDice();state=beginTurn(state,dice);turnStart=cloneState(state);
+  diceHistory.unshift({player:state.currentPlayer,dice:dice.slice()});diceHistory=diceHistory.slice(0,8);
+  ui.dice1.textContent=dice[0];ui.dice2.textContent=dice[1];
+  clearBoardDice();
   ui.diceExtras.innerHTML=dice[0]===dice[1]?'<span>×4</span><span>×4</span>':'';
   ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' ist am Zug.';
-  render(); saveCurrent(); busy=false;
-  if(!legalNextMoves(state).length) { ui.message.textContent='Kein gültiger Zug möglich – der Zug wird übersprungen.'; setTimeout(completeTurn,650); }
-  else if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(runComputer,500);
+  // render() used to replace the animated dice with static copies immediately.
+  // Render the turn first, then start the visible rolling animation.
+  render();saveCurrent();showBoardDice(state.currentPlayer,dice,true);
+  if(!legalNextMoves(state).length){
+    ui.message.textContent='Kein gültiger Zug möglich – der Zug wird übersprungen.';
+    setTimeout(()=>{busy=false;completeTurn()},850);
+  }else{
+    setTimeout(()=>{busy=false;render()},850);
+    if(match.mode==='computer'&&state.currentPlayer===2)setTimeout(()=>{if(!busy)runComputer()},950);
+  }
 }
 function completeTurn() {
   if(!state || busy || state.winner || (!turnHasMoved && !state.remainingDice.length))return;
