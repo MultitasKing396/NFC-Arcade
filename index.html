@@ -27,6 +27,9 @@ footer{border-top:1px solid var(--line);padding:23px 0 32px;text-align:center;co
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.preview{height:140px}}
 @media(max-width:520px){header{padding:38px 0 24px}.wrap{width:min(100% - 26px,440px)}.grid{grid-template-columns:1fr;gap:12px}.card{display:grid;grid-template-columns:116px 1fr;min-height:132px}.preview{height:100%;min-height:132px;border-bottom:0;border-right:1px solid #ffffff10}.art svg{width:108px;height:100px}.cardbody{padding:14px 13px}.name{font-size:16px}.desc{font-size:11px;margin:6px 0 12px;min-height:0}.launch{font-size:11px}.number{font-size:9px}.toolbar{margin-top:12px}}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <header class="wrap">
@@ -69,5 +72,6 @@ for (const type of ['gesturestart','gesturechange','gestureend']) {
   document.addEventListener(type, event => event.preventDefault(), { passive:false });
 }
 </script>
+<script src="./pwa-init.js" defer></script>
 </body>
 </html>
