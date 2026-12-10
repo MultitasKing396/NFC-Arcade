@@ -102,7 +102,10 @@ body:has(#menu:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
 #menu select{min-height:49px!important}
 #menu .menu-actions{gap:13px!important;margin-top:20px!important}
 #menu .menu-actions button{min-height:53px!important}
-</style></head>
+</style><link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
 <body>
 <main class="app">
 <section id="menu" class="card">
@@ -186,5 +189,6 @@ document.addEventListener('gestureend',function(e){e.preventDefault();},{passive
 #menu h1{margin:2px 0 8px!important}
 #menu .unlocks{display:none!important}
 </style>
+<script src="../pwa-init.js" defer></script>
 </body></html>
 <style id="four-wins-all-designs">#menu .unlocks,#menu .unlock-info,[id*="unlockInfo"]{display:none!important}</style>
