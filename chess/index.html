@@ -153,6 +153,9 @@ footer,.byline{color:#aaa!important}
 /* Show the signature only while this game's start/menu screen is visible. */
 body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:100000;display:block;margin:0;padding:0;color:#9aa49e!important;font:600 12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:.24em;text-align:center;text-transform:none;opacity:.88;pointer-events:none}
 </style>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <main class="app">
@@ -284,7 +287,8 @@ try{const savedSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");the
 #arcadeWelcome button,#arcadeWelcome select{min-height:48px!important;margin-top:6px!important}
 @media(max-height:700px){#arcadeWelcome .arcade-welcome-mark{width:112px!important;height:104px!important;margin-bottom:5px!important}#arcadeWelcome h1{font-size:36px!important;margin:3px 0 8px!important}#arcadeWelcome button,#arcadeWelcome select{min-height:42px!important}}
 </style>
-<style id="chess-menu-finish">#homePage .arcade-welcome-card{max-width:560px!important;padding:24px 28px!important}#homePage .arcade-welcome-mark{width:142px!important;height:132px!important;background:radial-gradient(circle,#3c3524,#10251e 75%)!important;border-color:#e4c77b!important;box-shadow:0 0 0 5px #d9b86b18,0 14px 28px #0008!important}#homePage h1{margin:4px 0 14px!important}@media(max-height:700px){#homePage .arcade-welcome-mark{width:112px!important;height:104px!important}}</style></body>
+<style id="chess-menu-finish">#homePage .arcade-welcome-card{max-width:560px!important;padding:24px 28px!important}#homePage .arcade-welcome-mark{width:142px!important;height:132px!important;background:radial-gradient(circle,#3c3524,#10251e 75%)!important;border-color:#e4c77b!important;box-shadow:0 0 0 5px #d9b86b18,0 14px 28px #0008!important}#homePage h1{margin:4px 0 14px!important}@media(max-height:700px){#homePage .arcade-welcome-mark{width:112px!important;height:104px!important}}</style><script src="../pwa-init.js" defer></script>
+</body>
 </html>
 <style id="chess-integrated-title">#homePage .arcade-welcome-card{display:grid!important;grid-template-columns:150px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:10px!important;row-gap:8px!important;padding:20px!important}#homePage .arcade-welcome-mark{grid-column:1;grid-row:1;width:100%!important;height:150px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 12px 16px #0008)}#homePage h1{grid-column:2;grid-row:1;text-align:left!important;font-size:clamp(38px,8vw,54px)!important;margin:0!important}#homePage .menu,#homePage .by{grid-column:1/-1}@media(max-width:390px){#homePage .arcade-welcome-card{grid-template-columns:120px minmax(0,1fr)!important}#homePage .arcade-welcome-mark{height:120px!important}#homePage h1{font-size:36px!important}}@media(max-height:680px){#homePage .arcade-welcome-card{padding:12px!important}#homePage .arcade-welcome-mark{height:100px!important}}</style>
 
