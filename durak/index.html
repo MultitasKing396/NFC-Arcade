@@ -1276,7 +1276,10 @@ body.menu-active .wrap{width:100%!important;height:100dvh!important;min-height:1
 body.menu-active .durak-shell{width:min(100%,1100px)!important;min-height:calc(100dvh - 24px)!important;max-height:none!important;height:auto!important;margin:auto!important;padding:clamp(16px,3vh,28px) clamp(18px,3vw,34px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;overflow:visible!important}
 body.menu-active #menuScreen{width:100%!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:clamp(10px,2vh,20px) 0!important}
 body.menu-active .home-hero{margin-bottom:clamp(8px,2vh,18px)!important}
-</style></head>
+</style><link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
 <body class="menu-active">
 <div class="wrap">
 <div class="durak-shell">
@@ -1685,6 +1688,7 @@ profile.name=profile.name||'Spieler';refreshProfile();updateResumeButton();
 </script>
 
 <script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
+<script src="../pwa-init.js" defer></script>
 </body>
 </html>
 <style id="durak-restore-established-lobby">/* Restore the earlier balanced hero; undo the later forced full-height centering. */
