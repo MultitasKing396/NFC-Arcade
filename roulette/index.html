@@ -113,6 +113,9 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}butto
 /* Roulette menu: give the wheel emblem breathing room so its upper rim is never clipped. */
 .menu-card{overflow:visible!important;padding-top:clamp(26px,4vh,36px)!important}.menu-icon{width:124px!important;height:124px!important;margin:12px auto 15px!important;overflow:visible!important}.menu-icon svg{overflow:visible!important}
 </style>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body class="menu-open">
 <main id="menu" class="shell menu">
@@ -211,4 +214,5 @@ $('takeMode').onclick=()=>{if(spinning||locked||!bets.length)return;removeMode=!
 updateContinueButton();init();
 })();
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
-</script><style id="menu-signature-fix">body.menu-open::after{content:"by Alp";position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:100000;display:block;margin:0;padding:8px 0 4px;color:#9aa49e;font:600 12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.24em;text-align:center;pointer-events:none}</style><style id="remove-roulette-extra-footer">body.menu-open::after{content:none!important;display:none!important}</style></body></html>
+</script><style id="menu-signature-fix">body.menu-open::after{content:"by Alp";position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:100000;display:block;margin:0;padding:8px 0 4px;color:#9aa49e;font:600 12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.24em;text-align:center;pointer-events:none}</style><style id="remove-roulette-extra-footer">body.menu-open::after{content:none!important;display:none!important}</style><script src="../pwa-init.js" defer></script>
+</body></html>
