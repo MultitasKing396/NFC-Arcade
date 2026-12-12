@@ -160,6 +160,13 @@ body:has(#arcadeWelcome:not([hidden])):after{content:"by Alp";position:fixed;lef
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="sudoku-notes-upgrade">
+/* Sudoku: kleine, lesbare Kandidaten statt eines bloßen Ein/Aus-Schalters. */
+.cell .notes{color:#e2c47d!important;font-size:clamp(7px,1.9vw,10px)!important;font-weight:750!important;z-index:0}
+.cell .notes span{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+#notesToggle[aria-pressed="true"]{background:linear-gradient(180deg,#f0d99f,#c69d59)!important;color:#241d12!important;border-color:#f0d99f!important;box-shadow:0 0 0 2px #e4c27a44,0 3px 0 #59452a!important}
+#notesToggle{white-space:nowrap;min-width:0;padding-left:5px!important;padding-right:5px!important}
+</style>
 </head><body><main class="app">
 <section class="arcade-welcome" id="arcadeWelcome">
 <div class="arcade-welcome-card"><div class="arcade-welcome-mark game-logo sudoku" aria-hidden="true"><svg viewBox="0 0 240 160" role="img" aria-label="Schwebende Sudoku-Zahlen und Zahlenplättchen"><defs><linearGradient id="suTile" x2="0" y2="1"><stop stop-color="#fff8e9"/><stop offset="1" stop-color="#d9c9a7"/></linearGradient><linearGradient id="suGold" x2="0" y2="1"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#b9823c"/></linearGradient><filter id="suShadow"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="118" cy="145" rx="87" ry="8" fill="#0008" filter="url(#suShadow)"/><g transform="rotate(-9 75 78)"><rect x="28" y="25" width="92" height="104" rx="10" fill="#10251e" stroke="#d8b66a" stroke-width="5"/><rect x="36" y="33" width="76" height="88" rx="4" fill="url(#suTile)"/><path d="M61 33v88M87 33v88M36 62h76M36 92h76" stroke="#637d68" stroke-width="2"/><g fill="#2c503d" font-family="Georgia" font-size="21" font-weight="bold" text-anchor="middle"><text x="49" y="56">4</text><text x="74" y="56">8</text><text x="100" y="56">2</text><text x="49" y="86">9</text><text x="100" y="86">6</text><text x="49" y="114">3</text><text x="74" y="114">1</text><text x="100" y="114">7</text></g><rect x="61" y="62" width="26" height="30" fill="url(#suGold)"/><text x="74" y="85" fill="#18372a" font-size="21" font-weight="bold" text-anchor="middle">5</text></g><g fill="url(#suGold)" stroke="#fff0c1" stroke-width="2"><rect x="144" y="25" width="38" height="38" rx="7"/><rect x="183" y="67" width="38" height="38" rx="7"/><rect x="138" y="108" width="38" height="30" rx="6"/></g><g fill="#254635" font-family="Georgia" font-size="23" font-weight="bold" text-anchor="middle"><text x="163" y="52">7</text><text x="202" y="94">3</text><text x="157" y="131">9</text></g></svg></div><h1>Sudoku.</h1><label class="sudoku-start-label" for="welcomeDifficulty">SCHWIERIGKEIT</label><select id="welcomeDifficulty" class="sudoku-start-select"><option value="0">Anfänger</option><option value="1" selected>Einfach</option><option value="2">Mittel</option><option value="3">Schwer</option><option value="4">Meister</option></select><button type="button" id="arcadeLaunch">NEUES RÄTSEL STARTEN</button><button type="button" id="arcadeResume" class="sudoku-resume" hidden>SPIEL FORTSETZEN</button><span class="by">by Alp</span></div></section>
@@ -170,7 +177,7 @@ body:has(#arcadeWelcome:not([hidden])):after{content:"by Alp";position:fixed;lef
 <div class="progress"><span id="progress"></span></div>
 <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="Sudoku-Spielfeld"></div></div>
 <div class="numbers" id="numbers"></div>
-<div class="actions"><button class="btn light" id="erase">⌫ Löschen</button><button class="btn" id="hint">Hinweis</button></div>
+<div class="actions"><button class="btn light" id="notesToggle" type="button" aria-pressed="false">✎ Notizen</button><button class="btn light" id="erase">⌫ Löschen</button><button class="btn" id="hint">Hinweis</button></div>
 <footer>by Alp</footer></main>
 <div class="toast" id="toast"></div>
 <div class="win hidden" id="win"><div class="win-card"><h2 id="win-card-title">Wunderbar gelöst!</h2><p id="wintext"></p><button class="btn" id="winnew">Neues Sudoku</button></div></div>
@@ -181,21 +188,62 @@ const storageGet=key=>{try{return window['localStorage'].getItem(key)}catch{retu
 const storageSet=(key,value)=>{try{window['localStorage'].setItem(key,String(value));return true}catch{return false}};
 const storageRemove=key=>{try{window['localStorage'].removeItem(key)}catch{}};
 const storageParse=(key,fallback=null)=>{try{const raw=storageGet(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};
-let solution=[],puzzle=[],values=[],fixed=[],selected=-1,mistakes=0,seconds=0,completed=false,tick=null,toastTimer=null,clockPaused=true,hintArmed=false;
+let solution=[],puzzle=[],values=[],fixed=[],notes=Array.from({length:81},()=>[]),selected=-1,mistakes=0,seconds=0,completed=false,tick=null,toastTimer=null,clockPaused=true,hintArmed=false,notesMode=false;
 const targets=[28,36,45,52,58],names=['Anfänger','Einfach','Mittel','Schwer','Meister'];
 function maxMistakes(){const level=Number(difficulty.value);return [10,7,5,3,1][level]??10}
 function hintsDisabled(){return Number(difficulty.value)>=3}
 function updateHintControl(){const b=$('hint');b.disabled=hintsDisabled();b.textContent=hintsDisabled()?'Hinweis deaktiviert':'Hinweis';b.classList.remove('hint-armed');hintArmed=false}
+function updateNotesControl(){const b=$('notesToggle');b.setAttribute('aria-pressed',String(notesMode));b.textContent=notesMode?'✎ Notizen AN':'✎ Notizen';b.classList.toggle('notes-active',notesMode)}
 const key='sudokuByAlpSaveV1';
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pattern(r,c){return (r*3+Math.floor(r/3)+c)%9}
 function solvedGrid(){let rows=shuffle([0,1,2]).flatMap(g=>shuffle([0,1,2]).map(x=>g*3+x));let cols=shuffle([0,1,2]).flatMap(g=>shuffle([0,1,2]).map(x=>g*3+x));let nums=shuffle([1,2,3,4,5,6,7,8,9]);return rows.map(r=>cols.map(c=>nums[pattern(r,c)]))}
 function countSolutions(g,limit=2){let count=0;function solve(){let best=-1,opts=null;for(let i=0;i<81;i++)if(!g[Math.floor(i/9)][i%9]){let r=Math.floor(i/9),c=i%9,used=new Set([...g[r],...g.map(row=>row[c]),...g.slice(Math.floor(r/3)*3,Math.floor(r/3)*3+3).flatMap(row=>row.slice(Math.floor(c/3)*3,Math.floor(c/3)*3+3))]);let o=[1,2,3,4,5,6,7,8,9].filter(n=>!used.has(n));if(!opts||o.length<opts.length){best=i;opts=o;if(o.length===0)break;if(o.length===1)break}}if(best<0){count++;return count>=limit}let r=Math.floor(best/9),c=best%9;for(const n of opts){g[r][c]=n;if(solve())return true;g[r][c]=0}return false}solve();return count}
-function makePuzzle(level){disarmHint();solution=solvedGrid();puzzle=solution.map(r=>r.slice());let indices=shuffle(Array.from({length:81},(_,i)=>i)),removed=0,target=targets[level];for(const i of indices){if(removed>=target)break;let r=Math.floor(i/9),c=i%9,old=puzzle[r][c];puzzle[r][c]=0;if(countSolutions(puzzle.map(row=>row.slice()))===1)removed++;else puzzle[r][c]=old}values=puzzle.flat();fixed=values.map(v=>v!==0);mistakes=0;seconds=0;selected=-1;completed=false;clockPaused=false;startClock();save();render()}
-function render(){boardEl.innerHTML='';for(let i=0;i<81;i++){let r=Math.floor(i/9),c=i%9,v=values[i],el=document.createElement('button');el.className='cell'+(fixed[i]?' fixed':'');el.type='button';el.setAttribute('role','gridcell');el.setAttribute('aria-label','Zeile '+(r+1)+', Spalte '+(c+1)+(v?', Zahl '+v:' leer'));if(selected>=0){let sr=Math.floor(selected/9),sc=selected%9;if(r===sr||c===sc||(Math.floor(r/3)===Math.floor(sr/3)&&Math.floor(c/3)===Math.floor(sc/3)))el.classList.add('related');if(i===selected)el.classList.add('selected');if(v&&v===values[selected])el.classList.add('same')}if(v){el.textContent=v;if(!fixed[i]&&isWrong(i))el.classList.add('error')}el.addEventListener('click',()=>{disarmHint();selected=i;render()});boardEl.append(el)}$('mistakes').textContent=mistakes+' / '+maxMistakes();updateHintControl();let done=values.filter(Boolean).length;$('progress').style.width=(done/81*100)+'%';document.querySelectorAll('.num').forEach(b=>{let n=Number(b.dataset.n),left=values.filter(v=>v===n).length;b.disabled=left>=9;b.style.opacity=left>=9?'.35':'1'})}
+function makePuzzle(level){disarmHint();notesMode=false;updateNotesControl();solution=solvedGrid();puzzle=solution.map(r=>r.slice());let indices=shuffle(Array.from({length:81},(_,i)=>i)),removed=0,target=targets[level];for(const i of indices){if(removed>=target)break;let r=Math.floor(i/9),c=i%9,old=puzzle[r][c];puzzle[r][c]=0;if(countSolutions(puzzle.map(row=>row.slice()))===1)removed++;else puzzle[r][c]=old}values=puzzle.flat();fixed=values.map(v=>v!==0);notes=Array.from({length:81},()=>[]);mistakes=0;seconds=0;selected=-1;completed=false;clockPaused=false;startClock();save();render()}
+function render(){
+ boardEl.innerHTML='';
+ for(let i=0;i<81;i++){
+  let r=Math.floor(i/9),col=i%9,v=values[i],el=document.createElement('button');
+  el.className='cell'+(fixed[i]?' fixed':'');el.type='button';el.setAttribute('role','gridcell');
+  el.setAttribute('aria-label','Zeile '+(r+1)+', Spalte '+(col+1)+(v?', Zahl '+v:notes[i]&&notes[i].length?', Notizen '+notes[i].join(', '):' leer'));
+  if(selected>=0){let sr=Math.floor(selected/9),sc=selected%9;if(r===sr||col===sc||(Math.floor(r/3)===Math.floor(sr/3)&&Math.floor(col/3)===Math.floor(sc/3)))el.classList.add('related');if(i===selected)el.classList.add('selected');if(v&&v===values[selected])el.classList.add('same')}
+  if(v){el.textContent=v;if(!fixed[i]&&isWrong(i))el.classList.add('error')}
+  else if(notes[i]&&notes[i].length){
+   const wrap=document.createElement('span');wrap.className='notes';wrap.setAttribute('aria-hidden','true');
+   for(let n=1;n<=9;n++){const mark=document.createElement('span');mark.textContent=notes[i].includes(n)?String(n):'';wrap.append(mark)}
+   el.append(wrap);
+  }
+  el.addEventListener('click',()=>{disarmHint();selected=i;render()});
+  boardEl.append(el);
+ }
+ $('mistakes').textContent=mistakes+' / '+maxMistakes();
+ updateHintControl();updateNotesControl();
+ let done=values.filter(Boolean).length;$('progress').style.width=(done/81*100)+'%';
+ document.querySelectorAll('.num').forEach(b=>{let n=Number(b.dataset.n),left=values.filter(v=>v===n).length;b.disabled=left>=9;b.style.opacity=left>=9?'.35':'1'});
+}
 function isWrong(i){let r=Math.floor(i/9),c=i%9;return values[i]!==solution[r][c]}
-function input(n){disarmHint();if(selected<0||fixed[selected]||completed)return;values[selected]=n;let wrong=isWrong(selected);if(wrong){mistakes++;showToast('Diese Zahl stimmt leider nicht.')}save();render();if(wrong&&mistakes>maxMistakes()){loseGame();return}if(values.every((v,i)=>v===solution[Math.floor(i/9)][i%9]))winGame()}
-function clearCell(){if(selected<0||fixed[selected]||completed)return;values[selected]=0;save();render()}
+function input(n){
+ disarmHint();if(selected<0||fixed[selected]||completed)return;
+ if(notesMode){
+  if(!notes[selected])notes[selected]=[];
+  const at=notes[selected].indexOf(n);if(at>=0)notes[selected].splice(at,1);else notes[selected].push(n);
+  notes[selected].sort((a,b)=>a-b);save();render();return;
+ }
+ values[selected]=n;notes[selected]=[];
+ const row=Math.floor(selected/9),col=selected%9;
+ for(let i=0;i<81;i++){
+  if(i===selected||!notes[i]||!notes[i].length)continue;
+  const r=Math.floor(i/9),c=i%9;
+  if(r===row||c===col||(Math.floor(r/3)===Math.floor(row/3)&&Math.floor(c/3)===Math.floor(col/3))){
+   notes[i]=notes[i].filter(v=>v!==n);
+  }
+ }
+ let wrong=isWrong(selected);if(wrong){mistakes++;showToast('Diese Zahl stimmt leider nicht.')}
+ save();render();if(wrong&&mistakes>maxMistakes()){loseGame();return}
+ if(values.every((v,i)=>v===solution[Math.floor(i/9)][i%9]))winGame()
+}
+function clearCell(){if(selected<0||fixed[selected]||completed)return;values[selected]=0;notes[selected]=[];save();render()}
+function toggleNotes(){if(completed)return;notesMode=!notesMode;updateNotesControl();showToast(notesMode?'Notizmodus aktiv – Zahlen antippen, um Kandidaten zu setzen.':'Notizmodus beendet')}
 function disarmHint(){hintArmed=false;const b=$('hint');b.classList.remove('hint-armed');b.textContent='Hinweis'}
 function hint(){if(hintsDisabled()){disarmHint();showToast('Hinweise sind im schweren Modus deaktiviert.');return}if(selected<0){disarmHint();showToast('Wähle zuerst ein Feld aus.');return}if(fixed[selected]){disarmHint();showToast('Diese Zahl ist bereits vorgegeben.');return}if(!hintArmed){hintArmed=true;$('hint').classList.add('hint-armed');$('hint').textContent='NOCHMAL TIPPEN';return}disarmHint();values[selected]=solution[Math.floor(selected/9)][selected%9];save();render();if(values.every((v,i)=>v===solution[Math.floor(i/9)][i%9]))winGame()}
 function showToast(msg){let el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1700)}
@@ -205,9 +253,9 @@ function toggleClock(){if(completed)return;clockPaused=!clockPaused;updateClockC
 function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function bestKey(){return 'sudokuBest_'+difficulty.value}
 function loadBest(){let b=Number(storageGet(bestKey())||0);$('best').textContent=b?formatTime(b):'—'}
-function save(){try{if(completed){storageRemove(key);return}storageSet(key,JSON.stringify({version:2,puzzle:Array.isArray(puzzle[0])?puzzle.flat():puzzle,values:values.slice(),mistakes,seconds,level:difficulty.value,solution:Array.isArray(solution[0])?solution.flat():solution,completed:false,savedAt:Date.now()}))}catch(e){}}
-function normalizeSavedGame(s){if(!s||s.completed||!Array.isArray(s.values)||!Array.isArray(s.puzzle)||!Array.isArray(s.solution))return null;const flat=a=>Array.isArray(a[0])?a.flat():a;const p=flat(s.puzzle),v=flat(s.values),sol=flat(s.solution);if(p.length!==81||v.length!==81||sol.length!==81||!p.every(Number.isInteger)||!v.every(Number.isInteger)||!sol.every(Number.isInteger)||!sol.every(n=>n>=1&&n<=9)||!p.every(n=>n>=0&&n<=9)||!v.every(n=>n>=0&&n<=9))return null;const level=String(s.level??1);if(!/^[0-4]$/.test(level))return null;return {...s,puzzle:p,values:v,solution:sol,level}}
-function restore(){try{const s=normalizeSavedGame(storageParse(key));if(!s||s.level!==difficulty.value||s.values.every((v,i)=>v===s.solution[i])||Number(s.mistakes)>maxMistakes())return false;puzzle=s.puzzle.slice();values=s.values.slice();solution=s.solution.slice().reduce((rows,n,i)=>{if(i%9===0)rows.push([]);rows[rows.length-1].push(n);return rows},[]);fixed=puzzle.map(v=>v!==0);mistakes=Number(s.mistakes)||0;seconds=Number(s.seconds)||0;completed=false;clockPaused=true;selected=-1;startClock();returnToMenuSafeRender();return true}catch(e){return false}}
+function save(){try{if(completed){storageRemove(key);return}storageSet(key,JSON.stringify({version:3,puzzle:Array.isArray(puzzle[0])?puzzle.flat():puzzle,values:values.slice(),notes:notes.map(a=>a.slice()),mistakes,seconds,level:difficulty.value,solution:Array.isArray(solution[0])?solution.flat():solution,completed:false,savedAt:Date.now()}))}catch(e){}}
+function normalizeSavedGame(s){if(!s||s.completed||!Array.isArray(s.values)||!Array.isArray(s.puzzle)||!Array.isArray(s.solution))return null;const flat=a=>Array.isArray(a[0])?a.flat():a;const p=flat(s.puzzle),v=flat(s.values),sol=flat(s.solution);if(p.length!==81||v.length!==81||sol.length!==81||!p.every(Number.isInteger)||!v.every(Number.isInteger)||!sol.every(Number.isInteger)||!sol.every(n=>n>=1&&n<=9)||!p.every(n=>n>=0&&n<=9)||!v.every(n=>n>=0&&n<=9))return null;const level=String(s.level??1);if(!/^[0-4]$/.test(level))return null;const savedNotes=Array.isArray(s.notes)&&s.notes.length===81?s.notes.map(a=>Array.isArray(a)?[...new Set(a.filter(n=>Number.isInteger(n)&&n>=1&&n<=9))].sort((a,b)=>a-b):[]):Array.from({length:81},()=>[]);return {...s,puzzle:p,values:v,notes:savedNotes,solution:sol,level}}
+function restore(){try{const s=normalizeSavedGame(storageParse(key));if(!s||s.level!==difficulty.value||s.values.every((v,i)=>v===s.solution[i])||Number(s.mistakes)>maxMistakes())return false;puzzle=s.puzzle.slice();values=s.values.slice();notes=s.notes.map(a=>a.slice());solution=s.solution.slice().reduce((rows,n,i)=>{if(i%9===0)rows.push([]);rows[rows.length-1].push(n);return rows},[]);fixed=puzzle.map(v=>v!==0);mistakes=Number(s.mistakes)||0;seconds=Number(s.seconds)||0;completed=false;clockPaused=true;notesMode=false;updateNotesControl();selected=-1;startClock();returnToMenuSafeRender();return true}catch(e){return false}}
 function returnToMenuSafeRender(){render()}
 function loseGame(){completed=true;clockPaused=false;clearInterval(tick);$('win-card-title').textContent='Spiel vorbei';$('wintext').textContent='Du hast die maximale Fehleranzahl von '+maxMistakes()+' erreicht. Starte ein neues Sudoku und versuche es erneut.';$('winnew').textContent='Neues Sudoku';$('win').classList.remove('hidden');save()}
 function winGame(){completed=true;clockPaused=false;clearInterval(tick);$('win-card-title').textContent='Wunderbar gelöst!';$('winnew').textContent='Neues Sudoku';let b=Number(storageGet(bestKey())||0);if(!b||seconds<b){storageSet(bestKey(),String(seconds));b=seconds}loadBest();$('wintext').textContent='Du hast das '+names[Number(difficulty.value)]+'-Sudoku in '+formatTime(seconds)+' gelöst – mit '+mistakes+' Fehlern. '+(seconds===b?'Neue Bestzeit!':'Deine Bestzeit: '+formatTime(b)+'.');$('win').classList.remove('hidden');save()}
@@ -220,7 +268,7 @@ function returnToMenu(){
  $('arcadeWelcome').hidden=false;
 }
 $('numbers').innerHTML='';for(let n=1;n<=9;n++){let b=document.createElement('button');b.className='num';b.textContent=n;b.dataset.n=n;b.addEventListener('click',()=>input(n));$('numbers').append(b)}
-$('new').addEventListener('click',returnToMenu);$('erase').addEventListener('click',()=>{disarmHint();clearCell()});$('hint').addEventListener('click',hint);$('timeToggle').addEventListener('click',toggleClock);$('winnew').addEventListener('click',()=>{$('win').classList.add('hidden');newGame()});difficulty.addEventListener('change',()=>{loadBest();newGame()});
+$('new').addEventListener('click',returnToMenu);$('erase').addEventListener('click',()=>{disarmHint();clearCell()});$('notesToggle').addEventListener('click',toggleNotes);$('hint').addEventListener('click',hint);$('timeToggle').addEventListener('click',toggleClock);$('winnew').addEventListener('click',()=>{$('win').classList.add('hidden');newGame()});difficulty.addEventListener('change',()=>{loadBest();newGame()});
 document.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9')input(Number(e.key));if(e.key==='Backspace'||e.key==='Delete')clearCell();if(e.key.startsWith('Arrow')&&selected>=0){e.preventDefault();let r=Math.floor(selected/9),c=selected%9;if(e.key==='ArrowUp')r=Math.max(0,r-1);if(e.key==='ArrowDown')r=Math.min(8,r+1);if(e.key==='ArrowLeft')c=Math.max(0,c-1);if(e.key==='ArrowRight')c=Math.min(8,c+1);selected=r*9+c;render()}});
 // Einen vorhandenen Spielstand unabhängig von der zuletzt eingestellten Stufe erkennen.
 let hasSavedGame=false;try{const saved=normalizeSavedGame(storageParse(key));if(saved&&!saved.values.every((v,i)=>v===saved.solution[i])&&Number(saved.mistakes)<=[10,7,5,3,1][Number(saved.level)]){difficulty.value=saved.level;$('welcomeDifficulty').value=difficulty.value;hasSavedGame=true}}catch(e){}
