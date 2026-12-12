@@ -1567,11 +1567,30 @@ function finishDefense(){
  commitPendingMoves();successfulDefense();
 }
 function chooseAI(p,mode){
- const candidates=p.hand.filter(c=>mode==='attack'?attackAllowed(c):beats(game.table.find(x=>!x.defense)?.attack||{s:'?',r:99},c));
+ const open=game.table.find(x=>!x.defense);
+ const candidates=p.hand.filter(c=>mode==='attack'?attackAllowed(c):open&&beats(open.attack,c));
  if(!candidates.length)return null;
- const cost=c=>{let v=c.r+(c.s===game.trump.s?30:0);if(p.personality==='aggressive'&&mode==='attack')v-=c.r*.15;if(p.personality==='careful'&&mode==='defend')v+=c.r*.1;if(p.personality==='tricky'&&mode==='defend')v-=c.s===game.trump.s?8:0;return v};
- candidates.sort((a,b)=>cost(a)-cost(b));
- if(p.personality==='tricky'&&mode==='defend'&&candidates.length>1&&Math.random()<.18)return candidates[candidates.length-1];
+ const trump=c=>c.s===game.trump.s;
+ const sameSuitCount=c=>p.hand.filter(x=>x.id!==c.id&&x.s===c.s).length;
+ const tableRanks=ranksOnTable();
+ const attackCost=c=>{
+  let value=c.r+(trump(c)?34:0);
+  value-=Math.min(3,sameSuitCount(c))*.7;
+  if(p.personality==='aggressive')value-=c.r*.2;
+  if(p.personality==='careful')value+=trump(c)?12:0;
+  if(p.personality==='tricky')value-=tableRanks.includes(c.r)?2:0;
+  return value;
+ };
+ const defenseCost=c=>{
+  let value=c.r+(trump(c)?28:0);
+  if(p.personality==='aggressive')value-=trump(c)?4:0;
+  if(p.personality==='careful')value+=trump(c)?10:0;
+  if(p.personality==='tricky'&&trump(c))value-=8;
+  return value;
+ };
+ candidates.sort((a,b)=>(mode==='attack'?attackCost(a):defenseCost(a))-(mode==='attack'?attackCost(b):defenseCost(b)));
+ if(p.personality==='tricky'&&mode==='defend'&&candidates.length>1&&Math.random()<.22)return candidates[candidates.length-1];
+ if(p.personality==='aggressive'&&mode==='attack'&&candidates.length>1&&Math.random()<.18)return candidates[Math.min(1,candidates.length-1)];
  return candidates[0];
 }
 function aiShouldTransfer(p){
@@ -1581,8 +1600,17 @@ function aiShouldTransfer(p){
 }
 function scheduleAI(){
  clearTimeout(aiTimer);if(!game||game.done)return;
- if(game.phase==='defend'&&openPair()===-1){if(game.players[game.defender].human){render();return}successfulDefense();return}
+ if(game.phase==='attack'&&!alive(game.attacker)){
+  game.attacker=nextAlive(game.attacker);game.defender=nextAlive(game.attacker);
+  game.attackLimit=Math.min(6,game.players[game.defender].hand.length);
+ }
+ if(game.phase==='defend'&&openPair()===-1){
+  if(game.players[game.defender].human){render();return}
+  successfulDefense();return;
+ }
+ if(game.phase==='defend'&&!alive(game.defender)){collectAndTake();return}
  const idx=game.phase==='attack'?game.attacker:game.defender,p=game.players[idx];
+ if(!p||p.hand.length===0){render();return}
  if(p.human){render();return}
  const token=++game.turnToken;
  aiTimer=setTimeout(()=>{
@@ -1598,7 +1626,7 @@ function scheduleAI(){
    if(c){playDefense(idx,c);if(openPair()===-1)successfulDefense();else scheduleAI()}
    else collectAndTake();
   }
- },1050+Math.random()*450);
+ },850+Math.random()*500);
 }
 function playSelected(c){
  if(!currentHumanAction()||pendingMoves.some(m=>m.card.id===c.id))return;
@@ -1759,5 +1787,29 @@ body.menu-active .home-hero{margin-bottom:clamp(8px,2vh,18px)!important}
   margin:0!important;padding:0 14px!important;overflow:visible!important;
  }
  body.menu-active .durak-shell .panel-heading{margin:0 0 5px!important}
+}
+</style>
+
+<style id="durak-quality-2">
+/* Quality pass: quieter chrome, clearer state feedback, and resilient small-screen layout. */
+:root{--gold:#f2ca78;--line:#46516a}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f2ca78;outline-offset:3px}
+button:active:not(:disabled){filter:brightness(1.12)}
+.panel{box-shadow:0 18px 46px #0003,inset 0 1px #ffffff08}
+.card{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hand .card{will-change:transform}
+body.game-active .seat.active b{color:#ffe7b5;text-shadow:0 0 10px #f4c76b55,0 2px 4px #000}
+body.game-active .battle.dropzone{border-color:#f2ca78;box-shadow:inset 0 0 24px #f2ca781c,0 0 0 2px #f2ca7833}
+body.game-active .status{font-weight:650;letter-spacing:.01em}
+body.game-active .actions button{min-height:38px}
+body.game-active .hand .card:focus-visible{outline:3px solid #f2ca78;outline-offset:3px}
+@media(max-width:390px){
+ body.game-active .seat{max-width:34%}
+ body.game-active .seat b{font-size:10px}
+ body.game-active .center{width:73%}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
