@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#10131d">
+<meta name="description" content="Durak. – ein hochwertiges, offline spielbares Kartenspiel mit strategischen Gegnern, Turnieren und Karrierefortschritt.">
 <title>Durak. · NFC Arcade</title>
 <style>
 :root{color-scheme:dark;--bg:#10131d;--panel:#191f2e;--panel2:#222a3b;--line:#354057;--gold:#f4c76b;--muted:#a3aec1;--white:#f7f8fc;--felt:#17483d;--red:#c83e50}
@@ -1296,7 +1297,7 @@ body.menu-active .home-hero{margin-bottom:clamp(8px,2vh,18px)!important}
    <div class="menu-layout">
  <div class="setup-panel">
   <div class="panel-heading"><h2>Partie konfigurieren</h2><span class="setup-icon">♠</span></div>
-  <div class="grid"><div class="field"><label>Spielerzahl</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div><div class="field"><label>Gegner & Persönlichkeit</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div></div><div class="settings-storage" hidden><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select><select id="tableTheme"><option value="green">Smaragdgrün</option><option value="blue">Mitternachtsblau</option><option value="onyx">Onyx & Gold</option><option value="wine">Rubinrot</option></select><select id="cardTheme"><option value="classic">Russisch klassisch</option><option value="gold">Goldornament</option><option value="red">Rubinrücken</option><option value="royal">Königlich</option></select></div>
+  <div class="grid"><div class="field"><label>Spielerzahl</label><select id="players"><option value="2">2 Spieler</option><option value="3" selected>3 Spieler</option><option value="4">4 Spieler</option></select></div><div class="field"><label>Gegner & Persönlichkeit</label><select id="personalities"><option value="mixed" selected>Gemischte Charaktere</option><option value="aggressive">Alle aggressiv</option><option value="careful">Alle defensiv</option><option value="tricky">Alle taktisch</option></select></div><div class="field"><label>Schwierigkeit</label><select id="difficulty"><option value="casual">Entspannt</option><option value="normal" selected>Ausgewogen</option><option value="expert">Experte</option></select></div><div class="field"><label>Spielmodus</label><select id="mode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Partien</option><option value="career">Karriere</option></select></div></div><div class="settings-storage" hidden><select id="tableTheme"><option value="green">Smaragdgrün</option><option value="blue">Mitternachtsblau</option><option value="onyx">Onyx & Gold</option><option value="wine">Rubinrot</option></select><select id="cardTheme"><option value="classic">Russisch klassisch</option><option value="gold">Goldornament</option><option value="red">Rubinrücken</option><option value="royal">Königlich</option></select></div>
   <button class="primary launch-button" id="resumeGame" type="button" hidden style="margin-bottom:10px"><span>Spiel fortsetzen</span><b>↗</b></button>
   <button class="primary launch-button" id="start"><span>Partie starten</span><b>↗</b></button>
   <div class="toast" id="menuToast"></div>
@@ -1337,16 +1338,32 @@ body.menu-active .home-hero{margin-bottom:clamp(8px,2vh,18px)!important}
 'use strict';
 const $=id=>document.getElementById(id),SUITS=['♠','♥','♦','♣'],RANKS=[6,7,8,9,10,11,12,13,14],RANK_NAME={11:'B',12:'D',13:'K',14:'A'};
 const STORE='nfcArcadeDurakV2';
-let profile=loadProfile(),game=null,selected=null,aiTimer=null,seriesState=null,pendingMoves=[];
-function loadProfile(){try{const p=Object.assign({name:'Spieler',mode:'single',tableTheme:'green',cardTheme:'classic',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,history:[],unlockedTables:['green'],unlockedCards:['classic']},JSON.parse(localStorage.getItem(STORE)||'{}'));return p}catch(e){return {name:'Spieler',mode:'single',tableTheme:'green',cardTheme:'classic',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,history:[],unlockedTables:['green'],unlockedCards:['classic']}}}
+let profile=loadProfile(),game=null,selected=null,aiTimer=null,seriesState=null,pendingMoves=[],dealAnimationIds=new Set();
+function loadProfile(){
+ const defaults={name:'Spieler',mode:'single',difficulty:'normal',tableTheme:'green',cardTheme:'classic',games:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,history:[],unlockedTables:['green'],unlockedCards:['classic'],careerXp:0,cardsPlayed:0,trumpCardsPlayed:0,tournamentWins:0,achievements:[]};
+ try{
+  const raw=JSON.parse(localStorage.getItem(STORE)||'{}'),p=Object.assign({},defaults,raw);
+  p.name=String(p.name||'Spieler').slice(0,18);
+  ['games','wins','losses','draws','streak','bestStreak','careerXp','cardsPlayed','trumpCardsPlayed','tournamentWins'].forEach(k=>p[k]=Math.max(0,Number(p[k])||0));
+  p.history=Array.isArray(p.history)?p.history.slice(0,50):[];
+  p.unlockedTables=Array.isArray(p.unlockedTables)?p.unlockedTables.filter(x=>typeof x==='string'):['green'];
+  p.unlockedCards=Array.isArray(p.unlockedCards)?p.unlockedCards.filter(x=>typeof x==='string'):['classic'];
+  p.achievements=Array.isArray(p.achievements)?p.achievements.filter(x=>typeof x==='string'):[];
+  p.mode=['single','tournament','career'].includes(p.mode)?p.mode:'single';
+  p.difficulty=['casual','normal','expert'].includes(p.difficulty)?p.difficulty:'normal';
+  return p;
+ }catch(e){return defaults}
+}
 function saveProfile(){try{localStorage.setItem(STORE,JSON.stringify(profile))}catch(e){}}
 const GAME_SAVE='nfcArcadeDurakActiveGameV1';
 function saveGameState(){
  if(!game||game.done){try{localStorage.removeItem(GAME_SAVE)}catch(e){};updateResumeButton();return}
  try{
   const pending=pendingMoves.map(m=>({type:m.type,cardId:m.card.id,pairIndex:game.table.indexOf(m.pair),oldDefender:m.oldDefender,oldLimit:m.oldLimit,next:m.next}));
+  const audit=auditGameState(game);
+  if(!audit.ok){console.error('Durak. Spielstand-Prüfung fehlgeschlagen:',audit.reason);return;}
   const snapshot=JSON.parse(JSON.stringify(game));snapshot.takingCards=false;snapshot.resolvingDefense=false;
-  localStorage.setItem(GAME_SAVE,JSON.stringify({game:snapshot,seriesState,pending,savedAt:Date.now()}));
+  localStorage.setItem(GAME_SAVE,JSON.stringify({schemaVersion:2,game:snapshot,seriesState,pending,savedAt:Date.now()}));
  }catch(e){}
  updateResumeButton();
 }
@@ -1358,6 +1375,7 @@ function readGameState(){
      !Number.isInteger(g.defender)||!['attack','defend'].includes(g.phase)||
      !g.players.every(p=>p&&Array.isArray(p.hand)))return null;
   if(g.attacker<0||g.attacker>=g.players.length||g.defender<0||g.defender>=g.players.length)return null;
+  if(s.schemaVersion>=2){const audit=auditGameState(g);if(!audit.ok)return null;}
   return s;
  }catch(e){return null}
 }
@@ -1368,8 +1386,9 @@ function updateResumeButton(){
 function resumeGame(){
  const saved=readGameState();if(!saved)return;
  clearTimeout(aiTimer);game=saved.game;game.takingCards=false;game.resolvingDefense=false;game.turnToken=Number(game.turnToken)||0;seriesState=saved.seriesState||null;selected=null;
+ if(!Array.isArray(game.discarded)){game.discarded=[];game.integrityReady=false;}
  pendingMoves=(saved.pending||[]).map(m=>{const card=game.players.flatMap(p=>p.hand).find(c=>c.id===m.cardId)||game.table.flatMap(x=>[x.attack,x.defense]).find(c=>c&&c.id===m.cardId);const pair=game.table[m.pairIndex];return card&&pair?{...m,card,pair}:null}).filter(Boolean);
- $('players').value=String(game.players.length);$('mode').value=game.roundMode;
+ $('players').value=String(game.players.length);$('mode').value=game.roundMode;$('difficulty').value=game.difficulty||profile.difficulty||'normal';
  $('menuScreen').classList.add('hidden');document.querySelector('.durak-shell').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('modal').classList.add('hidden');
  applyTheme();render();scheduleAI();
 }
@@ -1381,7 +1400,7 @@ function alive(i){return game.players[i]&&game.players[i].hand.length>0}
 function log(text){game.log.unshift(text);game.log=game.log.slice(0,8)}
 function unlocked(theme,type){return (type==='table'?profile.unlockedTables:profile.unlockedCards).includes(theme)}
 function refreshProfile(){
- $('mode').value=profile.mode||'single';$('tableTheme').value=unlocked(profile.tableTheme||'green','table')?(profile.tableTheme||'green'):'green';$('cardTheme').value=unlocked(profile.cardTheme||'classic','card')?(profile.cardTheme||'classic'):'classic';
+ $('mode').value=profile.mode||'single';$('difficulty').value=profile.difficulty||'normal';$('tableTheme').value=unlocked(profile.tableTheme||'green','table')?(profile.tableTheme||'green'):'green';$('cardTheme').value=unlocked(profile.cardTheme||'classic','card')?(profile.cardTheme||'classic'):'classic';
 }
 function checkUnlocks(){
  const tables=[['blue',3],['onyx',7],['wine',12]],cards=[['gold',2],['red',5],['royal',10]];
@@ -1403,7 +1422,7 @@ function openStats(){
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setMenu(){if(game&&!game.done)saveGameState();clearTimeout(aiTimer);game=null;selected=null;pendingMoves=[];document.body.classList.remove('game-active');document.body.classList.add('menu-active');$('gameScreen').classList.add('hidden');document.querySelector('.durak-shell').classList.remove('hidden');$('menuScreen').classList.remove('hidden');$('modal').classList.add('hidden');refreshProfile()}
 function applyTheme(){const t=$('tableTheme').value;$('gameTable').className='table '+(t==='blue'?'blue':t==='onyx'?'onyx':t==='wine'?'wine':'');}
-function makeDeck(){return shuffle(SUITS.flatMap(s=>RANKS.map(r=>({s,r,id:s+'-'+r+'-'+Math.random().toString(36).slice(2,7)}))))}
+function makeDeck(){return shuffle(SUITS.flatMap(s=>RANKS.map(r=>({s,r,id:s+'-'+r}))))}
 const BOT_NAMES=['Alex','Anna','Ben','Clara','David','Emma','Felix','Finn','Hannah','Jonas','Leon','Lena','Liam','Mia','Noah','Oliver','Sophie','Tom','Zoe','Max','Emily','Jack','Chloe','Ethan','Grace','Harry','Lily','Mason','Ruby','Theo','Ava','Lucas','Mila','Nikita','Sasha','Elena','Boris','Olga','Pavel','Katja','Viktor','Roman'];
 function shuffledBotNames(count){
  const pool=[...BOT_NAMES];
@@ -1418,13 +1437,14 @@ function personalityFor(i){
 function startGame(){
  try{localStorage.removeItem(GAME_SAVE)}catch(e){};updateResumeButton();
  clearTimeout(aiTimer);selected=null;pendingMoves=[];
- const count=Number($('players').value),deck=makeDeck(),trump=deck.pop(),botNames=shuffledBotNames(count-1);
+  profile.mode=$('mode').value;profile.difficulty=$('difficulty').value;saveProfile();
+  const count=Number($('players').value),deck=makeDeck(),trump=deck.pop(),botNames=shuffledBotNames(count-1);
  const players=Array.from({length:count},(_,i)=>({name:i===0?profile.name:botNames[i-1],human:i===0,personality:i===0?'human':personalityFor(i),hand:[]}));
  players.forEach(p=>{for(let n=0;n<6;n++)p.hand.push(deck.pop());sortHand(p)});
  const lowest=players.reduce((best,p,i)=>{const c=p.hand.find(x=>x.s===trump.s&&x.r===6);return c?i:best},-1);
  const attacker=lowest>=0?lowest:0;
- game={players,deck,trump,trumpInDeck:true,attacker,defender:(attacker+1)%count,table:[],phase:'attack',log:[],done:false,roundMode:$('mode').value,attackLimit:Math.min(6,players[(attacker+1)%count].hand.length),attackerPassed:false,turnToken:0,startedAt:Date.now()};
- players.forEach(sortHand);
+ game={schemaVersion:2,integrityReady:true,players,deck,trump,trumpInDeck:true,discarded:[],stats:{turns:0,cardsPlayed:0,defenses:0,takes:0},difficulty:$('difficulty').value||'normal',attacker,defender:(attacker+1)%count,table:[],phase:'attack',log:[],done:false,roundMode:$('mode').value,attackLimit:Math.min(6,players[(attacker+1)%count].hand.length),attackerPassed:false,turnToken:0,startedAt:Date.now()};
+ players.forEach(sortHand);dealAnimationIds.clear();players[0].hand.forEach(card=>dealAnimationIds.add(card.id));
  seriesState=game.roundMode==='tournament'?(seriesState||{round:0,score:0}):null;
  if(game.roundMode==='tournament')seriesState.round++;
  log('Die niedrigste Trumpfkarte eröffnet die Partie.');
@@ -1440,7 +1460,7 @@ function beats(attack,defense){return attack.s===defense.s?defense.r>attack.r:de
 function openPair(){return game.table.findIndex(x=>!x.defense)}
 function limitForDefender(){return game.attackLimit}
 function currentHumanAction(){if(!game||game.done||game.takingCards||game.resolvingDefense)return false;return (game.phase==='attack'?game.attacker:game.defender)===0}
-function canTransfer(card){if(game.phase!=='defend'||game.table.length>=6||game.table.some(x=>x.defense)||!game.table.some(x=>x.attack.r===card.r))return false;const next=nextAlive(game.defender);return next!==game.defender&&game.players[next].hand.length>=game.table.length+1}
+function canTransfer(card){if(game.phase!=='defend'||game.table.length>=6||game.table.some(x=>x.defense)||!cardsOnTable().some(x=>x.r===card.r))return false;const next=nextAlive(game.defender);return next!==game.defender&&game.players[next].hand.length>=game.table.length+1}
 function courtArt(rank,suit){
  const palette={ '♥':['#8e3449','#f4c8bd','#5b2338'],'♦':['#9b6331','#f0d39a','#694020'],'♣':['#315b4c','#c7d9bd','#1d3b34'],'♠':['#3e4c70','#c7d0e4','#26334f'] }[suit]||['#496b8e','#e7d8bd','#26334f'];
  const title=rank===11?'Bube':rank===12?'Dame':rank===13?'König':'Ass',c=palette[0],light=palette[1],dark=palette[2];
@@ -1480,9 +1500,9 @@ function pipMarkup(c){
  return '<span class="pip-field" aria-hidden="true">'+points.map((p,i)=>'<span class="pip '+(i>=Math.ceil(points.length/2)?'pip-reverse':'')+'" style="left:'+p[0]+'%;top:'+p[1]+'%">'+c.s+'</span>').join('')+'</span>';
 }
 function cardMarkup(c,hand){
- const suitClass=isRed(c.s)?'red':'',face=c.r>=11&&c.r<=14,label=c.r===11?'B':c.r===12?'D':c.r===13?'K':c.r===14?'A':rankName(c.r),flight=!hand&&cardFlights[c.id],motion=flight?' card-flying':'',style=flight?' style="--fly-x:'+flight.x+'px;--fly-y:'+flight.y+'px"':'';
+ const suitClass=isRed(c.s)?'red':'',face=c.r>=11&&c.r<=14,label=c.r===11?'B':c.r===12?'D':c.r===13?'K':c.r===14?'A':rankName(c.r),flight=!hand&&cardFlights[c.id],motion=flight?' card-flying':'',deal=hand&&dealAnimationIds.has(c.id),style=flight?' style="--fly-x:'+flight.x+'px;--fly-y:'+flight.y+'px"':'';
  const art=face?courtArt(c.r,c.s):pipMarkup(c);
- return '<div class="card '+suitClass+(face?' court-card':' number-card')+motion+'" '+style+' '+(hand?'tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner"><b>'+label+'</b><i>'+c.s+'</i></span>'+art+(face?'<span class="card-index">'+label+'</span>':'')+'<span class="card-watermark">'+c.s+'</span></div>';
+ return '<div class="card '+suitClass+(face?' court-card':' number-card')+motion+(deal?' deal-in':'')+'" '+style+' '+(hand?'tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner"><b>'+label+'</b><i>'+c.s+'</i></span>'+art+(face?'<span class="card-index">'+label+'</span>':'')+'<span class="card-watermark">'+c.s+'</span></div>';
 }
 function render(){
  if(!game)return;
@@ -1494,9 +1514,9 @@ function render(){
  const back=$('cardTheme').value;$('deckBack').className='backcard '+(back==='gold'?'gold':back==='red'?'redback':'');$('deckBack').textContent=back==='royal'?'♛':'✦';
  $('trumpCard').innerHTML='<span class="trump-symbol '+(isRed(game.trump.s)?'red':'black')+'">'+game.trump.s+'</span>';$('trumpCard').className='trump-mini';
  $('trumpLabel').textContent='Trumpf';
- $('seats').innerHTML=game.players.map((p,i)=>{if(p.human)return '';const pos=game.players.length===3?(i===1?'left':'right'):(i===1?'left':i===2?'right':'top'),theme=$('cardTheme').value,backClass=theme==='gold'?'gold':theme==='red'?'redback':theme==='royal'?'royal':'';return '<div class="seat seat-'+pos+' '+(actor===i?'active':'')+'"><b>'+escapeHtml(p.name)+'</b><div class="opponent-cards" aria-label="'+p.hand.length+' Karten auf der Hand">'+Array.from({length:Math.min(p.hand.length,12)},(_,n)=>'<span class="opponent-card '+backClass+'" style="--fan:'+((n-(Math.min(p.hand.length,12)-1)/2)*1)+'"></span>').join('')+'</div><span class="count">'+p.hand.length+' Karten</span></div>'}).join('');
+ $('seats').innerHTML=game.players.map((p,i)=>{if(p.human)return '';const pos=game.players.length===3?(i===1?'left':'right'):(i===1?'left':i===2?'right':'top'),theme=$('cardTheme').value,backClass=theme==='gold'?'gold':theme==='red'?'redback':theme==='royal'?'royal':'';return '<div class="seat seat-'+pos+' '+(actor===i?'active':'')+'"><span class="seat-avatar">'+escapeHtml((p.name||'?').slice(0,1).toUpperCase())+'</span><b>'+escapeHtml(p.name)+'</b><span class="seat-style">'+personalityLabel(p.personality)+'</span><div class="opponent-cards" aria-label="'+p.hand.length+' Karten auf der Hand">'+Array.from({length:Math.min(p.hand.length,12)},(_,n)=>'<span class="opponent-card '+backClass+'" style="--fan:'+((n-(Math.min(p.hand.length,12)-1)/2)*1)+'"></span>').join('')+'</div><span class="count">'+p.hand.length+' Karten</span></div>'}).join('');
  $('battle').innerHTML='<div class="battle-title">Kampffeld · '+(game.table.length?'Angriff / Verteidigung':'Bereit für den Angriff')+'</div>'+(game.table.length?game.table.map(x=>'<div class="pair">'+cardMarkup(x.attack,false)+(x.defense?'<div class="defended">'+cardMarkup(x.defense,false)+'</div>':'<div class="empty-card">?</div>')+'</div>').join(''):'<span class="muted small">Noch keine Karten gespielt</span>');
- const me=game.players[0];$('hand').innerHTML=me.hand.map(c=>cardMarkup(c,true)).join('');$('handCount').textContent=me.hand.length+' Karten';
+ const me=game.players[0];$('hand').innerHTML=me.hand.map(c=>cardMarkup(c,true)).join('');me.hand.forEach(c=>dealAnimationIds.delete(c.id));$('handCount').textContent=me.hand.length+' Karten';
  const humanTurn=currentHumanAction();
  $('status').textContent=pendingMoves.length?(pendingMoves.length+' Karte(n) liegen noch unverbindlich. Du kannst sie bestätigen oder zurücknehmen.'):game.phase==='attack'?(humanTurn?'Du greifst an. Lege Karten oder beende deinen Angriff.':game.players[game.attacker].name+' greift an.'):(humanTurn?'Du verteidigst. Schlage alle offenen Karten oder nimm auf.':game.players[game.defender].name+' verteidigt.');
  $('passBtn').textContent=game.phase==='attack'?'Angriff bestätigen':'Verteidigung abschließen';
@@ -1509,7 +1529,7 @@ function personalityLabel(p){return p==='aggressive'?'Aggressiv':p==='careful'?'
 function removeCard(p,c){const i=p.hand.findIndex(x=>x.id===c.id);if(i<0)return false;p.hand.splice(i,1);return true}
 function playAttack(index,c){
  if(game.done||game.phase!=='attack'||index!==game.attacker||!attackAllowed(c)||game.table.length>=limitForDefender())return false;
- const p=game.players[index];rememberCardFlight(index,c.id);if(!removeCard(p,c))return false;
+ const p=game.players[index];rememberCardFlight(index,c.id);if(!removeCard(p,c))return false;if(index===0)registerCardPlayed(c);
  game.table.push({attack:c,defense:null});log(p.name+' greift mit '+rankName(c.r)+c.s+' an.');
  if(index===0)selected=null;
  if(game.table.length>=limitForDefender())game.phase='defend';
@@ -1518,7 +1538,7 @@ function playAttack(index,c){
 function playDefense(index,c){
  if(game.done||game.phase!=='defend'||index!==game.defender)return false;
  const pair=game.table.find(x=>!x.defense);if(!pair||!beats(pair.attack,c))return false;
- const p=game.players[index];rememberCardFlight(index,c.id);if(!removeCard(p,c))return false;pair.defense=c;log(p.name+' schlägt '+rankName(pair.attack.r)+pair.attack.s+'.');
+ const p=game.players[index];rememberCardFlight(index,c.id);if(!removeCard(p,c))return false;if(index===0)registerCardPlayed(c);if(game.stats)game.stats.defenses++;pair.defense=c;log(p.name+' schlägt '+rankName(pair.attack.r)+pair.attack.s+'.');
  if(index===0)selected=null;
  render();
  if(openPair()===-1){if(index===0){$('status').textContent='Alle Karten geschlagen. Du kannst die Verteidigung abschließen.'}else{scheduleAI()}}else if(index!==0)scheduleAI();
@@ -1526,14 +1546,20 @@ function playDefense(index,c){
 }
 function transferWith(index,c){
  if(game.done||game.phase!=='defend'||index!==game.defender||!canTransfer(c))return false;
- const next=nextAlive(game.defender),p=game.players[index];rememberCardFlight(index,c.id);if(!removeCard(p,c))return false;
+ const next=nextAlive(game.defender),p=game.players[index];rememberCardFlight(index,c.id);if(!removeCard(p,c))return false;if(index===0)registerCardPlayed(c);
  game.table.push({attack:c,defense:null});const old=p.name;game.defender=next;game.attackLimit=Math.min(6,game.players[next].hand.length);
  log(old+' gibt mit '+rankName(c.r)+c.s+' an '+game.players[next].name+' weiter.');
  if(index===0)selected=null;render();scheduleAI();return true;
 }
 function drawForPlayers(){
- const order=[];let i=game.attacker;for(let n=0;n<game.players.length;n++){if(game.players[i].hand.length<6)order.push(i);i=(i+1)%game.players.length}
- order.forEach(idx=>{const p=game.players[idx];while(p.hand.length<6&&game.deck.length)p.hand.push(game.deck.pop());if(p.hand.length<6&&!game.deck.length&&game.trumpInDeck){p.hand.push(game.trump);game.trumpInDeck=false}sortHand(p)});
+ const order=[];let i=game.attacker;
+ for(let n=0;n<game.players.length;n++){if(game.players[i].hand.length<6)order.push(i);i=(i+1)%game.players.length}
+ order.forEach(idx=>{
+  const p=game.players[idx];
+  while(p.hand.length<6&&game.deck.length){const card=game.deck.pop();p.hand.push(card);if(idx===0)dealAnimationIds.add(card.id);}
+  if(p.hand.length<6&&!game.deck.length&&game.trumpInDeck){p.hand.push(game.trump);if(idx===0)dealAnimationIds.add(game.trump.id);game.trumpInDeck=false;}
+  sortHand(p);
+ });
 }
 function livingPlayers(){return game.players.map((p,i)=>({p,i})).filter(x=>x.p.hand.length>0)}
 function finishIfNeeded(){
@@ -1543,16 +1569,22 @@ function finishIfNeeded(){
   game.done=true;saveGameState();const loser=alivePlayers[0];const result=!loser?'Alle haben gewonnen':loser.i===0?'Du bist der Durak!':loser.p.name+' ist der Durak!';
   const won=!!loser&&loser.i!==0;recordResult(!loser?'Unentschieden':won?'Sieg':'Niederlage',result);
   $('modalEyebrow').textContent=game.roundMode==='tournament'&&seriesState&&seriesState.round>=5?'Turnier abgeschlossen':game.roundMode==='tournament'?'Turnierpartie beendet':'Partie beendet';$('result').textContent=result;
-  $('detail').textContent=(won?'Du hast gewonnen. ':loser?'Du hast verloren. Wer zuletzt Karten auf der Hand hat, ist der Durak. ':'Die Partie endete ohne Karten auf der Hand. ')+(game.roundMode==='tournament'?'Turnierstand: '+seriesState.score+' Siege aus '+seriesState.round+' Partien.':'Deine Partie wurde in den Statistiken gespeichert.');
+  $('detail').textContent=(won?'Du hast gewonnen. ':loser?'Du hast verloren. Wer zuletzt Karten auf der Hand hat, ist der Durak. ':'Die Partie endete ohne Karten auf der Hand. ')+(game.roundMode==='tournament'?'Turnierstand: '+seriesState.score+' Siege aus '+seriesState.round+' Partien.':'Deine Partie wurde in den Statistiken gespeichert.')+' Du erhältst '+(game.rewardXp||0)+' XP.'+(game.newAchievements&&game.newAchievements.length?' Freigeschaltet: '+game.newAchievements.join(', ')+'.':'');
   $('nextGame').textContent=game.roundMode==='tournament'&&seriesState.round<5?'Nächste Turnierpartie':'Noch eine Partie';$('modal').classList.remove('hidden');return true;
  }
  return false;
 }
 function recordResult(result,title){
  profile.games++;
- if(result==='Sieg'){profile.wins++;profile.streak++;profile.bestStreak=Math.max(profile.bestStreak,profile.streak);if(game.roundMode==='tournament'&&seriesState)seriesState.score++}else if(result==='Niederlage'){profile.losses++;profile.streak=0}else profile.draws++;
- profile.history.unshift({date:new Date().toLocaleDateString('de-DE'),mode:game.roundMode==='tournament'?'Turnier':game.roundMode==='career'?'Karriere':'Einzel',result:result==='Sieg'?'Sieg':result==='Niederlage'?'Niederlage':'Unentschieden',title});
+ if(result==='Sieg'){profile.wins++;profile.streak++;profile.bestStreak=Math.max(profile.bestStreak,profile.streak);if(game.roundMode==='tournament'&&seriesState)seriesState.score++;}
+ else if(result==='Niederlage'){profile.losses++;profile.streak=0;}else profile.draws++;
+ const xp=(result==='Sieg'?100:result==='Unentschieden'?50:30)+(game.roundMode==='career'?25:0);
+ profile.careerXp=(Number(profile.careerXp)||0)+xp;
+ if(game.roundMode==='tournament'&&seriesState&&seriesState.round>=5&&seriesState.score>=3)profile.tournamentWins=(Number(profile.tournamentWins)||0)+1;
+ const newlyUnlocked=checkAchievements();
+ profile.history.unshift({date:new Date().toLocaleDateString('de-DE'),mode:game.roundMode==='tournament'?'Turnier':game.roundMode==='career'?'Karriere':'Einzel',result:result==='Sieg'?'Sieg':result==='Niederlage'?'Niederlage':'Unentschieden',title,durationSeconds:Math.max(0,Math.round((Date.now()-(game.startedAt||Date.now()))/1000)),cardsPlayed:game.stats&&game.stats.cardsPlayed||0,takes:game.stats&&game.stats.takes||0});
  profile.history=profile.history.slice(0,30);checkUnlocks();saveProfile();refreshProfile();
+ if(game){game.rewardXp=xp;game.newAchievements=newlyUnlocked;}
 }
 function animateTableToHand(playerIndex,done){
  const seatPos=game.players.length===3?(playerIndex===1?'left':'right'):(playerIndex===1?'left':playerIndex===2?'right':'top');const destination=playerIndex===0?$('hand'):document.querySelector('#seats .seat-'+seatPos+' .opponent-cards');
@@ -1568,7 +1600,7 @@ function collectAndTake(){
  if(!game||game.done||game.takingCards||game.resolvingDefense||game.phase!=='defend'||openPair()===-1)return;
  /* A defender may choose to take after laying one or more provisional defenses.
     Those cards are already on the table and become part of the collected pile. */
- pendingMoves=[];
+ commitPendingMoves();pendingMoves=[];if(game.stats)game.stats.takes++;
  game.takingCards=true;const takingIndex=game.defender;
  animateTableToHand(takingIndex,()=>{if(!game||game.done)return;const defender=game.players[takingIndex];game.table.forEach(x=>{defender.hand.push(x.attack);if(x.defense)defender.hand.push(x.defense)});sortHand(defender);log(defender.name+' nimmt alle Karten auf.');const oldAttacker=game.attacker;game.table=[];game.takingCards=false;drawForPlayers();if(finishIfNeeded())return;game.attacker=alive(oldAttacker)?oldAttacker:nextAlive(oldAttacker);game.defender=nextAlive(game.attacker);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();});
 }
@@ -1582,18 +1614,20 @@ function animateDefendedCardsToDeck(done){
 }
 function successfulDefense(){
  if(openPair()!==-1||game.resolvingDefense)return;
+ if(game.stats)game.stats.turns++;
  game.resolvingDefense=true;const previousDefender=game.defender;log(game.players[previousDefender].name+' hat erfolgreich verteidigt.');
  $('status').textContent='Verteidigung gelungen – die Karten liegen noch auf dem Spielfeld …';
  /* Let the last defended card finish its flight and remain visible before collecting the pile. */
- setTimeout(()=>{if(!game||game.done)return;animateDefendedCardsToDeck(()=>{if(!game||game.done)return;game.table=[];game.resolvingDefense=false;drawForPlayers();if(finishIfNeeded())return;
+ setTimeout(()=>{if(!game||game.done)return;animateDefendedCardsToDeck(()=>{if(!game||game.done)return;game.discarded=(game.discarded||[]).concat(cardsOnTable());game.table=[];game.resolvingDefense=false;drawForPlayers();if(finishIfNeeded())return;
  game.attacker=alive(previousDefender)?previousDefender:nextAlive(previousDefender);game.defender=nextAlive(game.attacker);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();});},1350);
 }
 function passAttack(){
- if(game.phase!=='attack'||game.table.length===0)return;
+ if(!game||game.phase!=='attack'||game.table.length===0)return;
+ if(game.stats)game.stats.turns++;
  commitPendingMoves();game.phase='defend';log(game.players[game.attacker].name+' beendet den Angriff.');render();scheduleAI();
 }
 function finishDefense(){
- if(game.phase!=='defend'||openPair()!==-1)return;
+ if(!game||game.phase!=='defend'||openPair()!==-1)return;
  commitPendingMoves();successfulDefense();
 }
 function chooseAI(p,mode){
@@ -1708,6 +1742,7 @@ function commitPendingMoves(){
  if(!pendingMoves.length||!game)return;
  const moves=pendingMoves.splice(0);
  moves.forEach(m=>{
+  if(m.type==='attack'||m.type==='defense'){registerCardPlayed(m.card);if(m.type==='defense'&&game.stats)game.stats.defenses++;}
   if(m.type==='transfer'){game.defender=m.next;game.attackLimit=Math.min(6,game.players[m.next].hand.length);}
   log(m.type==='defense'?'Du schlägst '+rankName(m.pair.attack.r)+m.pair.attack.s+'.':m.type==='transfer'?'Du gibst den Angriff weiter.':'Du greifst mit '+rankName(m.card.r)+m.card.s+' an.');
  });
@@ -1716,6 +1751,84 @@ function startTournamentNext(){
  if(game.roundMode==='tournament'&&seriesState&&seriesState.round<5){$('modal').classList.add('hidden');startGame();return}
  setMenu();
 }
+
+function careerProgress(xp){let level=1,remaining=Math.max(0,Number(xp)||0),next=100;while(remaining>=next&&level<99){remaining-=next;level++;next=100+level*35;}return {level,remaining,next,percent:Math.round(remaining/next*100)};}
+function achievementDefinitions(){return[
+ {id:'first-win',name:'Erster Triumph',description:'Gewinne deine erste Partie.',test:()=>profile.wins>=1},
+ {id:'three-streak',name:'Lauf gewonnen',description:'Erreiche eine Siegesserie von drei Partien.',test:()=>profile.bestStreak>=3},
+ {id:'veteran',name:'Stammspieler',description:'Schließe zehn Partien ab.',test:()=>profile.games>=10},
+ {id:'card-master',name:'Kartenkenner',description:'Spiele insgesamt 100 Karten aus.',test:()=>profile.cardsPlayed>=100},
+ {id:'trump-master',name:'Trumpfmeister',description:'Spiele 20 Trumpfkarten aus.',test:()=>profile.trumpCardsPlayed>=20},
+ {id:'tournament-winner',name:'Turniermeister',description:'Gewinne ein Fünf-Partien-Turnier.',test:()=>profile.tournamentWins>=1}
+];}
+function checkAchievements(){const fresh=[],known=new Set(profile.achievements||[]);achievementDefinitions().forEach(a=>{if(!known.has(a.id)&&a.test()){known.add(a.id);fresh.push(a.name)}});profile.achievements=[...known];return fresh;}
+function registerCardPlayed(card){if(!game||!card)return;if(!game.stats)game.stats={turns:0,cardsPlayed:0,defenses:0,takes:0};game.stats.cardsPlayed++;profile.cardsPlayed=(Number(profile.cardsPlayed)||0)+1;if(card.s===game.trump.s)profile.trumpCardsPlayed=(Number(profile.trumpCardsPlayed)||0)+1;saveProfile();}
+function auditGameState(g){
+ if(!g||g.integrityReady===false||!Array.isArray(g.discarded))return {ok:true,skipped:true};
+ const cards=[...(g.deck||[]),...(g.players||[]).flatMap(p=>p.hand||[]),...(g.table||[]).flatMap(pair=>[pair.attack,pair.defense].filter(Boolean)),...g.discarded];
+ if(g.trumpInDeck)cards.push(g.trump);
+ const ids=cards.map(card=>card&&card.id);
+ if(cards.length!==36)return {ok:false,reason:'Kartenanzahl '+cards.length+' statt 36'};
+ if(ids.some(id=>typeof id!=='string')||new Set(ids).size!==36)return {ok:false,reason:'Karten-ID fehlt oder kommt mehrfach vor'};
+ if(!cards.every(card=>card&&SUITS.includes(card.s)&&RANKS.includes(card.r)))return {ok:false,reason:'Ungültige Kartenidentität'};
+ return {ok:true};
+}
+function renderCareerPanel(){
+ const root=$('infoContent');if(!root)return;
+ const cp=careerProgress(profile.careerXp),defs=achievementDefinitions(),unlocked=new Set(profile.achievements||[]);
+ const cards=defs.map(a=>'<div class="achievement '+(unlocked.has(a.id)?'earned':'locked')+'"><span class="achievement-mark">'+(unlocked.has(a.id)?'✦':'◇')+'</span><div><b>'+escapeHtml(a.name)+'</b><small>'+escapeHtml(a.description)+'</small></div><span class="achievement-state">'+(unlocked.has(a.id)?'Freigeschaltet':'Offen')+'</span></div>').join('');
+ root.insertAdjacentHTML('beforeend','<section class="career-panel"><div class="career-head"><div><span class="eyebrow">Langzeitfortschritt</span><h3>Karriere · Level '+cp.level+'</h3></div><strong>'+profile.careerXp+' XP</strong></div><div class="career-track"><span style="width:'+cp.percent+'%"></span></div><p class="muted small">'+cp.remaining+' / '+cp.next+' XP bis zum nächsten Level · '+profile.achievements.length+'/'+defs.length+' Erfolge</p><h3 class="section-title">Erfolge</h3><div class="achievement-list">'+cards+'</div></section>');
+}
+function chooseAI(p,mode){
+ const open=game.table.find(x=>!x.defense),candidates=p.hand.filter(card=>mode==='attack'?attackAllowed(card):open&&beats(open.attack,card));
+ if(!candidates.length)return null;
+ const me=p.hand,opponents=game.players.filter(x=>x!==p&&x.hand.length>0),difficulty=game.difficulty||'normal';
+ const stock=game.deck.length+(game.trumpInDeck?1:0),urgent=opponents.some(x=>x.hand.length<=2);
+ const sameSuit=card=>me.filter(x=>x.id!==card.id&&x.s===card.s).length,sameRank=card=>me.filter(x=>x.id!==card.id&&x.r===card.r).length;
+ const knownTrump=(game.discarded||[]).filter(x=>x.s===game.trump.s).length+me.filter(x=>x.s===game.trump.s).length+game.table.flatMap(x=>[x.attack,x.defense].filter(Boolean)).filter(x=>x.s===game.trump.s).length;
+ const remainingTrump=Math.max(0,9-knownTrump);
+ const scoreCard=card=>{
+  const isTrump=card.s===game.trump.s,duplicate=sameRank(card)>0;let score;
+  if(mode==='attack'){
+   score=34-card.r*1.25+(duplicate?5.5:0);if(sameSuit(card)>=2)score+=1.2;if(isTrump)score-=stock>0?13:7;if(urgent)score+=4.5;
+   if(p.personality==='aggressive')score+=4+(duplicate?2:0);if(p.personality==='careful')score-=isTrump?5:0;if(p.personality==='tricky')score+=duplicate?2.5:0;
+  }else{
+   const handPressure=p.hand.length<=2?7:p.hand.length<=4?3:0;score=46-card.r*1.05-(isTrump?(stock>0?19:9):0);
+   if(card.s===open.attack.s)score+=2;if(urgent)score+=isTrump?5:2;if(p.personality==='aggressive')score+=isTrump?5:0;
+   if(p.personality==='careful')score-=isTrump?(stock>0?8:3):0;if(p.personality==='tricky')score+=duplicate?2:0;score+=handPressure;
+  }
+  if(isTrump&&remainingTrump<=2&&stock===0)score+=difficulty==='expert'?4:1;return score;
+ };
+ const scored=candidates.map(card=>({card,score:scoreCard(card)})).sort((a,b)=>b.score-a.score);
+ if(difficulty==='casual'){const pool=scored.slice(0,Math.min(3,scored.length));return pool[Math.floor(Math.random()*pool.length)].card;}
+ const noise=difficulty==='expert'?.55:3.3;scored.forEach(item=>item.adjusted=item.score+(Math.random()-.5)*noise*2);
+ return scored.sort((a,b)=>b.adjusted-a.adjusted)[0].card;
+}
+function aiShouldTransfer(p){if(!game||p.personality==='aggressive')return false;const card=p.hand.find(x=>canTransfer(x));if(!card)return false;const d=game.difficulty||'normal';if(d==='casual')return p.personality==='tricky'&&Math.random()<.22;if(p.personality==='tricky')return d==='expert'||Math.random()<.72;if(p.personality==='careful')return Math.random()<(d==='expert'?.7:.45);return false;}
+function runSelfTests(){
+ const failures=[],assert=(condition,label)=>{if(!condition)failures.push(label)},oldGame=game;
+ try{
+  const deck=makeDeck();assert(deck.length===36,'36 Karten');assert(new Set(deck.map(x=>x.id)).size===36,'Eindeutige Karten-IDs');
+  assert(SUITS.every(s=>RANKS.every(r=>deck.some(x=>x.s===s&&x.r===r))),'Alle Farben und Werte');
+  game={trump:{s:'♠'},table:[]};
+  assert(beats({s:'♥',r:6},{s:'♥',r:7}),'Höherer Wert derselben Farbe');assert(!beats({s:'♥',r:7},{s:'♥',r:6}),'Niedrigerer Wert schlägt nicht');
+  assert(beats({s:'♥',r:14},{s:'♠',r:6}),'Trumpf schlägt Nicht-Trumpf');assert(!beats({s:'♠',r:14},{s:'♥',r:14}),'Nicht-Trumpf schlägt keinen Trumpf');
+  game.table=[{attack:{s:'♥',r:8},defense:{s:'♥',r:10}}];assert(attackAllowed({s:'♣',r:8}),'Angriff mit liegendem Wert');assert(!attackAllowed({s:'♣',r:9}),'Nicht liegender Wert gesperrt');
+  const audit=auditGameState({integrityReady:true,discarded:[],deck:deck.slice(0,35),trump:deck[35],trumpInDeck:true,players:[{hand:[]},{hand:[]}],table:[]});assert(audit.ok,'Kartenbestand-Prüfung');
+  game={trump:{s:'♠'},table:[],deck:deck.slice(0,10),trumpInDeck:true,discarded:[],difficulty:'expert',players:[]};
+  const bot={hand:[{s:'♥',r:6},{s:'♠',r:9},{s:'♦',r:10}],personality:'careful'};
+  const attack=chooseAI(bot,'attack');assert(bot.hand.includes(attack),'KI wählt eigene Angriffskarte');
+  game.table=[{attack:{s:'♥',r:10},defense:null}];const defense=chooseAI(bot,'defend');assert(!defense||beats(game.table[0].attack,defense),'KI wählt gültige Verteidigung');
+ }catch(e){failures.push('Testausführung: '+e.message)}finally{game=oldGame}
+ return {ok:failures.length===0,failures};
+}
+window.DurakDiagnostics=runSelfTests;
+const diagnosticReport=runSelfTests();
+if(!diagnosticReport.ok)console.error('Durak. Selbsttest fehlgeschlagen:',diagnosticReport.failures);
+$('mode').addEventListener('change',()=>{profile.mode=$('mode').value;saveProfile();});
+$('difficulty').addEventListener('change',()=>{profile.difficulty=$('difficulty').value;saveProfile();});
+const baseStatsHandler=$('statsBtn').onclick;
+$('statsBtn').onclick=()=>{if(baseStatsHandler)baseStatsHandler();renderCareerPanel();};
 $('start').onclick=()=>{saveProfile();seriesState=null;startGame()};
 $('resumeGame').onclick=resumeGame;
 window.addEventListener('pagehide',saveGameState);
@@ -1919,4 +2032,63 @@ body.game-active .pair .card{animation:table-card-in .28s cubic-bezier(.16,.8,.2
 .flight-clone{filter:drop-shadow(0 10px 12px #0008);will-change:transform,opacity;backface-visibility:hidden}
 body.game-active .seat.active .opponent-card{border-color:#f5d58e;box-shadow:0 0 7px #f4c76b55,0 4px 7px #0009}
 @media(prefers-reduced-motion:reduce){body.game-active .hand .card{animation:none!important}}
+</style>
+
+<style id="durak-commercial-upgrade">
+:root{--gold:#efd08b;--gold-bright:#ffe9b7;--wood:#5a3825;--felt:#123b32;--surface:#121a25}
+body{background:radial-gradient(ellipse at 50% -20%,#47516a 0,transparent 46%),radial-gradient(ellipse at 100% 100%,#1b2b29 0,transparent 45%),#0c111a}
+body.menu-active .durak-shell{border:1px solid #d5b16a55;border-radius:26px;background:linear-gradient(145deg,#202a3aee,#111823f2);box-shadow:0 24px 70px #0008,inset 0 1px #fff1}
+body.menu-active .home-hero h1{font-family:Georgia,'Times New Roman',serif;text-shadow:0 5px 20px #0009;letter-spacing:-.07em}
+body.menu-active .home-hero h1 span{color:var(--gold)}
+body.menu-active .setup-panel{background:linear-gradient(150deg,#202c3b,#111a25);border:1px solid #c9a76b55;border-radius:18px;box-shadow:inset 0 1px #ffffff12,0 12px 26px #0004}
+body.menu-active .field select{background:linear-gradient(145deg,#152232,#0d1621);border-color:#556179;color:#f7ecd5}
+body.menu-active .launch-button{min-height:54px;border-radius:15px;box-shadow:0 8px 18px #0005,inset 0 1px #fff6;letter-spacing:.015em}
+body.menu-active .menu-actions button{border-radius:12px}
+body.game-active .table{border-color:#a47b48;box-shadow:inset 0 2px 3px #f7dca455,inset 0 -12px 18px #110904aa,0 22px 48px #000a}
+body.game-active .table:before{background:radial-gradient(ellipse at 50% 40%,#2d725d 0%,#1b5546 48%,#10382f 100%);box-shadow:inset 0 0 0 3px #0a251f,inset 0 0 50px #061b16aa,0 2px 8px #0009}
+body.game-active .table:after{border-color:#e4c78c66;box-shadow:inset 0 0 20px #f2d89a09}
+body.game-active .seat{min-width:78px;border:1px solid #d7bd8a99;background:linear-gradient(145deg,#1d302df5,#0d1918f5);box-shadow:0 7px 16px #0008,inset 0 1px #ffffff20;backdrop-filter:blur(8px)}
+body.game-active .seat-avatar{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;border:1px solid #e6c982;background:radial-gradient(circle at 35% 25%,#8d774d,#26332d 70%);color:#fff0c4;font:700 12px Georgia,serif;box-shadow:0 2px 5px #0008}
+body.game-active .seat b{font:700 11px/1.1 Georgia,serif;color:#fff0c4}
+body.game-active .seat-style{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#b8c5ba}
+body.game-active .seat .count{font-variant-numeric:tabular-nums}
+body.game-active .seat.active{border-color:#ffe4a0;box-shadow:0 0 0 2px #f4c76b55,0 0 20px #f2c46a26,0 8px 16px #000a}
+body.game-active .opponent-card{border:1px solid #ecd8ab;background:repeating-linear-gradient(45deg,#263a5b 0 3px,#3e5a80 3px 6px);box-shadow:0 3px 6px #0009;transform:rotate(calc(var(--fan,0)*1deg));transform-origin:50% 140%}
+body.game-active .card{border:2px solid #f3ead8;background:linear-gradient(145deg,#fffefa 0%,#f7f0e2 58%,#e6dcc8 100%);box-shadow:0 7px 15px #0008,inset 0 0 0 1px #fff,inset 0 -3px 5px #a28a6655}
+body.game-active .card:before{border-color:#c5a873aa}
+body.game-active .court-card{background:linear-gradient(145deg,#fffdf5,#e8dcc5);box-shadow:0 8px 16px #0009,inset 0 0 0 2px #fff,inset 0 0 0 4px #bda16c}
+body.game-active .number-card .pip{font-size:13px;text-shadow:0 1px 0 #fff,0 0 3px #d5c7aa}
+body.game-active .corner{font-family:Georgia,serif}
+body.game-active .pair .card{animation:durak-table-arrive .34s cubic-bezier(.15,.82,.22,1) both}
+@keyframes durak-table-arrive{0%{opacity:0;transform:translateY(-13px) rotate(5deg) scale(.93)}70%{opacity:1;transform:translateY(2px) rotate(-1deg) scale(1.02)}100%{opacity:1;transform:none}}
+body.game-active .hand .card{animation:none}
+body.game-active .hand .card.deal-in{animation:durak-hand-deal .42s cubic-bezier(.18,.75,.22,1) both}
+@keyframes durak-hand-deal{0%{opacity:0;transform:translateY(24px) rotate(6deg) scale(.9);filter:brightness(1.35)}75%{opacity:1;transform:translateY(-3px) rotate(-1deg) scale(1.02)}100%{opacity:1;transform:none;filter:none}}
+body.game-active .actions button{min-height:42px;border-radius:12px;background:linear-gradient(145deg,#493c28,#252a32);border-color:#b08a50;color:#ffe4a0;box-shadow:0 4px 10px #0005,inset 0 1px #fff1}
+body.game-active #passBtn:not(:disabled){background:linear-gradient(145deg,#f4d893,#b98a43);color:#211a10;border-color:#ffeab9}
+body.game-active .hint{font-size:10px;letter-spacing:.015em}
+body.game-active .status{font:600 12px/1.4 Inter,system-ui,sans-serif;color:#fff0cb}
+body.game-active .topbar .badge{border-color:#d5b36f88;background:#101a1b99;color:#f7d994}
+body.game-active .battle{background:radial-gradient(ellipse at center,#0c3028bb,#091f1bbb);border-color:#e0c58b77;box-shadow:inset 0 5px 18px #0005,0 5px 10px #0005}
+body.game-active .defended{border-radius:9px;box-shadow:0 0 0 2px #c5e1b5,0 0 15px #b6e0a833}
+body.game-active .hand{border-color:#d9b875aa;background:linear-gradient(180deg,#0d2923ee,#071a17f5);box-shadow:inset 0 6px 16px #0008,0 -2px 12px #0003}
+.career-panel{margin-top:20px;padding:15px;border:1px solid #b8945e66;border-radius:16px;background:linear-gradient(145deg,#182637,#101923)}
+.career-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.career-head h3{margin:4px 0;color:#f5d894}
+.career-head>strong{color:#f5d894;font-variant-numeric:tabular-nums}
+.career-track{height:8px;margin:12px 0 7px;border-radius:20px;background:#ffffff16;overflow:hidden}
+.career-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9d7740,#f6d991);box-shadow:0 0 12px #f0ca7955}
+.achievement-list{display:grid;gap:7px}
+.achievement{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px;border-radius:11px;background:#ffffff08;border:1px solid #ffffff12}
+.achievement.earned{border-color:#d5b26b66;background:#c49a4410}
+.achievement-mark{width:27px;height:27px;display:grid;place-items:center;border:1px solid #c5a56d88;border-radius:50%;color:#e9cb86}
+.achievement b,.achievement small{display:block}
+.achievement b{font-size:12px;color:#f5e8c9}
+.achievement small{font-size:10px;color:#aeb9c4;margin-top:3px}
+.achievement-state{font-size:9px;color:#d4be8b;white-space:nowrap}
+.modal{backdrop-filter:blur(9px)}
+.modal .panel{border-color:#c9a66a66;background:linear-gradient(150deg,#263346,#121b27);box-shadow:0 28px 80px #000b,inset 0 1px #fff2}
+@media(max-width:700px){body.game-active .seat{min-width:65px;padding:5px 4px}body.game-active .seat-avatar{width:21px;height:21px;font-size:10px}body.game-active .seat-style{font-size:7px}.achievement{grid-template-columns:28px minmax(0,1fr)}.achievement-state{grid-column:2}}
+@media(max-height:700px){body.game-active .seat-avatar{width:18px;height:18px}body.game-active .seat-style{display:none}}
+@media(prefers-reduced-motion:reduce){body.game-active .hand .card.deal-in,body.game-active .pair .card{animation:none!important}}
 </style>
