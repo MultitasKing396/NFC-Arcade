@@ -1441,9 +1441,12 @@ function openPair(){return game.table.findIndex(x=>!x.defense)}
 function limitForDefender(){return game.attackLimit}
 function currentHumanAction(){if(!game||game.done||game.takingCards||game.resolvingDefense)return false;return (game.phase==='attack'?game.attacker:game.defender)===0}
 function canTransfer(card){if(game.phase!=='defend'||game.table.length>=6||game.table.some(x=>x.defense)||!game.table.some(x=>x.attack.r===card.r))return false;const next=nextAlive(game.defender);return next!==game.defender&&game.players[next].hand.length>=game.table.length+1}
-function courtArt(rank){
- const color=rank===11?'#496b8e':rank===12?'#8b4052':'#9a7436',hair=rank===11?'#493528':rank===12?'#30263b':'#4b3021';
- return '<svg class="court-art" viewBox="0 0 40 48" aria-hidden="true"><path d="M7 47Q7 31 20 30Q33 31 33 47Z" fill="'+color+'" stroke="#172033" stroke-width="1.4"/><path d="M12 18Q10 5 20 5Q30 5 28 19L26 28Q20 34 14 28Z" fill="#e7b98e" stroke="#172033" stroke-width="1.2"/><path d="M11 17Q9 4 20 3Q31 4 29 18L25 13L21 15L17 12L13 17Z" fill="'+hair+'" stroke="#172033" stroke-width="1.2"/><path d="M12 8L10 2L17 5L20 0L23 5L30 2L28 10Z" fill="'+(rank===13?'#e2b84e':'#d9d4c8')+'" stroke="#6d4b25" stroke-width="1"/><circle cx="16" cy="20" r="1" fill="#172033"/><circle cx="24" cy="20" r="1" fill="#172033"/><path d="M17 26Q20 28 23 26" fill="none" stroke="#8b4b43" stroke-width="1.2"/><path d="M17 31L20 36L23 31" fill="none" stroke="#e8d7b1" stroke-width="1.5"/></svg>';
+function courtArt(rank,suit){
+ const palette={ '♥':['#8e3449','#f4c8bd','#5b2338'],'♦':['#9b6331','#f0d39a','#694020'],'♣':['#315b4c','#c7d9bd','#1d3b34'],'♠':['#3e4c70','#c7d0e4','#26334f'] }[suit]||['#496b8e','#e7d8bd','#26334f'];
+ const title=rank===11?'Bube':rank===12?'Dame':'König',c=palette[0],light=palette[1],dark=palette[2];
+ const crown=rank===13?'<path d="M8 13L5 3L13 8L20 1L27 8L35 3L32 14Z" fill="#e7c46f" stroke="#75552c" stroke-width="1.5"/><path d="M9 15H31" stroke="#fff0bd" stroke-width="1.4"/>':rank===12?'<path d="M8 13L11 5L20 10L29 5L32 13Z" fill="#d9c18a" stroke="#75552c" stroke-width="1.3"/>':'<path d="M12 12L20 3L28 12L20 16Z" fill="#d9c18a" stroke="#75552c" stroke-width="1.3"/>';
+ const ornament=suit==='♥'?'<path d="M20 31C8 23 14 17 20 23C26 17 32 23 20 31Z" fill="#f3d9b8"/>':suit==='♦'?'<path d="M20 20L27 29L20 38L13 29Z" fill="#f3d9b8"/>':suit==='♣'?'<g fill="#f3d9b8"><circle cx="16" cy="27" r="5"/><circle cx="24" cy="27" r="5"/><circle cx="20" cy="21" r="5"/><path d="M18 29H22L23 36H17Z"/></g>':'<path d="M20 19C9 29 13 34 20 33C27 34 31 29 20 19ZM18 31H22L23 38H17Z" fill="#f3d9b8"/>';
+ return '<svg class="court-art" viewBox="0 0 40 48" aria-hidden="true"><defs><linearGradient id="robe'+rank+suit.charCodeAt(0)+'" x2="1" y2="1"><stop stop-color="'+light+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient></defs><path d="M4 48Q5 32 13 30L20 34L27 30Q35 33 36 48Z" fill="url(#robe'+rank+suit.charCodeAt(0)+')" stroke="'+dark+'" stroke-width="1.5"/><path d="M12 17Q10 6 20 5Q30 6 28 18L26 27Q20 33 14 27Z" fill="#e9bd98" stroke="#5d3d32" stroke-width="1.2"/><path d="M11 17Q8 5 20 3Q32 5 29 18L25 13L21 15L17 12L13 18Z" fill="'+dark+'" stroke="#33251f" stroke-width="1.3"/>'+crown+'<circle cx="16" cy="20" r="1" fill="#29232a"/><circle cx="24" cy="20" r="1" fill="#29232a"/><path d="M17 26Q20 28 23 26" fill="none" stroke="#8b4b43" stroke-width="1.1"/><path d="M20 35V46" stroke="#f4e3bf" stroke-width="1.4"/>'+ornament+'<path d="M7 43H33" stroke="#f4d99e" stroke-width="1" opacity=".8"/></svg>';
 }
 let cardFlights={};
 function rememberCardFlight(index,cardId,sourceElement){
@@ -1465,7 +1468,21 @@ function rememberCardFlight(index,cardId,sourceElement){
   anim.finished.catch(()=>{}).then(()=>{clone.remove();target.style.opacity='';});
  }));
 }
-function cardMarkup(c,hand){const suitClass=isRed(c.s)?'red':'';const face=c.r>=11&&c.r<=13;const label=c.r===11?'B':c.r===12?'D':c.r===13?'K':rankName(c.r);const flight=!hand&&cardFlights[c.id];const motion=flight?' card-flying':'',style=flight?' style="--fly-x:'+flight.x+'px;--fly-y:'+flight.y+'px"':'';return '<div class="card '+suitClass+(face?' court-card':' number-card')+motion+'" '+style+' '+(hand?'tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner">'+label+'<br>'+c.s+'</span>'+(face?courtArt(c.r):'<span class="suit">'+c.s+'</span>')+(face?'<span class="card-index">'+label+'</span>':'')+'</div>'}
+function pipMarkup(c){
+ const count=c.r-5,positions={
+  1:[[50,50]],2:[[50,22],[50,78]],3:[[50,18],[50,50],[50,82]],4:[[28,23],[72,23],[28,77],[72,77]],
+  5:[[28,20],[72,20],[50,50],[28,80],[72,80]],6:[[28,18],[72,18],[28,50],[72,50],[28,82],[72,82]],
+  7:[[28,15],[72,15],[28,42],[72,42],[50,50],[28,85],[72,85]],8:[[28,15],[72,15],[28,40],[72,40],[28,60],[72,60],[28,85],[72,85]],
+  9:[[28,14],[72,14],[28,32],[72,32],[50,50],[28,68],[72,68],[28,86],[72,86]],10:[[28,12],[72,12],[28,30],[72,30],[28,50],[72,50],[28,70],[72,70],[28,88],[72,88]]
+ };
+ const points=positions[count]||[[50,50]];
+ return '<span class="pip-field" aria-hidden="true">'+points.map((p,i)=>'<span class="pip '+(i>=Math.ceil(points.length/2)?'pip-reverse':'')+'" style="left:'+p[0]+'%;top:'+p[1]+'%">'+c.s+'</span>').join('')+'</span>';
+}
+function cardMarkup(c,hand){
+ const suitClass=isRed(c.s)?'red':'',face=c.r>=11&&c.r<=13,label=c.r===11?'B':c.r===12?'D':c.r===13?'K':rankName(c.r),flight=!hand&&cardFlights[c.id],motion=flight?' card-flying':'',style=flight?' style="--fly-x:'+flight.x+'px;--fly-y:'+flight.y+'px"':'';
+ const art=face?courtArt(c.r,c.s):pipMarkup(c);
+ return '<div class="card '+suitClass+(face?' court-card':' number-card')+motion+'" '+style+' '+(hand?'tabindex="0" role="button" aria-label="'+rankName(c.r)+' '+c.s+'"':'')+' data-id="'+c.id+'"><span class="corner"><b>'+label+'</b><i>'+c.s+'</i></span>'+art+(face?'<span class="card-index">'+label+'</span>':'')+'<span class="card-watermark">'+c.s+'</span></div>';
+}
 function render(){
  if(!game)return;
  saveGameState();
@@ -1581,31 +1598,47 @@ function finishDefense(){
  commitPendingMoves();successfulDefense();
 }
 function chooseAI(p,mode){
- const open=game.table.find(x=>!x.defense);
- const candidates=p.hand.filter(c=>mode==='attack'?attackAllowed(c):open&&beats(open.attack,c));
+ const open=game.table.find(x=>!x.defense),candidates=p.hand.filter(c=>mode==='attack'?attackAllowed(c):open&&beats(open.attack,c));
  if(!candidates.length)return null;
- const trump=c=>c.s===game.trump.s;
- const sameSuitCount=c=>p.hand.filter(x=>x.id!==c.id&&x.s===c.s).length;
- const tableRanks=ranksOnTable();
- const attackCost=c=>{
-  let value=c.r+(trump(c)?34:0);
-  value-=Math.min(3,sameSuitCount(c))*.7;
-  if(p.personality==='aggressive')value-=c.r*.2;
-  if(p.personality==='careful')value+=trump(c)?12:0;
-  if(p.personality==='tricky')value-=tableRanks.includes(c.r)?2:0;
-  return value;
+ const me=p.hand,opponents=game.players.filter(x=>x!==p&&x.hand.length>0),urgent=opponents.some(x=>x.hand.length<=2),trump=c=>c.s===game.trump.s;
+ const sameSuit=c=>me.filter(x=>x.id!==c.id&&x.s===c.s).length;
+ const sameRank=c=>me.filter(x=>x.id!==c.id&&x.r===c.r).length;
+ const lowCards=c=>me.filter(x=>x.s===c.s&&x.r<c.r).length;
+ const strategicValue=c=>{
+  let v=c.r*.72+(trump(c)?(game.deck.length+game.trumpInDeck?19:11):0);
+  v-=Math.min(3,sameSuit(c))*2.2;
+  v-=Math.min(2,sameRank(c))*1.6;
+  if(c.r===6)v-=1.4;
+  if(urgent&&mode==='attack')v-=c.r*.08;
+  return v;
  };
- const defenseCost=c=>{
-  let value=c.r+(trump(c)?28:0);
-  if(p.personality==='aggressive')value-=trump(c)?4:0;
-  if(p.personality==='careful')value+=trump(c)?10:0;
-  if(p.personality==='tricky'&&trump(c))value-=8;
-  return value;
+ const attackScore=c=>{
+  let score=18-strategicValue(c)*.72;
+  const duplicate=sameRank(c)>0;
+  if(duplicate)score+=3.8;
+  if(sameSuit(c)>=2)score-=1.2;
+  if(trump(c))score-=game.deck.length?7:4;
+  if(urgent)score+=4;
+  if(p.personality==='aggressive')score+=4+(duplicate?2:0);
+  if(p.personality==='careful')score-=trump(c)?7:0;
+  if(p.personality==='tricky')score+=duplicate?3:0;
+  return score;
  };
- candidates.sort((a,b)=>(mode==='attack'?attackCost(a):defenseCost(a))-(mode==='attack'?attackCost(b):defenseCost(b)));
- if(p.personality==='tricky'&&mode==='defend'&&candidates.length>1&&Math.random()<.22)return candidates[candidates.length-1];
- if(p.personality==='aggressive'&&mode==='attack'&&candidates.length>1&&Math.random()<.18)return candidates[Math.min(1,candidates.length-1)];
- return candidates[0];
+ const defenseScore=c=>{
+  const trumpCost=trump(c)?(game.deck.length?25:13):0;
+  let score=32-strategicValue(c)-trumpCost;
+  if(c.s===open.attack.s)score+=2.5;
+  if(trump(c)&&game.deck.length===0)score+=4;
+  if(p.personality==='aggressive')score+=trump(c)?7:0;
+  if(p.personality==='careful')score-=trump(c)?9:0;
+  if(p.personality==='tricky')score+=sameSuit(c)>1?-2:1;
+  if(urgent)score+=trump(c)?3:0;
+  return score;
+ };
+ const scored=candidates.map(c=>({c,score:mode==='attack'?attackScore(c):defenseScore(c)})).sort((a,b)=>b.score-a.score);
+ if(p.personality==='tricky'&&scored.length>1&&Math.random()<.14)return scored[Math.min(scored.length-1,Math.floor(scored.length*.65))].c;
+ if(p.personality==='aggressive'&&scored.length>1&&Math.random()<.12)return scored[1].c;
+ return scored[0].c;
 }
 function aiShouldTransfer(p){
  if(p.personality==='aggressive')return false;
@@ -1856,4 +1889,36 @@ body.menu-active .panel{border-color:#46516a}
 @media(prefers-reduced-motion:reduce){
  .card,.flight-clone{animation:none!important;transition:none!important}
 }
+</style>
+
+<style id="durak-premium-card-craft">
+/* Individually illustrated court cards and traditional, balanced pip layouts. */
+.card{border:2px solid #e8dcc4;background:linear-gradient(145deg,#fffef8 0%,#f1e8d6 58%,#e2d5bd 100%);box-shadow:0 5px 12px #0005,inset 0 0 0 1px #fff9,inset 0 -2px 4px #a28a6655}
+.card:before{content:"";position:absolute;inset:3px;border:1px solid #c8b99b88;border-radius:5px;pointer-events:none}
+.card .corner{top:5px;left:5px;display:flex;flex-direction:column;align-items:center;gap:0;font:900 11px/1 Georgia,serif}
+.card .corner i{font-style:normal;font-size:10px}
+.card.red .corner,.card.red .card-index{color:#bd3449}
+.card .card-watermark{position:absolute;right:5px;bottom:2px;font:italic 10px Georgia,serif;opacity:.2}
+.pip-field{position:absolute;inset:14px 5px 9px}
+.pip{position:absolute;transform:translate(-50%,-50%);font:700 14px/1 Georgia,serif;color:inherit;text-shadow:0 1px 0 #fff8}
+.pip-reverse{transform:translate(-50%,-50%) rotate(180deg)}
+.number-card .pip{font-size:clamp(10px,2.4vw,16px)}
+.court-card{background:linear-gradient(145deg,#fffdf5,#e9dfc9);box-shadow:0 5px 12px #0006,inset 0 0 0 2px #fff,inset 0 0 0 4px #c7b58f}
+.court-card:after{content:"";position:absolute;inset:7px;border:1px solid #b69a6844;border-radius:4px;pointer-events:none}
+.court-card .court-art{width:80%;height:76%;margin-top:5px}
+.court-card .card-index{font:900 12px Georgia,serif}
+body.game-active .card .corner{font-size:8px}
+body.game-active .card .corner i{font-size:8px}
+body.game-active .pip-field{inset:12px 4px 7px}
+body.game-active .number-card .pip{font-size:12px}
+body.game-active .court-card .court-art{width:78%;height:74%}
+body.game-active .card-watermark{font-size:8px}
+@keyframes premium-deal{0%{opacity:0;transform:translate3d(0,20px,0) rotate(5deg) scale(.9);filter:brightness(1.3)}70%{opacity:1;transform:translate3d(0,-2px,0) rotate(-1deg) scale(1.02)}100%{opacity:1;transform:none;filter:none}}
+body.game-active .hand .card{animation:premium-deal .34s cubic-bezier(.18,.75,.22,1) both}
+body.game-active .hand .card:nth-child(2n){animation-delay:25ms}
+body.game-active .hand .card:nth-child(3n){animation-delay:45ms}
+body.game-active .pair .card{animation:table-card-in .28s cubic-bezier(.16,.8,.25,1) both}
+.flight-clone{filter:drop-shadow(0 10px 12px #0008)}
+body.game-active .seat.active .opponent-card{border-color:#f5d58e;box-shadow:0 0 7px #f4c76b55,0 4px 7px #0009}
+@media(prefers-reduced-motion:reduce){body.game-active .hand .card{animation:none!important}}
 </style>
