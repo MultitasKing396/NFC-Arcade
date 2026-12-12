@@ -1464,7 +1464,7 @@ function rememberCardFlight(index,cardId,sourceElement){
    {transform:'translate(0,0) rotate(0deg) scale(1)',opacity:1,filter:'brightness(1.12)'},
    {transform:'translate('+dx*.72+'px,'+dy*.72+'px) rotate('+spin+'deg) scale(1.08)',opacity:1,offset:.72},
    {transform:'translate('+dx+'px,'+dy+'px) rotate(0deg) scale(1)',opacity:1,filter:'brightness(1)'}
-  ],{duration:1120,easing:'cubic-bezier(.2,.68,.22,1)',fill:'forwards'});
+  ],{duration:860,easing:'cubic-bezier(.18,.78,.22,1)',fill:'forwards'});
   const battle=$('battle');battle.classList.remove('action-impact');void battle.offsetWidth;battle.classList.add('action-impact');
   anim.finished.catch(()=>{}).then(()=>{clone.remove();target.style.opacity='';});
  }));
@@ -1563,7 +1563,7 @@ function animateTableToHand(playerIndex,done){
  const target=destination.getBoundingClientRect(),tx=target.left+target.width/2,ty=target.top+target.height/2,animations=[];destination.classList.add('receiving-cards');
  const seat=playerIndex===0?null:document.querySelector('#seats .seat-'+seatPos);if(seat)seat.classList.add('receiving-cards');
  $('status').textContent=game.players[playerIndex].name+' nimmt die Karten auf …';
- cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),clone=card.cloneNode(true);clone.classList.remove('card-flying');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;margin:0!important;z-index:9999!important;pointer-events:none!important;';document.body.appendChild(clone);card.style.opacity='.08';const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const animation=clone.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1,filter:'brightness(1)'},{transform:'translate('+dx*.55+'px,'+dy*.55+'px) scale(.78) rotate('+(i%2?5:-5)+'deg)',opacity:1,offset:.58},{transform:'translate('+dx+'px,'+dy+'px) scale(.34) rotate('+(i%2?10:-10)+'deg)',opacity:.12,filter:'brightness(1.2)'}],{duration:1050,delay:i*190,easing:'cubic-bezier(.2,.68,.22,1)',fill:'forwards'});animations.push(animation.finished.catch(()=>{}).then(()=>clone.remove()));});
+ cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),clone=card.cloneNode(true);clone.classList.remove('card-flying');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;margin:0!important;z-index:9999!important;pointer-events:none!important;';document.body.appendChild(clone);card.style.opacity='.08';const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const animation=clone.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1,filter:'brightness(1)'},{transform:'translate('+dx*.55+'px,'+dy*.55+'px) scale(.78) rotate('+(i%2?5:-5)+'deg)',opacity:1,offset:.58},{transform:'translate('+dx+'px,'+dy+'px) scale(.34) rotate('+(i%2?10:-10)+'deg)',opacity:.12,filter:'brightness(1.2)'}],{duration:820,delay:i*125,easing:'cubic-bezier(.18,.78,.22,1)',fill:'forwards'});animations.push(animation.finished.catch(()=>{}).then(()=>clone.remove()));});
  Promise.all(animations).then(()=>{destination.classList.remove('receiving-cards');if(seat)seat.classList.remove('receiving-cards');done()});
 }
 function collectAndTake(){
@@ -1579,7 +1579,7 @@ function animateDefendedCardsToDeck(done){
  if(!deck||!cards.length||!Element.prototype.animate){done();return}
  const target=deck.getBoundingClientRect(),tx=target.left+target.width/2,ty=target.top+target.height/2,animations=[];
  deck.classList.add('collecting-cards');$('status').textContent='Erfolgreich verteidigt – Karten wandern zurück ins Deck …';
- cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),clone=card.cloneNode(true);clone.classList.remove('card-flying');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;margin:0!important;z-index:10020!important;pointer-events:none!important;';document.body.appendChild(clone);card.style.opacity='.06';const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const animation=clone.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:'translate('+dx*.48+'px,'+dy*.48+'px) scale(.86) rotate('+(i%2?4:-4)+'deg)',opacity:1,offset:.55},{transform:'translate('+dx+'px,'+dy+'px) scale(.18) rotate('+(i%2?12:-12)+'deg)',opacity:.05}],{duration:900,delay:i*130,easing:'cubic-bezier(.25,.72,.2,1)',fill:'forwards'});animations.push(animation.finished.catch(()=>{}).then(()=>clone.remove()));});
+ cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),clone=card.cloneNode(true);clone.classList.remove('card-flying');clone.style.cssText+=';position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;margin:0!important;z-index:10020!important;pointer-events:none!important;';document.body.appendChild(clone);card.style.opacity='.06';const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const animation=clone.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:'translate('+dx*.48+'px,'+dy*.48+'px) scale(.86) rotate('+(i%2?4:-4)+'deg)',opacity:1,offset:.55},{transform:'translate('+dx+'px,'+dy+'px) scale(.18) rotate('+(i%2?12:-12)+'deg)',opacity:.05}],{duration:760,delay:i*90,easing:'cubic-bezier(.2,.76,.22,1)',fill:'forwards'});animations.push(animation.finished.catch(()=>{}).then(()=>clone.remove()));});
  Promise.all(animations).then(()=>{deck.classList.remove('collecting-cards');done()});
 }
 function successfulDefense(){
@@ -1919,7 +1919,7 @@ body.game-active .hand .card{animation:premium-deal .34s cubic-bezier(.18,.75,.2
 body.game-active .hand .card:nth-child(2n){animation-delay:25ms}
 body.game-active .hand .card:nth-child(3n){animation-delay:45ms}
 body.game-active .pair .card{animation:table-card-in .28s cubic-bezier(.16,.8,.25,1) both}
-.flight-clone{filter:drop-shadow(0 10px 12px #0008)}
+.flight-clone{filter:drop-shadow(0 10px 12px #0008);will-change:transform,opacity;backface-visibility:hidden}
 body.game-active .seat.active .opponent-card{border-color:#f5d58e;box-shadow:0 0 7px #f4c76b55,0 4px 7px #0009}
 @media(prefers-reduced-motion:reduce){body.game-active .hand .card{animation:none!important}}
 </style>
