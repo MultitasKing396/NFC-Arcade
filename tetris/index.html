@@ -197,6 +197,18 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="tetris-touch-upgrade">
+/* Tetris: echte Touch-Bedienung plus kompakter Haltebereich. */
+.hold-panel{padding:6px 3px!important;text-align:center}
+#hold{width:64px;height:64px;display:block;margin:4px auto 2px;background:#090b14;border:1px solid #65745e;border-radius:8px}
+#holdState{display:block;color:#d9c58f;font-size:8px;letter-spacing:.08em}
+.touch-controls{width:min(100%,380px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:none;margin-top:3px}
+.touch-controls button{min-width:0;min-height:42px;padding:5px 2px;font:900 12px system-ui;border-radius:11px!important;touch-action:manipulation;white-space:nowrap}
+.touch-controls button[data-tetris-action="drop"]{font-size:10px;background:linear-gradient(180deg,#f5d894,#c3924c)!important}
+.touch-controls button[data-tetris-action="hold"]{font-size:10px;background:linear-gradient(145deg,#344b43,#1b3028)!important;color:#f4eddf!important;border-color:#81917d!important}
+@media(max-height:740px){.board-wrap{height:min(123vw,calc(100dvh - 300px),620px)!important}.touch-controls button{min-height:38px}}
+@media(max-height:650px){.board-wrap{height:min(112vw,calc(100dvh - 280px),550px)!important}.gesture-hint{display:none!important}.touch-controls{gap:4px}.touch-controls button{min-height:35px;font-size:11px}}
+</style>
 </head>
 <body>
 <main class="app">
@@ -213,31 +225,33 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
  <div class="board-wrap"><canvas id="board" width="300" height="600"></canvas><div class="overlay" id="overlay"><span id="overlayTitle">TETRIS</span><small id="overlayText">Drücke Start zum Spielen</small></div></div>
  <aside class="side">
   <div class="panel">NÄCHSTER STEIN<canvas id="next" width="120" height="120"></canvas></div>
+  <div class="panel hold-panel" id="holdPanel">HALTEN<canvas id="hold" width="120" height="120" aria-label="Gehaltenes Tetris-Teil"></canvas><small id="holdState">Bereit</small></div>
   <div class="panel">LEVEL<span class="level-val" id="level">1</span></div>
   <div class="panel">SCHWIERIGKEIT<select id="difficulty" aria-label="Schwierigkeit" style="display:block;width:100%;margin:6px auto 0;border:1px solid #ddd;border-radius:8px;background:#fff;padding:5px 3px;font:600 11px system-ui;color:#222"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="fast">Schnell</option><option value="expert">Sehr schnell</option><option value="insane">Extrem</option></select></div>
  </aside>
 </div>
 <div class="actions"><button class="btn" id="start">Start</button></div>
-<div class="gesture-hint">Wischen: bewegen · Tippen: drehen</div>
+<div class="touch-controls" aria-label="Touch-Steuerung"><button type="button" data-tetris-action="left" aria-label="Nach links">◀</button><button type="button" data-tetris-action="rotate" aria-label="Drehen">↻</button><button type="button" data-tetris-action="right" aria-label="Nach rechts">▶</button><button type="button" data-tetris-action="down" aria-label="Eine Zeile abwärts">▼</button><button type="button" data-tetris-action="drop" aria-label="Stein sofort ablegen">DROP</button><button type="button" data-tetris-action="hold" aria-label="Stein halten">HOLD</button></div>
+<div class="gesture-hint">Wischen oder Tasten · DROP legt sofort ab · HOLD tauscht den Stein</div>
 <footer>by Alp</footer>
 
 </main>
 <script>
 (()=>{
-const W=10,H=20,S=30,canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),nextCanvas=document.getElementById('next'),nctx=nextCanvas.getContext('2d');
+const W=10,H=20,S=30,canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),nextCanvas=document.getElementById('next'),nctx=nextCanvas.getContext('2d'),holdCanvas=document.getElementById('hold'),hctx=holdCanvas.getContext('2d');
 const $=id=>document.getElementById(id),difficultyEl=$('difficulty');
 const shapes={
  I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]
 };
 const colors={I:'#36e7ff',O:'#ffe34d',T:'#c56bff',S:'#55f28c',Z:'#ff557c',J:'#5887ff',L:'#ff9b45'};
-let grid,piece,next,score,lines,level,best,active=false,paused=false,over=false,loop=null,last=0,dropCounter=0,mode=difficultyEl.value,startMode=difficultyEl.value,clearFx=null,saveClock=0;
+let grid,piece,next,score,lines,level,best,active=false,paused=false,over=false,loop=null,last=0,dropCounter=0,mode=difficultyEl.value,startMode=difficultyEl.value,clearFx=null,saveClock=0,bag=[],heldType=null,canHold=true;
 const SAVE_KEY='nfcArcadeTetrisSavedV1';
-function saveState(){try{if(!grid||!piece||!next)return;localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,grid,piece,next,score,lines,level,mode,startMode,over,dropCounter}))}catch(e){}}
+function saveState(){try{if(!grid||!piece||!next)return;localStorage.setItem(SAVE_KEY,JSON.stringify({version:2,grid,piece,next,score,lines,level,mode,startMode,over,dropCounter,bag,heldType,canHold}))}catch(e){}}
 function restoreState(){
  try{
   const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
-  if(!s||s.version!==1||!Array.isArray(s.grid)||s.grid.length!==H||!s.grid.every(r=>Array.isArray(r)&&r.length===W)||!s.piece||!shapes[s.piece.type]||!s.next||!shapes[s.next.type]||!modes[s.mode])return false;
-  stop();grid=s.grid;piece=s.piece;next=s.next;score=Number(s.score)||0;lines=Number(s.lines)||0;level=Number(s.level)||1;mode=s.mode;startMode=modes[s.startMode]?s.startMode:s.mode;difficultyEl.value=mode;active=false;paused=true;over=!!s.over;dropCounter=Number(s.dropCounter)||0;loadBest();updateStats();draw();drawNext();$('arcadeWelcome').hidden=true;
+  if(!s||![1,2].includes(s.version)||!Array.isArray(s.grid)||s.grid.length!==H||!s.grid.every(r=>Array.isArray(r)&&r.length===W)||!s.piece||!shapes[s.piece.type]||!s.next||!shapes[s.next.type]||!modes[s.mode])return false;
+  stop();grid=s.grid;piece=s.piece;next=s.next;bag=Array.isArray(s.bag)?s.bag.filter(t=>Object.prototype.hasOwnProperty.call(shapes,t)):[];heldType=shapes[s.heldType]?s.heldType:null;canHold=s.canHold!==false;score=Number(s.score)||0;lines=Number(s.lines)||0;level=Number(s.level)||1;mode=s.mode;startMode=modes[s.startMode]?s.startMode:s.mode;difficultyEl.value=mode;active=false;paused=true;over=!!s.over;dropCounter=Number(s.dropCounter)||0;loadBest();updateStats();draw();drawNext();drawHold();$('arcadeWelcome').hidden=true;
   $('overlay').classList.remove('hidden');$('overlayTitle').textContent=over?'GAME OVER':'PAUSE';$('overlayText').textContent=over?'Punkte: '+score+' · Tippe auf Nochmal':'Gespeicherte Partie – tippe auf Weiter';$('start').textContent=over?'Nochmal':'Weiter';return true;
  }catch(e){return false}
 }
@@ -245,10 +259,10 @@ const modes={easy:{label:'Einfach',base:850,step:65,min:120},normal:{label:'Norm
 window.restoreTetrisState=restoreState;
 function bestKey(){return 'tetrisBest_'+mode}
 function freshPiece(type){return {type,m:shapes[type].map(r=>r.slice()),x:Math.floor((W-shapes[type][0].length)/2),y:0}}
-function randomType(){return Object.keys(shapes)[Math.floor(Math.random()*7)]}
+function randomType(){if(!bag.length){bag=Object.keys(shapes);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}
 function loadBest(){try{best=Number(localStorage.getItem(bestKey())||0)}catch(e){best=0}$('best').textContent=best}
 function updateStats(){$('score').textContent=score;$('lines').textContent=lines;$('level').textContent=level;if(score>best){best=score;try{localStorage.setItem(bestKey(),best)}catch(e){}$('best').textContent=best}}
-function reset(){stop();startMode=mode;clearFx=null;grid=Array.from({length:H},()=>Array(W).fill(''));score=0;lines=0;level=1;piece=freshPiece(randomType());next=freshPiece(randomType());active=false;paused=false;over=false;dropCounter=0;$('start').textContent='Start';$('overlayTitle').textContent='TETRIS';$('overlayText').textContent='Drücke Start zum Spielen';$('overlay').classList.remove('hidden');updateStats();draw();drawNext()}
+function reset(){stop();startMode=mode;clearFx=null;bag=[];heldType=null;canHold=true;grid=Array.from({length:H},()=>Array(W).fill(''));score=0;lines=0;level=1;piece=freshPiece(randomType());next=freshPiece(randomType());active=false;paused=false;over=false;dropCounter=0;$('start').textContent='Start';$('overlayTitle').textContent='TETRIS';$('overlayText').textContent='Drücke Start zum Spielen';$('overlay').classList.remove('hidden');updateStats();draw();drawNext();drawHold()}
 function stop(){if(loop!==null)cancelAnimationFrame(loop);loop=null}
 function start(){if(over)reset();if(active){paused=true;active=false;stop();$('start').textContent='Weiter';$('overlayTitle').textContent='PAUSE';$('overlayText').textContent='Tippe auf Weiter';$('overlay').classList.remove('hidden');saveState();return}paused=false;active=true;$('start').textContent='Pause';$('overlay').classList.add('hidden');last=0;loop=requestAnimationFrame(frame);saveState()}
 function frame(t){if(!active)return;if(!last)last=t;const delta=t-last;last=t;saveClock+=delta;if(saveClock>=1000){saveClock=0;saveState()}dropCounter+=delta;if(dropCounter>Math.max(modes[mode].min,modes[mode].base-(level-1)*modes[mode].step)){drop();dropCounter=0}draw();loop=requestAnimationFrame(frame)}
@@ -256,21 +270,24 @@ function collide(p=piece,ox=0,oy=0,m=p.m){for(let y=0;y<m.length;y++)for(let x=0
 function move(dx){if(!active)return;if(!collide(piece,dx,0))piece.x+=dx;draw();saveState()}
 function rotate(){if(!active)return;const m=piece.m[0].map((_,i)=>piece.m.map(row=>row[i]).reverse());for(const kick of [0,-1,1,-2,2])if(!collide(piece,0,0,m)){piece.m=m;piece.x+=kick;break}draw();saveState()}
 function drop(){if(!active)return;if(!collide(piece,0,1)){piece.y++;return}lock()}
-function hardDrop(){if(!active)return;while(!collide(piece,0,1))piece.y++;lock()}
-function lock(){piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&piece.y+y>=0)grid[piece.y+y][piece.x+x]=piece.type}));let cleared=0,clearedRows=[];for(let y=H-1;y>=0;y--)if(grid[y].every(Boolean)){clearedRows.push(y);grid.splice(y,1);grid.unshift(Array(W).fill(''));cleared++;y++}if(cleared){clearFx={rows:clearedRows.slice(),start:performance.now(),duration:240};const pts=[0,100,300,500,800][cleared]||800;score+=pts*level;lines+=cleared;level=Math.floor(lines/10)+1;updateStats()}piece=next;piece.x=Math.floor((W-piece.m[0].length)/2);piece.y=0;next=freshPiece(randomType());drawNext();if(collide(piece)){gameOver()}else saveState()}
+function hardDrop(){if(!active)return;let distance=0;while(!collide(piece,0,1)){piece.y++;distance++}if(distance)score+=distance*2;updateStats();lock();draw();saveState()}
+function holdPiece(){if(!active||!canHold)return;const outgoing=piece.type;if(heldType){piece=freshPiece(heldType);heldType=outgoing}else{heldType=outgoing;piece=next;next=freshPiece(randomType());drawNext()}canHold=false;drawHold();if(collide(piece))gameOver();draw();saveState()}
+function lock(){piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&piece.y+y>=0)grid[piece.y+y][piece.x+x]=piece.type}));let cleared=0,clearedRows=[];for(let y=H-1;y>=0;y--)if(grid[y].every(Boolean)){clearedRows.push(y);grid.splice(y,1);grid.unshift(Array(W).fill(''));cleared++;y++}if(cleared){clearFx={rows:clearedRows.slice(),start:performance.now(),duration:240};const pts=[0,100,300,500,800][cleared]||800;score+=pts*level;lines+=cleared;level=Math.floor(lines/10)+1;updateStats()}canHold=true;drawHold();piece=next;piece.x=Math.floor((W-piece.m[0].length)/2);piece.y=0;next=freshPiece(randomType());drawNext();if(collide(piece)){gameOver()}else saveState()}
 function gameOver(){active=false;over=true;stop();$('start').textContent='Nochmal';$('overlayTitle').textContent='GAME OVER';$('overlayText').textContent='Punkte: '+score+' · Tippe auf Nochmal';$('overlay').classList.remove('hidden');saveState()}
 function drawBlock(c,x,y,size,glow=true){if(!c)return;c.fillStyle=colors[x.type]||'#fff';}
 function draw(){ctx.clearRect(0,0,300,600);ctx.fillStyle='#090b14';ctx.fillRect(0,0,300,600);ctx.strokeStyle='#171b2b';ctx.lineWidth=1;for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*S,0);ctx.lineTo(x*S,600);ctx.stroke()}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*S);ctx.lineTo(300,y*S);ctx.stroke()}for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x])block(ctx,x,y,colors[grid[y][x]]);if(piece){const ghost={...piece};while(!collide(ghost,0,1))ghost.y++;piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v){block(ctx,piece.x+x,piece.y+y,colors[piece.type]);}}));ghost.m.forEach((r,y)=>r.forEach((v,x)=>{if(v){const px=ghost.x+x,py=ghost.y+y;if(py>=0&&!grid[py][px]){ctx.strokeStyle=colors[ghost.type]+'88';ctx.lineWidth=1.5;ctx.strokeRect(px*S+4,py*S+4,S-8,S-8)}}}))}if(clearFx){const elapsed=performance.now()-clearFx.start;if(elapsed<clearFx.duration){const p=elapsed/clearFx.duration,alpha=Math.sin(p*Math.PI)*.72;clearFx.rows.forEach(row=>{ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor='#b9f7ff';ctx.shadowBlur=18;ctx.fillStyle='#d9fbff';ctx.fillRect(2,row*S+2,296,S-4);const sweepX=-90+p*390;const grad=ctx.createLinearGradient(sweepX-45,0,sweepX+45,0);grad.addColorStop(0,'rgba(255,255,255,0)');grad.addColorStop(.5,'rgba(255,255,255,.95)');grad.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=alpha;ctx.fillStyle=grad;ctx.fillRect(2,row*S+2,296,S-4);ctx.restore()})}else clearFx=null}}
 function block(c,x,y,color){c.save();c.shadowColor=color;c.shadowBlur=9;c.fillStyle=color;c.fillRect(x*S+2,y*S+2,S-4,S-4);c.shadowBlur=0;c.fillStyle='#ffffff55';c.fillRect(x*S+4,y*S+4,S-8,3);c.restore()}
 function drawNext(){nctx.clearRect(0,0,120,120);nctx.fillStyle='#090b14';nctx.fillRect(0,0,120,120);const m=next.m,sz=22,ox=(120-m[0].length*sz)/2,oy=(120-m.length*sz)/2;m.forEach((r,y)=>r.forEach((v,x)=>{if(v){nctx.save();nctx.shadowColor=colors[next.type];nctx.shadowBlur=9;nctx.fillStyle=colors[next.type];nctx.fillRect(ox+x*sz+2,oy+y*sz+2,sz-4,sz-4);nctx.restore()}}))}
-function action(d){if(d==='left')move(-1);if(d==='right')move(1);if(d==='up')rotate();if(d==='down')drop()}
+function drawHold(){hctx.clearRect(0,0,120,120);hctx.fillStyle='#090b14';hctx.fillRect(0,0,120,120);if(heldType){const m=shapes[heldType],sz=22,ox=(120-m[0].length*sz)/2,oy=(120-m.length*sz)/2;hctx.save();hctx.globalAlpha=canHold?1:.48;m.forEach((r,y)=>r.forEach((v,x)=>{if(v){hctx.shadowColor=colors[heldType];hctx.shadowBlur=9;hctx.fillStyle=colors[heldType];hctx.fillRect(ox+x*sz+2,oy+y*sz+2,sz-4,sz-4)}}));hctx.restore()}$('holdState').textContent=canHold?'Bereit':'Verwendet'}
+function action(d){if(d==='left')move(-1);if(d==='right')move(1);if(d==='up'||d==='rotate')rotate();if(d==='down'){if(!active)return;if(!collide(piece,0,1))piece.y++;else lock();draw();saveState()}if(d==='drop')hardDrop();if(d==='hold')holdPiece()}
 let gestureStart=null;
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();gestureStart={x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId)}catch(_){}},{passive:false});
 canvas.addEventListener('pointerup',e=>{if(!gestureStart)return;const dx=e.clientX-gestureStart.x,dy=e.clientY-gestureStart.y;gestureStart=null;const ax=Math.abs(dx),ay=Math.abs(dy);if(Math.max(ax,ay)<18){rotate();return}if(ax>ay){const steps=Math.max(1,Math.floor(ax/38));for(let i=0;i<steps;i++)move(dx<0?-1:1)}else if(dy>0){const steps=Math.max(2,Math.floor(dy/24));for(let i=0;i<steps;i++){if(!active)break;if(!collide(piece,0,1))piece.y++;else{lock();break}}draw()}},{passive:false});
 canvas.addEventListener('pointercancel',()=>{gestureStart=null});
 $('start').addEventListener('click',start);
+document.querySelectorAll('[data-tetris-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.tetrisAction)));
 difficultyEl.addEventListener('change',()=>{const requested=difficultyEl.value;const rank={easy:0,normal:1,fast:2,expert:3,insane:4};if((active||paused)&&rank[requested]<rank[startMode]){difficultyEl.value=mode;return}mode=requested;if(!active&&!paused)startMode=requested;loadBest();saveState()});
-document.addEventListener('keydown',e=>{const map={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',' ':'space'};const d=map[e.key];if(d){e.preventDefault();if(d==='space')hardDrop();else action(d)}if(e.key==='Enter'&&!active)start()});
+document.addEventListener('keydown',e=>{const map={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',' ':'space',c:'hold',C:'hold'};const d=map[e.key];if(d){e.preventDefault();if(d==='space')hardDrop();else action(d)}if(e.key==='Enter'&&!active)start()});
 
 loadBest();reset();try{if(localStorage.getItem(SAVE_KEY))$('arcadeResume').hidden=false}catch(e){}
 window.addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState()});
