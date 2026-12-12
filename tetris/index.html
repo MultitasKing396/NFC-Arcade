@@ -225,14 +225,14 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
  <div class="board-wrap"><canvas id="board" width="300" height="600"></canvas><div class="overlay" id="overlay"><span id="overlayTitle">TETRIS</span><small id="overlayText">Drücke Start zum Spielen</small></div></div>
  <aside class="side">
   <div class="panel">NÄCHSTER STEIN<canvas id="next" width="120" height="120"></canvas></div>
-  <div class="panel hold-panel" id="holdPanel">HALTEN<canvas id="hold" width="120" height="120" aria-label="Gehaltenes Tetris-Teil"></canvas><small id="holdState">Bereit</small></div>
+  <div class="panel hold-panel" id="holdPanel">GEHALTEN<canvas id="hold" width="120" height="120" aria-label="Gehaltenes Tetris-Teil"></canvas><small id="holdState">Bereit</small></div>
   <div class="panel">LEVEL<span class="level-val" id="level">1</span></div>
   <div class="panel">SCHWIERIGKEIT<select id="difficulty" aria-label="Schwierigkeit" style="display:block;width:100%;margin:6px auto 0;border:1px solid #ddd;border-radius:8px;background:#fff;padding:5px 3px;font:600 11px system-ui;color:#222"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="fast">Schnell</option><option value="expert">Sehr schnell</option><option value="insane">Extrem</option></select></div>
+  <button class="btn" id="start" type="button">Pause</button>
  </aside>
 </div>
-<div class="actions"><button class="btn" id="start">Start</button></div>
-<div class="touch-controls" aria-label="Touch-Steuerung"><button type="button" data-tetris-action="left" aria-label="Nach links">◀</button><button type="button" data-tetris-action="rotate" aria-label="Drehen">↻</button><button type="button" data-tetris-action="right" aria-label="Nach rechts">▶</button><button type="button" data-tetris-action="down" aria-label="Eine Zeile abwärts">▼</button><button type="button" data-tetris-action="drop" aria-label="Stein sofort ablegen">DROP</button><button type="button" data-tetris-action="hold" aria-label="Stein halten">HOLD</button></div>
-<div class="gesture-hint">Wischen oder Tasten · DROP legt sofort ab · HOLD tauscht den Stein</div>
+<div class="touch-controls" aria-label="Spielaktionen"><button type="button" data-tetris-action="drop" aria-label="Stein sofort ablegen">DROP</button><button type="button" data-tetris-action="hold" aria-label="Stein halten">HOLD</button></div>
+<div class="gesture-hint">Wischen: bewegen · Tippen: drehen</div>
 <footer>by Alp</footer>
 
 </main>
@@ -341,4 +341,36 @@ canvas#board,#next{border:2px solid #65745e!important;border-radius:12px!importa
 #arcadeWelcome .by{color:#dfc17d!important;font:700 11px Georgia,serif!important;letter-spacing:.24em!important}
 body:has(#arcadeWelcome[hidden]) footer{display:none!important}
 @media(max-height:700px){.app{gap:5px!important}.board-wrap{height:min(145vw,calc(100dvh - 220px),650px)!important}#arcadeWelcome .arcade-welcome-mark{height:clamp(115px,19vh,155px)!important}}
+</style>
+
+<style id="tetris-controls-rework-20261212">
+/* Steuerung: Pause in der rechten Info-Spalte, unten nur Drop und Hold. */
+.play-area{align-items:stretch!important;gap:9px!important}
+.side{width:88px!important;flex:0 0 88px!important;gap:7px!important}
+.side #start{width:100%;min-height:42px;padding:8px 4px!important;font-size:12px!important;white-space:nowrap}
+.touch-controls{
+ width:min(100%,380px)!important;
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;
+ margin:4px auto 0!important;
+}
+.touch-controls button{
+ min-width:0!important;min-height:48px!important;padding:8px 12px!important;
+ font-size:13px!important;letter-spacing:.08em!important;
+}
+.touch-controls button[data-tetris-action="drop"]{font-size:13px!important}
+.touch-controls button[data-tetris-action="hold"]{font-size:13px!important}
+.actions{display:none!important}
+@media(max-height:740px){
+ .side{width:80px!important;flex-basis:80px!important;gap:5px!important}
+ .side #start{min-height:38px!important}
+ .touch-controls{gap:7px!important;margin-top:2px!important}
+ .touch-controls button{min-height:42px!important}
+}
+@media(max-width:360px){
+ .side{width:74px!important;flex-basis:74px!important}
+ .play-area{gap:6px!important}
+ .touch-controls{gap:6px!important}
+}
 </style>
