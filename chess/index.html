@@ -196,7 +196,7 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 @media(hover:hover){#gamePage .sq:hover:not(.selected){filter:brightness(1.06)}}
 @media(prefers-reduced-motion:reduce){#gamePage .sq,#gamePage .piece{transition:none!important}}
 </style>
-</head>
+<style id="chess-action-layout">.toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.toolbar button{min-height:46px;font-size:13px;padding:11px 8px;white-space:nowrap}</style>\n</head>
 <body>
 <main class="app">
 <header class="top"><button id="homeBtn" class="hidden" aria-label="Hauptmenü">⌂</button></header>
@@ -233,7 +233,7 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 <div class="gamebar"><span id="gameMode" class="turn">Gegen KI</span><span id="turnLabel" class="sub">Weiß am Zug</span></div>
 <div id="status" class="status" aria-live="polite">Wähle eine Figur.</div>
 <div id="board" class="board" aria-label="Schachbrett"></div>
-<div class="toolbar"><button id="undoBtn">↶ Zurück</button><span aria-hidden="true"></span><button id="newBtn">↻ Neu starten</button></div>
+<div class="toolbar"><button id="newBtn">↻ Neu starten</button><button id="undoBtn">↶ Zug zurück</button></div>
 </section>
 <footer class="byline">by Alp</footer>
 </main>
