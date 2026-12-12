@@ -1350,14 +1350,24 @@ function saveGameState(){
  }catch(e){}
  updateResumeButton();
 }
-function readGameState(){try{const s=JSON.parse(localStorage.getItem(GAME_SAVE)||'null');return s&&s.game&&!s.game.done?s:null}catch(e){return null}}
+function readGameState(){
+ try{
+  const s=JSON.parse(localStorage.getItem(GAME_SAVE)||'null'),g=s&&s.game;
+  if(!g||g.done||!Array.isArray(g.players)||g.players.length<2||g.players.length>4||
+     !Array.isArray(g.deck)||!Array.isArray(g.table)||!Number.isInteger(g.attacker)||
+     !Number.isInteger(g.defender)||!['attack','defend'].includes(g.phase)||
+     !g.players.every(p=>p&&Array.isArray(p.hand)))return null;
+  if(g.attacker<0||g.attacker>=g.players.length||g.defender<0||g.defender>=g.players.length)return null;
+  return s;
+ }catch(e){return null}
+}
 function updateResumeButton(){
  const b=$('resumeGame');if(!b)return;const s=readGameState();b.hidden=!s;
  if(s){const when=new Date(s.savedAt||Date.now()).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});b.querySelector('span').textContent='Spiel fortsetzen · '+when}
 }
 function resumeGame(){
  const saved=readGameState();if(!saved)return;
- clearTimeout(aiTimer);game=saved.game;seriesState=saved.seriesState||null;selected=null;
+ clearTimeout(aiTimer);game=saved.game;game.takingCards=false;game.resolvingDefense=false;game.turnToken=Number(game.turnToken)||0;seriesState=saved.seriesState||null;selected=null;
  pendingMoves=(saved.pending||[]).map(m=>{const card=game.players.flatMap(p=>p.hand).find(c=>c.id===m.cardId)||game.table.flatMap(x=>[x.attack,x.defense]).find(c=>c&&c.id===m.cardId);const pair=game.table[m.pairIndex];return card&&pair?{...m,card,pair}:null}).filter(Boolean);
  $('players').value=String(game.players.length);$('mode').value=game.roundMode;
  $('menuScreen').classList.add('hidden');document.querySelector('.durak-shell').classList.add('hidden');$('gameScreen').classList.remove('hidden');document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('modal').classList.add('hidden');
@@ -1408,7 +1418,7 @@ function personalityFor(i){
 function startGame(){
  try{localStorage.removeItem(GAME_SAVE)}catch(e){};updateResumeButton();
  clearTimeout(aiTimer);selected=null;pendingMoves=[];
- const count=Number($('players').value),deck=makeDeck(),trump=deck[deck.length-1],botNames=shuffledBotNames(count-1);
+ const count=Number($('players').value),deck=makeDeck(),trump=deck.pop(),botNames=shuffledBotNames(count-1);
  const players=Array.from({length:count},(_,i)=>({name:i===0?profile.name:botNames[i-1],human:i===0,personality:i===0?'human':personalityFor(i),hand:[]}));
  players.forEach(p=>{for(let n=0;n<6;n++)p.hand.push(deck.pop());sortHand(p)});
  const lowest=players.reduce((best,p,i)=>{const c=p.hand.find(x=>x.s===trump.s&&x.r===6);return c?i:best},-1);
@@ -1539,7 +1549,11 @@ function animateTableToHand(playerIndex,done){
  Promise.all(animations).then(()=>{destination.classList.remove('receiving-cards');if(seat)seat.classList.remove('receiving-cards');done()});
 }
 function collectAndTake(){
- if(game.takingCards)return;game.takingCards=true;const takingIndex=game.defender;
+ if(!game||game.done||game.takingCards||game.resolvingDefense||game.phase!=='defend')return;
+ /* A defender may choose to take after laying one or more provisional defenses.
+    Those cards are already on the table and become part of the collected pile. */
+ pendingMoves=[];
+ game.takingCards=true;const takingIndex=game.defender;
  animateTableToHand(takingIndex,()=>{if(!game||game.done)return;const defender=game.players[takingIndex];game.table.forEach(x=>{defender.hand.push(x.attack);if(x.defense)defender.hand.push(x.defense)});sortHand(defender);log(defender.name+' nimmt alle Karten auf.');const oldAttacker=game.attacker;game.table=[];game.takingCards=false;drawForPlayers();if(finishIfNeeded())return;game.attacker=alive(oldAttacker)?oldAttacker:nextAlive(oldAttacker);game.defender=nextAlive(game.attacker);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();});
 }
 function animateDefendedCardsToDeck(done){
@@ -1631,15 +1645,19 @@ function scheduleAI(){
 function playSelected(c){
  if(!currentHumanAction()||pendingMoves.some(m=>m.card.id===c.id))return;
  const me=game.players[0];
+ if(game.phase==='defend'&&openPair()!==-1&&canTransfer(c)){
+  /* A transfer changes the defender immediately; it cannot remain a provisional
+     move because the next player must take over the defense phase. */
+  transferWith(0,c);return;
+ }
  rememberCardFlight(0,c.id);
- if(game.phase==='attack'){
+ if(game.phase==='attack){
   if(!attackAllowed(c)||game.table.length>=limitForDefender())return;
   if(!removeCard(me,c))return;const pair={attack:c,defense:null};game.table.push(pair);pendingMoves.push({type:'attack',card:c,pair});
  }else{
   if(openPair()!==-1){
    const pair=game.table.find(x=>!x.defense);
-   if(beats(pair.attack,c)){if(!removeCard(me,c))return;pair.defense=c;pendingMoves.push({type:'defense',card:c,pair});}
-   else if(canTransfer(c)){if(!removeCard(me,c))return;const oldDefender=game.defender,oldLimit=game.attackLimit,next=nextAlive(oldDefender),newPair={attack:c,defense:null};game.table.push(newPair);pendingMoves.push({type:'transfer',card:c,pair:newPair,oldDefender,oldLimit,next});}
+   if(pair&&beats(pair.attack,c)){if(!removeCard(me,c))return;pair.defense=c;pendingMoves.push({type:'defense',card:c,pair});}
    else return;
   }else return;
  }
@@ -1674,7 +1692,7 @@ $('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').oncli
 $('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
 $('passBtn').onclick=()=>{if(!currentHumanAction())return;if(game.phase==='attack')passAttack();else finishDefense()};
 $('takeBtn').onclick=()=>{if(currentHumanAction()&&game.phase==='defend')collectAndTake()};
-$('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend'||pendingMoves.length)return;const c=game.players[0].hand.find(canTransfer);if(c){playSelected(c);commitPendingMoves();render();scheduleAI()}};
+$('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend'||pendingMoves.length)return;const c=game.players[0].hand.find(canTransfer);if(c)playSelected(c)};
 let pointerDrag=null,suppressHandClick=false;
 function beginCardDrag(e,source){
  const el=e.target.closest('[data-id]');if(!el||!currentHumanAction())return;
@@ -1811,5 +1829,31 @@ body.game-active .hand .card:focus-visible{outline:3px solid #f2ca78;outline-off
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+
+<style id="durak-quality-2-final">
+/* Final playability pass: stronger hierarchy, safe-area handling and interaction feedback. */
+:root{--gold:#f2ca78;--line:#46516a}
+body.game-active{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body.game-active .wrap{padding-left:max(7px,env(safe-area-inset-left));padding-right:max(7px,env(safe-area-inset-right))}
+body.game-active .topbar{gap:7px}
+body.game-active .topbar .badge{box-shadow:0 2px 8px #0004}
+body.game-active .seat.active{filter:drop-shadow(0 0 7px #f4c76b55)}
+body.game-active .battle{transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+body.game-active .hand .card{touch-action:none;-webkit-user-drag:none}
+body.game-active .actions button{min-width:108px}
+body.game-active .actions button:disabled{filter:saturate(.35)}
+body.game-active .table{contain:layout paint}
+body.menu-active .panel{border-color:#46516a}
+@media(max-width:360px){
+ body.game-active .actions{gap:4px}
+ body.game-active .actions button{min-width:0;padding:7px 8px;font-size:11px}
+ body.game-active .center{width:71%;grid-template-columns:32px minmax(0,1fr) 32px}
+ body.game-active .battle{gap:2px}
+}
+@media(prefers-reduced-motion:reduce){
+ .card,.flight-clone{animation:none!important;transition:none!important}
 }
 </style>
