@@ -156,6 +156,47 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="chess-quality-2026">
+/* 2026 quality pass — SCHACH: Turnierbrett aus Holz, klare Zugführung */
+#gamePage{width:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+#gamePage .gamebar{width:100%;margin:2px 0 0;padding:10px 13px;border:1px solid #c8a66777;border-radius:14px;background:linear-gradient(145deg,#263a30,#17271f);box-shadow:inset 0 1px #ffffff18,0 4px 0 #0b1711,0 8px 16px #0005}
+#gamePage .turn{font:700 13px/1.2 Georgia,serif;letter-spacing:.08em;color:#e8d39e}
+#gamePage #turnLabel{padding:7px 10px;border:1px solid #d8b66a66;border-radius:999px;background:#0d1d16;color:#f4e5bd;font-size:12px;font-weight:750;white-space:nowrap}
+#gamePage .status{width:100%;min-height:34px;margin:0;padding:8px 10px;border-radius:10px;background:#1a2e24;color:#cfc6ae;font-size:12px;line-height:1.35;text-align:center;border:1px solid #c6a96c33}
+#gamePage .board{
+ width:min(100%,calc(100vw - 38px));max-width:520px;
+ border:9px solid #583b25!important;border-radius:13px!important;
+ outline:1px solid #d4b77a;outline-offset:-3px;
+ box-shadow:inset 0 0 0 2px #f0d69a55,0 7px 0 #28180f,0 17px 32px #0009!important;
+ counter-reset:rank 9 file 0;
+}
+#gamePage .sq{transition:filter .13s ease,background .13s ease;overflow:hidden}
+#gamePage .sq.light{background:linear-gradient(145deg,#f3ead8,#dfd0b5)!important}
+#gamePage .sq.dark{background:linear-gradient(145deg,#789078,#536e59)!important}
+#gamePage .sq:nth-child(8n+1){counter-increment:rank -1}
+#gamePage .sq:nth-child(n+57){counter-increment:file 1}
+#gamePage .sq:nth-child(8n+1)::before{content:counter(rank);position:absolute;left:4px;top:3px;z-index:3;font:700 clamp(8px,1.8vw,11px)/1 system-ui;color:#304536;opacity:.72;pointer-events:none}
+#gamePage .sq:nth-child(n+57)::after{content:counter(file,lower-alpha);position:absolute;right:4px;bottom:2px;z-index:3;font:700 clamp(8px,1.8vw,11px)/1 system-ui;color:#304536;opacity:.72;pointer-events:none}
+#gamePage .sq:nth-child(8n+1).dark::before,#gamePage .sq:nth-child(n+57).dark::after{color:#f3e5c7}
+#gamePage .sq.selected{box-shadow:inset 0 0 0 4px #f4ca59,inset 0 0 23px #f4ca5955!important;filter:brightness(1.08)}
+#gamePage .sq.last{box-shadow:inset 0 0 0 3px #f4d27699!important}
+#gamePage .sq.legal:after{width:21%;height:21%;background:#143e2caa;box-shadow:0 0 0 3px #e6d3a055}
+#gamePage .sq.capture:after{inset:5px;border:4px solid #a93e43cc;box-shadow:inset 0 0 0 2px #fff4,0 0 10px #8f202855}
+#gamePage .sq.check-king,#gamePage .sq.checker{background:radial-gradient(circle,#ffe38a,#dcae36)!important;box-shadow:inset 0 0 0 4px #9b6818,0 0 15px #f6c65099!important}
+#gamePage .piece{filter:drop-shadow(0 2px 1px #0005);transition:transform .12s ease}
+#gamePage .sq.selected .piece{transform:translateY(-2px) scale(1.06)}
+#gamePage .toolbar{width:100%;max-width:520px;grid-template-columns:1fr 1fr;gap:10px;margin-top:3px}
+#gamePage .toolbar button{min-height:45px;border:1px solid #b8955b!important;border-radius:12px!important;background:linear-gradient(180deg,#e1c783,#aa8950)!important;color:#241b10!important;font-size:12px;font-weight:850;box-shadow:0 4px 0 #49351c,0 8px 15px #0005!important}
+#gamePage .toolbar button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #49351c!important}
+.theme-future #gamePage .board{outline-color:#35eaff;box-shadow:inset 0 0 0 2px #35eaff55,0 0 0 1px #ff3fcf66,0 0 22px #35eaff55!important}
+.theme-future #gamePage .gamebar{background:linear-gradient(145deg,#20284e,#111a35);border-color:#35eaff77}
+.theme-future #gamePage .status{background:#141d3b;border-color:#35eaff55;color:#c7f7ff}
+.theme-classic #gamePage .board{border-color:#684326!important;outline-color:#e6c27c}
+.theme-classic #gamePage .gamebar{background:linear-gradient(145deg,#4b3828,#2e2118);border-color:#d6ad6b77}
+@media(max-height:720px){#gamePage{gap:5px}#gamePage .gamebar{padding:7px 10px}#gamePage .status{min-height:29px;padding:6px 8px}#gamePage .toolbar{margin-top:0}#gamePage .toolbar button{min-height:40px}}
+@media(hover:hover){#gamePage .sq:hover:not(.selected){filter:brightness(1.06)}}
+@media(prefers-reduced-motion:reduce){#gamePage .sq,#gamePage .piece{transition:none!important}}
+</style>
 </head>
 <body>
 <main class="app">
