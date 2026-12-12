@@ -1651,7 +1651,7 @@ function playSelected(c){
   transferWith(0,c);return;
  }
  rememberCardFlight(0,c.id);
- if(game.phase==='attack){
+ if(game.phase==='attack'){
   if(!attackAllowed(c)||game.table.length>=limitForDefender())return;
   if(!removeCard(me,c))return;const pair={attack:c,defense:null};game.table.push(pair);pendingMoves.push({type:'attack',card:c,pair});
  }else{
