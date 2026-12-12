@@ -1471,6 +1471,7 @@ function courtArt(rank,suit){
 }
 let cardFlights={};
 function rememberCardFlight(index,cardId,sourceElement){
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const seatPos=game.players.length===3?(index===1?'left':'right'):(index===1?'left':index===2?'right':'top');const source=sourceElement||(index===0?document.querySelector('#hand [data-id="'+cardId+'"]'):(document.querySelector('#seats .seat-'+seatPos+' .opponent-card:last-child')||document.querySelector('#seats .seat-'+seatPos)));
  const player=game&&game.players[index],played=player&&player.hand.find(x=>x.id===cardId);if(!source||!played)return;
  const r=source.getBoundingClientRect(),ghost=document.createElement('div');ghost.innerHTML=cardMarkup(played,false);const clone=ghost.firstElementChild;
@@ -1587,6 +1588,7 @@ function recordResult(result,title){
  if(game){game.rewardXp=xp;game.newAchievements=newlyUnlocked;}
 }
 function animateTableToHand(playerIndex,done){
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
  const seatPos=game.players.length===3?(playerIndex===1?'left':'right'):(playerIndex===1?'left':playerIndex===2?'right':'top');const destination=playerIndex===0?$('hand'):document.querySelector('#seats .seat-'+seatPos+' .opponent-cards');
  const cards=[...$('battle').querySelectorAll('.pair .card')];
  if(!destination||!cards.length||!Element.prototype.animate){done();return}
@@ -1605,6 +1607,7 @@ function collectAndTake(){
  animateTableToHand(takingIndex,()=>{if(!game||game.done)return;const defender=game.players[takingIndex];game.table.forEach(x=>{defender.hand.push(x.attack);if(x.defense)defender.hand.push(x.defense)});sortHand(defender);log(defender.name+' nimmt alle Karten auf.');const oldAttacker=game.attacker;game.table=[];game.takingCards=false;drawForPlayers();if(finishIfNeeded())return;game.attacker=alive(oldAttacker)?oldAttacker:nextAlive(oldAttacker);game.defender=nextAlive(game.attacker);game.phase='attack';game.attackLimit=Math.min(6,game.players[game.defender].hand.length);game.attackerPassed=false;render();scheduleAI();});
 }
 function animateDefendedCardsToDeck(done){
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
  const deck=$('deckBack'),cards=[...$('battle').querySelectorAll('.pair .card')];
  if(!deck||!cards.length||!Element.prototype.animate){done();return}
  const target=deck.getBoundingClientRect(),tx=target.left+target.width/2,ty=target.top+target.height/2,animations=[];
@@ -2020,8 +2023,6 @@ body.game-active .card:before{border-color:#c5a873aa}
 body.game-active .court-card{background:linear-gradient(145deg,#fffdf5,#e8dcc5);box-shadow:0 8px 16px #0009,inset 0 0 0 2px #fff,inset 0 0 0 4px #bda16c}
 body.game-active .number-card .pip{font-size:13px;text-shadow:0 1px 0 #fff,0 0 3px #d5c7aa}
 body.game-active .corner{font-family:Georgia,serif}
-body.game-active .pair .card{animation:durak-table-arrive .34s cubic-bezier(.15,.82,.22,1) both}
-@keyframes durak-table-arrive{0%{opacity:0;transform:translateY(-13px) rotate(5deg) scale(.93)}70%{opacity:1;transform:translateY(2px) rotate(-1deg) scale(1.02)}100%{opacity:1;transform:none}}
 body.game-active .hand .card{animation:none}
 body.game-active .hand .card.deal-in{animation:durak-hand-deal .42s cubic-bezier(.18,.75,.22,1) both}
 @keyframes durak-hand-deal{0%{opacity:0;transform:translateY(24px) rotate(6deg) scale(.9);filter:brightness(1.35)}75%{opacity:1;transform:translateY(-3px) rotate(-1deg) scale(1.02)}100%{opacity:1;transform:none;filter:none}}
@@ -2051,5 +2052,5 @@ body.game-active .hand{border-color:#d9b875aa;background:linear-gradient(180deg,
 .modal .panel{border-color:#c9a66a66;background:linear-gradient(150deg,#263346,#121b27);box-shadow:0 28px 80px #000b,inset 0 1px #fff2}
 @media(max-width:700px){body.game-active .seat{min-width:65px;padding:5px 4px}body.game-active .seat-avatar{width:21px;height:21px;font-size:10px}body.game-active .seat-style{font-size:7px}.achievement{grid-template-columns:28px minmax(0,1fr)}.achievement-state{grid-column:2}}
 @media(max-height:700px){body.game-active .seat-avatar{width:18px;height:18px}body.game-active .seat-style{display:none}}
-@media(prefers-reduced-motion:reduce){body.game-active .hand .card.deal-in,body.game-active .pair .card{animation:none!important}}
+@media(prefers-reduced-motion:reduce){body.game-active .hand .card.deal-in{animation:none!important}}
 </style>
