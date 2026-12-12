@@ -1630,54 +1630,6 @@ function finishDefense(){
  if(!game||game.phase!=='defend'||openPair()!==-1)return;
  commitPendingMoves();successfulDefense();
 }
-function chooseAI(p,mode){
- const open=game.table.find(x=>!x.defense),candidates=p.hand.filter(c=>mode==='attack'?attackAllowed(c):open&&beats(open.attack,c));
- if(!candidates.length)return null;
- const me=p.hand,opponents=game.players.filter(x=>x!==p&&x.hand.length>0),urgent=opponents.some(x=>x.hand.length<=2),trump=c=>c.s===game.trump.s;
- const sameSuit=c=>me.filter(x=>x.id!==c.id&&x.s===c.s).length;
- const sameRank=c=>me.filter(x=>x.id!==c.id&&x.r===c.r).length;
- const lowCards=c=>me.filter(x=>x.s===c.s&&x.r<c.r).length;
- const strategicValue=c=>{
-  let v=c.r*.72+(trump(c)?(game.deck.length+game.trumpInDeck?19:11):0);
-  v-=Math.min(3,sameSuit(c))*2.2;
-  v-=Math.min(2,sameRank(c))*1.6;
-  if(c.r===6)v-=1.4;
-  if(urgent&&mode==='attack')v-=c.r*.08;
-  return v;
- };
- const attackScore=c=>{
-  let score=18-strategicValue(c)*.72;
-  const duplicate=sameRank(c)>0;
-  if(duplicate)score+=3.8;
-  if(sameSuit(c)>=2)score-=1.2;
-  if(trump(c))score-=game.deck.length?7:4;
-  if(urgent)score+=4;
-  if(p.personality==='aggressive')score+=4+(duplicate?2:0);
-  if(p.personality==='careful')score-=trump(c)?7:0;
-  if(p.personality==='tricky')score+=duplicate?3:0;
-  return score;
- };
- const defenseScore=c=>{
-  const trumpCost=trump(c)?(game.deck.length?25:13):0;
-  let score=32-strategicValue(c)-trumpCost;
-  if(c.s===open.attack.s)score+=2.5;
-  if(trump(c)&&game.deck.length===0)score+=4;
-  if(p.personality==='aggressive')score+=trump(c)?7:0;
-  if(p.personality==='careful')score-=trump(c)?9:0;
-  if(p.personality==='tricky')score+=sameSuit(c)>1?-2:1;
-  if(urgent)score+=trump(c)?3:0;
-  return score;
- };
- const scored=candidates.map(c=>({c,score:mode==='attack'?attackScore(c):defenseScore(c)})).sort((a,b)=>b.score-a.score);
- if(p.personality==='tricky'&&scored.length>1&&Math.random()<.14)return scored[Math.min(scored.length-1,Math.floor(scored.length*.65))].c;
- if(p.personality==='aggressive'&&scored.length>1&&Math.random()<.12)return scored[1].c;
- return scored[0].c;
-}
-function aiShouldTransfer(p){
- if(p.personality==='aggressive')return false;
- const match=p.hand.find(c=>canTransfer(c));if(!match)return false;
- return p.personality==='tricky'||(p.personality==='careful'&&Math.random()<.55);
-}
 function scheduleAI(){
  clearTimeout(aiTimer);if(!game||game.done)return;
  if(game.phase==='attack'&&!alive(game.attacker)){
