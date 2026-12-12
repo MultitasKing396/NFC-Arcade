@@ -105,6 +105,39 @@ body:has(#menu:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
 </style><link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="vier-gewinnt-quality-2026">
+/* 2026 quality pass — VIER GEWINNT: mechanisches Einwurfbrett mit Emaille-Steinen */
+#game{width:100%;max-width:570px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#game .game-top{padding:9px 11px;border:1px solid #d8b66a66;border-radius:14px;background:linear-gradient(145deg,#263a30,#17271f);box-shadow:inset 0 1px #ffffff18,0 4px 0 #0b1711,0 8px 16px #0005}
+#game .status{display:inline-flex;align-items:center;min-height:31px;padding:5px 10px;border-left:3px solid #d8b66a;border-radius:5px;background:#10251c;color:#f1d28e;font:800 14px Georgia,serif}
+#game .small{margin-top:5px;color:#c9c1ae;font-size:11px;letter-spacing:.02em}
+#game .game-top .btn{border:1px solid #b9975d!important;border-radius:10px!important;background:linear-gradient(180deg,#e1c783,#aa8950)!important;color:#241b10!important;box-shadow:0 3px 0 #49351c!important;font-weight:850}
+#game .board-shell{padding:13px 10px 11px;border:3px solid #c7a15d;border-radius:22px;background:linear-gradient(145deg,#6a4b2d 0%,#3b2a1d 22%,#172c21 23%,#102218 100%);box-shadow:inset 0 0 0 3px #f4dfa033,inset 0 3px 9px #000b,0 7px 0 #0a130d,0 16px 27px #0009;position:relative}
+#game .board-shell:before{content:"";position:absolute;inset:6px;border:1px solid #f4dfa055;border-radius:14px;pointer-events:none}
+#game .board-shell:after{content:"";position:absolute;left:12%;right:12%;top:5px;height:5px;border-radius:50%;background:linear-gradient(90deg,transparent,#f4dfa088,transparent);filter:blur(1px);pointer-events:none}
+#game .board{gap:clamp(4px,1.1vw,7px);padding:10px 5px 5px;border-radius:12px;background:linear-gradient(180deg,#0b1711aa,#08120c66);box-shadow:inset 0 3px 10px #000b;isolation:isolate}
+#game .cell{border:2px solid #9a7a4d;background:radial-gradient(circle at 34% 26%,#26372b 0,#101d15 48%,#07100b 78%);box-shadow:inset 0 4px 7px #000d,inset 0 -1px 0 #ffffff17,0 1px 0 #ffffff1c;transition:transform .13s ease,border-color .13s ease,filter .13s ease}
+#game .cell:before{content:"⌄";position:absolute;left:50%;top:-19px;transform:translateX(-50%);font:900 13px/1 system-ui;color:#e4c57f;opacity:.26;pointer-events:none;text-shadow:0 1px 3px #000}
+#game .cell:disabled:before{opacity:.08}
+#game .cell .disc{inset:2px;border-width:2px;background:radial-gradient(circle at 30% 23%,#ffffffa6 0 5%,#ffffff35 10%,transparent 25%),radial-gradient(circle at 34% 28%,#fff5,var(--piece) 43%,#000b 118%);box-shadow:inset 0 2px 5px #fff5,inset 0 -6px 8px #0008,0 3px 6px #000a}
+#game .cell .disc.drop{animation:drop-in .58s cubic-bezier(.16,.76,.22,1.18) both}
+#game .cell.winning{border-color:#ffe8a5;box-shadow:0 0 0 2px #ffe8a566,0 0 19px #ffe8a588}
+#game .cell.winning .disc{animation:win-glow .72s ease-in-out var(--win-delay,0ms) 3 both}
+#game .legend{gap:13px;margin:0;padding:4px 0}
+#game .legend span{padding:6px 11px;border:1px solid #d8b66a55;border-radius:999px;background:#12251b;color:#f1e5c8;box-shadow:inset 0 1px #ffffff12}
+#game .legend i{width:17px;height:17px;border-width:2px}
+#game .bottom-actions{gap:10px;margin-top:0}
+#game .bottom-actions .btn{min-height:45px;border-radius:12px!important;font-size:11px;letter-spacing:.04em}
+#game .bottom-actions .btn:not(.secondary){background:linear-gradient(180deg,#e1c783,#aa8950)!important;color:#241b10!important;border:1px solid #f0d99b;box-shadow:0 4px 0 #49351c,0 8px 14px #0005}
+#game .bottom-actions .btn.secondary{background:linear-gradient(145deg,#30382e,#1d2820)!important;border:1px solid #b9975d;color:#f1eadb;box-shadow:0 4px 0 #0b1711}
+#game[data-turn="1"] .status{border-color:#e7a0a0;color:#ffcccc;box-shadow:inset 3px 0 #d94e55}
+#game[data-turn="2"] .status{border-color:#f0d58a;color:#fff0bd;box-shadow:inset 3px 0 #e8bd55}
+#game .cell:active:not(:disabled){transform:scale(.94);filter:brightness(1.2)}
+@media(hover:hover){#game .cell:hover:not(:disabled){transform:translateY(-2px);border-color:#f2d58d;filter:brightness(1.12)}#game .cell:hover:not(:disabled):before{opacity:.9}}
+@media(max-width:390px){#game{gap:9px}#game .board-shell{padding:10px 6px 8px;border-radius:17px}#game .board{gap:3px;padding:8px 3px 3px}#game .cell{border-width:1px}#game .cell .disc{inset:2px}}
+@media(max-height:700px){#game{gap:7px}#game .board-shell{padding:8px 7px}#game .game-top{padding:6px 9px}#game .bottom-actions .btn{min-height:40px}}
+@media(prefers-reduced-motion:reduce){#game .cell,#game .cell .disc{transition:none!important}}
+</style>
 </head>
 <body>
 <main class="app">
@@ -155,7 +188,7 @@ function menu(){thinking=false;$('menu').classList.remove('hidden');$('game').cl
 function renderChronicle(tab='ai'){const ai=tab==='ai';$('tabAI').classList.toggle('secondary',!ai);$('tabLocal').classList.toggle('secondary',ai);const s=ai?results.ai:results.local;$('chronicleStats').innerHTML=ai?'<div class="chronicle-stat"><span>Gewonnen</span><b>'+s.wins+'</b></div><div class="chronicle-stat"><span>Verloren</span><b>'+s.losses+'</b></div><div class="chronicle-stat"><span>Unentschieden</span><b>'+s.draws+'</b></div>':'<div class="chronicle-stat"><span>Spieler 1 – Siege</span><b>'+s.p1+'</b></div><div class="chronicle-stat"><span>Spieler 2 – Siege</span><b>'+s.p2+'</b></div><div class="chronicle-stat"><span>Unentschieden</span><b>'+s.draws+'</b></div>'}
 function begin(newMatch=true){mode=$('mode').value;level=+$('level').value;if(newMatch){board=empty();turn=1;over=false;history=[];lastMove=null;winning=[];thinking=false;sessionWins=[0,0]}$('menu').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');setTheme();render();save();if(mode==='ai'&&turn===2&&!over)aiMove()}
 function restore(){const s=JSON.parse(storageGet(KEY)||'null');if(!validSave(s))return;board=s.board;turn=s.turn;mode=s.mode;level=s.level;over=!!s.over;history=s.history;lastMove=s.lastMove;winning=s.winning||[];sessionWins=s.sessionWins||[0,0];$('mode').value=mode;$('level').value=String(level);$('boardDesign').value=s.boardDesign||'emerald';$('pieceDesign').value=s.pieceDesign||'classic';$('aiField').classList.toggle('hidden',mode!=='ai');$('menu').classList.add('hidden');$('game').classList.remove('hidden');setTheme();render();if(over)showResult(turn===0?0:turn===1?1:2);else if(mode==='ai'&&turn===2)aiMove()}
-function render(dropCol=-1,dropRow=-1){const el=$('board');el.innerHTML='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const winIndex=winning.findIndex(p=>p[0]===r&&p[1]===c);const b=document.createElement('button');b.className='cell'+(winIndex>=0?' winning':'');b.setAttribute('aria-label','Reihe '+(r+1)+', Spalte '+(c+1));b.disabled=over||thinking||board[0][c]!==0||(mode==='ai'&&turn===2);b.onclick=()=>play(c);const v=board[r][c];if(v){const d=document.createElement('span');d.className='disc'+(c===dropCol&&r===dropRow?' drop':'')+(v===1?' red':' yellow');d.style.setProperty('--fall',(-((r+1)*Math.max(42,el.clientWidth/7)))+'px');if(winIndex>=0)d.style.setProperty('--win-delay',(winIndex*150)+'ms');b.append(d)}el.append(b)}$('status').textContent=over?'Runde beendet':thinking?'Computer denkt …':turn===1?(mode==='ai'?'Du bist am Zug':'Rot ist am Zug'):'Gelb ist am Zug';$('substatus').textContent=over?'Revanche oder Menü wählen.':thinking?'Der Computer überlegt seinen nächsten Zug.':'Tippe auf eine Spalte, um deinen Stein fallen zu lassen.';$('undoBtn').disabled=history.length===0||thinking||over}
+function render(dropCol=-1,dropRow=-1){$('game').dataset.turn=String(turn);$('game').dataset.mode=mode;const el=$('board');el.innerHTML='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const winIndex=winning.findIndex(p=>p[0]===r&&p[1]===c);const b=document.createElement('button');b.className='cell'+(winIndex>=0?' winning':'');b.setAttribute('aria-label','Reihe '+(r+1)+', Spalte '+(c+1));b.disabled=over||thinking||board[0][c]!==0||(mode==='ai'&&turn===2);b.onclick=()=>play(c);const v=board[r][c];if(v){const d=document.createElement('span');d.className='disc'+(c===dropCol&&r===dropRow?' drop':'')+(v===1?' red':' yellow');d.style.setProperty('--fall',(-((r+1)*Math.max(42,el.clientWidth/7)))+'px');if(winIndex>=0)d.style.setProperty('--win-delay',(winIndex*150)+'ms');b.append(d)}el.append(b)}$('status').textContent=over?'Runde beendet':thinking?'Computer denkt …':turn===1?(mode==='ai'?'Du bist am Zug':'Rot ist am Zug'):'Gelb ist am Zug';$('substatus').textContent=over?'Revanche oder Menü wählen.':thinking?'Der Computer überlegt seinen nächsten Zug.':'Tippe auf eine Spalte, um deinen Stein fallen zu lassen.';$('undoBtn').disabled=history.length===0||thinking||over}
 function validMoves(b=board){return [3,2,4,1,5,0,6].filter(c=>b[0][c]===0)}
 function landing(b,c){for(let r=ROWS-1;r>=0;r--)if(!b[r][c])return r;return -1}
 function put(b,c,p){const r=landing(b,c);if(r<0)return -1;b[r][c]=p;return r}
