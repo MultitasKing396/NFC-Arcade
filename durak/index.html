@@ -1789,8 +1789,6 @@ function runSelfTests(){
  return {ok:failures.length===0,failures};
 }
 window.DurakDiagnostics=runSelfTests;
-const diagnosticReport=runSelfTests();
-if(!diagnosticReport.ok)console.error('Durak. Selbsttest fehlgeschlagen:',diagnosticReport.failures);
 $('mode').addEventListener('change',()=>{profile.mode=$('mode').value;saveProfile();});
 $('difficulty').addEventListener('change',()=>{profile.difficulty=$('difficulty').value;saveProfile();});
 $('start').onclick=()=>{saveProfile();seriesState=null;startGame()};
