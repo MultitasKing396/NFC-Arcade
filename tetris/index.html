@@ -295,3 +295,33 @@ document.getElementById('arcadeResume').addEventListener('click',()=>{if(!window
 <style id="tetris-integrated-title">#arcadeWelcome .arcade-welcome-card{display:grid!important;grid-template-columns:150px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-items:center!important;column-gap:10px!important;row-gap:4px!important;padding:20px!important}#arcadeWelcome .arcade-welcome-mark{grid-column:1;grid-row:1/3;width:100%!important;height:130px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 12px 16px #0008)}#arcadeWelcome h1{grid-column:2;grid-row:1/3;text-align:left!important;font-size:clamp(38px,8vw,54px)!important;margin:0!important}#arcadeWelcome .arcade-welcome-card>label,#arcadeWelcome .arcade-welcome-card>select,#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{grid-column:1/-1}@media(max-width:390px){#arcadeWelcome .arcade-welcome-card{grid-template-columns:120px minmax(0,1fr)!important}#arcadeWelcome .arcade-welcome-mark{height:110px!important}#arcadeWelcome h1{font-size:36px!important}}@media(max-height:680px){#arcadeWelcome .arcade-welcome-card{padding:12px!important}#arcadeWelcome .arcade-welcome-mark{height:95px!important}}</style>
 
 <style id="tetris-final-welcome">#arcadeWelcome .arcade-welcome-card{display:grid!important;grid-template-columns:125px minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;align-content:center!important;align-items:center!important;gap:8px 14px!important;padding:clamp(20px,4vh,32px)!important}#arcadeWelcome .arcade-welcome-mark{grid-column:1;grid-row:1;width:100%!important;height:110px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 10px 12px #0008)!important}#arcadeWelcome h1{grid-column:2;grid-row:1;margin:0!important;text-align:left!important;white-space:nowrap!important;font-size:clamp(32px,8.5vw,42px)!important;letter-spacing:.01em!important}#arcadeWelcome .welcome-difficulty-label,#arcadeWelcome .welcome-difficulty,#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{grid-column:1/-1!important}#arcadeWelcome .welcome-difficulty-label{margin:12px 0 0!important}#arcadeWelcome .welcome-difficulty{min-height:46px!important;margin:0!important}#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:54px!important;margin-top:5px!important}@media(max-width:370px){#arcadeWelcome .arcade-welcome-card{grid-template-columns:105px minmax(0,1fr)!important}#arcadeWelcome h1{font-size:31px!important}#arcadeWelcome .arcade-welcome-mark{height:95px!important}}</style>
+<style id="tetris-quality-pass-2026">
+:root{--te-bg:#10151b;--te-panel:#1d2930;--te-edge:#536456;--te-gold:#e4c27a;--te-cream:#f4eddf}
+html,body{background:radial-gradient(ellipse at 50% -10%,#315744 0,transparent 48%),linear-gradient(155deg,#0b1714,#111c20 60%,#10151b)!important;color:var(--te-cream)!important}
+body{padding:max(10px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))!important}
+.app{width:min(100%,470px)!important;gap:9px!important;justify-content:center!important}
+.app>h1{font:700 clamp(30px,7vw,40px) Georgia,serif!important;color:var(--te-cream)!important;letter-spacing:.02em!important}
+.stats{gap:8px!important}
+.stat,.panel{background:linear-gradient(145deg,#29383b,#1a262c)!important;border:1px solid var(--te-edge)!important;border-radius:13px!important;box-shadow:0 7px 18px #0003!important;color:#c9c1b2!important}
+.stat b,.level-val{color:var(--te-gold)!important}
+.play-area{align-items:stretch!important;gap:9px!important}
+.board-wrap{border-radius:17px!important;overflow:hidden!important;box-shadow:0 12px 28px #0006!important}
+canvas#board,#next{border:2px solid #65745e!important;border-radius:12px!important;box-shadow:inset 0 2px 8px #0008,0 4px 0 #090f10!important}
+.panel{padding:9px 6px!important}
+.panel select{background:#101b1c!important;color:var(--te-cream)!important;border:1px solid #71816b!important;border-radius:9px!important}
+.btn,button{border-radius:12px!important;font-weight:850!important}
+.btn:not(.secondary),#arcadeWelcome button{background:linear-gradient(180deg,#f0d99f,#c69d59)!important;color:#241d12!important;border:1px solid #9a8050!important;box-shadow:0 3px 0 #59452a,0 7px 15px #0003!important}
+.btn.secondary{background:linear-gradient(145deg,#34464a,#202f34)!important;color:#f4eddf!important;border:1px solid #788779!important}
+.overlay{border:1px solid #9a8050!important;background:#091510e8!important;backdrop-filter:blur(5px)!important;color:var(--te-cream)!important}
+.overlay small,.gesture-hint{color:#c9c1b2!important}
+#arcadeWelcome{background:radial-gradient(ellipse at 50% 12%,#315f49b8,transparent 48%),linear-gradient(155deg,#07130f,#10251e 58%,#10151b)!important;backdrop-filter:blur(12px)}
+#arcadeWelcome .arcade-welcome-card{width:min(100%,480px)!important;max-width:480px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;padding:clamp(20px,5vw,32px)!important;border:1px solid #c9a65f!important;border-radius:26px!important;background:linear-gradient(150deg,#263f34,#172923 70%,#152027)!important;box-shadow:inset 0 0 0 5px #f0d69a12,0 12px 0 #07120e,0 28px 65px #000b!important}
+#arcadeWelcome .arcade-welcome-mark{width:min(80vw,310px)!important;height:clamp(145px,24vh,210px)!important;align-self:center!important;filter:drop-shadow(0 13px 17px #0009)!important}
+#arcadeWelcome h1{font:700 clamp(42px,9vw,54px) Georgia,serif!important;color:#f4eddf!important;text-align:center!important;margin:0 0 6px!important}
+#arcadeWelcome .welcome-difficulty-label{color:var(--te-gold)!important;font:850 10px system-ui!important;letter-spacing:.18em!important}
+#arcadeWelcome .welcome-difficulty{width:100%!important;min-height:48px!important;background:#10251e!important;color:var(--te-cream)!important;border:1px solid #71816b!important;border-radius:12px!important;padding:0 13px!important}
+#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:52px!important;margin-top:5px!important}
+#arcadeWelcome .by{color:#dfc17d!important;font:700 11px Georgia,serif!important;letter-spacing:.24em!important}
+body:has(#arcadeWelcome[hidden]) footer{display:none!important}
+@media(max-height:700px){.app{gap:5px!important}.board-wrap{height:min(145vw,calc(100dvh - 220px),650px)!important}#arcadeWelcome .arcade-welcome-mark{height:clamp(115px,19vh,155px)!important}}
+</style>
