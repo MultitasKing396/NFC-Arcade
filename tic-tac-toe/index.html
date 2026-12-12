@@ -69,6 +69,47 @@ body:has(#home:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="tic-tac-toe-quality-2026">
+/* 2026 quality pass — TIC TAC TOE: taktische Arena statt Linienraster */
+#play{width:100%;max-width:650px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+#play>.back{align-self:flex-start;padding:8px 12px;border:1px solid #b9975d66;border-radius:999px;background:#1d3025;color:#e9d8b0;font-size:11px;letter-spacing:.04em}
+#play>.panel{padding:clamp(13px,3vw,22px);border:1px solid #c7a86c!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 0,#36533d 0,#20392d 48%,#14251e 100%)!important;box-shadow:inset 0 0 0 4px #f0d69a10,0 7px 0 #09150f,0 17px 30px #0008!important}
+#play .game-head{padding:0 2px 11px;margin:0 0 5px;border-bottom:1px solid #d8b66a44}
+#play .status{font:800 16px/1.2 Georgia,serif;color:#f0d28e;letter-spacing:.025em}
+#play .hint{color:#d0c8b3;font-size:11px}
+#play .game-head .secondary{min-height:39px;padding:8px 13px;border:1px solid #d4b36d;background:linear-gradient(145deg,#3b382e,#25271f);color:#f4e6c5;box-shadow:0 3px 0 #10170f}
+#play .legend{display:flex;gap:10px;margin:7px 0 9px}
+#play .legend span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #d8b66a44;border-radius:999px;background:#12271e;color:#f2e6cc;font-weight:800}
+#play .legend span:first-child .dot{background:#e8c879;box-shadow:0 0 9px #e8c87988}
+#play .legend span:last-child .dot{background:#e18a91;box-shadow:0 0 9px #e18a9188}
+#play .board:not(.ultimate){gap:8px;padding:10px;max-width:min(500px,100%);border:1px solid #d8b66a!important;border-radius:21px!important;background:linear-gradient(145deg,#17291f,#0e1c15)!important;box-shadow:inset 0 2px 12px #0009,0 0 0 4px #ffffff08,0 8px 17px #0006!important}
+#play .board:not(.ultimate) .cell{border:1px solid #9b8054!important;border-radius:15px;background:linear-gradient(145deg,#344638,#1b2b21);box-shadow:inset 0 1px #ffffff1a,0 4px 0 #0a160f,0 7px 12px #0005;color:#f3e4c2;overflow:hidden}
+#play .board:not(.ultimate) .cell:nth-child(3n),#play .board:not(.ultimate) .cell:nth-child(n+7){border-right:1px solid #9b8054!important;border-bottom:1px solid #9b8054!important}
+#play .board:not(.ultimate) .cell.x{color:#f1cd77;text-shadow:0 0 8px #f1cd7777,0 2px 2px #0009;-webkit-text-stroke:1px #fff0d0}
+#play .board:not(.ultimate) .cell.o{color:#ed9297;text-shadow:0 0 9px #ed929788,0 2px 2px #0009;-webkit-text-stroke:1px #ffe4df}
+#play .board:not(.ultimate) .cell.win{border-color:#f5dc9a!important;background:linear-gradient(145deg,#536344,#273b2a);box-shadow:inset 0 0 0 2px #f0d58a77,0 0 22px #f0d58a66,0 5px 0 #09150f;animation:ttt-arena-win .8s ease-in-out infinite alternate}
+@keyframes ttt-arena-win{from{filter:brightness(1)}to{filter:brightness(1.28)}}
+#play .board.ultimate{gap:9px;padding:10px;max-width:min(560px,100%);border:1px solid #d8b66a;border-radius:21px;background:linear-gradient(145deg,#17291f,#0e1c15);box-shadow:inset 0 2px 12px #0009,0 0 0 4px #ffffff08,0 8px 17px #0006}
+#play .board.ultimate .mini{gap:2px;padding:4px;border:1px solid #a78a58;border-radius:11px;background:linear-gradient(145deg,#344638,#1b2b21);box-shadow:inset 0 1px #ffffff15,0 3px 0 #09150f}
+#play .board.ultimate .mini.active{outline:2px solid #f4d27e;outline-offset:-2px;background:linear-gradient(145deg,#4a5940,#273d2c);box-shadow:inset 0 0 0 2px #f4d27e66,0 0 13px #d8b66a77}
+#play .board.ultimate .mini.closed{filter:saturate(.6);opacity:.85}
+#play .board.ultimate .mini .cell{border:0!important;border-radius:4px;background:#14251d;color:#e9d5a5;box-shadow:inset 0 1px #ffffff14;font-size:clamp(13px,3.8vw,25px)}
+#play .board.ultimate .mini .cell.x{color:#f1cd77;text-shadow:0 0 6px #f1cd7777}
+#play .board.ultimate .mini .cell.o{color:#ed9297;text-shadow:0 0 6px #ed929788}
+#play .board.ultimate .mini .winner{background:#16291fdd;text-shadow:0 2px 8px #000}
+#play .board.ultimate .mini .winner.x{color:#f1cd77}
+#play .board.ultimate .mini .winner.o{color:#ed9297}
+#play .board.ultimate .mini .draw{background:#16291fdd;color:#e7d9b8}
+#play .result{min-height:0;margin:9px auto 0;padding:10px 14px;border:1px solid #d8b66a77;border-radius:12px;background:#11251b;color:#f0d28e;letter-spacing:.04em}
+#play .note{color:#e2d5b9;min-height:16px;font-size:11px}
+#home .mode.active{border-color:#f1d58d!important;background:linear-gradient(145deg,#4b4935,#203629)!important;box-shadow:inset 0 0 0 2px #f1d58d55,0 0 15px #d8b66a33,0 4px 0 #07140f!important}
+#home .mode .symbol{font-family:Georgia,serif;font-weight:900}
+#play[data-turn="x"] .status{color:#f1cf7c}
+#play[data-turn="o"] .status{color:#ef9a9e}
+@media(max-width:560px){#play{gap:7px}#play>.panel{padding:10px}#play .game-head{padding-bottom:8px}#play .board:not(.ultimate){gap:6px;padding:8px}#play .board:not(.ultimate) .cell{border-radius:11px}#play .board.ultimate{gap:5px;padding:7px}}
+@media(max-height:700px){#play>.panel{padding:9px}#play .board:not(.ultimate){max-width:min(420px,100%);padding:7px;gap:6px}#play .board.ultimate{max-width:min(475px,100%);gap:5px;padding:7px}#play .game-head{margin-bottom:2px;padding-bottom:7px}}
+@media(prefers-reduced-motion:reduce){#play .board .cell.win{animation:none!important}}
+</style>
 </head>
 <body data-theme="minimal">
 <div class="app">
@@ -128,7 +169,7 @@ function placeVanish(i){const list=vanish[turn];const replacesOldest=list.length
 function macroWinner(){const b=ultimate.map(a=>{const w=winner(a);return w?w.p:(a.every(Boolean)?'D':'')});for(const line of wins)if(b[line[0]]&&b[line[0]]!=='D'&&b[line[0]]===b[line[1]]&&b[line[1]]===b[line[2]])return {p:b[line[0]],line};if(b.every(Boolean))return {p:'',line:[]};return null}
 function openBoards(){return ultimate.map((b,i)=>({b,i})).filter(x=>!winner(x.b)&&!x.b.every(Boolean)).map(x=>x.i)}
 function placeUltimate(bi,ci){if(over||isAiTurn())return;const allowed=nextBoard===-1||(!winner(ultimate[nextBoard])&&!ultimate[nextBoard].every(Boolean))? (nextBoard===-1?openBoards():[nextBoard]):openBoards();if(!allowed.includes(bi)||ultimate[bi][ci])return;ultimate[bi][ci]=turn;const localWin=winner(ultimate[bi]);if(localWin){const macro=macroWinner();if(macro){finish(macro.p?{p:macro.p,line:macro.line}:null);return}}const mw=macroWinner();if(mw){finish(mw.p?{p:mw.p,line:mw.line}:null);return}nextBoard=ci;switchTurn();render();if(isAiTurn())setTimeout(aiMove,300)}
-function render(){ $('turn').textContent=over?'Partie beendet':turn+' ist am Zug';$('gameHint').textContent=mode==='vanish'?vanish[turn].length===3?'Dein ältester Stein pulsiert – er verschwindet beim nächsten Setzen.':'Maximal drei aktive Zeichen pro Spieler.':mode==='ultimate'?nextBoard===-1||winner(ultimate[nextBoard])||ultimate[nextBoard].every(Boolean)?'Freie Wahl: Wähle ein offenes kleines Spielfeld.':'Nächster Zug im hervorgehobenen kleinen Feld.':'Tippe auf ein freies Feld.';const root=$('board');root.innerHTML='';root.className='board'+(mode==='ultimate'?' ultimate':'');
+function render(){ $('play').dataset.turn=turn.toLowerCase();$('play').dataset.variant=mode;$('board').dataset.turn=turn.toLowerCase();$('board').dataset.variant=mode;$('turn').textContent=over?'Partie beendet':turn+' ist am Zug';$('gameHint').textContent=mode==='vanish'?vanish[turn].length===3?'Dein ältester Stein pulsiert – er verschwindet beim nächsten Setzen.':'Maximal drei aktive Zeichen pro Spieler.':mode==='ultimate'?nextBoard===-1||winner(ultimate[nextBoard])||ultimate[nextBoard].every(Boolean)?'Freie Wahl: Wähle ein offenes kleines Spielfeld.':'Nächster Zug im hervorgehobenen kleinen Feld.':'Tippe auf ein freies Feld.';const root=$('board');root.innerHTML='';root.className='board'+(mode==='ultimate'?' ultimate':'');
 if(mode==='ultimate'){const open=nextBoard===-1||winner(ultimate[nextBoard])||ultimate[nextBoard].every(Boolean);ultimate.forEach((b,bi)=>{const mini=document.createElement('div');const canPlayHere=!winner(b)&&!b.every(Boolean)&& (open||nextBoard===bi);mini.className='mini'+((!over&&canPlayHere)?' active':'')+(winner(b)||b.every(Boolean)?' closed':'');b.forEach((v,ci)=>{const cell=document.createElement('button');cell.className='cell'+(v?' '+v.toLowerCase():'');cell.textContent=v;cell.disabled=over||!!v||isAiTurn()||(!open&&bi!==nextBoard)||!!winner(b)||b.every(Boolean);cell.addEventListener('click',()=>placeUltimate(bi,ci));mini.append(cell)});const w=winner(b);if(w){const cover=document.createElement('div');cover.className='winner '+w.p.toLowerCase();cover.textContent=w.p;mini.append(cover)}else if(b.every(Boolean)){const cover=document.createElement('div');cover.className='draw';cover.textContent='=';mini.append(cover)}root.append(mini)})}
 else{board.forEach((v,i)=>{const cell=document.createElement('button');cell.className='cell'+(v?' '+v.toLowerCase():'');cell.textContent=v;const replacesOldest=mode==='vanish'&&vanish[turn].length===3&&vanish[turn][0]===i;cell.disabled=over||(!!v&&!replacesOldest)||isAiTurn();if(replacesOldest&&!over)cell.classList.add('pending');if(winning.includes(i))cell.classList.add('win');cell.addEventListener('click',()=>mode==='vanish'?placeVanish(i):placeClassic(i));root.append(cell)})}
 if(mode==='vanish'&&!over){$('note').textContent=vanish[turn].length===3?'Der älteste Stein pulsiert und wird mit deinem nächsten Zug entfernt.':''}else if(mode==='ultimate'&&!over){$('note').textContent=nextBoard!==-1&&!openBoards().includes(nextBoard)?'Das Zielfeld ist bereits abgeschlossen – du darfst frei wählen.':''}else $('note').textContent='';if(document.body.classList.contains('playing'))saveGame()}
