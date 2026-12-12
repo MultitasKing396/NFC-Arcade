@@ -1321,7 +1321,7 @@ body.menu-active .home-hero{margin-bottom:clamp(8px,2vh,18px)!important}
   <div class="table-info trump-info"><div class="backcard" id="trumpCard">♥</div><span id="trumpLabel">Trumpf</span></div>
   <div class="center"><div class="battle" id="battle"><div class="battle-title">Kampffeld</div><span class="muted small">Noch keine Karten gespielt</span></div></div>
   <div class="status" id="status"></div>
-  <div class="actions"><button id="passBtn">Angriff beenden</button><button id="takeBtn">Aufnehmen</button><button id="transferBtn">Weitergeben</button></div>
+  <div class="actions"><button id="passBtn">Angriff beenden</button><button id="takeBtn">Aufnehmen</button></div>
   <div class="hint" id="hint">Wähle eine Karte aus deiner Hand.</div>
   <div class="hand-head"><b>Deine Hand</b><span class="muted small" id="handCount"></span></div><div class="hand" id="hand"></div>
   <div class="log" id="log"></div>
@@ -1501,9 +1501,7 @@ function render(){
  $('status').textContent=pendingMoves.length?(pendingMoves.length+' Karte(n) liegen noch unverbindlich. Du kannst sie bestätigen oder zurücknehmen.'):game.phase==='attack'?(humanTurn?'Du greifst an. Lege Karten oder beende deinen Angriff.':game.players[game.attacker].name+' greift an.'):(humanTurn?'Du verteidigst. Schlage alle offenen Karten oder nimm auf.':game.players[game.defender].name+' verteidigt.');
  $('passBtn').textContent=game.phase==='attack'?'Angriff bestätigen':'Verteidigung abschließen';
  $('passBtn').disabled=!humanTurn||(game.phase==='attack'&&!game.table.length)||(game.phase==='defend'&&openPair()!==-1);
- $('transferBtn').disabled=!humanTurn||game.phase!=='defend'||!me.hand.some(canTransfer)||pendingMoves.length>0;
  $('takeBtn').disabled=!humanTurn||game.phase!=='defend'||openPair()===-1;
- $('transferBtn').disabled=!humanTurn||game.phase!=='defend'||!me.hand.some(canTransfer);
  $('hint').textContent=game.phase==='attack'?'Angriff: Spiele eine Karte. Weitere Angriffskarten müssen einen bereits liegenden Kartenwert treffen.':'Verteidigung: Spiele eine höhere Karte oder Trumpf. Du kannst vor der Verteidigung mit gleichem Wert weitergeben.';
  $('log').innerHTML=game.log.map(x=>'• '+escapeHtml(x)).join('<br>');
 }
@@ -1726,7 +1724,6 @@ $('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').oncli
 $('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
 $('passBtn').onclick=()=>{if(!currentHumanAction())return;if(game.phase==='attack')passAttack();else finishDefense()};
 $('takeBtn').onclick=()=>{if(currentHumanAction()&&game.phase==='defend')collectAndTake()};
-$('transferBtn').onclick=()=>{if(!currentHumanAction()||game.phase!=='defend'||pendingMoves.length)return;const c=game.players[0].hand.find(canTransfer);if(c)playSelected(c)};
 let pointerDrag=null,suppressHandClick=false;
 function beginCardDrag(e,source){
  const el=e.target.closest('[data-id]');if(!el||!currentHumanAction())return;
