@@ -1767,10 +1767,21 @@ function runSelfTests(){
   assert(beats({s:'♥',r:14},{s:'♠',r:6}),'Trumpf schlägt Nicht-Trumpf');assert(!beats({s:'♠',r:14},{s:'♥',r:14}),'Nicht-Trumpf schlägt keinen Trumpf');
   game.table=[{attack:{s:'♥',r:8},defense:{s:'♥',r:10}}];assert(attackAllowed({s:'♣',r:8}),'Angriff mit liegendem Wert');assert(!attackAllowed({s:'♣',r:9}),'Nicht liegender Wert gesperrt');
   const audit=auditGameState({integrityReady:true,discarded:[],deck:deck.slice(0,35),trump:deck[35],trumpInDeck:true,players:[{hand:[]},{hand:[]}],table:[]});assert(audit.ok,'Kartenbestand-Prüfung');
+  const split={integrityReady:true,discarded:deck.slice(32),deck:deck.slice(0,18),players:[{hand:deck.slice(18,24)},{hand:deck.slice(24,30)}],table:[{attack:deck[30],defense:deck[31]}],trumpInDeck:false};
+  assert(auditGameState(split).ok,'Kartenerhalt in Deck, Händen, Tisch und Ablage');
+  const broken=JSON.parse(JSON.stringify(split));broken.discarded[0]=broken.deck[0];assert(!auditGameState(broken).ok,'Doppelte Karte wird erkannt');
   game={trump:{s:'♠'},table:[],deck:deck.slice(0,10),trumpInDeck:true,discarded:[],difficulty:'expert',players:[]};
   const bot={hand:[{s:'♥',r:6},{s:'♠',r:9},{s:'♦',r:10}],personality:'careful'};
   const attack=chooseAI(bot,'attack');assert(bot.hand.includes(attack),'KI wählt eigene Angriffskarte');
   game.table=[{attack:{s:'♥',r:10},defense:null}];const defense=chooseAI(bot,'defend');assert(!defense||beats(game.table[0].attack,defense),'KI wählt gültige Verteidigung');
+  const styles=['aggressive','careful','tricky'],levels=['casual','normal','expert'];
+  for(let n=0;n<1000;n++){
+   const pack=makeDeck(),trump=SUITS[n%SUITS.length];game={trump:{s:trump},table:[],deck:pack.slice(0,10),trumpInDeck:true,discarded:[],difficulty:levels[n%3],players:[]};
+   const player={hand:pack.slice(10,16),personality:styles[n%3]},chosen=chooseAI(player,'attack');
+   assert(!!chosen&&player.hand.includes(chosen)&&attackAllowed(chosen),'KI-Angriffssimulation '+n);
+   const target={s:SUITS[(n+1)%SUITS.length],r:RANKS[n%RANKS.length]};game.table=[{attack:target,defense:null}];
+   const cover=chooseAI(player,'defend');assert(!cover||(player.hand.includes(cover)&&beats(target,cover)),'KI-Verteidigungssimulation '+n);
+  }
  }catch(e){failures.push('Testausführung: '+e.message)}finally{game=oldGame}
  return {ok:failures.length===0,failures};
 }
@@ -1779,14 +1790,12 @@ const diagnosticReport=runSelfTests();
 if(!diagnosticReport.ok)console.error('Durak. Selbsttest fehlgeschlagen:',diagnosticReport.failures);
 $('mode').addEventListener('change',()=>{profile.mode=$('mode').value;saveProfile();});
 $('difficulty').addEventListener('change',()=>{profile.difficulty=$('difficulty').value;saveProfile();});
-const baseStatsHandler=$('statsBtn').onclick;
-$('statsBtn').onclick=()=>{if(baseStatsHandler)baseStatsHandler();renderCareerPanel();};
 $('start').onclick=()=>{saveProfile();seriesState=null;startGame()};
 $('resumeGame').onclick=resumeGame;
 window.addEventListener('pagehide',saveGameState);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGameState()});
 $('backMenu').onclick=setMenu;$('modalMenu').onclick=setMenu;$('nextGame').onclick=()=>{if(game&&game.roundMode==='tournament'&&seriesState&&seriesState.round<5)startTournamentNext();else{seriesState=null;$('modal').classList.add('hidden');startGame()}};
-$('profileBtn').onclick=openProfile;$('statsBtn').onclick=openStats;$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
+$('profileBtn').onclick=openProfile;$('statsBtn').onclick=()=>{openStats();renderCareerPanel()};$('historyBtn').onclick=openHistory;$('infoClose').onclick=()=>$('infoModal').classList.add('hidden');
 $('passBtn').onclick=()=>{if(!currentHumanAction())return;if(game.phase==='attack')passAttack();else finishDefense()};
 $('takeBtn').onclick=()=>{if(currentHumanAction()&&game.phase==='defend')collectAndTake()};
 let pointerDrag=null,suppressHandClick=false;
