@@ -1484,7 +1484,7 @@ function render(){
  $('passBtn').textContent=game.phase==='attack'?'Angriff bestätigen':'Verteidigung abschließen';
  $('passBtn').disabled=!humanTurn||(game.phase==='attack'&&!game.table.length)||(game.phase==='defend'&&openPair()!==-1);
  $('transferBtn').disabled=!humanTurn||game.phase!=='defend'||!me.hand.some(canTransfer)||pendingMoves.length>0;
- $('takeBtn').disabled=!humanTurn||game.phase!=='defend';
+ $('takeBtn').disabled=!humanTurn||game.phase!=='defend'||openPair()===-1;
  $('transferBtn').disabled=!humanTurn||game.phase!=='defend'||!me.hand.some(canTransfer);
  $('hint').textContent=game.phase==='attack'?'Angriff: Spiele eine Karte. Weitere Angriffskarten müssen einen bereits liegenden Kartenwert treffen.':'Verteidigung: Spiele eine höhere Karte oder Trumpf. Du kannst vor der Verteidigung mit gleichem Wert weitergeben.';
  $('log').innerHTML=game.log.map(x=>'• '+escapeHtml(x)).join('<br>');
@@ -1525,8 +1525,8 @@ function finishIfNeeded(){
  const alivePlayers=livingPlayers();
  if(alivePlayers.length<=1){
   game.done=true;saveGameState();const loser=alivePlayers[0];const result=!loser?'Alle haben gewonnen':loser.i===0?'Du bist der Durak!':loser.p.name+' ist der Durak!';
-  const won=!!loser&&loser.i!==0;recordResult(won?'Sieg':'Niederlage',result);
-  $('modalEyebrow').textContent=game.roundMode==='tournament'?'Turnier abgeschlossen':'Partie beendet';$('result').textContent=result;
+  const won=!!loser&&loser.i!==0;recordResult(!loser?'Unentschieden':won?'Sieg':'Niederlage',result);
+  $('modalEyebrow').textContent=game.roundMode==='tournament'&&seriesState&&seriesState.round>=5?'Turnier abgeschlossen':game.roundMode==='tournament'?'Turnierpartie beendet':'Partie beendet';$('result').textContent=result;
   $('detail').textContent=(won?'Du hast gewonnen. ':loser?'Du hast verloren. Wer zuletzt Karten auf der Hand hat, ist der Durak. ':'Die Partie endete ohne Karten auf der Hand. ')+(game.roundMode==='tournament'?'Turnierstand: '+seriesState.score+' Siege aus '+seriesState.round+' Partien.':'Deine Partie wurde in den Statistiken gespeichert.');
   $('nextGame').textContent=game.roundMode==='tournament'&&seriesState.round<5?'Nächste Turnierpartie':'Noch eine Partie';$('modal').classList.remove('hidden');return true;
  }
@@ -1549,7 +1549,7 @@ function animateTableToHand(playerIndex,done){
  Promise.all(animations).then(()=>{destination.classList.remove('receiving-cards');if(seat)seat.classList.remove('receiving-cards');done()});
 }
 function collectAndTake(){
- if(!game||game.done||game.takingCards||game.resolvingDefense||game.phase!=='defend')return;
+ if(!game||game.done||game.takingCards||game.resolvingDefense||game.phase!=='defend'||openPair()===-1)return;
  /* A defender may choose to take after laying one or more provisional defenses.
     Those cards are already on the table and become part of the collected pile. */
  pendingMoves=[];
