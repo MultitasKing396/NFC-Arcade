@@ -216,6 +216,11 @@ body{min-height:100dvh!important;padding:8px 10px 48px!important;box-sizing:bord
 #app>.footer,.app>.footer,.footer{position:absolute!important;left:0!important;right:0!important;bottom:max(5px,env(safe-area-inset-bottom))!important;margin:0!important;text-align:center!important}
 @media(max-height:740px){#menu{gap:3px!important;padding:8px 12px!important}#menu .connect-hero{width:min(58vw,100px)!important;height:clamp(60px,10vh,78px)!important}#menu h1{font-size:clamp(25px,4.7vh,34px)!important}#menu select{min-height:32px!important}#menu .menu-actions button{min-height:34px!important}}
 </style>
+<style id="arcade-screen-state-fix">
+/* Screen state must always win over layout rules: never leave a hidden lobby above a running game. */
+#menu.hidden,#home.hidden,#homePage.hidden,#arcadeWelcome[hidden],#menuScreen.hidden,#setup.hidden,#game.hidden,#play.hidden,#settingsPage.hidden,#setupPage.hidden,#gamePage.hidden,#chronicle.hidden,#result.hidden{display:none!important}
+#menu[hidden],#home[hidden],#homePage[hidden],#menuScreen[hidden],#setup[hidden],#game[hidden],#play[hidden],#settingsPage[hidden],#setupPage[hidden],#gamePage[hidden],#chronicle[hidden],#result[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <main class="app">
@@ -302,4 +307,3 @@ document.addEventListener('gestureend',function(e){e.preventDefault();},{passive
 </style>
 <script src="../pwa-init.js" defer></script>
 </body></html>
-<style id="four-wins-all-designs">#menu .unlocks,#menu .unlock-info,[id*="unlockInfo"]{display:none!important}</style>
