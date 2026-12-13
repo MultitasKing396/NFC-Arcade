@@ -216,6 +216,16 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 #homePage .by{color:#d8b66a!important;letter-spacing:.3em!important;margin-top:16px!important}
 </style>
 <style id="start-footer-position">#homePage{padding-bottom:54px!important}#homePage>.start-footer{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));margin:0;text-align:center;color:#d8b66a;font:700 11px Georgia,serif;letter-spacing:.24em}</style>
+<style id="one-screen-start-chess">
+#homePage{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:8px 12px 48px!important;box-sizing:border-box!important}
+#homePage .arcade-welcome-card{width:min(100%,540px)!important;max-height:calc(100dvh - 66px - env(safe-area-inset-top))!important;min-height:0!important;overflow:hidden!important;gap:clamp(5px,1vh,9px)!important;padding:clamp(12px,2.2vh,22px)!important}
+#homePage .arcade-welcome-mark{width:clamp(78px,14vh,118px)!important;height:clamp(72px,13vh,108px)!important;max-height:14vh!important}
+#homePage h1{font-size:clamp(30px,5.8vh,44px)!important;line-height:1!important;margin:0 0 3px!important}
+#homePage .menu{gap:6px!important}
+#homePage .menu button{min-height:44px!important;padding:8px 10px!important}
+#homePage>.start-footer{position:absolute!important;left:0!important;right:0!important;bottom:max(5px,env(safe-area-inset-bottom))!important;margin:0!important}
+@media(max-height:740px){#homePage .arcade-welcome-card{gap:4px!important;padding:10px 14px!important}#homePage .arcade-welcome-mark{width:clamp(70px,11vh,94px)!important;height:clamp(64px,10vh,86px)!important}#homePage h1{font-size:clamp(27px,4.8vh,36px)!important}#homePage .menu{gap:4px!important}#homePage .menu button{min-height:38px!important;padding:6px 8px!important}}
+</style>
 </head>
 <body>
 <main class="app">
