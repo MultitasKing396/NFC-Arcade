@@ -1280,6 +1280,11 @@ body.menu-active .home-hero{margin-bottom:clamp(8px,2vh,18px)!important}
 </style><link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="arcade-screen-state-fix">
+/* Screen state must always win over layout rules: never leave a hidden lobby above a running game. */
+#menu.hidden,#home.hidden,#homePage.hidden,#arcadeWelcome[hidden],#menuScreen.hidden,#setup.hidden,#game.hidden,#play.hidden,#settingsPage.hidden,#setupPage.hidden,#gamePage.hidden,#chronicle.hidden,#result.hidden{display:none!important}
+#menu[hidden],#home[hidden],#homePage[hidden],#menuScreen[hidden],#setup[hidden],#game[hidden],#play[hidden],#settingsPage[hidden],#setupPage[hidden],#gamePage[hidden],#chronicle[hidden],#result[hidden]{display:none!important}
+</style>
 </head>
 <body class="menu-active">
 <div class="wrap">
