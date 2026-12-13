@@ -215,23 +215,25 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 #homePage .menu button .arrow{color:#d8b66a!important}
 #homePage .by{color:#d8b66a!important;letter-spacing:.3em!important;margin-top:16px!important}
 </style>
+<style id="start-footer-position">#homePage{padding-bottom:54px!important}#homePage>.start-footer{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));margin:0;text-align:center;color:#d8b66a;font:700 11px Georgia,serif;letter-spacing:.24em}</style>
 </head>
 <body>
 <main class="app">
 <header class="top"><button id="homeBtn" class="hidden" aria-label="Hauptmenü">⌂</button></header>
 <section id="homePage" class="arcade-welcome">
 
-<div class="arcade-welcome-card"><div class="premium-kicker">THE ROYAL GAME <span>／</span> 04</div>
+<div class="arcade-welcome-card">
 <div class="arcade-welcome-mark game-logo chess" aria-hidden="true"><svg viewBox="0 0 160 140" role="img" aria-label="Schachfigur Springer"><defs><linearGradient id="k" x2="1" y2="1"><stop stop-color="#fff0c5"/><stop offset=".55" stop-color="#d9b86c"/><stop offset="1" stop-color="#9a682f"/></linearGradient></defs><path d="M38 117h84l-7-12H45z" fill="#d9b86c" stroke="#fff0c5" stroke-width="2"/><path d="M48 104c8-9 13-17 12-27-2-18 5-34 22-47 1 13 9 18 20 21 12 4 17 15 11 27l-9 15 12 11z" fill="url(#k)" stroke="#fff0c5" stroke-width="3" stroke-linejoin="round"/><path d="M73 42l-5-17 18 12M95 56l14 5-11 7" fill="none" stroke="#80552e" stroke-width="4" stroke-linecap="round"/><circle cx="93" cy="48" r="3.5" fill="#17251d"/><path d="M53 104h57" stroke="#80552e" stroke-width="3"/><path d="M34 123h92" stroke="#d9b86c" stroke-width="4" stroke-linecap="round"/></svg></div>
-<h1>Schach.</h1><p class="premium-tagline">Strategie mit Weitblick.<br><span>Jeder Zug verändert das Spiel.</span></p>
+<h1>Schach.</h1>
 <div class="menu">
 <button id="playAI"><span class="ico">♟</span><span class="copy"><b>Gegen KI</b><small>Spiele gegen den Computer</small></span><span class="arrow">›</span></button>
 <button id="playLocal"><span class="ico">♙</span><span class="copy"><b>Gegen Mitspieler</b><small>Zu zweit an einem Gerät</small></span><span class="arrow">›</span></button>
 <button id="resumeSaved" class="hidden"><span class="ico">↶</span><span class="copy"><b>Gespeicherte Partie fortsetzen</b><small>Spiele genau an deiner letzten Position weiter</small></span><span class="arrow">›</span></button>
 <button id="openSettings"><span class="ico">⚙</span><span class="copy"><b>Einstellungen</b><small>Design und Spieloptionen</small></span><span class="arrow">›</span></button>
 </div>
-<span class="by">by Alp</span>
+
 </div>
+<footer class="byline start-footer">by Alp</footer>
 </section>
 <section id="setupPage" class="panel hidden">
 <h2 id="setupTitle">Neue Partie</h2>
@@ -254,7 +256,7 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 <div id="board" class="board" aria-label="Schachbrett"></div>
 <div class="toolbar"><button id="newBtn">↻ Neu starten</button><button id="undoBtn">↶ Zug zurück</button></div>
 </section>
-<footer class="byline">by Alp</footer>
+
 </main>
 <div id="modal" class="overlay hidden"><div id="dialog" class="dialog"></div></div>
 <script src="../vendor/chess.js"></script>
