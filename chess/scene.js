@@ -20,7 +20,7 @@ function ChessScene(host,opts={}){
  this.ray=new T.Raycaster();this.pointer=new T.Vector2();this.hitTargets=[];this.squares=[];this.pieces={};this.selected=null;this.last=null;this.targets=[];
  this.drag=null;this.userRotated=false;this.angle=0;this.targetAngle=0;this.targetZoom=1;
  this.buildBoard();this.bind();this.resize();this.animate=this.animate.bind(this);this.frame=requestAnimationFrame(this.animate);
- window.addEventListener('resize',()=>this.resize());
+ this.resizeHandler=()=>this.resize();window.addEventListener('resize',this.resizeHandler);
 }
 ChessScene.prototype.material=function(color,roughness,metalness){return new T.MeshStandardMaterial({color,roughness,metalness})};
 ChessScene.prototype.buildBoard=function(){
@@ -101,6 +101,6 @@ ChessScene.prototype.animate=function(){
  this.pieceGroup.children.forEach((p,i)=>{if(p.userData.motion){const m=p.userData.motion,u=Math.min(1,(performance.now()-m.start)/340),e=u*u*(3-2*u);p.position.lerpVectors(m.from,m.to,e);p.position.y+=Math.sin(u*Math.PI)*.34;if(u>=1)delete p.userData.motion}else if(this.mode==='home'){p.position.y=.08+Math.sin(t*1.1+i*.7)*.035}})
  this.renderer.render(this.scene,this.camera);
 };
-ChessScene.prototype.dispose=function(){cancelAnimationFrame(this.frame);this.renderer.dispose();this.host.innerHTML=''};
+ChessScene.prototype.dispose=function(){cancelAnimationFrame(this.frame);window.removeEventListener('resize',this.resizeHandler);this.renderer.dispose();this.host.innerHTML=''};
 window.Chess3D=ChessScene;
 })();
