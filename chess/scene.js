@@ -31,7 +31,7 @@ ChessScene.prototype.buildBoard=function(){
   const m=new T.Mesh(new T.BoxGeometry(.99,.1,.99),(r+f)%2?dark:light);m.position.set(f-3.5,.015,r-3.5);m.receiveShadow=true;m.castShadow=true;m.userData.square=String.fromCharCode(97+f)+(8-r);this.boardGroup.add(m);this.squares.push(m);this.hitTargets.push(m);
  }
  const trim=new T.Mesh(new T.BoxGeometry(8.72,.05,8.72),edge);trim.position.y=-.49;this.boardGroup.add(trim);
- const floor=new T.Mesh(new T.PlaneGeometry(200,200),this.material(0x11151e,.88,.05));floor.rotation.x=-Math.PI/2;floor.position.y=-.56;floor.receiveShadow=true;this.scene.add(floor);
+ const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshBasicMaterial({color:0x0d131e}));floor.rotation.x=-Math.PI/2;floor.position.y=-.56;floor.receiveShadow=true;this.scene.add(floor);
  this.makeCoordinates();
 };
 ChessScene.prototype.makeCoordinates=function(){
