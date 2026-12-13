@@ -258,6 +258,45 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 @media(max-width:370px){#homePage.chess-home .hero-copy{left:18px!important;right:18px!important}#homePage.chess-home .home-mode-note{display:none!important}}
 @media(prefers-reduced-motion:reduce){#homePage.chess-home .pulse-dot{animation:none!important}}
 </style>
+<style id="chess-unified-premium-layout">
+:root{--chess-gold:#e5c27b;--chess-ivory:#f6efdf}
+html,body{background:#04110b!important}
+body{padding:env(safe-area-inset-top) 0 max(4px,env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,#06150fe0,#06150fdf),url("./chess-premium-bg.webp") center center/cover fixed!important}
+.app{width:min(100%,540px)!important;height:100dvh!important;max-height:100dvh!important;padding:clamp(10px,2vh,20px) clamp(15px,4vw,23px) max(8px,env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;justify-content:stretch!important;gap:0!important;overflow:hidden!important}
+.app>.top{display:none!important}
+#homePage.chess-home{position:relative!important;display:flex!important;flex:1 1 auto!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:clamp(10px,1.6vh,16px)!important;width:100%!important;height:100%!important;min-height:0!important;padding:clamp(8px,2.5vh,24px) 0 0!important;overflow:hidden!important}
+#homePage.chess-home .chess-home-top{width:100%!important;height:36px!important;min-height:36px!important;flex:0 0 36px!important;display:flex!important;align-items:center!important;gap:10px!important;padding:0 2px!important;color:#d7c79e!important}
+#homePage.chess-home .home-mark{width:34px!important;height:34px!important;border-radius:11px!important;font-size:19px!important;background:#f3dfb20d!important}
+#homePage.chess-home .settings-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;margin-left:auto!important;border-radius:50%!important}
+#homePage.chess-home .chess-hero{position:relative!important;isolation:isolate!important;display:block!important;flex:0 0 clamp(235px,35vh,350px)!important;width:100%!important;min-height:220px!important;height:clamp(235px,35vh,350px)!important;overflow:hidden!important;border:0!important;border-radius:19px!important;background:#07150e!important;box-shadow:0 14px 28px #0006!important}
+#homePage.chess-home .chess-hero:before{content:none!important}
+#homePage.chess-home .chess-hero:after{content:""!important;position:absolute!important;inset:0!important;z-index:2!important;pointer-events:none!important;background:linear-gradient(180deg,#04110e00 22%,#04110e12 48%,#04110edb 100%)!important}
+#homePage.chess-home .chess-hero-photo{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 43%!important;z-index:1!important;filter:saturate(.95) contrast(1.05)!important}
+#homePage.chess-home .hero-copy{position:absolute!important;z-index:4!important;left:clamp(18px,4vw,27px)!important;right:clamp(18px,4vw,27px)!important;bottom:clamp(18px,3vh,27px)!important;text-align:left!important}
+#homePage.chess-home .hero-copy .eyebrow{font-size:9px!important;letter-spacing:.2em!important;color:#f0d69b!important}
+#homePage.chess-home .hero-copy h1{font:700 clamp(42px,10vw,59px)/.98 Georgia,serif!important;color:#fff0ce!important;margin:8px 0 6px!important;text-shadow:0 3px 14px #000!important}
+#homePage.chess-home .hero-copy h1 span{color:#e5c27b!important}
+#homePage.chess-home .hero-copy p{font-size:clamp(11px,2.8vw,13px)!important;color:#f0e5ce!important;margin:0!important;text-shadow:0 2px 8px #000!important}
+#homePage.chess-home .chess-home-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important;min-width:0!important;flex:0 0 auto!important;align-self:stretch!important}
+#homePage.chess-home .chess-home-actions button{width:100%!important;min-width:0!important;min-height:68px!important;height:68px!important;display:flex!important;align-items:center!important;gap:13px!important;padding:9px 14px!important;border-radius:15px!important;text-align:left!important;box-sizing:border-box!important}
+#homePage.chess-home .home-primary{background:linear-gradient(145deg,#f6dfaa 0%,#d7b16b 55%,#a77b43 100%)!important;color:#241b10!important;border:1px solid #ffe9b6!important;box-shadow:inset 0 1px #fff9,0 4px 0 #684a27,0 9px 18px #0006!important}
+#homePage.chess-home .home-secondary,#homePage.chess-home .home-resume{background:linear-gradient(145deg,#1d3b2b,#0d2118)!important;color:#f3ead6!important;border:1px solid #c9a765aa!important;box-shadow:inset 0 1px #ffffff18,0 4px 0 #07140e,0 9px 18px #0006!important}
+#homePage.chess-home .action-symbol,#homePage.chess-home .resume-icon{width:43px!important;height:43px!important;min-width:43px!important;display:grid!important;place-items:center!important;border-radius:12px!important;background:#1b281d22!important;border:1px solid #d5b87555!important;box-shadow:inset 0 1px #fff3!important;font-size:25px!important;flex:0 0 43px!important}
+#homePage.chess-home .chess-home-actions b{display:block!important;font:700 16px Georgia,serif!important;line-height:1.15!important}
+#homePage.chess-home .chess-home-actions small{display:block!important;margin-top:4px!important;font-size:10px!important;line-height:1.2!important;opacity:.78!important}
+#homePage.chess-home .chess-home-actions button>span:nth-child(2){flex:1 1 auto!important;min-width:0!important}
+#homePage.chess-home .action-arrow{flex:0 0 auto!important;font-size:22px!important}
+#homePage.chess-home .home-options{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important;min-height:58px!important;padding:8px 11px!important;box-sizing:border-box!important;border:1px solid #c6a46688!important;border-radius:14px!important;background:#071b13b8!important;box-shadow:inset 0 1px #ffffff0c!important}
+#homePage.chess-home .home-options label{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important}
+#homePage.chess-home .home-options label>span{font-size:9px!important;letter-spacing:.12em!important;color:#e3d3ad!important}
+#homePage.chess-home .home-options select{min-width:112px!important;width:auto!important;padding:8px 23px 8px 9px!important;border-radius:9px!important;border:1px solid #b89a5c66!important;background:#15291f!important;color:#f3e7c9!important;font-size:11px!important;font-weight:700!important}
+#homePage.chess-home .home-mode-note{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;font-size:8px!important;letter-spacing:.08em!important;color:#c5c6b5!important;white-space:nowrap!important}
+#homePage.chess-home .start-footer{display:block!important;margin-top:auto!important;padding:12px 0 3px!important;text-align:center!important;color:#c8ad77!important;font:700 10px Georgia,serif!important;letter-spacing:.25em!important;text-shadow:0 2px 10px #000!important;flex:0 0 auto!important}
+@media(max-height:740px){#homePage.chess-home{gap:9px!important;padding-top:8px!important}#homePage.chess-home .chess-hero{height:clamp(205px,32vh,275px)!important;min-height:205px!important;flex-basis:clamp(205px,32vh,275px)!important}#homePage.chess-home .chess-home-actions{gap:8px!important}#homePage.chess-home .chess-home-actions button{height:61px!important;min-height:61px!important}#homePage.chess-home .home-options{min-height:52px!important}}
+@media(max-height:650px){#homePage.chess-home{gap:7px!important}#homePage.chess-home .chess-hero{height:190px!important;min-height:190px!important;flex-basis:190px!important}#homePage.chess-home .chess-home-actions button{height:54px!important;min-height:54px!important}#homePage.chess-home .action-symbol,#homePage.chess-home .resume-icon{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important}#homePage.chess-home .home-options{min-height:46px!important;padding:5px 8px!important}#homePage.chess-home .start-footer{padding-top:5px!important}}
+@media(max-width:390px){#homePage.chess-home .home-mode-note{font-size:7px!important;letter-spacing:.04em!important}#homePage.chess-home .home-options label>span{font-size:8px!important}#homePage.chess-home .home-options select{min-width:100px!important}}
+@media(prefers-reduced-motion:reduce){#homePage.chess-home .pulse-dot{animation:none!important}}
+</style>
 </head>
 <body>
 <main class="app">
