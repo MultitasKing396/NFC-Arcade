@@ -38,7 +38,7 @@ ChessScene.prototype.makeCoordinates=function(){
  const make=(txt,x,z)=>{const c=document.createElement('canvas');c.width=128;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,128,128);ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#d2b69a';ctx.fillText(txt,64,64);const tex=new T.CanvasTexture(c);const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});const mesh=new T.Mesh(new T.PlaneGeometry(.32,.32),mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.078,z);this.boardGroup.add(mesh)};
  for(let i=0;i<8;i++){make(String.fromCharCode(97+i),i-3.5,4.14);make(String(8-i),-4.14,i-3.5)}
 };
-ChessScene.prototype.pieceMaterial=function(color){return color==='w'?this.material(0xf1e8d8,.2,.24):this.material(0x161b26,.17,.72)};
+ChessScene.prototype.pieceMaterial=function(color){return color==='w'?this.material(0xcbd5e0,.29,.08):this.material(0x101722,.2,.62)};
 ChessScene.prototype.lathe=function(points,mat){const geo=new T.LatheGeometry(points.map(p=>new T.Vector2(p[0],p[1])),32);const mesh=new T.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh};
 ChessScene.prototype.makePiece=function(type,color){
  const g=new T.Group(),mat=this.pieceMaterial(color),gold=this.material(color==='w'?0xb58d62:0x9b785f,.3,.62);
@@ -92,7 +92,7 @@ ChessScene.prototype.bind=function(){
 };
 ChessScene.prototype.resize=function(){const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false)};
 ChessScene.prototype.setView=function(mode){this.mode=mode;this.viewMode='3d';this.camera.up.set(0,1,0);this.targetAngle=mode==='home'?-.32:0};
-ChessScene.prototype.toggleView=function(){this.viewMode=this.viewMode==='3d'?'top':'3d';this.camera.up.set(0,this.viewMode==='top'?0:1,this.viewMode==='top'?-1:0);return this.viewMode};
+ChessScene.prototype.toggleView=function(){this.viewMode=this.viewMode==='3d'?'top':'3d';this.camera.up.set(0,this.viewMode==='top'?0:1,this.viewMode==='top'?-1:0);this.targetAngle=0;return this.viewMode};
 ChessScene.prototype.animate=function(){
  this.frame=requestAnimationFrame(this.animate);const t=performance.now()*.001;
  if(this.mode==='home'&&!this.userRotated)this.targetAngle=Math.sin(t*.16)*.16;
