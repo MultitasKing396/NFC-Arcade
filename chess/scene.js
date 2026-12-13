@@ -9,12 +9,12 @@ function ChessScene(host,opts={}){
  this.renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
  this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));this.renderer.setSize(host.clientWidth,host.clientHeight);
  this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFSoftShadowMap;
- this.renderer.outputEncoding=T.sRGBEncoding;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.82;
+ this.renderer.outputEncoding=T.sRGBEncoding;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.74;
  this.renderer.domElement.className='chess-canvas';host.appendChild(this.renderer.domElement);
- this.scene.add(new T.HemisphereLight(0xdce9ff,0x211722,.68));
- const key=new T.DirectionalLight(0xffe0bd,1.85);key.position.set(-5,12,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=9;key.shadow.camera.bottom=-9;this.scene.add(key);
- const rim=new T.PointLight(0x6d9cff,9,18);rim.position.set(5,5,-5);this.scene.add(rim);
- const warm=new T.PointLight(0xd78e62,5.5,16);warm.position.set(-6,4,-3);this.scene.add(warm);
+ this.scene.add(new T.HemisphereLight(0xe4e0d8,0x171c25,.48));
+ const key=new T.DirectionalLight(0xffe4c8,1.2);key.position.set(-5,12,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=9;key.shadow.camera.bottom=-9;this.scene.add(key);
+ const rim=new T.PointLight(0x6d9cff,3.8,18);rim.position.set(5,5,-5);this.scene.add(rim);
+ const warm=new T.PointLight(0xd78e62,3.2,16);warm.position.set(-6,4,-3);this.scene.add(warm);
  this.root=new T.Group();this.scene.add(this.root);this.boardGroup=new T.Group();this.root.add(this.boardGroup);
  this.pieceGroup=new T.Group();this.root.add(this.pieceGroup);this.markerGroup=new T.Group();this.root.add(this.markerGroup);
  this.ray=new T.Raycaster();this.pointer=new T.Vector2();this.hitTargets=[];this.squares=[];this.pieces={};this.selected=null;this.last=null;this.targets=[];
@@ -24,7 +24,7 @@ function ChessScene(host,opts={}){
 }
 ChessScene.prototype.material=function(color,roughness,metalness){return new T.MeshStandardMaterial({color,roughness,metalness})};
 ChessScene.prototype.buildBoard=function(){
- const dark=this.material(0x354a60,.34,.22),light=this.material(0xb9c7d5,.38,.08),edge=this.material(0x8c654d,.3,.62),black=this.material(0x121722,.24,.68),white=this.material(0xe9e0d1,.22,.38);
+ const dark=this.material(0x26384c,.42,.12),light=this.material(0x8292a4,.48,.04),edge=this.material(0x76543f,.38,.48),black=this.material(0x101722,.3,.48),white=this.material(0xb8a58d,.42,.12);
  const base=new T.Mesh(new T.BoxGeometry(8.45,.38,8.45),edge);base.position.y=-.22;base.receiveShadow=true;base.castShadow=true;this.boardGroup.add(base);
  const under=new T.Mesh(new T.BoxGeometry(8.62,.12,8.62),black);under.position.y=-.43;under.receiveShadow=true;this.boardGroup.add(under);
  for(let r=0;r<8;r++)for(let f=0;f<8;f++){
@@ -38,10 +38,10 @@ ChessScene.prototype.makeCoordinates=function(){
  const make=(txt,x,z)=>{const c=document.createElement('canvas');c.width=128;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,128,128);ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#d2b69a';ctx.fillText(txt,64,64);const tex=new T.CanvasTexture(c);const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});const mesh=new T.Mesh(new T.PlaneGeometry(.32,.32),mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.078,z);this.boardGroup.add(mesh)};
  for(let i=0;i<8;i++){make(String.fromCharCode(97+i),i-3.5,4.14);make(String(8-i),-4.14,i-3.5)}
 };
-ChessScene.prototype.pieceMaterial=function(color){return color==='w'?this.material(0xcbd5e0,.29,.08):this.material(0x101722,.2,.62)};
+ChessScene.prototype.pieceMaterial=function(color){return color==='w'?this.material(0xb9a78f,.38,.08):this.material(0x101722,.24,.52)};
 ChessScene.prototype.lathe=function(points,mat){const geo=new T.LatheGeometry(points.map(p=>new T.Vector2(p[0],p[1])),32);const mesh=new T.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh};
 ChessScene.prototype.makePiece=function(type,color){
- const g=new T.Group(),mat=this.pieceMaterial(color),gold=this.material(color==='w'?0xb58d62:0x9b785f,.3,.62);
+ const g=new T.Group(),mat=this.pieceMaterial(color),gold=this.material(color==='w'?0x76563c:0xb58d62,.34,.48);
  const base=this.lathe([[.19,0],[.28,.035],[.3,.09],[.25,.13],[.2,.17],[.17,.23],[.13,.27]],mat);g.add(base);
  const stem=this.lathe([[.13,.25],[.16,.31],[.12,.39],[.09,.5],[.12,.56],[.17,.6],[.18,.64]],mat);g.add(stem);
  const collar=new T.Mesh(new T.TorusGeometry(.16,.025,8,32),gold);collar.rotation.x=Math.PI/2;collar.position.y=.29;g.add(collar);
