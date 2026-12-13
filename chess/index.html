@@ -132,7 +132,7 @@ button:focus-visible,select:focus-visible{outline:2px solid #f3d89c;outline-offs
   </header>
   <div class="home-content">
     <section class="hero">
-      <img src="./chess-premium-hero-v2.webp" alt="Luxuriöse Marmor-Schachfiguren mit goldenen Details auf einem Schachbrett" fetchpriority="high">
+      <img src="./chess-premium-hero.webp" alt="Luxuriöse Marmor-Schachfiguren mit goldenen Details auf einem Schachbrett" fetchpriority="high">
       <div class="hero-copy"><div class="hero-kicker">DEIN ZUG. DEIN MOMENT.</div><h1>Schach<span>.</span></h1><p>Strategie. Eleganz. Dein nächster Zug.</p></div>
     </section>
     <section class="home-panel">
@@ -190,7 +190,7 @@ function writeSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({d
 function readSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch(e){return null}}
 function saveGame(){if(!game)return;try{const hist=game.history({verbose:true}).map(m=>({from:m.from,to:m.to,promotion:m.promotion||"q"}));localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,mode,humanColor,difficulty,moves:hist,updated:Date.now()}))}catch(e){}refreshContinue()}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}refreshContinue()}
-function refreshContinue(){const data=readSave();const ok=data&&data.version===1&&Array.isArray(data.moves)&&data.moves.length>0;$("continueGame").classList.toggle("hidden",!ok);if(ok){const date=new Date(data.updated||Date.now());$("continueSub").textContent="Zuletzt gespielt · "+date.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}}
+function refreshContinue(){const data=readSave();let ok=!!(data&&data.version===1&&Array.isArray(data.moves)&&data.moves.length>0);if(ok){try{const preview=new Chess();for(const m of data.moves){if(!preview.move({from:m.from,to:m.to,promotion:m.promotion||"q"})){ok=false;break}}if(preview.game_over())ok=false}catch(e){ok=false}}$("continueGame").classList.toggle("hidden",!ok);if(ok){const date=new Date(data.updated||Date.now());$("continueSub").textContent="Zuletzt gespielt · "+date.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}}
 function showScreen(id){$("homeScreen").classList.toggle("active",id==="homeScreen");$("gameScreen").classList.toggle("active",id==="gameScreen")}
 function toast(message){$("toast").textContent=message;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),2100)}
 function currentStatus(){if(game.in_checkmate())return "Schachmatt · "+(game.turn()==="w"?"Schwarz":"Weiß")+" gewinnt";if(game.in_stalemate())return "Patt · Unentschieden";if(game.insufficient_material())return "Unentschieden · Zu wenig Material";if(game.in_threefold_repetition())return "Unentschieden · Stellungswiederholung";if(game.in_draw())return "Unentschieden · Remis";return (game.turn()==="w"?"Weiß":"Schwarz")+" am Zug"+(game.in_check()?" · Schach":"")}
@@ -220,7 +220,7 @@ function startGame(which){clearTimeout(aiTimer);mode=which;humanColor=$("homeSid
 function restoreGame(){const data=readSave();if(!data||data.version!==1||!Array.isArray(data.moves))return false;try{game=new Chess();for(const m of data.moves){const applied=game.move({from:m.from,to:m.to,promotion:m.promotion||"q"});if(!applied)throw Error("Invalid saved move")}mode=data.mode==="local"?"local":"ai";humanColor=data.humanColor==="b"?"b":"w";difficulty=Math.max(1,Math.min(5,Number(data.difficulty)||3));$("homeSide").value=humanColor;$("homeDifficulty").value=String(difficulty);flipped=mode==="ai"&&humanColor==="b";selected=null;selectedMoves=[];hintMove=null;aiBusy=false;showScreen("gameScreen");renderBoard();scheduleAI();return true}catch(e){clearSave();toast("Der gespeicherte Spielstand war beschädigt.");return false}}
 function undoMove(){if(!game||aiBusy)return;let count=1;if(mode==="ai"&&game.turn()===humanColor&&game.history().length>=2)count=2;for(let i=0;i<count;i++)game.undo();selected=null;selectedMoves=[];hintMove=null;renderBoard();saveGame()}
 function showHint(){if(!game||finished()||aiBusy)return;const saved=humanColor;humanColor=game.turn()==="w"?"b":"w";const best=findBestMove();humanColor=saved;if(best){hintMove={from:best.from,to:best.to};renderBoard();toast("Gold markiert: ein möglicher starker Zug.")}}
-function exitHome(){clearTimeout(aiTimer);aiBusy=false;selected=null;selectedMoves=[];showScreen("homeScreen");refreshContinue()}
+function exitHome(){clearTimeout(aiTimer);if(game)saveGame();game=null;aiBusy=false;selected=null;selectedMoves=[];showScreen("homeScreen");refreshContinue()}
 function newGame(){if(!game)return;const which=mode;startGame(which)}
 $("startAI").onclick=()=>startGame("ai");$("startLocal").onclick=()=>startGame("local");$("continueGame").onclick=restoreGame;
 $("settingsButton").onclick=openSettings;$("gameSettingsButton").onclick=openSettings;$("closeModal").onclick=closeModal;$("cancelModal").onclick=closeModal;$("saveModal").onclick=saveSettings;
