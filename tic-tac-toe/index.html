@@ -147,6 +147,11 @@ html,body{height:100%!important;min-height:0!important;overflow:hidden!important
 #home>.start-footer{position:absolute!important;left:0!important;right:0!important;bottom:max(5px,env(safe-area-inset-bottom))!important;margin:0!important}
 @media(max-height:740px){#home .panel{padding:7px!important}#home .game-logo.tictactoe{width:clamp(68px,10vh,88px)!important;height:clamp(62px,9vh,80px)!important}#home h1{font-size:clamp(26px,4.8vh,35px)!important}#home .mode{min-height:38px!important}#home .field select,#home select{min-height:32px!important}#home .primary,#home .secondary{min-height:34px!important}}
 </style>
+<style id="arcade-screen-state-fix">
+/* Screen state must always win over layout rules: never leave a hidden lobby above a running game. */
+#menu.hidden,#home.hidden,#homePage.hidden,#arcadeWelcome[hidden],#menuScreen.hidden,#setup.hidden,#game.hidden,#play.hidden,#settingsPage.hidden,#setupPage.hidden,#gamePage.hidden,#chronicle.hidden,#result.hidden{display:none!important}
+#menu[hidden],#home[hidden],#homePage[hidden],#menuScreen[hidden],#setup[hidden],#game[hidden],#play[hidden],#settingsPage[hidden],#setupPage[hidden],#gamePage[hidden],#chronicle[hidden],#result[hidden]{display:none!important}
+</style>
 </head>
 <body data-theme="minimal">
 <div class="app">
