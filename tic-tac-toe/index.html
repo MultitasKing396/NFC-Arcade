@@ -110,11 +110,31 @@ body:has(#home:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
 @media(max-height:700px){#play>.panel{padding:9px}#play .board:not(.ultimate){max-width:min(420px,100%);padding:7px;gap:6px}#play .board.ultimate{max-width:min(475px,100%);gap:5px;padding:7px}#play .game-head{margin-bottom:2px;padding-bottom:7px}}
 @media(prefers-reduced-motion:reduce){#play .board .cell.win{animation:none!important}}
 </style>
+<style id="premium-start-tictactoe">
+body[data-theme] #home{position:relative;isolation:isolate;padding:clamp(18px,4vh,30px)!important;border:1px solid #bda36d!important;border-radius:24px!important;background:radial-gradient(ellipse at 50% 0,#344d3d,#1b2b24 55%,#111b17)!important;box-shadow:inset 0 0 0 5px #e6d4a20d,0 9px 0 #0b120e,0 25px 60px #0009!important;overflow:hidden}
+body[data-theme] #home:before{content:"";position:absolute;inset:10px;border:1px solid #d8b66a44;border-radius:17px;pointer-events:none;z-index:-1}
+#home .premium-kicker{color:#d9bd7a;font-size:9px;font-weight:900;letter-spacing:.23em;margin:0 auto 7px;text-align:center}
+#home .premium-kicker span{color:#f2e7ca}
+#home .game-logo{width:clamp(125px,20vh,160px)!important;height:clamp(105px,17vh,135px)!important;margin:0 auto 3px!important;filter:drop-shadow(0 12px 15px #0008)}
+#home h1{font:800 clamp(32px,8vw,48px)/1 Georgia,serif!important;letter-spacing:.01em!important;color:#f4ead1!important;text-shadow:0 2px 0 #705a35!important;margin:3px 0 5px!important;text-align:center}
+#home .premium-tagline{margin:0 auto 17px;color:#f0e5ca;font:600 14px/1.55 Georgia,serif;text-align:center}
+#home .premium-tagline span{color:#c0c3b4;font:11px system-ui}
+#home>.panel{border:1px solid #82734f!important;border-radius:15px!important;background:linear-gradient(145deg,#283b30,#1a2a21)!important;box-shadow:inset 0 1px #ffffff12,0 5px 0 #0d1711!important;padding:clamp(13px,3vw,19px)!important}
+#home .brand{color:#d9bd7a!important;font-size:9px!important;letter-spacing:.2em!important;font-weight:900!important}
+#home .mode{border:1px solid #6d806c!important;border-radius:11px!important;background:linear-gradient(145deg,#304637,#203429)!important;color:#f1eadb!important;box-shadow:inset 0 1px #ffffff12!important}
+#home .mode.active{border-color:#e0c47e!important;background:linear-gradient(145deg,#52664a,#304733)!important;box-shadow:inset 0 0 0 1px #e0c47e66,0 0 0 2px #d8b66a22!important}
+#home .mode small{color:#c1c8b7!important}
+#home .field{color:#d5c9aa!important}
+#home select{min-height:43px!important;border:1px solid #697b68!important;border-radius:8px!important;background:#14241b!important;color:#f5edda!important}
+#home #variantHint{color:#c7c7b5!important}
+#home #start,#home #resume{min-height:49px!important;border:1px solid #e2cc91!important;border-radius:10px!important;background:linear-gradient(180deg,#e3cf98,#b99555)!important;color:#201a10!important;box-shadow:0 4px 0 #70552f!important;font-weight:900!important;letter-spacing:.1em!important}
+#home .byline{color:#d8b66a!important;letter-spacing:.25em!important}
+</style>
 </head>
 <body data-theme="minimal">
 <div class="app">
- <section id="home">
-  <div class="game-logo tictactoe" aria-hidden="true"><svg viewBox="0 0 220 170" role="img" aria-label="Tic-Tac-Toe-Spielbrett"><defs><linearGradient id="ttboard" x2="0" y2="1"><stop stop-color="#315744"/><stop offset="1" stop-color="#0b2118"/></linearGradient></defs><ellipse cx="110" cy="148" rx="78" ry="9" fill="#0008"/><rect x="42" y="9" width="136" height="136" rx="17" fill="url(#ttboard)" stroke="#d8b66a" stroke-width="6"/><rect x="51" y="18" width="118" height="118" rx="9" fill="#10251e" stroke="#f0d69a" stroke-width="1.5"/><path d="M90 25v104M130 25v104M58 64h104M58 103h104" stroke="#d8b66a" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#e18a86" stroke-width="8" stroke-linecap="round"><path d="M64 31l17 17m0-17L64 48M138 109l17 17m0-17l-17 17"/></g><circle cx="110" cy="83" r="15" fill="none" stroke="#ffe6a5" stroke-width="7"/><path d="M110 74v18" stroke="#ffe6a5" stroke-width="2" opacity=".5"/></svg></div><h1>Tic-Tac-Toe.</h1><p class="byline">by Alp</p>
+ <section id="home"><div class="premium-kicker">TACTICAL MICRO-GAMES <span>／</span> 05</div>
+  <div class="game-logo tictactoe" aria-hidden="true"><svg viewBox="0 0 220 170" role="img" aria-label="Tic-Tac-Toe-Spielbrett"><defs><linearGradient id="ttboard" x2="0" y2="1"><stop stop-color="#315744"/><stop offset="1" stop-color="#0b2118"/></linearGradient></defs><ellipse cx="110" cy="148" rx="78" ry="9" fill="#0008"/><rect x="42" y="9" width="136" height="136" rx="17" fill="url(#ttboard)" stroke="#d8b66a" stroke-width="6"/><rect x="51" y="18" width="118" height="118" rx="9" fill="#10251e" stroke="#f0d69a" stroke-width="1.5"/><path d="M90 25v104M130 25v104M58 64h104M58 103h104" stroke="#d8b66a" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#e18a86" stroke-width="8" stroke-linecap="round"><path d="M64 31l17 17m0-17L64 48M138 109l17 17m0-17l-17 17"/></g><circle cx="110" cy="83" r="15" fill="none" stroke="#ffe6a5" stroke-width="7"/><path d="M110 74v18" stroke="#ffe6a5" stroke-width="2" opacity=".5"/></svg></div><h1>Tic-Tac-Toe.</h1><p class="premium-tagline">Drei Varianten. Unzählige Duelle.<br><span>Wähle deine Arena und fordere dein Gegenüber heraus.</span></p><p class="byline">by Alp</p>
   <div class="panel">
    <div class="brand">SPIELMODUS WÄHLEN</div>
    <div class="menu-grid">
