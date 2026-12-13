@@ -201,6 +201,21 @@ body:has(#menu:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
 #menu .menu-actions .btn.secondary{background:linear-gradient(145deg,#34493a,#203529)!important;color:#f1eadb!important;border-color:#7d916f!important;box-shadow:0 4px 0 #0d1b12!important}
 #menu .connect-by,#menu .by{color:#d8b66a!important;letter-spacing:.25em!important}
 </style>
+<style id="one-screen-start-vier-gewinnt">
+html,body{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+body{min-height:100dvh!important;padding:8px 10px 48px!important;box-sizing:border-box!important}
+.app{width:min(100%,520px)!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;justify-content:center!important;gap:5px!important}
+#menu{width:min(100%,520px)!important;max-height:calc(100dvh - 66px - env(safe-area-inset-top))!important;min-height:0!important;overflow:hidden!important;padding:clamp(10px,2vh,18px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important}
+#menu .connect-hero{width:min(64vw,clamp(90px,15vh,140px))!important;height:clamp(70px,13vh,110px)!important;max-height:14vh!important;margin:0 auto 2px!important}
+#menu h1{font-size:clamp(28px,5.4vh,42px)!important;line-height:1!important;margin:0 0 3px!important}
+#menu .grid2{gap:6px!important;margin:4px 0!important}
+#menu label.field{margin-bottom:3px!important;font-size:10px!important}
+#menu select{min-height:36px!important}
+#menu .menu-actions{gap:6px!important;margin-top:6px!important}
+#menu .menu-actions button{min-height:39px!important;padding:6px 8px!important}
+#app>.footer,.app>.footer,.footer{position:absolute!important;left:0!important;right:0!important;bottom:max(5px,env(safe-area-inset-bottom))!important;margin:0!important;text-align:center!important}
+@media(max-height:740px){#menu{gap:3px!important;padding:8px 12px!important}#menu .connect-hero{width:min(58vw,100px)!important;height:clamp(60px,10vh,78px)!important}#menu h1{font-size:clamp(25px,4.7vh,34px)!important}#menu select{min-height:32px!important}#menu .menu-actions button{min-height:34px!important}}
+</style>
 </head>
 <body>
 <main class="app">
