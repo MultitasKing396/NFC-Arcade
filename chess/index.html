@@ -231,22 +231,61 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 #menu.hidden,#home.hidden,#homePage.hidden,#arcadeWelcome[hidden],#menuScreen.hidden,#setup.hidden,#game.hidden,#play.hidden,#settingsPage.hidden,#setupPage.hidden,#gamePage.hidden,#chronicle.hidden,#result.hidden{display:none!important}
 #menu[hidden],#home[hidden],#homePage[hidden],#menuScreen[hidden],#setup[hidden],#game[hidden],#play[hidden],#settingsPage[hidden],#setupPage[hidden],#gamePage[hidden],#chronicle[hidden],#result[hidden]{display:none!important}
 </style>
+<style id="chess-hero-render-fix">
+#homePage.chess-home .chess-hero{display:block!important;position:relative!important;isolation:isolate!important;width:100%!important;height:clamp(310px,43vh,430px)!important;min-height:310px!important;flex:0 0 clamp(310px,43vh,430px)!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;background:radial-gradient(ellipse at 50% 30%,#3b5a40 0,#1d382b 50%,#0b1c15 100%)!important;border:1px solid #d9b66b88!important;border-radius:25px!important;box-shadow:inset 0 0 0 5px #f4dda00a,0 8px 0 #050d09,0 19px 36px #0007!important}
+#homePage.chess-home .chess-hero-art{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1!important;opacity:1!important;visibility:visible!important}
+#homePage.chess-home .chess-hero:before{z-index:3!important}
+#homePage.chess-home .chess-hero:after{z-index:2!important}
+#homePage.chess-home .hero-copy{display:block!important;position:absolute!important;z-index:4!important;left:25px!important;right:25px!important;bottom:22px!important;visibility:visible!important;opacity:1!important}
+#homePage.chess-home .hero-copy h1{display:block!important;color:#fff2d6!important}
+#homePage.chess-home .hero-copy p{display:block!important;color:#e0d9c9!important}
+@media(max-height:740px){#homePage.chess-home .chess-hero{height:clamp(260px,37vh,320px)!important;min-height:260px!important;flex-basis:clamp(260px,37vh,320px)!important}}
+@media(max-height:650px){#homePage.chess-home .chess-hero{height:235px!important;min-height:235px!important;flex-basis:235px!important}}
+</style>
 </head>
 <body>
 <main class="app">
 <header class="top"><button id="homeBtn" class="hidden" aria-label="Hauptmenü">⌂</button></header>
 <section id="homePage" class="chess-home">
   <div class="chess-home-top"><span class="home-mark">♜</span><span>NFC ARCADE <i>·</i> STRATEGY</span><button id="openSettings" class="settings-icon" aria-label="Einstellungen">⚙</button></div>
-  <div class="chess-hero">
-    <div class="hero-glow"></div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="hero-board"></div>
-      <div class="hero-piece hero-queen">♛</div>
-      <div class="hero-piece hero-king">♚</div>
-      <div class="hero-piece hero-knight">♞</div>
-      <div class="hero-piece hero-pawn">♟</div>
-      <div class="hero-light"></div>
-    </div>
+  <div class="chess-hero" aria-label="Edle Schachfiguren auf einem Schachbrett">
+    <svg class="chess-hero-art" viewBox="0 0 600 430" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Goldene Dame, König und Springer auf einem Schachbrett">
+      <defs>
+        <linearGradient id="heroGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".35" stop-color="#e7c77d"/><stop offset=".7" stop-color="#a87532"/><stop offset="1" stop-color="#f8dfa0"/></linearGradient>
+        <linearGradient id="heroIvory" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff9e8"/><stop offset=".48" stop-color="#d9c69e"/><stop offset="1" stop-color="#92764a"/></linearGradient>
+        <linearGradient id="heroDark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5a6858"/><stop offset=".45" stop-color="#18251d"/><stop offset="1" stop-color="#050b08"/></linearGradient>
+        <radialGradient id="heroAura"><stop stop-color="#e4bf70" stop-opacity=".38"/><stop offset="1" stop-color="#e4bf70" stop-opacity="0"/></radialGradient>
+        <filter id="heroShadow" x="-40%" y="-30%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <pattern id="heroChecks" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#243b2c"/><rect width="50" height="50" fill="#d2bd8e"/><rect x="50" y="50" width="50" height="50" fill="#d2bd8e"/></pattern>
+      </defs>
+      <ellipse cx="300" cy="205" rx="270" ry="205" fill="url(#heroAura)"/>
+      <path d="M25 295 300 185 575 295 300 420Z" fill="#090f0b" opacity=".8"/>
+      <path d="M28 277 300 168 572 277 300 392Z" fill="url(#heroChecks)" stroke="url(#heroGold)" stroke-width="7" filter="url(#heroShadow)"/>
+      <path d="M28 277 300 392 572 277" fill="none" stroke="#f0d99c" stroke-opacity=".5" stroke-width="3"/>
+      <g filter="url(#heroShadow)" stroke="url(#heroGold)" stroke-width="4" stroke-linejoin="round">
+        <g transform="translate(85 80) scale(.82)">
+          <path d="M-45 245h90l-9-18h-72z" fill="url(#heroGold)"/><path d="M-34 225c7-13 13-27 13-43v-30h42v30c0 16 6 30 13 43z" fill="url(#heroDark)"/><path d="M-29 150h58l-7-15h-44z" fill="url(#heroGold)"/><path d="M-22 135v-72h44v72z" fill="url(#heroDark)"/><path d="M-22 63v-22h13v13h18V41h13v22z" fill="url(#heroGold)"/><path d="M-45 245h90" fill="none" stroke="#fff0bd" stroke-width="3"/>
+        </g>
+        <g transform="translate(305 12) scale(1.25)">
+          <path d="M-55 285h110l-10-22h-90z" fill="url(#heroGold)"/>
+          <path d="M-39 260c11-18 17-37 17-59h44c0 22 6 41 17 59z" fill="url(#heroIvory)"/>
+          <path d="M-31 200h62l-8-15h-46z" fill="url(#heroGold)"/>
+          <path d="M-25 185c-7-25-10-52-6-76 6-37 20-62 31-73 11 11 25 36 31 73 4 24 1 51-6 76z" fill="url(#heroIvory)"/>
+          <path d="M0 36V12m-12 12 12-12 12 12" fill="none" stroke="#fff0bd" stroke-width="6" stroke-linecap="round"/>
+          <path d="M-42 94q42 19 84 0M-37 115q37 17 74 0" fill="none" stroke="#a87532" stroke-width="3"/>
+          <circle cx="0" cy="2" r="7" fill="url(#heroGold)"/>
+        </g>
+        <g transform="translate(490 125) scale(.95)">
+          <path d="M-47 235h94l-9-20h-76z" fill="url(#heroGold)"/>
+          <path d="M-34 215c8-12 13-27 13-44v-18h42v18c0 17 5 32 13 44z" fill="url(#heroIvory)"/>
+          <path d="M-33 153c-17-23-21-46-9-65 9-14 25-18 34-39 10 18 12 34 8 47 20-9 37 2 39 22 2 15-6 26-15 35z" fill="url(#heroIvory)"/>
+          <path d="M-7 54q-3-25 14-39 2 21 24 26 15 5 10 24l-14 22" fill="url(#heroGold)"/>
+          <circle cx="21" cy="54" r="3.5" fill="#172019" stroke="none"/>
+          <path d="M-45 235h90" fill="none" stroke="#fff0bd" stroke-width="3"/>
+        </g>
+      </g>
+      <g fill="#f8df9b" opacity=".75"><circle cx="120" cy="72" r="2"/><circle cx="450" cy="58" r="2.5"/><circle cx="535" cy="165" r="1.5"/><circle cx="200" cy="120" r="1.5"/><circle cx="390" cy="95" r="2"/></g>
+    </svg>
     <div class="hero-copy"><div class="eyebrow"><span></span> DEIN ZUG. DEIN MOMENT.</div><h1>Schach<span>.</span></h1><p>Ein Brett. 64 Felder. Unendliche Möglichkeiten.</p></div>
   </div>
   <div class="chess-home-actions">
