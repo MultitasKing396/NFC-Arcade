@@ -226,6 +226,18 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 #arcadeWelcome .by{color:#8ab9dd!important;letter-spacing:.3em!important}
 </style>
 <style id="start-footer-position">#arcadeWelcome{padding-bottom:max(58px,calc(env(safe-area-inset-bottom) + 48px))!important}#arcadeWelcome>.start-footer{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:block;text-align:center;color:#d8b66a;font:700 11px Georgia,serif;letter-spacing:.24em;z-index:2}</style>
+<style id="one-screen-start-tetris">
+#arcadeWelcome{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:8px 12px 48px!important;box-sizing:border-box!important}
+#arcadeWelcome .arcade-welcome-card{width:min(100%,480px)!important;max-height:calc(100dvh - 66px - env(safe-area-inset-top))!important;min-height:0!important;overflow:hidden!important;justify-content:center!important;gap:clamp(4px,1vh,9px)!important;padding:clamp(12px,2.2vh,22px)!important}
+#arcadeWelcome .arcade-welcome-mark{width:min(72vw,clamp(100px,18vh,160px))!important;height:clamp(88px,16vh,138px)!important;max-height:17vh!important;margin:0 auto!important;flex:0 1 auto!important}
+#arcadeWelcome h1{font-size:clamp(31px,6vh,46px)!important;line-height:1!important;margin:0 0 3px!important}
+#arcadeWelcome .welcome-difficulty-label{margin:2px 0 0!important;font-size:9px!important}
+#arcadeWelcome .welcome-difficulty{min-height:38px!important}
+#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:40px!important;margin-top:3px!important}
+#arcadeWelcome .by{margin-top:3px!important}
+#arcadeWelcome>.start-footer{bottom:max(5px,env(safe-area-inset-bottom))!important}
+@media(max-height:740px){#arcadeWelcome .arcade-welcome-card{gap:4px!important;padding:10px 14px!important}#arcadeWelcome .arcade-welcome-mark{width:min(64vw,clamp(82px,13vh,112px))!important;height:clamp(72px,12vh,100px)!important}#arcadeWelcome h1{font-size:clamp(28px,5vh,37px)!important}#arcadeWelcome .welcome-difficulty{min-height:34px!important}#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:36px!important}}
+</style>
 </head>
 <body>
 <main class="app">
