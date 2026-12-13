@@ -226,6 +226,11 @@ body:has(#homePage:not(.hidden)):after{content:"by Alp";position:fixed;left:0;ri
 #homePage>.start-footer{position:absolute!important;left:0!important;right:0!important;bottom:max(5px,env(safe-area-inset-bottom))!important;margin:0!important}
 @media(max-height:740px){#homePage .arcade-welcome-card{gap:4px!important;padding:10px 14px!important}#homePage .arcade-welcome-mark{width:clamp(70px,11vh,94px)!important;height:clamp(64px,10vh,86px)!important}#homePage h1{font-size:clamp(27px,4.8vh,36px)!important}#homePage .menu{gap:4px!important}#homePage .menu button{min-height:38px!important;padding:6px 8px!important}}
 </style>
+<style id="arcade-screen-state-fix">
+/* Screen state must always win over layout rules: never leave a hidden lobby above a running game. */
+#menu.hidden,#home.hidden,#homePage.hidden,#arcadeWelcome[hidden],#menuScreen.hidden,#setup.hidden,#game.hidden,#play.hidden,#settingsPage.hidden,#setupPage.hidden,#gamePage.hidden,#chronicle.hidden,#result.hidden{display:none!important}
+#menu[hidden],#home[hidden],#homePage[hidden],#menuScreen[hidden],#setup[hidden],#game[hidden],#play[hidden],#settingsPage[hidden],#setupPage[hidden],#gamePage[hidden],#chronicle[hidden],#result[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <main class="app">
