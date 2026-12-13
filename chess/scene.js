@@ -92,12 +92,12 @@ ChessScene.prototype.bind=function(){
 };
 ChessScene.prototype.resize=function(){const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false)};
 ChessScene.prototype.setView=function(mode){this.mode=mode;this.viewMode='3d';this.camera.up.set(0,1,0);this.targetAngle=mode==='home'?-.32:0};
-ChessScene.prototype.toggleView=function(){this.viewMode=this.viewMode==='3d'?'top':'3d';this.camera.up.set(0,this.viewMode==='top'?0:1,this.viewMode==='top'?-1:0);this.targetAngle=0;return this.viewMode};
+ChessScene.prototype.toggleView=function(){this.viewMode=this.viewMode==='3d'?'top':'3d';this.targetAngle=0;if(this.viewMode==='top'){this.root.rotation.y=0;this.camera.up.set(0,0,-1);this.camera.position.set(0,17,0.001);this.camera.lookAt(0,0,0)}else{this.camera.up.set(0,1,0);this.camera.position.set(8.7,10.6,12.4);this.camera.lookAt(0,0,0)}return this.viewMode};
 ChessScene.prototype.animate=function(){
  this.frame=requestAnimationFrame(this.animate);const t=performance.now()*.001;
  if(this.mode==='home'&&!this.userRotated)this.targetAngle=Math.sin(t*.16)*.16;
  this.root.rotation.y+=(this.targetAngle-this.root.rotation.y)*.035;
- const z=1/this.targetZoom;const target=this.viewMode==='top'?new T.Vector3(0,15.5*z,.001):new T.Vector3(8.7*z,10.6*z,12.4*z);this.camera.position.lerp(target,.055);
+ const z=1/this.targetZoom;const target=this.viewMode==='top'?new T.Vector3(0,17*z,.001):new T.Vector3(8.7*z,10.6*z,12.4*z);this.camera.position.lerp(target,.055);
  this.camera.lookAt(0,0,0);
  this.pieceGroup.children.forEach((p,i)=>{if(p.userData.motion){const m=p.userData.motion,u=Math.min(1,(performance.now()-m.start)/340),e=u*u*(3-2*u);p.position.lerpVectors(m.from,m.to,e);p.position.y+=Math.sin(u*Math.PI)*.34;if(u>=1)delete p.userData.motion}else if(this.mode==='home'){p.position.y=.08+Math.sin(t*1.1+i*.7)*.035}})
  this.renderer.render(this.scene,this.camera);
