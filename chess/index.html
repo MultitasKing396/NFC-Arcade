@@ -3,237 +3,191 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#07170f">
+<meta name="theme-color" content="#111a24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Schach. – NFC Arcade</title>
 <link rel="manifest" href="../manifest.webmanifest">
+<script src="../vendor/chess.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#06140e;--panel:#10271c;--panel2:#183827;--gold:#ddbb78;--gold-hi:#f5dfad;--cream:#f5eddb;--muted:#a9b5a5;--line:#c5a56a66;--light:#e9dfc9;--dark:#31513d;--board-size:min(92vw,53vh,510px)}
+:root{color-scheme:dark;--ink:#111a24;--ink2:#1b2835;--panel:#202e3b;--paper:#f0eadf;--paper2:#e1d8c8;--gold:#c8a66a;--gold2:#e2c58d;--muted:#a9b0b4;--boardLight:#e9dfcc;--boardDark:#697d78;--line:#c8a66a55;--safeB:env(safe-area-inset-bottom);--safeT:env(safe-area-inset-top)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--cream);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 0,#1b4931 0,#0a2418 44%,#03100a 100%)}
-button,select{font:inherit}button{cursor:pointer;touch-action:manipulation;user-select:none}button:disabled{opacity:.35;cursor:default}
-button:focus-visible,select:focus-visible{outline:2px solid #f3d89c;outline-offset:3px}
-.hidden{display:none!important}
-#app{height:100%;min-height:0;width:100%;display:flex;justify-content:center;overflow:hidden}
-.app-frame{width:min(100%,620px);height:100%;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(180deg,#06170fee,#06170ff5),url("./chess-premium-bg.webp") center/cover}
-.app-frame:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.34;background:radial-gradient(ellipse at 50% 30%,#24543b44,transparent 58%),linear-gradient(130deg,transparent 0 49.8%,#e0c17a08 50%,transparent 50.2%)}
+html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:var(--paper);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{padding:var(--safeT) 0 var(--safeB);background:radial-gradient(ellipse at 50% -20%,#354454 0,#17232f 48%,#0d151e 100%)}
+button,select{font:inherit}button{touch-action:manipulation;cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+#app{height:100%;width:100%;display:flex;justify-content:center;overflow:hidden}
+.shell{height:100%;width:min(100%,650px);display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg,#1c2a37 0%,#111b25 58%,#0e1720 100%)}
+.shell:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:radial-gradient(circle at 90% 15%,#d0b37b22,transparent 30%),linear-gradient(135deg,transparent 49.8%,#fff08 50%,transparent 50.2%)}
 .screen{position:relative;z-index:1;display:none;flex:1;min-height:0;overflow:hidden}
 .screen.active{display:flex;flex-direction:column}
-.brandbar{height:54px;min-height:54px;display:flex;align-items:center;gap:11px;padding:0 22px;position:relative;z-index:3;border-bottom:1px solid #e0c17a25;background:linear-gradient(90deg,#06150fbb,#0b2419aa)}
-.brand-emblem{width:35px;height:35px;border:1px solid #d5b16a99;border-radius:11px;display:grid;place-items:center;color:var(--gold-hi);font-size:20px;background:#07170fbf;box-shadow:inset 0 1px #fff2}
-.brand-name{font-size:10px;font-weight:900;letter-spacing:.24em;color:#e3d2ac;white-space:nowrap}
-.brand-name span{color:var(--gold)}
-.icon-button{margin-left:auto;width:37px;height:37px;border:1px solid #d9b97666;border-radius:50%;background:#081b12c9;color:#f2e3c2;display:grid;place-items:center;font-size:17px}
-.home-content{position:relative;z-index:1;display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}
-.hero{height:clamp(265px,40vh,410px);min-height:0;flex:0 0 clamp(265px,40vh,410px);position:relative;isolation:isolate;overflow:hidden;margin:0}
-.hero img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center 42%;z-index:0;filter:saturate(1.02) contrast(1.06)}
-.hero:after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(180deg,#04130b00 40%,#04130b22 59%,#07180fe8 97%),linear-gradient(90deg,#03110b22,transparent 68%)}
-.hero-copy{position:absolute;z-index:2;left:clamp(22px,6vw,42px);right:22px;bottom:clamp(24px,4.2vh,40px)}
-.hero-kicker{display:flex;align-items:center;gap:9px;color:#f0d79f;font-size:9px;font-weight:900;letter-spacing:.25em;text-shadow:0 2px 12px #000b}
-.hero-kicker:before{content:"";width:6px;height:6px;background:#e6c27b;border-radius:50%;box-shadow:0 0 12px #e6c27b}
-.hero h1{font:700 clamp(54px,14vw,79px)/.9 Georgia,"Times New Roman",serif;letter-spacing:-.04em;margin:10px 0 8px;color:#fff0d0;text-shadow:0 4px 24px #000d}
-.hero h1 span{color:var(--gold)}
-.hero p{margin:0;color:#f4ead5;font-size:clamp(12px,3.2vw,15px);font-weight:500;letter-spacing:.02em;text-shadow:0 2px 12px #000}
-.home-panel{width:100%;padding:0 clamp(16px,5vw,25px);display:flex;flex-direction:column;gap:10px}
-.section-label{display:flex;align-items:center;gap:10px;padding:0 2px;color:#cbb887;font-size:9px;font-weight:900;letter-spacing:.22em}
-.section-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#c5a56a66,transparent)}
-.mode-list{display:grid;gap:9px}
-.mode-button{height:65px;min-height:65px;width:100%;display:flex;align-items:center;gap:14px;padding:8px 15px;border-radius:15px;text-align:left;position:relative;overflow:hidden}
-.mode-button .mode-icon{width:45px;height:45px;flex:0 0 45px;display:grid;place-items:center;border-radius:13px;font-size:26px}
-.mode-button .mode-copy{flex:1;min-width:0}
-.mode-button b{display:block;font:700 clamp(15px,4vw,18px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:0}
-.mode-button small{display:block;margin-top:4px;font-size:10px;line-height:1.2;font-weight:600;opacity:.78}
-.mode-button .arrow{font-size:23px;flex:0 0 auto;opacity:.78}
-.mode-button.primary{color:#281d10;border:1px solid #ffe4a9;background:linear-gradient(180deg,#f6e1b0,#d9b36f 58%,#b48a4a);box-shadow:inset 0 1px #fff,0 3px 0 #75552b,0 9px 18px #0006}
-.mode-button.primary .mode-icon{background:#694a2026;border:1px solid #6c4a2540}
-.mode-button.secondary{color:#f5eddb;border:1px solid #c9ab70a8;background:linear-gradient(145deg,#1d432f,#0b2418);box-shadow:inset 0 1px #ffffff18,0 3px 0 #04130c,0 8px 17px #0005}
-.mode-button.secondary .mode-icon{background:#07190f88;border:1px solid #d7b66c66;color:#edcf91}
-.home-settings{margin:12px clamp(16px,5vw,25px) 0;padding:10px 12px;min-height:61px;border:1px solid #c7a86d88;border-radius:14px;background:linear-gradient(145deg,#0d271b,#06180f);box-shadow:inset 0 1px #ffffff10;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.home-select{display:flex;align-items:center;gap:9px;min-width:0}
-.home-select label{font-size:8px;line-height:1.2;font-weight:900;letter-spacing:.15em;color:#e1d0a8;white-space:nowrap}
-.home-select select{width:100%;min-width:0;max-width:100%;padding:9px 22px 9px 9px;border:1px solid #c6a86e77;border-radius:9px;background:#153222;color:#fff0d0;font-size:11px;font-weight:700}
-.home-footer{margin-top:auto;flex:0 0 38px;display:flex;align-items:center;justify-content:center;color:#c0a879;font:700 10px Georgia,serif;letter-spacing:.32em;text-shadow:0 2px 12px #000}
-.home-footer span{opacity:.85}
-.game-screen{padding:0 14px max(8px,env(safe-area-inset-bottom));gap:7px;overflow:hidden}
-.gamebar{height:46px;min-height:46px;display:flex;align-items:center;gap:10px}
-.back-button,.game-tool{height:34px;padding:0 11px;border:1px solid #c6a66b66;border-radius:10px;background:#0b2117;color:#e7d4a9;font-size:11px;font-weight:800}
-.gamebar-title{flex:1;text-align:center;font:700 15px Georgia,serif;letter-spacing:.04em}
-.gamebar-title span{color:var(--gold)}
-.players{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.player-card{display:flex;align-items:center;gap:8px;min-width:0;flex:1;padding:7px 10px;border:1px solid #c6a66b55;border-radius:11px;background:linear-gradient(145deg,#173827,#0b2117)}
-.player-card.active{border-color:#e4c47d;box-shadow:0 0 0 1px #d5b36c22,0 0 14px #c39b4a1f}
-.player-avatar{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:50%;background:#07160f;border:1px solid #c9a76b77;color:#eed59c;font-size:19px}
-.player-meta{min-width:0}
-.player-meta b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player-meta small{display:block;margin-top:2px;color:#aab8a7;font-size:8px;letter-spacing:.08em}
-.turn-mark{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#dcbc75;box-shadow:0 0 9px #dfbe78;opacity:0}
-.player-card.active .turn-mark{opacity:1}
-.status-strip{min-height:24px;display:flex;align-items:center;justify-content:center;text-align:center;color:#e8d6ac;font-size:10px;font-weight:700;letter-spacing:.04em}
-.board-area{width:100%;display:flex;justify-content:center;align-items:center;min-height:0;flex:0 1 auto}
-.board-frame{width:var(--board-size);max-width:100%;aspect-ratio:1/1;padding:5px;border:1px solid #d5b36d;border-radius:9px;background:linear-gradient(145deg,#e1c487,#76552d 50%,#d1b16e);box-shadow:0 4px 0 #4e391e,0 13px 28px #0008,inset 0 1px #fff8}
-.board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);overflow:hidden;border-radius:4px;box-shadow:inset 0 0 0 1px #161e16}
-.square{position:relative;display:grid;place-items:center;border:0;border-radius:0;padding:0;min-width:0;min-height:0;aspect-ratio:1/1;overflow:hidden}
-.square.light{background:linear-gradient(145deg,#e8dec6,#d4c5a2)}
-.square.dark{background:linear-gradient(145deg,#47674d,#294936)}
-.square.last{box-shadow:inset 0 0 0 999px #d7b95b42}
-.square.selected{box-shadow:inset 0 0 0 999px #f4d66c80}
-.square.check{background:radial-gradient(circle,#e35f45 0%,#a83f31 60%,#6a2925 100%)}
-.square .piece{font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(26px,8.5vw,51px);line-height:1;position:relative;z-index:2;transform:translateY(-1px);filter:drop-shadow(0 2px 1px #0006)}
-.square .piece.white{color:#fff9e9;text-shadow:0 1px 1px #6b604c,0 2px 2px #20251f}
-.square .piece.black{color:#17251c;text-shadow:0 1px 0 #c6c1a8,0 2px 3px #0008}
-.square .coord{position:absolute;left:3px;top:2px;z-index:3;font-size:8px;line-height:1;color:#23372b;font-weight:900;pointer-events:none;opacity:.78}
-.square.dark .coord{color:#e4d7b2}
-.square .filecoord{left:auto;top:auto;right:3px;bottom:2px}
-.square .target-dot{position:absolute;width:24%;height:24%;border-radius:50%;background:#102d1e88;z-index:3}
-.square.capture-target:after{content:"";position:absolute;inset:5%;border:3px solid #17392388;border-radius:50%;z-index:3}
-.square .piece.hidden-piece{opacity:.08}
-.move-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
-.move-history{min-height:38px;max-height:46px;overflow:hidden;border:1px solid #bda06b55;border-radius:10px;background:#081b12aa;padding:7px 9px;color:#c6c2b2;font-size:10px;line-height:1.5}
-.move-history b{color:#efd69f}
-.move-history .current-move{color:#fff0cd;font-weight:900}
-.game-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.game-actions button{height:40px;border:1px solid #c7a96d77;border-radius:10px;background:linear-gradient(145deg,#183a29,#0a2015);color:#f2e4c6;font-size:10px;font-weight:850;letter-spacing:.03em}
-.game-actions button.main-action{background:linear-gradient(180deg,#e7c983,#bd9350);border-color:#f8e0a9;color:#2a1c0c}
-.game-status-actions{display:flex;gap:8px;justify-content:center}
-.game-status-actions button{height:34px;padding:0 14px;border:1px solid #c6a66b88;border-radius:10px;background:#193b29;color:#f5e8c8;font-size:10px;font-weight:800}
-.modal-backdrop{position:fixed;inset:0;z-index:30;background:#020905c9;backdrop-filter:blur(12px);display:grid;place-items:center;padding:20px}
-.modal-card{width:min(100%,410px);border:1px solid #d8b975;border-radius:20px;padding:20px;background:linear-gradient(145deg,#1b3d2b,#081b12);box-shadow:0 22px 70px #000b,inset 0 1px #ffffff1a}
-.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.modal-head h2{margin:0;font:700 22px Georgia,serif;color:#f2e5c7}
-.close-modal{width:32px;height:32px;border-radius:50%;border:1px solid #c8a86c66;background:#0b2117;color:#f4e3bf}
-.form-field{display:grid;gap:7px;margin:12px 0}
-.form-field label{font-size:9px;font-weight:900;letter-spacing:.16em;color:#d9c79d}
-.form-field select{height:43px;width:100%;border:1px solid #bfa26b88;border-radius:10px;background:#0e291b;color:#f6e9ca;padding:0 12px;font-size:12px}
-.form-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e8dcc0;font-size:12px;margin:14px 0}
-.form-row input{accent-color:#d4ad65;width:18px;height:18px}
-.modal-actions{display:flex;gap:9px;margin-top:18px}
-.modal-actions button{height:44px;flex:1;border:1px solid #d6b773;border-radius:11px;background:linear-gradient(180deg,#edcf8b,#bd9351);color:#25190b;font-weight:900}
-.modal-actions .quiet{background:#112b1d;color:#f0dfbb;border-color:#b99a5c66}
-.promotion-choices{display:flex;justify-content:center;gap:9px}
-.promotion-choices button{width:58px;height:60px;border:1px solid #c6a66b;border-radius:12px;background:#0d291b;color:#f4e8d0;font-size:36px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:50;max-width:90%;padding:10px 15px;border:1px solid #c8a96f88;border-radius:999px;background:#07180fee;color:#f1dfb8;font-size:11px;box-shadow:0 9px 22px #0008;white-space:nowrap}
-@media(min-width:700px){.hero{height:360px;flex-basis:360px}.home-panel{max-width:520px;align-self:center}.home-settings{width:min(100% - 32px,520px);align-self:center}.square .piece{font-size:clamp(32px,5.5vw,56px)}}
-@media(max-height:760px){.brandbar{height:46px;min-height:46px}.hero{height:clamp(225px,35vh,300px);flex-basis:clamp(225px,35vh,300px)}.mode-button{height:58px;min-height:58px}.home-settings{min-height:53px;margin-top:8px}.home-footer{flex-basis:29px}.game-screen{gap:4px}.gamebar{height:40px;min-height:40px}.board-frame{width:min(90vw,48vh,470px)}.game-actions button{height:36px}}
-@media(max-height:660px){.hero{height:208px;flex-basis:208px}.mode-button{height:52px;min-height:52px}.mode-button .mode-icon{width:37px;height:37px;flex-basis:37px}.home-settings{margin-top:7px;padding:7px 9px;min-height:45px}.home-footer{flex-basis:23px}.home-panel{gap:7px}.board-frame{width:min(86vw,43vh,420px)}.player-card{padding:5px 8px}.player-avatar{width:27px;height:27px;flex-basis:27px}}
-@media(max-width:370px){.home-settings{grid-template-columns:1fr 1fr;gap:7px;padding:8px}.home-select{gap:6px}.home-select label{font-size:7px}.home-select select{font-size:10px;padding-left:7px}.home-panel{padding-left:14px;padding-right:14px}.mode-button{padding:7px 11px;gap:10px}.mode-button b{font-size:15px}.mode-button small{font-size:9px}.game-screen{padding-left:8px;padding-right:8px}.board-frame{width:min(94vw,47vh)}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.topline{height:58px;min-height:58px;padding:0 23px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+.brand{display:flex;align-items:center;gap:11px;font-size:10px;font-weight:900;letter-spacing:.25em;color:#d9c8a6}
+.brand-mark{height:30px;width:30px;border:1px solid var(--gold);border-radius:9px;display:grid;place-items:center;color:var(--gold2);font:20px Georgia,serif}
+.top-action{width:36px;height:36px;border-radius:50%;border:1px solid #c8a66a66;background:#ffffff08;color:var(--paper);font-size:17px}
+.home{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(20px,5vh,48px) clamp(20px,6vw,42px) 0}
+.eyebrow{font-size:9px;font-weight:900;letter-spacing:.32em;color:var(--gold2)}
+.home h1{font:500 clamp(62px,15vw,104px)/.86 Georgia,"Times New Roman",serif;letter-spacing:-.065em;margin:15px 0 12px;color:#f5efe5}
+.home h1 em{font-style:normal;color:var(--gold)}
+.home-rule{height:1px;width:100%;background:linear-gradient(90deg,var(--gold),#c8a66a00);margin:18px 0 26px}
+.home-title{font:500 clamp(20px,5vw,27px)/1.2 Georgia,serif;color:#e9dfd0;margin:0 0 18px}
+.mode-grid{display:grid;gap:12px}
+.mode{width:100%;min-height:78px;border:1px solid #d5bd8a55;border-radius:14px;padding:12px 15px;display:flex;align-items:center;gap:15px;text-align:left;background:linear-gradient(115deg,#293847,#1a2834);color:var(--paper);box-shadow:0 8px 20px #0002,inset 0 1px #ffffff10}
+.mode.primary{background:linear-gradient(115deg,#e6d3ad,#c5a36b);border-color:#f1dfb8;color:#18212a}
+.mode-icon{height:46px;width:46px;flex:0 0 46px;display:grid;place-items:center;border:1px solid currentColor;border-radius:12px;font:29px Georgia,serif;opacity:.9}
+.mode-copy{flex:1;min-width:0}
+.mode-copy b{display:block;font:600 19px/1.1 Georgia,serif}
+.mode-copy small{display:block;margin-top:5px;font-size:10px;opacity:.7;letter-spacing:.02em}
+.mode-arrow{font-size:22px;opacity:.7}
+.preferences{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;padding:13px;border:1px solid #c8a66a55;border-radius:13px;background:#ffffff06}
+.pref{display:grid;gap:7px;min-width:0}
+.pref label{font-size:8px;font-weight:900;letter-spacing:.2em;color:#cdbb98}
+.pref select{width:100%;height:39px;border-radius:9px;border:1px solid #c8a66a66;background:#202e3b;color:#f1e8d8;padding:0 9px;font-size:11px;font-weight:700}
+.home-spacer{flex:1;min-height:12px}
+.footer{height:46px;min-height:46px;display:grid;place-items:center;color:#bba47a;font:700 11px Georgia,serif;letter-spacing:.34em}
+.game{padding:0 14px max(8px,var(--safeB));gap:7px}
+.game-head{height:47px;min-height:47px;display:flex;align-items:center;justify-content:space-between}
+.back,.tool{height:34px;padding:0 12px;border:1px solid #c8a66a66;border-radius:9px;background:#ffffff08;color:#e8dfd1;font-size:10px;font-weight:850;letter-spacing:.08em}
+.game-name{font:600 17px Georgia,serif;letter-spacing:.04em}
+.game-name span{color:var(--gold)}
+.players{display:flex;gap:9px}
+.player{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #ffffff17;border-radius:11px;background:#ffffff08}
+.player.active{border-color:var(--gold);background:#c8a66a16}
+.avatar{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#0d1720;border:1px solid #c8a66a66;font:20px Georgia,serif;color:#f0dfbd}
+.player-text{min-width:0}
+.player-text b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-text small{display:block;margin-top:2px;font-size:8px;color:var(--muted);letter-spacing:.1em}
+.turn-dot{width:6px;height:6px;border-radius:50%;background:var(--gold2);margin-left:auto;opacity:0}
+.player.active .turn-dot{opacity:1;box-shadow:0 0 8px var(--gold)}
+.status{height:23px;min-height:23px;text-align:center;display:grid;place-items:center;color:#e1cfaa;font-size:10px;font-weight:750;letter-spacing:.05em}
+.board-wrap{flex:0 1 auto;min-height:0;display:grid;place-items:center}
+.board-frame{width:min(92vw,52vh,520px);aspect-ratio:1;padding:5px;border-radius:9px;background:linear-gradient(135deg,#e7d2a7,#94794c 45%,#d5bb86);box-shadow:0 12px 32px #0007,0 2px 0 #715b39}
+.board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);overflow:hidden;border-radius:4px}
+.sq{position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:0;display:grid;place-items:center;overflow:hidden}
+.sq.light{background:var(--boardLight)}.sq.dark{background:var(--boardDark)}
+.sq.last{box-shadow:inset 0 0 0 100px #e6c46c44}.sq.selected{box-shadow:inset 0 0 0 100px #e8c15d88}
+.sq.king-check{background:#a64e43}
+.piece{font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(29px,8.5vw,54px);line-height:1;position:relative;z-index:2;filter:drop-shadow(0 2px 1px #0005)}
+.piece.white{color:#fffaf0;text-shadow:0 1px 2px #4e493e}.piece.black{color:#17232a;text-shadow:0 1px 1px #f4ead7}
+.coord{position:absolute;z-index:3;top:2px;left:3px;font-size:8px;font-weight:900;color:#27342f;opacity:.75;pointer-events:none}.sq.dark .coord{color:#f3e7d1}.coord.file{top:auto;left:auto;right:3px;bottom:2px}
+.dot{position:absolute;z-index:3;width:23%;height:23%;border-radius:50%;background:#172d2c99}.capture:after{content:"";position:absolute;inset:5%;border:3px solid #172d2c99;border-radius:50%;z-index:3}
+.history{height:37px;min-height:37px;overflow:hidden;border:1px solid #ffffff19;border-radius:9px;background:#ffffff06;padding:8px 10px;font-size:10px;color:#c6c3ba;display:flex;gap:11px;align-items:center;white-space:nowrap}
+.history b{color:var(--gold2)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.actions button{height:39px;border:1px solid #c8a66a66;border-radius:9px;background:#ffffff09;color:#f0e7d8;font-size:9px;font-weight:900;letter-spacing:.08em}
+.actions .accent{background:linear-gradient(180deg,#e5d0a6,#c3a16a);color:#1a222b;border-color:#f0dfba}
+.end-actions{display:flex;justify-content:center;gap:8px}
+.end-actions button{height:34px;padding:0 14px;border:1px solid var(--gold);border-radius:9px;background:#273746;color:#f3e7d1;font-size:10px;font-weight:800}
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:#070d13c9;backdrop-filter:blur(10px)}
+.overlay.hidden{display:none}
+.dialog{width:min(100%,390px);border:1px solid #c8a66a99;border-radius:17px;padding:19px;background:linear-gradient(145deg,#293847,#111c27);box-shadow:0 22px 65px #000a}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.dialog h2{margin:0;font:600 23px Georgia,serif}
+.close{width:31px;height:31px;border:1px solid #c8a66a66;border-radius:50%;background:#ffffff08;color:var(--paper);font-size:18px}
+.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:9px;font-weight:900;letter-spacing:.16em;color:#d3c09a}
+.field select{height:41px;border:1px solid #c8a66a66;border-radius:9px;background:#1a2936;color:var(--paper);padding:0 10px}
+.checkrow{display:flex;align-items:center;justify-content:space-between;margin:15px 0;font-size:12px;color:#e2d7c6}.checkrow input{accent-color:var(--gold);width:18px;height:18px}
+.dialog-actions{display:flex;gap:8px;margin-top:18px}.dialog-actions button{height:42px;flex:1;border:1px solid var(--gold);border-radius:9px;background:linear-gradient(180deg,#e6d1a6,#c4a16a);color:#18222c;font-weight:900}.dialog-actions .subtle{background:#1b2a37;color:var(--paper);border-color:#c8a66a55}
+.promo{display:flex;justify-content:center;gap:8px}.promo button{width:55px;height:58px;border:1px solid #c8a66a;border-radius:10px;background:#172633;color:var(--paper);font-size:34px}
+.toast{position:fixed;z-index:40;left:50%;bottom:calc(var(--safeB) + 18px);transform:translateX(-50%);padding:10px 15px;border:1px solid #c8a66a99;border-radius:99px;background:#111d28;color:#f1e4ca;font-size:11px;box-shadow:0 8px 22px #0008;white-space:nowrap}
+.hidden{display:none!important}
+@media(max-height:740px){.topline{height:48px;min-height:48px}.home{padding-top:18px}.home h1{font-size:clamp(54px,12vw,80px);margin:10px 0}.home-rule{margin:13px 0 18px}.home-title{font-size:19px;margin-bottom:13px}.mode{min-height:66px}.mode-icon{height:40px;width:40px;flex-basis:40px}.preferences{margin-top:12px;padding:10px}.footer{height:34px;min-height:34px}.game{gap:4px}.game-head{height:39px;min-height:39px}.board-frame{width:min(88vw,47vh,470px)}.actions button{height:35px}.history{height:32px;min-height:32px;padding:6px 9px}}
+@media(max-height:640px){.home{padding-top:12px}.home h1{font-size:54px}.home-rule{margin:9px 0 13px}.home-title{font-size:17px;margin-bottom:10px}.mode{min-height:58px;padding:8px 11px}.mode-icon{height:34px;width:34px;flex-basis:34px;font-size:24px}.mode-copy b{font-size:16px}.mode-copy small{font-size:9px}.preferences{margin-top:9px}.footer{height:25px;min-height:25px}.board-frame{width:min(84vw,43vh,420px)}.player{padding:5px 7px}.avatar{width:25px;height:25px}}
+@media(max-width:370px){.game{padding-left:8px;padding-right:8px}.board-frame{width:min(94vw,48vh)}.home{padding-left:16px;padding-right:16px}.mode-copy b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<script src="../vendor/chess.js"></script>
 </head>
 <body>
-<div id="app">
-<div class="app-frame">
-<section id="homeScreen" class="screen active">
-  <header class="brandbar">
-    <div class="brand-emblem">♜</div><div class="brand-name">NFC ARCADE <span>·</span> SCHACH</div>
-    <button class="icon-button" id="settingsButton" aria-label="Einstellungen">⚙</button>
-  </header>
-  <div class="home-content">
-    <section class="hero">
-      <img src="./chess-premium-hero.webp" alt="Luxuriöse Marmor-Schachfiguren mit goldenen Details auf einem Schachbrett" fetchpriority="high">
-      <div class="hero-copy"><div class="hero-kicker">DEIN ZUG. DEIN MOMENT.</div><h1>Schach<span>.</span></h1><p>Strategie. Eleganz. Dein nächster Zug.</p></div>
-    </section>
-    <section class="home-panel">
-      <div class="section-label">DEINE PARTIE BEGINNT</div>
-      <div class="mode-list">
-        <button id="startAI" class="mode-button primary"><span class="mode-icon">♟</span><span class="mode-copy"><b>Gegen die KI spielen</b><small>Fordere deinen eigenen Verstand heraus</small></span><span class="arrow">↗</span></button>
-        <button id="startLocal" class="mode-button secondary"><span class="mode-icon">♙</span><span class="mode-copy"><b>Zu zweit spielen</b><small>Ein Brett. Zwei Spieler. Ein Duell.</small></span><span class="arrow">↗</span></button>
-        <button id="continueGame" class="mode-button secondary hidden"><span class="mode-icon">↶</span><span class="mode-copy"><b>Partie fortsetzen</b><small id="continueSub">Dein letzter Zug wartet</small></span><span class="arrow">›</span></button>
-      </div>
-    </section>
-    <section class="home-settings">
-      <div class="home-select"><label for="homeDifficulty">KI-STÄRKE</label><select id="homeDifficulty"><option value="1">Einsteiger</option><option value="2">Entspannt</option><option value="3" selected>Ausgewogen</option><option value="4">Anspruchsvoll</option><option value="5">Meisterhaft</option></select></div>
-      <div class="home-select"><label for="homeSide">DEINE FARBE</label><select id="homeSide"><option value="w">Weiß</option><option value="b">Schwarz</option></select></div>
-    </section>
-    <footer class="home-footer"><span>by Alp</span></footer>
-  </div>
+<div id="app"><main class="shell">
+<section id="home" class="screen active">
+<header class="topline"><div class="brand"><span class="brand-mark">♞</span><span>NFC ARCADE&nbsp; / &nbsp;SCHACH</span></div><button id="settingsHome" class="top-action" aria-label="Einstellungen">⚙</button></header>
+<div class="home">
+<div class="eyebrow">STRATEGIE IN IHRER REINSTEN FORM</div>
+<h1>Schach<em>.</em></h1>
+<div class="home-rule"></div>
+<h2 class="home-title">Wähle deine Partie.</h2>
+<div class="mode-grid">
+<button id="startAI" class="mode primary"><span class="mode-icon">♟</span><span class="mode-copy"><b>Gegen die KI</b><small>Eine Herausforderung für jeden Zug.</small></span><span class="mode-arrow">↗</span></button>
+<button id="startLocal" class="mode"><span class="mode-icon">♙</span><span class="mode-copy"><bZu zweit</b><small>Ein Brett. Zwei Perspektiven.</small></span><span class="mode-arrow">↗</span></button>
+<button id="continue" class="mode hidden"><span class="mode-icon">↶</span><span class="mode-copy"><b>Partie fortsetzen</b><small id="continueLabel">Dein Spielstand</small></span><span class="mode-arrow">›</span></button>
+</div>
+<div class="preferences">
+<div class="pref"><label for="difficulty">KI-NIVEAU</label><select id="difficulty"><option value="1">Einsteiger</option><option value="2">Locker</option><option value="3" selected>Ausgewogen</option><option value="4">Stark</option><option value="5">Meister</option></select></div>
+<div class="pref"><label for="side">DEINE SEITE</label><select id="side"><option value="w">Weiß</option><option value="b">Schwarz</option></select></div>
+</div>
+<div class="home-spacer"></div>
+</div>
+<footer class="footer">by Alp</footer>
 </section>
-<section id="gameScreen" class="screen game-screen">
-  <header class="gamebar"><button id="homeButton" class="back-button">‹ MENÜ</button><div class="gamebar-title">SCHACH<span>.</span></div><button id="gameSettingsButton" class="game-tool">•••</button></header>
-  <div class="players">
-    <div class="player-card" id="topPlayer"><div class="player-avatar" id="topAvatar">♚</div><div class="player-meta"><b id="topName">Schwarz</b><small id="topInfo">GEGNER</small></div><span class="turn-mark"></span></div>
-    <div class="player-card" id="bottomPlayer"><div class="player-avatar" id="bottomAvatar">♔</div><div class="player-meta"><b id="bottomName">Weiß</b><small id="bottomInfo">DU</small></div><span class="turn-mark"></span></div>
-  </div>
-  <div id="gameStatus" class="status-strip" aria-live="polite">Weiß am Zug</div>
-  <div class="board-area"><div class="board-frame"><div id="board" class="board" role="grid" aria-label="Schachbrett"></div></div></div>
-  <div class="move-meta"><div id="moveHistory" class="move-history">Noch keine Züge.</div><div id="moveCount" class="section-label">ZUG 0</div></div>
-  <div class="game-actions"><button id="undoButton">↶ ZURÜCK</button><button id="flipButton">⇅ DREHEN</button><button id="newButton" class="main-action">＋ NEUE PARTIE</button></div>
-  <div id="endActions" class="game-status-actions hidden"><button id="rematchButton">NOCHMAL SPIELEN</button><button id="endHomeButton">ZUM MENÜ</button></div>
+<section id="play" class="screen game">
+<header class="game-head"><button id="back" class="back">‹ MENÜ</button><div class="game-name">SCHACH<span>.</span></div><button id="settingsGame" class="tool">⚙</button></header>
+<div class="players">
+<div id="topPlayer" class="player"><span id="topAvatar" class="avatar">♚</span><span class="player-text"><b id="topName">Schwarz</b><small id="topSub">GEGNER</small></span><i class="turn-dot"></i></div>
+<div id="bottomPlayer" class="player"><span id="bottomAvatar" class="avatar">♔</span><span class="player-text"><b id="bottomName">Weiß</b><small id="bottomSub">DU</small></span><i class="turn-dot"></i></div>
+</div>
+<div id="status" class="status" aria-live="polite">Weiß am Zug</div>
+<div class="board-wrap"><div class="board-frame"><div id="board" class="board" role="group" aria-label="Schachbrett"></div></div></div>
+<div id="history" class="history">Noch keine Züge.</div>
+<div class="actions"><button id="undo">↶ ZURÜCK</button><button id="flip">⇅ DREHEN</button><button id="new" class="accent">NEUE PARTIE</button></div>
+<div id="endActions" class="end-actions hidden"><button id="rematch">NOCHMAL SPIELEN</button><button id="toMenu">ZUM MENÜ</button></div>
 </section>
+</main></div>
+<div id="modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog">
+<div class="dialog-head"><h2 id="modalTitle">Einstellungen</h2><button id="close" class="close" aria-label="Schließen">×</button></div>
+<div id="settingsFields">
+<div class="field"><label for="modalDifficulty">KI-NIVEAU</label><select id="modalDifficulty"><option value="1">Einsteiger</option><option value="2">Locker</option><option value="3">Ausgewogen</option><option value="4">Stark</option><option value="5">Meister</option></select></div>
+<div class="field"><label for="modalSide">DEINE SEITE</label><select id="modalSide"><option value="w">Weiß</option><option value="b">Schwarz</option></select></div>
+<label class="checkrow"><span>Brettkoordinaten anzeigen</span><input id="coords" type="checkbox" checked></label>
 </div>
-</div>
-<div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-card">
-    <div class="modal-head"><h2 id="modalTitle">Einstellungen</h2><button id="closeModal" class="close-modal" aria-label="Schließen">×</button></div>
-    <div id="settingsFields">
-      <div class="form-field"><label for="modalDifficulty">KI-SCHWIERIGKEIT</label><select id="modalDifficulty"><option value="1">Einsteiger</option><option value="2">Entspannt</option><option value="3">Ausgewogen</option><option value="4">Anspruchsvoll</option><option value="5">Meisterhaft</option></select></div>
-      <div class="form-field"><label for="modalSide">DEINE FIGUREN</label><select id="modalSide"><option value="w">Weiß spielen</option><option value="b">Schwarz spielen</option></select></div>
-      <label class="form-row"><span>Koordinaten am Brett anzeigen</span><input id="showCoords" type="checkbox" checked></label>
-    </div>
-    <div id="promotionFields" class="hidden"><p style="text-align:center;color:#d9c89f;font-size:12px;margin:0 0 14px">Wähle deine Figur</p><div id="promotionChoices" class="promotion-choices"></div></div>
-    <div class="modal-actions"><button id="cancelModal" class="quiet">Abbrechen</button><button id="saveModal">Speichern</button></div>
-  </div>
-</div>
+<div id="promotionFields" class="hidden"><p style="text-align:center;color:#d9c89f;font-size:12px">Wähle die Umwandlungsfigur</p><div id="promotion" class="promo"></div></div>
+<div class="dialog-actions"><button id="cancel" class="subtle">Abbrechen</button><button id="save">Speichern</button></div>
+</div></div>
 <div id="toast" class="toast hidden" role="status"></div>
 <script>
-(()=>{
-"use strict";
-const $=id=>document.getElementById(id);
-const SAVE_KEY="nfcChessPremiumGameV1",SETTINGS_KEY="nfcChessPremiumSettingsV1";
-const GLYPHS={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟︎"};
-const VALUES={p:100,n:320,b:335,r:500,q:900,k:0};
-let game=null,mode="ai",humanColor="w",difficulty=3,showCoords=true,flipped=false,selected=null,selectedMoves=[],pendingPromotion=null,aiBusy=false,aiTimer=null,toastTimer=null,hintMove=null;
-function readSettings(){try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return {}}}
-function writeSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({difficulty,humanColor,showCoords}))}catch(e){}}
-function readSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch(e){return null}}
-function saveGame(){if(!game)return;try{const hist=game.history({verbose:true}).map(m=>({from:m.from,to:m.to,promotion:m.promotion||"q"}));localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,mode,humanColor,difficulty,moves:hist,updated:Date.now()}))}catch(e){}refreshContinue()}
-function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}refreshContinue()}
-function refreshContinue(){const data=readSave();let ok=!!(data&&data.version===1&&Array.isArray(data.moves)&&data.moves.length>0);if(ok){try{const preview=new Chess();for(const m of data.moves){if(!preview.move({from:m.from,to:m.to,promotion:m.promotion||"q"})){ok=false;break}}if(preview.game_over())ok=false}catch(e){ok=false}}$("continueGame").classList.toggle("hidden",!ok);if(ok){const date=new Date(data.updated||Date.now());$("continueSub").textContent="Zuletzt gespielt · "+date.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}}
-function showScreen(id){$("homeScreen").classList.toggle("active",id==="homeScreen");$("gameScreen").classList.toggle("active",id==="gameScreen")}
-function toast(message){$("toast").textContent=message;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),2100)}
-function currentStatus(){if(game.in_checkmate())return "Schachmatt · "+(game.turn()==="w"?"Schwarz":"Weiß")+" gewinnt";if(game.in_stalemate())return "Patt · Unentschieden";if(game.insufficient_material())return "Unentschieden · Zu wenig Material";if(game.in_threefold_repetition())return "Unentschieden · Stellungswiederholung";if(game.in_draw())return "Unentschieden · Remis";return (game.turn()==="w"?"Weiß":"Schwarz")+" am Zug"+(game.in_check()?" · Schach":"")}
-function finished(){return game.game_over()}
-function describePlayers(){const ai=mode==="ai";const topIsWhite=flipped;const topColor=topIsWhite?"w":"b",bottomColor=topIsWhite?"b":"w";const label=c=>c==="w"?"Weiß":"Schwarz";$("topAvatar").textContent=GLYPHS[topColor+"k"];$("bottomAvatar").textContent=GLYPHS[bottomColor+"k"];$("topName").textContent=ai?(topColor===humanColor?"Du":"NFC KI"):label(topColor);$("bottomName").textContent=ai?(bottomColor===humanColor?"Du":"NFC KI"):label(bottomColor);$("topInfo").textContent=ai?(topColor===humanColor?"DEINE FIGUREN":"GEGNER"):"SPIELER";$("bottomInfo").textContent=ai?(bottomColor===humanColor?"DEINE FIGUREN":"GEGNER"):"SPIELER";$("topPlayer").classList.toggle("active",game.turn()===topColor&&!finished());$("bottomPlayer").classList.toggle("active",game.turn()===bottomColor&&!finished())}
-function renderMoves(){const hist=game.history({verbose:true});$("moveCount").textContent="ZUG "+Math.ceil(hist.length/2);if(!hist.length){$("moveHistory").textContent="Noch keine Züge. Dein erster Zug setzt die Partie in Bewegung.";return}const recent=hist.slice(-6);const wrap=document.createElement("div");wrap.style.display="flex";wrap.style.flexWrap="wrap";wrap.style.gap="4px 10px";recent.forEach((m,i)=>{const actual=hist.length-recent.length+i;const span=document.createElement("span");span.innerHTML=(actual%2===0?'<b>'+((Math.floor(actual/2)+1)+".")+"</b> ":"")+'<span class="'+(actual===hist.length-1?"current-move":"")+'">'+m.san+"</span>";wrap.append(span)});$("moveHistory").replaceChildren(wrap)}
-function renderBoard(){const board=$("board"),matrix=game.board(),frag=document.createDocumentFragment(),hist=game.history({verbose:true}),last=hist[hist.length-1];let kingInCheck=null;if(game.in_check()){const color=game.turn();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=matrix[r][f];if(p&&p.type==="k"&&p.color===color)kingInCheck=String.fromCharCode(97+f)+(8-r)}}
-const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],files=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
-for(const r of rows)for(const f of files){const square=String.fromCharCode(97+f)+(8-r),piece=matrix[r][f],light=(r+f)%2===0,btn=document.createElement("button");btn.type="button";btn.className="square "+(light?"light":"dark");btn.dataset.square=square;btn.setAttribute("role","gridcell");btn.setAttribute("aria-label",square+(piece?", "+(piece.color==="w"?"weiße ":"schwarze ")+({p:"Bauer",n:"Springer",b:"Läufer",r:"Turm",q:"Dame",k:"König"}[piece.type]):", leer"));if(last&&(last.from===square||last.to===square))btn.classList.add("last");if(selected===square)btn.classList.add("selected");if(kingInCheck===square)btn.classList.add("check");if(piece){const span=document.createElement("span");span.className="piece "+(piece.color==="w"?"white":"black");span.textContent=GLYPHS[piece.color+piece.type];btn.append(span)}const target=selectedMoves.find(m=>m.to===square);if(target){if(piece){btn.classList.add("capture-target")}else{const dot=document.createElement("span");dot.className="target-dot";btn.append(dot)}}if(hintMove&&(hintMove.from===square||hintMove.to===square))btn.classList.add("selected");if(showCoords){if(f===files[0]){const c=document.createElement("span");c.className="coord";c.textContent=8-r;btn.append(c)}if(r===rows[rows.length-1]){const c=document.createElement("span");c.className="coord filecoord";c.textContent=String.fromCharCode(97+f);btn.append(c)}}frag.append(btn)}
-board.replaceChildren(frag);describePlayers();$("gameStatus").textContent=aiBusy?"NFC KI denkt …":currentStatus();renderMoves();$("undoButton").disabled=aiBusy||!hist.length;$("endActions").classList.toggle("hidden",!finished())}
-function announceEnd(){if(!finished())return;saveGame();if(game.in_checkmate())toast("Schachmatt · "+(game.turn()==="w"?"Schwarz":"Weiß")+" gewinnt");else toast("Die Partie ist beendet · Remis")}
-function play(move){const made=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});if(!made){toast("Dieser Zug ist nicht möglich.");return false}selected=null;selectedMoves=[];pendingPromotion=null;hintMove=null;renderBoard();saveGame();if(finished())announceEnd();else scheduleAI();return true}
-function onSquare(square){if(!game||finished()||aiBusy||pendingPromotion)return;if(mode==="ai"&&game.turn()!==humanColor)return;
-if(selected){const chosen=selectedMoves.filter(m=>m.to===square);if(chosen.length){if(chosen.length>1){openPromotion(chosen);return}play(chosen[0]);return}}
-const piece=game.get(square);if(piece&&piece.color===game.turn()){selected=square;selectedMoves=game.moves({square:square,verbose:true});hintMove=null;renderBoard();return}
-selected=null;selectedMoves=[];renderBoard()}
-function openPromotion(moves){pendingPromotion=moves;$("modalTitle").textContent="Wähle deine Figur";$("settingsFields").classList.add("hidden");$("promotionFields").classList.remove("hidden");$("saveModal").classList.add("hidden");$("cancelModal").textContent="Abbrechen";const box=$("promotionChoices");box.replaceChildren();moves.forEach(m=>{const b=document.createElement("button");b.type="button";b.textContent=GLYPHS[game.turn()+(m.promotion||"q")];b.setAttribute("aria-label",({q:"Dame",r:"Turm",b:"Läufer",n:"Springer"})[m.promotion]);b.onclick=()=>{closeModal();play(m)};box.append(b)});$("modal").classList.remove("hidden")}
-function closeModal(){pendingPromotion=null;$("modal").classList.add("hidden");$("settingsFields").classList.remove("hidden");$("promotionFields").classList.add("hidden");$("saveModal").classList.remove("hidden");$("modalTitle").textContent="Einstellungen";$("cancelModal").textContent="Abbrechen"}
-function openSettings(){ $("modalDifficulty").value=String(difficulty);$("modalSide").value=humanColor;$("modalSide").disabled=!!game;$("showCoords").checked=showCoords;$("modal").classList.remove("hidden")}
-function saveSettings(){difficulty=Number($("modalDifficulty").value);humanColor=$("modalSide").value;showCoords=$("showCoords").checked;$("homeDifficulty").value=String(difficulty);$("homeSide").value=humanColor;writeSettings();closeModal();if(game)renderBoard()}
-function evaluate(){const board=game.board();let score=0;for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=board[r][f];if(!p)continue;const sign=p.color===humanColor?-1:1;const center=3.5-(Math.abs(3.5-f)+Math.abs(3.5-r))/2;let pos=0;if(p.type==="p")pos=(p.color==="w"?(6-r):(r-1))*5+center*2;if(p.type==="n")pos=center*9;if(p.type==="b")pos=center*5;if(p.type==="r")pos=center*1.5;if(p.type==="q")pos=center*2;score+=sign*(VALUES[p.type]+pos)}return score}
-function orderedMoves(moves){return moves.sort((a,b)=>{const value=m=>((m.captured?VALUES[m.captured]:0)*10)+(m.promotion?VALUES[m.promotion]:0)+(m.san&&m.san.includes("+")?30:0);return value(b)-value(a)})}
-function search(depth,alpha,beta){if(game.in_checkmate())return game.turn()===humanColor?100000+depth:-100000-depth;if(game.in_stalemate()||game.in_draw())return 0;if(depth===0)return evaluate();const maximizing=game.turn()!==humanColor;let best=maximizing?-Infinity:Infinity;const moves=orderedMoves(game.moves({verbose:true}));for(const m of moves){game.move({from:m.from,to:m.to,promotion:m.promotion||"q"});const score=search(depth-1,alpha,beta);game.undo();if(maximizing){best=Math.max(best,score);alpha=Math.max(alpha,best)}else{best=Math.min(best,score);beta=Math.min(beta,best)}if(beta<=alpha)break}return best}
-function findBestMove(){const moves=orderedMoves(game.moves({verbose:true}));let best=-Infinity,choices=[];const depth=difficulty<=1?1:difficulty<=3?2:3;for(const m of moves){game.move({from:m.from,to:m.to,promotion:m.promotion||"q"});const score=search(depth-1,-Infinity,Infinity);game.undo();if(score>best){best=score;choices=[m]}else if(score===best)choices.push(m)}return choices[Math.floor(Math.random()*Math.max(1,choices.length))]||moves[0]}
-function scheduleAI(){if(mode!=="ai"||finished()||game.turn()===humanColor)return;aiBusy=true;renderBoard();clearTimeout(aiTimer);aiTimer=setTimeout(()=>{if(!game||finished())return;const m=findBestMove();aiBusy=false;if(m)play(m);else renderBoard()},220)}
-function startGame(which){clearTimeout(aiTimer);mode=which;humanColor=$("homeSide").value;difficulty=Number($("homeDifficulty").value);game=new Chess();flipped=mode==="ai"&&humanColor==="b";selected=null;selectedMoves=[];hintMove=null;aiBusy=false;showScreen("gameScreen");renderBoard();saveGame();scheduleAI()}
-function restoreGame(){const data=readSave();if(!data||data.version!==1||!Array.isArray(data.moves))return false;try{game=new Chess();for(const m of data.moves){const applied=game.move({from:m.from,to:m.to,promotion:m.promotion||"q"});if(!applied)throw Error("Invalid saved move")}mode=data.mode==="local"?"local":"ai";humanColor=data.humanColor==="b"?"b":"w";difficulty=Math.max(1,Math.min(5,Number(data.difficulty)||3));$("homeSide").value=humanColor;$("homeDifficulty").value=String(difficulty);flipped=mode==="ai"&&humanColor==="b";selected=null;selectedMoves=[];hintMove=null;aiBusy=false;showScreen("gameScreen");renderBoard();scheduleAI();return true}catch(e){clearSave();toast("Der gespeicherte Spielstand war beschädigt.");return false}}
-function undoMove(){if(!game||aiBusy)return;let count=1;if(mode==="ai"&&game.turn()===humanColor&&game.history().length>=2)count=2;for(let i=0;i<count;i++)game.undo();selected=null;selectedMoves=[];hintMove=null;renderBoard();saveGame()}
-function showHint(){if(!game||finished()||aiBusy)return;const saved=humanColor;humanColor=game.turn()==="w"?"b":"w";const best=findBestMove();humanColor=saved;if(best){hintMove={from:best.from,to:best.to};renderBoard();toast("Gold markiert: ein möglicher starker Zug.")}}
-function exitHome(){clearTimeout(aiTimer);if(game)saveGame();game=null;aiBusy=false;selected=null;selectedMoves=[];showScreen("homeScreen");refreshContinue()}
-function newGame(){if(!game)return;const which=mode;startGame(which)}
-$("startAI").onclick=()=>startGame("ai");$("startLocal").onclick=()=>startGame("local");$("continueGame").onclick=restoreGame;
-$("settingsButton").onclick=openSettings;$("gameSettingsButton").onclick=openSettings;$("closeModal").onclick=closeModal;$("cancelModal").onclick=closeModal;$("saveModal").onclick=saveSettings;
-$("homeButton").onclick=exitHome;$("endHomeButton").onclick=exitHome;$("newButton").onclick=newGame;$("rematchButton").onclick=newGame;
-$("undoButton").onclick=undoMove;$("flipButton").onclick=()=>{flipped=!flipped;renderBoard()};$("board").addEventListener("click",e=>{const sq=e.target.closest("[data-square]");if(sq)onSquare(sq.dataset.square)});
-$("homeDifficulty").onchange=()=>{difficulty=Number($("homeDifficulty").value);$("modalDifficulty").value=String(difficulty);writeSettings()};
-$("homeSide").onchange=()=>{humanColor=$("homeSide").value;writeSettings()};
+(()=>{"use strict";
+const $=id=>document.getElementById(id),SAVE="nfcChessNewGameV2",PREF="nfcChessNewPrefsV2";
+const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟︎"};
+const val={p:100,n:320,b:335,r:500,q:900,k:0};
+let game=null,mode="ai",human="w",level=3,coords=true,flipped=false,selected=null,legal=[],pending=null,aiBusy=false,aiTimer=0,toastTimer=0;
+function prefs(){try{const p=JSON.parse(localStorage.getItem(PREF)||"{}");level=Math.max(1,Math.min(5,+p.level||3));human=p.human==="b"?"b":"w";coords=p.coords!==false}catch(e){}}
+function savePrefs(){try{localStorage.setItem(PREF,JSON.stringify({level,human,coords}))}catch(e){}}
+function save(){if(!game)return;try{localStorage.setItem(SAVE,JSON.stringify({v:2,mode,human,level,moves:game.history({verbose:true}).map(m=>({from:m.from,to:m.to,promotion:m.promotion||"q"})),at:Date.now()}));refreshContinue()}catch(e){}}
+function saved(){try{return JSON.parse(localStorage.getItem(SAVE)||"null")}catch(e){return null}}
+function refreshContinue(){const d=saved();let ok=!!(d&&d.v===2&&Array.isArray(d.moves)&&d.moves.length);if(ok){try{const t=new Chess();for(const m of d.moves)if(!t.move(m))throw Error();if(t.game_over())ok=false}catch(e){ok=false}}$("continue").classList.toggle("hidden",!ok);if(ok)$("continueLabel").textContent="Zuletzt gespielt · "+new Date(d.at||Date.now()).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
+function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),2100)}
+function show(which){$("home").classList.toggle("active",which==="home");$("play").classList.toggle("active",which==="play")}
+function status(){if(game.in_checkmate())return "Schachmatt · "+(game.turn()==="w"?"Schwarz":"Weiß")+" gewinnt";if(game.in_stalemate())return "Patt · Remis";if(game.insufficient_material())return "Remis · Zu wenig Material";if(game.in_threefold_repetition())return "Remis · Stellungswiederholung";if(game.in_draw())return "Remis";return (game.turn()==="w"?"Weiß":"Schwarz")+" am Zug"+(game.in_check()?" · Schach":"")}
+function end(){return game.game_over()}
+function describe(){const top=flipped?"w":"b",bottom=flipped?"b":"w",name=c=>c==="w"?"Weiß":"Schwarz",ai=mode==="ai";$("topAvatar").textContent=glyph[top+"k"];$("bottomAvatar").textContent=glyph[bottom+"k"];$("topName").textContent=ai?(top===human?"Du":"NFC KI"):name(top);$("bottomName").textContent=ai?(bottom===human?"Du":"NFC KI"):name(bottom);$("topSub").textContent=ai?(top===human?"DEINE FIGUREN":"GEGNER"):"SPIELER";$("bottomSub").textContent=ai?(bottom===human?"DEINE FIGUREN":"GEGNER"):"SPIELER";$("topPlayer").classList.toggle("active",game.turn()===top&&!end());$("bottomPlayer").classList.toggle("active",game.turn()===bottom&&!end())}
+function renderHistory(){const h=game.history();if(!h.length){$("history").textContent="Noch keine Züge.";return}const out=[];const start=Math.max(0,h.length-8);for(let i=start;i<h.length;i++){if(i%2===0)out.push((Math.floor(i/2)+1)+".");out.push(h[i])}$("history").replaceChildren(...out.map((x,i)=>{const s=document.createElement("span");s.textContent=x;if(i===out.length-1)s.style.color="#e2c58d";return s}))}
+function render(){const b=$("board"),matrix=game.board(),frag=document.createDocumentFragment(),hist=game.history({verbose:true}),last=hist.at(-1),rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],files=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];let checked=null;if(game.in_check()){for(let r=0;r<8;r++)for(let f=0;f<8;f++)if(matrix[r][f]?.type==="k"&&matrix[r][f].color===game.turn())checked=String.fromCharCode(97+f)+(8-r)}
+for(const r of rows)for(const f of files){const sq=String.fromCharCode(97+f)+(8-r),p=matrix[r][f],light=(r+f)%2===0,btn=document.createElement("button");btn.type="button";btn.className="sq "+(light?"light":"dark");btn.dataset.sq=sq;btn.setAttribute("aria-label",sq+(p?", "+(p.color==="w"?"weiße ":"schwarze ")+({p:"Bauer",n:"Springer",b:"Läufer",r:"Turm",q:"Dame",k:"König"}[p.type]):", leer"));if(last&&(last.from===sq||last.to===sq))btn.classList.add("last");if(selected===sq)btn.classList.add("selected");if(checked===sq)btn.classList.add("king-check");if(p){const span=document.createElement("span");span.className="piece "+(p.color==="w"?"white":"black");span.textContent=glyph[p.color+p.type];btn.append(span)}const target=legal.find(m=>m.to===sq);if(target){if(p)btn.classList.add("capture");else{const dot=document.createElement("i");dot.className="dot";btn.append(dot)}}if(coords){if(f===files[0]){const c=document.createElement("i");c.className="coord";c.textContent=8-r;btn.append(c)}if(r===rows.at(-1)){const c=document.createElement("i");c.className="coord file";c.textContent=String.fromCharCode(97+f);btn.append(c)}}frag.append(btn)}
+b.replaceChildren(frag);describe();$("status").textContent=aiBusy?"NFC KI denkt …":status();renderHistory();$("undo").disabled=aiBusy||!game.history().length;$("endActions").classList.toggle("hidden",!end())}
+function movesFor(sq){return game.moves({square:sq,verbose:true})}
+function play(m){const made=game.move({from:m.from,to:m.to,promotion:m.promotion||"q"});if(!made)return false;selected=null;legal=[];pending=null;render();save();if(end())toast(status());else scheduleAI();return true}
+function tap(sq){if(!game||end()||aiBusy||pending||(mode==="ai"&&game.turn()!==human))return;if(selected){const opts=legal.filter(m=>m.to===sq);if(opts.length>1){openPromotion(opts);return}if(opts.length===1){play(opts[0]);return}}const p=game.get(sq);if(p&&p.color===game.turn()){selected=sq;legal=movesFor(sq);render();return}selected=null;legal=[];render()}
+function openPromotion(opts){pending=opts;$("modalTitle").textContent="Figur wählen";$("settingsFields").classList.add("hidden");$("promotionFields").classList.remove("hidden");$("save").classList.add("hidden");$("cancel").textContent="Abbrechen";const box=$("promotion");box.replaceChildren();opts.forEach(m=>{const btn=document.createElement("button");btn.textContent=glyph[game.turn()+m.promotion];btn.setAttribute("aria-label",({q:"Dame",r:"Turm",b:"Läufer",n:"Springer"})[m.promotion]);btn.onclick=()=>{closeModal();play(m)};box.append(btn)});$("modal").classList.remove("hidden")}
+function closeModal(){pending=null;$("modal").classList.add("hidden");$("settingsFields").classList.remove("hidden");$("promotionFields").classList.add("hidden");$("save").classList.remove("hidden");$("modalTitle").textContent="Einstellungen";$("cancel").textContent="Abbrechen"}
+function settings(){ $("modalDifficulty").value=String(level);$("modalSide").value=human;$("modalSide").disabled=!!game;$("coords").checked=coords;$("modal").classList.remove("hidden")}
+function saveSettings(){level=+ $("modalDifficulty").value;human=$("modalSide").value;coords=$("coords").checked;$("difficulty").value=String(level);$("side").value=human;savePrefs();closeModal();if(game)render()}
+function evaluate(){const board=game.board();let score=0;for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=board[r][f];if(!p)continue;const sign=p.color===human?-1:1,center=3.5-(Math.abs(3.5-f)+Math.abs(3.5-r))/2;let pos=0;if(p.type==="p")pos=(p.color==="w"?6-r:r-1)*5+center*2;if(p.type==="n")pos=center*9;if(p.type==="b")pos=center*5;if(p.type==="r")pos=center*1.5;if(p.type==="q")pos=center*2;score+=sign*(val[p.type]+pos)}return score}
+function ordered(ms){return ms.sort((a,b)=>{const v=m=>(m.captured?val[m.captured]:0)*10+(m.promotion?val[m.promotion]:0)+(m.san?.includes("+")?25:0);return v(b)-v(a)})}
+function search(depth,alpha,beta){if(game.in_checkmate())return game.turn()===human?100000+depth:-100000-depth;if(game.in_stalemate()||game.in_draw())return 0;if(depth===0)return evaluate();const max=game.turn()!==human;let best=max?-Infinity:Infinity;for(const m of ordered(game.moves({verbose:true}))){game.move({from:m.from,to:m.to,promotion:m.promotion||"q"});const score=search(depth-1,alpha,beta);game.undo();if(max){best=Math.max(best,score);alpha=Math.max(alpha,best)}else{best=Math.min(best,score);beta=Math.min(beta,best)}if(beta<=alpha)break}return best}
+function bestMove(){const ms=ordered(game.moves({verbose:true}));let best=-Infinity,choices=[];const depth=level<=1?1:level<=3?2:3;for(const m of ms){game.move({from:m.from,to:m.to,promotion:m.promotion||"q"});const score=search(depth-1,-Infinity,Infinity);game.undo();if(score>best){best=score;choices=[m]}else if(score===best)choices.push(m)}return choices[Math.floor(Math.random()*Math.max(1,choices.length))]||ms[0]}
+function scheduleAI(){if(mode!=="ai"||end()||game.turn()===human)return;aiBusy=true;render();clearTimeout(aiTimer);aiTimer=setTimeout(()=>{if(!game||end())return;const m=bestMove();aiBusy=false;if(m)play(m);else render()},180)}
+function start(which){clearTimeout(aiTimer);mode=which;human=$("side").value;level=+$("difficulty").value;game=new Chess();flipped=mode==="ai"&&human==="b";selected=null;legal=[];aiBusy=false;show("play");render();save();scheduleAI()}
+function resume(){const d=saved();if(!d||d.v!==2||!Array.isArray(d.moves))return false;try{game=new Chess();for(const m of d.moves)if(!game.move(m))throw Error("bad save");mode=d.mode==="local"?"local":"ai";human=d.human==="b"?"b":"w";level=Math.max(1,Math.min(5,+d.level||3));$("side").value=human;$("difficulty").value=String(level);flipped=mode==="ai"&&human==="b";selected=null;legal=[];aiBusy=false;show("play");render();scheduleAI();return true}catch(e){localStorage.removeItem(SAVE);refreshContinue();toast("Spielstand konnte nicht geladen werden.");return false}}
+function undo(){if(!game||aiBusy)return;let n=mode==="ai"&&game.turn()===human&&game.history().length>=2?2:1;while(n--)game.undo();selected=null;legal=[];render();save()}
+function exit(){clearTimeout(aiTimer);save();game=null;aiBusy=false;selected=null;legal=[];show("home");refreshContinue()}
+function newGame(){if(game)start(mode)}
+$("startAI").onclick=()=>start("ai");$("startLocal").onclick=()=>start("local");$("continue").onclick=resume;
+$("settingsHome").onclick=settings;$("settingsGame").onclick=settings;$("close").onclick=closeModal;$("cancel").onclick=closeModal;$("save").onclick=saveSettings;
+$("back").onclick=exit;$("toMenu").onclick=exit;$("new").onclick=newGame;$("rematch").onclick=newGame;$("undo").onclick=undo;$("flip").onclick=()=>{flipped=!flipped;render()};
+$("board").addEventListener("click",e=>{const b=e.target.closest("[data-sq]");if(b)tap(b.dataset.sq)});
+$("difficulty").onchange=()=>{level=+$("difficulty").value;savePrefs()};$("side").onchange=()=>{human=$("side").value;savePrefs()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("modal").classList.contains("hidden"))closeModal()});
-window.addEventListener("pagehide",saveGame);
-try{const st=readSettings();difficulty=Math.max(1,Math.min(5,Number(st.difficulty)||3));humanColor=st.humanColor==="b"?"b":"w";showCoords=st.showCoords!==false}catch(e){}
-$("homeDifficulty").value=String(difficulty);$("homeSide").value=humanColor;refreshContinue();
+window.addEventListener("pagehide",save);
+prefs();$("difficulty").value=String(level);$("side").value=human;refreshContinue();
 })();
 </script>
 <script src="../pwa-init.js" defer></script>
-</body>
-</html>
+</body></html>
