@@ -81,11 +81,13 @@ ChessScene.prototype.renderMarkers=function(){
  if(this.selected)marker(this.selected,0x7db5e8,.47);
  this.targets.forEach(s=>marker(s,0x6bc49a,.14));
 };
+ChessScene.prototype.pickSquare=function(e){const rect=this.renderer.domElement.getBoundingClientRect();this.pointer.x=((e.clientX-rect.left)/rect.width)*2-1;this.pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;this.ray.setFromCamera(this.pointer,this.camera);const hits=this.ray.intersectObjects(this.hitTargets,false);return hits.length?hits[0].object.userData.square:null};
 ChessScene.prototype.bind=function(){
  const el=this.renderer.domElement;
- el.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY,moved:false};el.setPointerCapture(e.pointerId)});
- el.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;if(Math.abs(dx)+Math.abs(dy)>4)this.drag.moved=true;if(this.drag.moved&&this.opts.interactive){this.targetAngle+=dx*.008;this.camera.position.y=Math.max(5.5,Math.min(15,this.camera.position.y-dy*.025));this.drag.x=e.clientX;this.drag.y=e.clientY}});
- el.addEventListener('pointerup',e=>{if(!this.drag)return;const moved=this.drag.moved;this.drag=null;if(!moved&&this.opts.onSquare){const rect=el.getBoundingClientRect();this.pointer.x=((e.clientX-rect.left)/rect.width)*2-1;this.pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;this.ray.setFromCamera(this.pointer,this.camera);const hits=this.ray.intersectObjects(this.hitTargets,false);if(hits.length)this.opts.onSquare(hits[0].object.userData.square)}});
+ el.addEventListener('pointerdown',e=>{const square=this.pickSquare(e),piece=square&&this.pieces[square];this.drag={x:e.clientX,y:e.clientY,moved:false,square,piece:piece||null,to:square};el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;if(Math.abs(dx)+Math.abs(dy)>5)this.drag.moved=true;if(!this.drag.moved||!this.opts.interactive)return;if(this.drag.piece){const target=this.pickSquare(e);if(target){this.drag.to=target;const f=target.charCodeAt(0)-97,r=8-Number(target[1]);this.drag.piece.position.set(f-3.5,1.05,r-3.5)}}else{this.targetAngle+=dx*.008;this.camera.position.y=Math.max(5.5,Math.min(15,this.camera.position.y-dy*.025));this.drag.x=e.clientX;this.drag.y=e.clientY}});
+ el.addEventListener('pointerup',e=>{if(!this.drag)return;const d=this.drag;this.drag=null;if(d.moved&&d.piece&&d.to&&d.to!==d.square&&this.opts.onDrag){this.opts.onDrag(d.square,d.to);return}if(!d.moved&&d.square&&this.opts.onSquare)this.opts.onSquare(d.square);else if(d.piece&&d.piece.position.y>1)d.piece.position.y=.08});
+ el.addEventListener('pointercancel',()=>{if(this.drag&&this.drag.piece)this.drag.piece.position.y=.08;this.drag=null});
  el.addEventListener('wheel',e=>{if(!this.opts.interactive)return;this.targetZoom=Math.max(.78,Math.min(1.35,this.targetZoom+e.deltaY*.001));},{passive:true});
 };
 ChessScene.prototype.resize=function(){const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false)};
