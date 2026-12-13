@@ -238,6 +238,11 @@ button,.btn,.primary,.secondary{border-radius:15px!important}
 #arcadeWelcome>.start-footer{bottom:max(5px,env(safe-area-inset-bottom))!important}
 @media(max-height:740px){#arcadeWelcome .arcade-welcome-card{gap:4px!important;padding:10px 14px!important}#arcadeWelcome .arcade-welcome-mark{width:min(64vw,clamp(82px,13vh,112px))!important;height:clamp(72px,12vh,100px)!important}#arcadeWelcome h1{font-size:clamp(28px,5vh,37px)!important}#arcadeWelcome .welcome-difficulty{min-height:34px!important}#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:36px!important}}
 </style>
+<style id="arcade-screen-state-fix">
+/* Screen state must always win over layout rules: never leave a hidden lobby above a running game. */
+#menu.hidden,#home.hidden,#homePage.hidden,#arcadeWelcome[hidden],#menuScreen.hidden,#setup.hidden,#game.hidden,#play.hidden,#settingsPage.hidden,#setupPage.hidden,#gamePage.hidden,#chronicle.hidden,#result.hidden{display:none!important}
+#menu[hidden],#home[hidden],#homePage[hidden],#menuScreen[hidden],#setup[hidden],#game[hidden],#play[hidden],#settingsPage[hidden],#setupPage[hidden],#gamePage[hidden],#chronicle[hidden],#result[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <main class="app">
