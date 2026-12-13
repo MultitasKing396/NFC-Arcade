@@ -130,11 +130,12 @@ body[data-theme] #home:before{content:"";position:absolute;inset:10px;border:1px
 #home #start,#home #resume{min-height:49px!important;border:1px solid #e2cc91!important;border-radius:10px!important;background:linear-gradient(180deg,#e3cf98,#b99555)!important;color:#201a10!important;box-shadow:0 4px 0 #70552f!important;font-weight:900!important;letter-spacing:.1em!important}
 #home .byline{color:#d8b66a!important;letter-spacing:.25em!important}
 </style>
+<style id="start-footer-position">#home{position:relative;padding-bottom:48px!important}#home>.start-footer{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:block!important;text-align:center;color:#d8b66a;font:700 11px Georgia,serif;letter-spacing:.24em}</style>
 </head>
 <body data-theme="minimal">
 <div class="app">
- <section id="home"><div class="premium-kicker">TACTICAL MICRO-GAMES <span>／</span> 05</div>
-  <div class="game-logo tictactoe" aria-hidden="true"><svg viewBox="0 0 220 170" role="img" aria-label="Tic-Tac-Toe-Spielbrett"><defs><linearGradient id="ttboard" x2="0" y2="1"><stop stop-color="#315744"/><stop offset="1" stop-color="#0b2118"/></linearGradient></defs><ellipse cx="110" cy="148" rx="78" ry="9" fill="#0008"/><rect x="42" y="9" width="136" height="136" rx="17" fill="url(#ttboard)" stroke="#d8b66a" stroke-width="6"/><rect x="51" y="18" width="118" height="118" rx="9" fill="#10251e" stroke="#f0d69a" stroke-width="1.5"/><path d="M90 25v104M130 25v104M58 64h104M58 103h104" stroke="#d8b66a" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#e18a86" stroke-width="8" stroke-linecap="round"><path d="M64 31l17 17m0-17L64 48M138 109l17 17m0-17l-17 17"/></g><circle cx="110" cy="83" r="15" fill="none" stroke="#ffe6a5" stroke-width="7"/><path d="M110 74v18" stroke="#ffe6a5" stroke-width="2" opacity=".5"/></svg></div><h1>Tic-Tac-Toe.</h1><p class="premium-tagline">Drei Varianten. Unzählige Duelle.<br><span>Wähle deine Arena und fordere dein Gegenüber heraus.</span></p><p class="byline">by Alp</p>
+ <section id="home">
+  <div class="game-logo tictactoe" aria-hidden="true"><svg viewBox="0 0 220 170" role="img" aria-label="Tic-Tac-Toe-Spielbrett"><defs><linearGradient id="ttboard" x2="0" y2="1"><stop stop-color="#315744"/><stop offset="1" stop-color="#0b2118"/></linearGradient></defs><ellipse cx="110" cy="148" rx="78" ry="9" fill="#0008"/><rect x="42" y="9" width="136" height="136" rx="17" fill="url(#ttboard)" stroke="#d8b66a" stroke-width="6"/><rect x="51" y="18" width="118" height="118" rx="9" fill="#10251e" stroke="#f0d69a" stroke-width="1.5"/><path d="M90 25v104M130 25v104M58 64h104M58 103h104" stroke="#d8b66a" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#e18a86" stroke-width="8" stroke-linecap="round"><path d="M64 31l17 17m0-17L64 48M138 109l17 17m0-17l-17 17"/></g><circle cx="110" cy="83" r="15" fill="none" stroke="#ffe6a5" stroke-width="7"/><path d="M110 74v18" stroke="#ffe6a5" stroke-width="2" opacity=".5"/></svg></div><h1>Tic-Tac-Toe.</h1>
   <div class="panel">
    <div class="brand">SPIELMODUS WÄHLEN</div>
    <div class="menu-grid">
@@ -150,6 +151,7 @@ body[data-theme] #home:before{content:"";position:absolute;inset:10px;border:1px
    <div class="field" id="variantHint">Classic: drei gleiche Zeichen in einer Reihe gewinnen.</div>
    <div class="row" style="margin-top:4px"><button class="primary" id="start" style="width:100%">Spielen</button><button class="secondary hidden" id="resume" style="width:100%">Gespeichertes Spiel fortsetzen</button></div>
   </div>
+  <div class="footer start-footer">by Alp</div>
  </section>
  <section id="play" class="hidden">
   <button class="back" id="back">← Zurück zur Auswahl</button>
@@ -160,7 +162,7 @@ body[data-theme] #home:before{content:"";position:absolute;inset:10px;border:1px
    <div class="result" id="result"></div><div class="note" id="note"></div>
   </div>
  </section>
- <div class="footer">by Alp</div>
+ 
 </div>
 <script>
 (()=> {
