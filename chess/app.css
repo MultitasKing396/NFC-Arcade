@@ -31,3 +31,9 @@
 
 .setup-panel{grid-template-columns:repeat(3,minmax(0,1fr))}.theme-field select{border-color:#c8a47a55}.setup-field select:focus{outline:2px solid #d5b98b66;outline-offset:2px}
 @media(max-width:700px){.setup-panel{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}.setup-field label{font-size:6px;letter-spacing:.13em}.setup-field select{padding:0 6px;font-size:8px}}
+
+/* Focus mode: let the chessboard own the space previously used by move history. */
+.moves-panel{display:none!important}.side-panel{height:auto;min-height:0;flex:0 0 auto;justify-content:flex-start;gap:8px}.quick-actions{width:100%}.engine-status{justify-content:center;margin-top:2px}
+@media(max-width:700px){.match-layout{gap:5px}.board-column{gap:5px}.board-wrap{width:min(96vw,calc(100dvh - 225px));min-width:280px;max-width:620px}.side-panel{width:min(96vw,620px);display:flex;flex-direction:column;gap:7px}.quick-actions{grid-template-columns:1fr 1fr;gap:8px}.quick-actions .utility-btn{height:39px}.engine-status{height:12px;margin:0}}
+@media(max-height:760px) and (max-width:700px){.board-wrap{width:min(94vw,calc(100dvh - 195px));min-width:250px;max-width:590px}.player-card{height:30px;min-height:30px}.quick-actions .utility-btn{height:34px}}
+@media(min-width:701px){.side-panel{width:100%;height:auto;max-height:none;align-self:center}.board-wrap{width:min(100%,calc(100dvh - 130px));max-width:820px}}
