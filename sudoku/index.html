@@ -537,7 +537,8 @@ function bind(){
  $("erase").addEventListener("click",eraseCell);$("hint").addEventListener("click",fillHint);$("undo").addEventListener("click",undo);$("check").addEventListener("click",checkBoard);
  $("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeDialog()});
  document.addEventListener("keydown",e=>{
-  if(!$("game").classList.contains("active")||!$("overlay").hidden)return;
+  if(!$("game").classList.contains("active"))return;
+  if(!$("overlay").hidden){if(e.key==="Escape")closeDialog();return}
   if(e.key==="Escape"){closeDialog();return}
   if(e.key>="1"&&e.key<="9"){enterNumber(Number(e.key));return}
   if(e.key==="Backspace"||e.key==="Delete"){eraseCell();return}
