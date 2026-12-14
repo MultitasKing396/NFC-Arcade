@@ -513,3 +513,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .pair-slot.from-north{--flight-y:-105px}
 }
 @media(prefers-reduced-motion:reduce){.pair-slot.land-in,.pair-slot.beaten .pair-defense{animation:none}}
+
+/* Explicitly animate every collected card from the felt to its new owner */
+.table-flights{position:absolute;inset:0;z-index:9;pointer-events:none}
+.pickup-card{position:absolute;left:50%;top:50%;width:clamp(42px,6.6vw,62px);height:clamp(66px,10.4vw,92px);margin:-46px 0 0 -31px;opacity:0;animation:pickup-to-owner 1.15s cubic-bezier(.2,.72,.24,1) var(--pickup-delay) both}
+.pickup-card .playing-card{box-shadow:0 12px 22px #000b}
+@keyframes pickup-to-owner{
+  0%{opacity:0;transform:translate(0,0) scale(.84) rotate(-8deg)}
+  15%{opacity:1;transform:translate(0,0) scale(1.06) rotate(2deg)}
+  100%{opacity:1;transform:translate(var(--pickup-x),var(--pickup-y)) scale(.48) rotate(10deg)}
+}
+.trump-pod #trumpCard .trump-emblem{transform:none!important;rotate:0deg!important}
+.trump-pod #trumpCard .trump-emblem span{transform:none!important}
+@media(max-width:620px){
+ .pickup-card{width:43px;height:65px;margin:-32px 0 0 -21px}
+ .pickup-card .card-corner{font-size:9px}
+ .pickup-card .card-center{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){.pickup-card{animation:none;opacity:1;transform:translate(var(--pickup-x),var(--pickup-y)) scale(.5)}}
