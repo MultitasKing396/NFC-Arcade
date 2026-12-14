@@ -95,55 +95,58 @@ body[data-theme=dark] .player-card{background:linear-gradient(145deg,#1c304b,#14
 
 
 
-/* Unified mobile layout: board is sized by both available width and remaining height. */
-.game-screen{min-height:0;min-width:0;gap:clamp(7px,1.25svh,13px)}
-.game-topbar{height:42px;flex:none}
-.turn-panel{min-height:70px;padding:10px 14px;border-radius:18px}
-.players-row{flex:none;gap:9px}
-.player-card{min-height:59px;padding:8px 11px;border-radius:15px}
-.board-stage{position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;min-height:0;width:100%;padding:5px 0 7px;overflow:visible;container-type:size}
-.board-frame{position:relative;flex:none;width:min(100%,560px,calc(100cqh * 1.1666667));height:auto;max-width:100%;max-height:100%;aspect-ratio:7/6;padding:clamp(7px,1.7vw,12px);border-radius:22px}
-.board-frame:before{inset:4px;border-radius:18px}
-.board-rim{inset:8px;border-radius:15px}
-.board{width:100%;height:100%;min-width:0;min-height:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:1fr;gap:clamp(3px,.85vw,7px);padding:clamp(4px,.9vw,7px);border-radius:13px}
-.column-button{display:grid;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;grid-template-rows:repeat(6,minmax(0,1fr));gap:clamp(3px,.85vw,7px);padding:0;margin:0;appearance:none;-webkit-appearance:none;border:0;background:transparent}
-.slot{width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:1;border-radius:50%}
-.game-actions{flex:none;gap:9px;padding-top:1px}
-.game-action{min-height:57px;border-radius:15px}
-.game-action b{letter-spacing:.12em}
+
+/* Stable game geometry — no container-query sizing or viewport-height tricks. */
+.game-screen{display:none;flex-direction:column;min-width:0;min-height:0;gap:8px}
+.game-screen.active{display:flex}
+.game-topbar{height:38px;flex:0 0 38px}
+.turn-panel{flex:0 0 auto;min-height:62px;padding:8px 12px}
+.players-row{flex:0 0 auto;min-width:0;gap:8px}
+.player-card{min-width:0;min-height:52px;padding:7px 9px}
+.board-stage{position:relative;display:flex;flex:1 1 0;align-items:center;justify-content:center;min-width:0;min-height:0;width:100%;padding:4px 0;overflow:hidden}
+.board-frame{position:relative;flex:0 1 auto;width:min(100%,560px);height:auto;max-width:100%;max-height:100%;aspect-ratio:7/6;padding:8px;border-radius:20px;transform:none}
+.board-frame:before{inset:4px;border-radius:16px}
+.board-rim{inset:8px;border-radius:13px}
+.board{display:grid;width:100%;height:100%;min-width:0;min-height:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(3px,1vw,7px);padding:clamp(4px,1vw,7px);border-radius:12px}
+.column-button{display:grid;width:100%;height:100%;min-width:0;min-height:0;grid-template-rows:repeat(6,minmax(0,1fr));gap:clamp(3px,1vw,7px);padding:0;margin:0;border:0;border-radius:8px;background:transparent;appearance:none;-webkit-appearance:none}
+.slot{display:block;width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:1;border-radius:50%}
+.game-actions{display:grid;flex:0 0 auto;grid-template-columns:1fr 1fr;gap:9px;padding-top:2px}
+.game-action{min-width:0;min-height:52px;border-radius:15px}
 @media(max-height:760px){
  .game-screen{gap:6px}
- .game-topbar{height:36px}
- .turn-panel{min-height:59px;padding:7px 11px}
- .turn-disc{width:33px;height:33px}
+ .game-topbar{height:32px;flex-basis:32px}
+ .turn-panel{min-height:54px;padding:6px 10px}
+ .turn-disc{width:32px;height:32px}
  .turn-copy strong{font-size:15px}
- .player-card{min-height:49px;padding:6px 9px}
+ .player-card{min-height:45px;padding:5px 8px}
  .player-token{width:27px;height:27px}
- .game-action{min-height:48px}
- .board-stage{padding:2px 0 4px}
+ .game-action{min-height:45px}
+ .board-stage{padding:2px 0}
 }
 @media(max-width:390px){
- .game-screen{gap:7px}
- .turn-hint{font-size:7px;letter-spacing:.1em}
+ .game-screen{gap:6px}
+ .turn-panel{gap:9px}
+ .turn-hint{font-size:7px;letter-spacing:.08em}
  .turn-copy strong{font-size:15px}
- .players-row{gap:7px}
- .player-card{gap:7px;padding:7px}
+ .players-row{gap:6px}
+ .player-card{gap:6px;padding:6px}
  .player-info b{font-size:9px}
  .player-info small{font-size:7px}
- .board-frame{padding:6px;border-radius:18px}
- .board-rim{inset:7px;border-radius:13px}
- .game-action{gap:7px}
- .game-action b{font-size:9px}
+ .board-frame{padding:6px;border-radius:17px}
+ .board-rim{inset:7px;border-radius:12px}
+ .game-actions{gap:7px}
+ .game-action{min-height:44px;gap:6px}
+ .game-action b{font-size:9px;letter-spacing:.08em}
 }
 @media(orientation:landscape) and (max-height:520px){
- .game-screen{gap:4px}
- .game-topbar{height:29px}
- .turn-panel{min-height:42px;padding:4px 9px}
- .players-row{gap:6px}
- .player-card{min-height:36px;padding:4px 7px}
+ .game-screen{gap:3px}
+ .game-topbar{height:25px;flex-basis:25px}
+ .turn-panel{min-height:36px;padding:3px 8px}
+ .players-row{gap:5px}
+ .player-card{min-height:32px;padding:3px 6px}
  .board-stage{padding:0}
  .board-frame{width:auto;height:100%;max-height:100%;aspect-ratio:7/6}
- .game-action{min-height:37px}
+ .game-action{min-height:34px}
 }
 @media(prefers-reduced-motion:reduce){
  .board-impact,.disc.drop,.slot.winning .disc{animation:none!important}
