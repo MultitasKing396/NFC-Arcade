@@ -152,7 +152,7 @@ export function playAttack(state, playerIndex, cardId) {
   const card = state.players[playerIndex].hand.find(item => item.id === cardId);
   if (!card || !legalAttacks(state, playerIndex).some(item => item.id === cardId)) return false;
   removeCard(state.players[playerIndex].hand, cardId);
-  state.table.push({id:"pair-" + state.stats.turns + "-" + state.stats.attacks, attack:card, defense:null});
+  state.table.push({id:"pair-" + state.stats.turns + "-" + state.stats.attacks, attack:card, defense:null, attackerIndex:playerIndex});
   state.phase = "defend";
   state.stats.attacks++;
   state.stats.turns++;
@@ -167,6 +167,7 @@ export function playDefense(state, playerIndex, cardId, pairIndex) {
   if (!pair || pair.defense || !card || !beats(state, pair.attack, card)) return false;
   removeCard(state.players[playerIndex].hand, cardId);
   pair.defense = card;
+  pair.defendedBy = playerIndex;
   state.stats.defenses++;
   state.stats.turns++;
   pushLog(state, state.players[playerIndex].name + " schlägt " + cardName(pair.attack) + " mit " + cardName(card) + ".");
@@ -178,7 +179,7 @@ export function transferAttack(state, playerIndex, cardId) {
   if (!canTransfer(state, playerIndex, cardId)) return false;
   const card = removeCard(state.players[playerIndex].hand, cardId);
   const oldDefender = playerIndex;
-  state.table.push({id:"pair-" + state.stats.turns + "-t" + state.stats.transfers, attack:card, defense:null});
+  state.table.push({id:"pair-" + state.stats.turns + "-t" + state.stats.transfers, attack:card, defense:null, attackerIndex:oldDefender});
   state.defender = nextAlive(state, (oldDefender + 1) % state.players.length);
   state.attackLimit = Math.min(6, state.players[state.defender].hand.length);
   state.phase = "defend";
