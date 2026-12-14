@@ -634,3 +634,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   78%{opacity:1;transform:translate(0,0) rotate(calc(var(--land-rotation,0deg) + 1deg)) scale(1.015);filter:none}
   100%{opacity:1;transform:rotate(var(--land-rotation,0deg));filter:none}
 }
+
+
+/* Card-back themes are applied to the live opponent hands. */
+.opponent-fan.card-back-gold i{background:linear-gradient(135deg,#806536,#49351e 72%);border-color:#e7cf91;box-shadow:inset 0 0 0 2px #e4c98566,0 2px 5px #0008}
+.opponent-fan.card-back-gold i:before{color:#f3dda8;border-color:#e7cf9188}
+.opponent-fan.card-back-ruby i{background:linear-gradient(135deg,#793d4c,#3d202b 72%);border-color:#e5b7ad;box-shadow:inset 0 0 0 2px #dca29a55,0 2px 5px #0008}
+.opponent-fan.card-back-ruby i:before{color:#f0c8b9;border-color:#e5b7ad88}
