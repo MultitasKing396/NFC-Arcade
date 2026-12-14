@@ -577,7 +577,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .opponent-fan i:first-child{margin-left:0}
 .table-stage>.opponents .seat-north{left:50%;top:-1%;transform:translateX(-50%)}
 .table-stage>.opponents .seat-west{left:-1%;top:43%;transform:translate(-5%,-50%)}
-.table-stage>.opponents .seat-east{right:-1%;top:43%;transform:translate(5%,-50%)}
+.table-stage>.opponents .seat-east{right:2%;top:43%;transform:translateY(-50%);align-items:flex-end}
 .table-stage>.opponents .seat-north .opponent-fan{order:2}
 .table-stage>.opponents .seat-west .opponent-fan{transform:rotate(-10deg)}
 .table-stage>.opponents .seat-east .opponent-fan{transform:rotate(10deg)}
@@ -596,7 +596,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .opponent-fan i{flex-basis:21px;width:21px;height:32px;margin-left:-9px}
  .opponent-fan i:before{inset:3px;font-size:8px}
  .table-stage>.opponents .seat-west{left:-2%;top:43%;transform:translate(-4%,-50%)}
- .table-stage>.opponents .seat-east{right:-2%;top:43%;transform:translate(4%,-50%)}
+ .table-stage>.opponents .seat-east{right:2%;top:43%;transform:translateY(-50%);align-items:flex-end}
  .table-stage>.opponents .seat-north{top:0}
 }
 
