@@ -23,16 +23,26 @@
     </div>
   </header>
   <section class="hero" aria-label="Durak">
-    <div class="hero-copy"><h1>Durak<span>.</span></h1></div>
-    <div class="hero-sparks"><div class="hero-orbit"></div><div class="hero-card back"><span>✦</span></div><div class="hero-card"><span>♠</span></div><div class="hero-card side"><span>♥</span></div></div>
+    <div class="hero-copy">
+      <span class="hero-eyebrow">DAS STRATEGISCHE KARTENSPIEL</span>
+      <h1>Durak<span>.</span></h1>
+      <p>Jeder Zug zählt.<br>Der letzte ohne Karten gewinnt.</p>
+    </div>
+    <div class="hero-sparks" aria-hidden="true">
+      <div class="hero-orbit"></div>
+      <div class="hero-card back"><span>✦</span></div>
+      <div class="hero-card"><span>♠</span></div>
+      <div class="hero-card side"><span>♥</span></div>
+      <span class="hero-edition">N° 01 <i>•</i> CLASSIC</span>
+    </div>
   </section>
-  <div class="home-stats">
-    <div class="stat-tile"><strong id="statGames">0</strong><span>Partien</span></div>
-    <div class="stat-tile"><strong id="statWins">0</strong><span>Siege</span></div>
+  <div class="home-stats" aria-label="Deine Bilanz">
+    <div class="stat-tile"><strong id="statGames">0</strong><span>Gespielt</span></div>
+    <div class="stat-tile"><strong id="statWins">0</strong><span>Gewonnen</span></div>
     <div class="stat-tile"><strong id="statStreak">0</strong><span>Bestserie</span></div>
   </div>
   <section class="setup-card">
-    <div class="setup-head"><h2>Neue Partie</h2><span class="career-pill"><b id="careerLevel">1</b> · <span id="homeRank">Neuling</span></span></div>
+    <div class="setup-head"><div><span class="setup-kicker">BEREIT FÜR DIE NÄCHSTE RUNDE?</span><h2>Dein Spiel</h2></div><span class="career-pill"><b id="careerLevel">1</b> · <span id="homeRank">Neuling</span></span></div>
     <div class="settings-grid">
       <div class="field"><label for="profileName">Spielername</label><input id="profileName" maxlength="18" autocomplete="nickname" value="Spieler"></div>
       <div class="field"><label for="gameMode">Spielmodus</label><select id="gameMode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Runden</option><option value="career">Karriere</option></select></div>
