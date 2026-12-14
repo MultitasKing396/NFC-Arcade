@@ -602,3 +602,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 @media(min-width:621px){.table-stage>.opponents .seat-north{top:-11%}}
 @media(max-width:620px){.table-stage>.opponents .seat-north{top:-9%}}
+
+/* Flight happens on the card face, never on its positioned stack wrapper.
+   This prevents the defense card from snapping to its offset after animation. */
+.pair-slot .pair-attack.card-flight,
+.pair-slot .pair-defense.card-flight{animation:none!important}
+.pair-slot .pair-attack.card-flight>.playing-card,
+.pair-slot .pair-defense.card-flight>.playing-card{
+  animation:card-face-flight .72s cubic-bezier(.22,.72,.24,1) both;
+  transform-origin:50% 50%;
+  will-change:transform,opacity;
+}
+@keyframes card-face-flight{
+  0%{opacity:.15;transform:translate(var(--flight-x),var(--flight-y)) rotate(-7deg) scale(.94);filter:brightness(1.18)}
+  78%{opacity:1;transform:translate(0,0) rotate(1deg) scale(1.015);filter:none}
+  100%{opacity:1;transform:none;filter:none}
+}
