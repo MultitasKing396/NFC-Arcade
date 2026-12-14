@@ -466,7 +466,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 }
 
 /* Table seating and card provenance */
-.table-stage>.opponents{position:absolute;inset:2% 5% auto;z-index:5;display:block;min-height:0;max-height:none;height:0;pointer-events:none}
+.table-stage>.opponents{position:absolute;inset:0;z-index:5;display:block;min-height:0;max-height:none;height:100%;width:100%;pointer-events:none}
 .table-stage>.opponents .opponent-seat{position:absolute;width:clamp(112px,28vw,185px);max-width:185px;min-height:43px;pointer-events:auto;background:linear-gradient(145deg,#172b29ed,#0d1919ed);backdrop-filter:blur(8px);box-shadow:0 6px 16px #0006}
 .table-stage>.opponents .seat-north{left:50%;top:-2%;transform:translateX(-50%)}
 .table-stage>.opponents .seat-west{left:-3%;top:32%;transform:translate(-12%,-50%)}
@@ -600,8 +600,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .table-stage>.opponents .seat-north{top:0}
 }
 
-@media(min-width:621px){.table-stage>.opponents .seat-north{top:-11%}}
-@media(max-width:620px){.table-stage>.opponents .seat-north{top:-9%}}
+@media(min-width:621px){.table-stage>.opponents .seat-north{top:2%}}
+@media(max-width:620px){.table-stage>.opponents .seat-north{top:2%}}
 
 /* Flight happens on the card face, never on its positioned stack wrapper.
    This prevents the defense card from snapping to its offset after animation. */
