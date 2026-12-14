@@ -127,7 +127,7 @@ function renderPairs() {
       node = Array.from(ui.pairs.querySelectorAll(".pair-slot")).find(el=>el.dataset.pairId===pair.id);
       if (node) {
         const flight = node.querySelector(".pair-attack.card-flight");
-        flight?.addEventListener("animationend",()=>flight.classList.remove("card-flight","from-human","from-west","from-east","from-north"),{once:true});
+        
       }
     }
     if (!node) return;
@@ -139,7 +139,7 @@ function renderPairs() {
       const defenseOrigin = cardOrigin(pair.defendedBy ?? game.defender);
       node.insertAdjacentHTML("beforeend",'<span class="pair-defense card-flight ' + defenseOrigin + '">' + cardFace(pair.defense) + '</span>');
       const flight = node.querySelector(".pair-defense.card-flight");
-      flight?.addEventListener("animationend",()=>flight.classList.remove("card-flight","from-human","from-west","from-east","from-north"),{once:true});
+      
     }
   });
   for (const [id,node] of existing) if (!liveIds.has(id)) node.remove();
