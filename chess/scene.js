@@ -46,10 +46,10 @@ ChessScene.prototype.lathe=function(points,mat){const geo=new T.LatheGeometry(po
 ChessScene.prototype.makePiece=function(type,color){
  const g=new T.Group(),mat=this.pieceMaterial(color),gold=this.material(this.palette.accent,.32,.55);
  const footRing=new T.Mesh(new T.TorusGeometry(.245,.018,8,40),gold);footRing.rotation.x=Math.PI/2;footRing.position.y=.095;g.add(footRing);const upperRing=new T.Mesh(new T.TorusGeometry(.155,.012,8,32),gold);upperRing.rotation.x=Math.PI/2;upperRing.position.y=.255;g.add(upperRing);
- const base=this.lathe([[.19,0],[.28,.035],[.3,.09],[.25,.13],[.2,.17],[.17,.23],[.13,.27]],mat);g.add(base);
- const stem=this.lathe([[.13,.25],[.16,.31],[.12,.39],[.09,.5],[.12,.56],[.17,.6],[.18,.64]],mat);g.add(stem);
+ const base=this.pieceSet==='imperial'?this.lathe([[.18,0],[.31,.04],[.32,.12],[.27,.17],[.23,.22],[.2,.3],[.17,.36]],mat):this.pieceSet==='obsidian'?new T.Mesh(new T.CylinderGeometry(.29,.34,.22,8,1),mat):this.lathe([[.19,0],[.28,.035],[.3,.09],[.25,.13],[.2,.17],[.17,.23],[.13,.27]],mat);g.add(base);
+ const stem=this.pieceSet==='imperial'?this.lathe([[.17,.3],[.2,.38],[.13,.48],[.11,.65],[.14,.73],[.2,.8]],mat):this.pieceSet==='obsidian'?new T.Mesh(new T.CylinderGeometry(.105,.18,.55,6,1),mat):this.lathe([[.13,.25],[.16,.31],[.12,.39],[.09,.5],[.12,.56],[.17,.6],[.18,.64]],mat);if(this.pieceSet==='obsidian')stem.position.y=.36;g.add(stem);
  const collar=new T.Mesh(new T.TorusGeometry(.16,.025,8,32),gold);collar.rotation.x=Math.PI/2;collar.position.y=.29;g.add(collar);
- const crown=this.lathe([[.18,.61],[.22,.67],[.17,.72],[.12,.77],[.1,.82]],mat);g.add(crown);
+ const crown=this.pieceSet==='imperial'?this.lathe([[.2,.76],[.24,.84],[.19,.94],[.15,1.04],[.19,1.12]],mat):this.pieceSet==='obsidian'?new T.Mesh(new T.OctahedronGeometry(.2,1),mat):this.lathe([[.18,.61],[.22,.67],[.17,.72],[.12,.77],[.1,.82]],mat);if(this.pieceSet==='obsidian')crown.position.y=.82;g.add(crown);
  if(type==='p'){
   const head=new T.Mesh(new T.SphereGeometry(.14,24,20),mat);head.position.y=.91;head.castShadow=true;g.add(head);
  }else if(type==='r'){
