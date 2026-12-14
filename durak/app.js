@@ -225,9 +225,15 @@ function renderPickupFlight() {
     x: targetRect.left + targetRect.width / 2 - (stageRect.left + stageRect.width / 2),
     y: targetRect.top + targetRect.height / 2 - (stageRect.top + stageRect.height / 2)
   };
-  host.innerHTML = event.cards.map((card,index) => '<span class="pickup-card ' + (event.kind === "discard" ? "to-discard" : "to-hand") + '" style="--pickup-x:'+destination.x.toFixed(1)+'px;--pickup-y:'+destination.y.toFixed(1)+'px;--pickup-delay:'+(index*72)+'ms;--pickup-rotation:'+(((index%5)-2)*5)+'deg">'+cardFace(card)+'</span>').join("");
+  const flightVars = '--pickup-x:'+destination.x.toFixed(1)+'px;--pickup-y:'+destination.y.toFixed(1)+'px;';
+  if (event.kind === "discard") {
+    const stackCards = event.cards.map((card,index) => '<span class="discard-stack-card" style="--stack-index:'+index+'">'+cardFace(card)+'</span>').join("");
+    host.innerHTML = '<div class="discard-stack-flight" style="'+flightVars+'">'+stackCards+'</div>';
+  } else {
+    host.innerHTML = event.cards.map((card,index) => '<span class="pickup-card to-hand" style="'+flightVars+'--pickup-delay:'+(index*72)+'ms;--pickup-rotation:'+(((index%5)-2)*5)+'deg">'+cardFace(card)+'</span>').join("");
+  }
   window.clearTimeout(pickupTimer);
-  const duration = reducedMotion ? 120 : 1120 + Math.max(0,event.cards.length-1)*72 + 220;
+  const duration = reducedMotion ? 120 : event.kind === "discard" ? 1280 : 1120 + Math.max(0,event.cards.length-1)*72 + 220;
   pickupTimer = window.setTimeout(() => { pickupEvent = null; host.innerHTML = ""; }, duration);
 }
 function prepareCollection(playerIndex,kind) {
