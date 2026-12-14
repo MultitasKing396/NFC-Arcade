@@ -34,6 +34,8 @@ const tableSeen = new Set();
 let aiTimer = 0;
 let actionMessage = "";
 let actionMessageTimer = 0;
+let pickupEvent = null;
+let pickupTimer = 0;
 let savedResult = false;
 const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tableStage = document.querySelector(".table-stage");
@@ -197,6 +199,22 @@ function renderStageInfo() {
   $("attackName").textContent = game.players[game.attacker].name;
   $("defendName").textContent = game.players[game.defender].name;
 }
+function renderPickupFlight() {
+  const host = $("tableFlights");
+  if (!host) return;
+  if (!pickupEvent) { host.innerHTML = ""; return; }
+  const event = pickupEvent;
+  const destination = event.playerIndex === 0 ? [0,135] : event.playerIndex === 1 ? [-112,-76] : event.playerIndex === 2 ? (game.players.length === 3 ? [112,-76] : [0,-132]) : [112,-76];
+  host.innerHTML = event.cards.map((card,index) => '<span class="pickup-card" style="--pickup-x:'+destination[0]+'px;--pickup-y:'+destination[1]+'px;--pickup-delay:'+(index*85)+'ms">'+cardFace(card)+'</span>').join("");
+  window.clearTimeout(pickupTimer);
+  pickupTimer = window.setTimeout(() => { pickupEvent = null; host.innerHTML = ""; }, reducedMotion ? 150 : 1350);
+}
+function preparePickup(playerIndex) {
+  const cards = game.table.flatMap(pair => [pair.attack,pair.defense].filter(Boolean));
+  if (!cards.length) return;
+  cards.forEach(card => handSeen.add(card.id));
+  pickupEvent = {playerIndex,cards};
+}
 function renderGame() {
   if (!game) return;
   ui.home.classList.add("hidden");
@@ -205,6 +223,7 @@ function renderGame() {
   document.documentElement.dataset.tableTheme = profile.tableTheme;
   renderSeats();
   renderPairs();
+  renderPickupFlight();
   renderHand();
   renderControls();
   renderStageInfo();
@@ -227,10 +246,10 @@ function scheduleAI() {
     if (decision.type === "attack") changed = Engine.playAttack(game,actor,decision.cardId);
     else if (decision.type === "defend") changed = Engine.playDefense(game,actor,decision.cardId,decision.pairIndex);
     else if (decision.type === "transfer") changed = Engine.transferAttack(game,actor,decision.cardId);
-    else if (decision.type === "take") changed = Engine.takeCards(game,actor);
+    else if (decision.type === "take") { preparePickup(actor); changed = Engine.takeCards(game,actor); }
     else if (decision.type === "finish") changed = game.phase === "attack" ? Engine.finishAttack(game,actor) : Engine.takeCards(game,actor);
     if (!changed) {
-      if (game.phase === "defend" && actor === game.defender) Engine.takeCards(game,actor);
+      if (game.phase === "defend" && actor === game.defender) { preparePickup(actor); Engine.takeCards(game,actor); }
       else if (game.phase === "attack" && actor === game.attacker && game.table.length && !Engine.openPairs(game).length) Engine.finishAttack(game,actor);
     }
     afterAction();
@@ -253,6 +272,7 @@ function afterAction() {
 function startRound(round) {
   handSeen.clear();
   tableSeen.clear();
+  pickupEvent = null;
   actionMessage = "";
   const config = {
     players:series ? series.players : profile.players,
@@ -441,8 +461,8 @@ function handleAction(action) {
   let changed = false;
   if (action === "attack" && selectedCard) changed = Engine.playAttack(game,0,selectedCard);
   if (action === "defend" && selectedCard) changed = Engine.playDefense(game,0,selectedCard,pairTarget());
-  if (action === "transfer" && selectedCard) changed = Engine.transferAttack(game,0,selectedCard);
-  if (action === "take") changed = Engine.takeCards(game,0);
+  if (action === "transfer" && selectedCard && game.variant === "perevodnoy") changed = Engine.transferAttack(game,0,selectedCard);
+  if (action === "take") { preparePickup(0); changed = Engine.takeCards(game,0); if (!changed) pickupEvent = null; }
   if (action === "finish") changed = Engine.finishAttack(game,0);
   if (changed) afterAction();
   else if (action === "attack" || action === "defend") ui.status.textContent = "Diese Karte ist hier nicht erlaubt.";
