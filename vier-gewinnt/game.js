@@ -1,172 +1,393 @@
 (()=>{
-'use strict';
+"use strict";
 const ROWS=6,COLS=7;
-const SAVE_KEY='nfcArcadeVierGewinntSaveV1';
-const RESULT_KEY='nfcArcadeVierGewinntResultsV1';
-const SETTINGS_KEY='nfcArcadeVierGewinntSettingsV1';
+const SAVE_KEY="nfcArcadeVierGewinntSaveV1";
+const RESULT_KEY="nfcArcadeVierGewinntResultsV1";
+const SETTINGS_KEY="nfcArcadeVierGewinntSettingsV1";
 const $=id=>document.getElementById(id);
-const EMPTY=()=>Array.from({length:ROWS},()=>Array(COLS).fill(0));
-const safeRead=(key,fallback=null)=>{try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};
-const safeWrite=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
-const safeRemove=key=>{try{localStorage.removeItem(key)}catch{}};
+const emptyBoard=()=>Array.from({length:ROWS},()=>Array(COLS).fill(0));
 const cloneBoard=b=>b.map(row=>row.slice());
-const validMode=v=>v==='ai'||v==='local';
-const THEMES={classic:['#e45a61','#f0c86c'],gold:['#d8b66a','#f4ead2'],jade:['#55bd91','#d2e8a4'],ruby:['#e35e82','#8fa4ef']};
-const BOARD_STYLES=['emerald','wood','ocean','royal'];
-const STONE_STYLES=['classic','gold','jade','ruby'];
-let settings={mode:'ai',level:3,boardStyle:'emerald',stoneStyle:'classic'};
-const loadedSettings=safeRead(SETTINGS_KEY,{});
-if(loadedSettings&&typeof loadedSettings==='object')settings={...settings,...loadedSettings};
-if(!validMode(settings.mode))settings.mode='ai';
-if(!Number.isInteger(+settings.level)||+settings.level<1||+settings.level>5)settings.level=3;
-settings.level=+settings.level;
-if(!BOARD_STYLES.includes(settings.boardStyle))settings.boardStyle='emerald';
-if(!STONE_STYLES.includes(settings.stoneStyle))settings.stoneStyle='classic';
-let results=safeRead(RESULT_KEY,null);
-if(!results||typeof results!=='object')results={};
-const oldResults=results;
-results={
-  ai:{wins:0,losses:0,draws:0,...(oldResults.ai||{})},
-  local:{p1:0,p2:0,draws:0,...(oldResults.local||{})}
-};
-let board=EMPTY(),turn=1,mode=settings.mode,level=settings.level,boardStyle=settings.boardStyle,stoneStyle=settings.stoneStyle;
-let gameOver=false,thinking=false,animating=false,history=[],lastMove=null,winningCells=[],winner=0;
-let aiTimer=null,moveTimer=null,resultTimer=null,gameResultRecorded=false;
-
-function persistSettings(){settings={mode,level,boardStyle,stoneStyle};safeWrite(SETTINGS_KEY,settings)}
-function pushUndo(){history.push({board:cloneBoard(board),turn,lastMove:lastMove?lastMove.slice():null});}
-function validBoard(b){return Array.isArray(b)&&b.length===ROWS&&b.every(row=>Array.isArray(row)&&row.length===COLS&&row.every(v=>v===0||v===1||v===2))}
-function readSave(){const data=safeRead(SAVE_KEY,null);if(!data||!validBoard(data.board)||![1,2].includes(data.turn)||!validMode(data.mode)||!Array.isArray(data.history))return null;
-  const convertedHistory=data.history.filter(s=>s&&validBoard(s.board)&&[1,2].includes(s.turn)).map(s=>({board:cloneBoard(s.board),turn:s.turn,lastMove:Array.isArray(s.lastMove)?s.lastMove.slice():null}));
-  return{board:cloneBoard(data.board),turn:data.turn,mode:data.mode,level:Number.isInteger(+data.level)&&+data.level>=1&&+data.level<=5?+data.level:3,history:convertedHistory,lastMove:Array.isArray(data.lastMove)?data.lastMove.slice():null,boardStyle:BOARD_STYLES.includes(data.boardStyle)?data.boardStyle:'emerald',stoneStyle:STONE_STYLES.includes(data.stoneStyle)?data.stoneStyle:'classic'};
+const readJSON=(key,fallback)=>{try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};
+const writeJSON=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
+const removeKey=key=>{try{localStorage.removeItem(key)}catch{}};
+const validMode=v=>v==="ai"||v==="local";
+const validBoard=b=>Array.isArray(b)&&b.length===ROWS&&b.every(row=>Array.isArray(row)&&row.length===COLS&&row.every(v=>v===0||v===1||v===2));
+const BOARD_STYLES=["midnight","graphite","jade","walnut"];
+const STONE_STYLES=["classic","ruby","gold","jade"];
+const LEVELS=["Anfänger","Einfach","Ausgewogen","Anspruchsvoll","Meister"];
+let config={mode:"ai",level:3,theme:"light",boardStyle:"midnight",stoneStyle:"classic"};
+const oldConfig=readJSON(SETTINGS_KEY,{});
+if(oldConfig&&typeof oldConfig==="object"){
+  if(validMode(oldConfig.mode))config.mode=oldConfig.mode;
+  if(Number.isInteger(+oldConfig.level)&&+oldConfig.level>=1&&+oldConfig.level<=5)config.level=+oldConfig.level;
+  if(oldConfig.theme==="dark"||oldConfig.theme==="light")config.theme=oldConfig.theme;
+  const boardMap={emerald:"midnight",ocean:"graphite",royal:"jade",wood:"walnut"};
+  const stoneMap={classic:"classic",ruby:"ruby",gold:"gold",jade:"jade"};
+  config.boardStyle=BOARD_STYLES.includes(oldConfig.boardStyle)?oldConfig.boardStyle:(boardMap[oldConfig.boardStyle]||"midnight");
+  config.stoneStyle=STONE_STYLES.includes(oldConfig.stoneStyle)?oldConfig.stoneStyle:(stoneMap[oldConfig.stoneStyle]||"classic");
 }
-function saveGame(){if(gameOver){safeRemove(SAVE_KEY);updateResumeButton();return;}const data={version:2,board:cloneBoard(board),turn,mode,level,history:history.map(s=>({board:cloneBoard(s.board),turn:s.turn,lastMove:s.lastMove?s.lastMove.slice():null})),lastMove:lastMove?lastMove.slice():null,boardStyle,stoneStyle,updated:Date.now()};safeWrite(SAVE_KEY,data);updateResumeButton()}
-function updateResumeButton(){const resume=$('cfResume');resume.classList.toggle('cf-hidden',!readSave())}
-function syncLobby(){ $('cfMode').value=mode;$('cfLevel').value=String(level);$('cfBoardStyle').value=boardStyle;$('cfStoneStyle').value=stoneStyle;$('cfLevelField').classList.toggle('cf-hidden',mode!=='ai');persistSettings() }
-function setScreen(screen){$('cfLobby').classList.toggle('cf-hidden',screen!=='lobby');$('cfChronicle').classList.toggle('cf-hidden',screen!=='chronicle');$('cfGame').classList.toggle('cf-hidden',screen!=='game');$('cfSignature').classList.toggle('cf-hidden',screen!=='lobby');if(screen==='lobby')updateResumeButton()}
-function boardTheme(){const frame=$('cfBoardFrame');frame.classList.remove('wood','ocean','royal');if(boardStyle!=='emerald')frame.classList.add(boardStyle);$('cfBoard').className='cf-board cf-stones-'+stoneStyle;document.documentElement.style.setProperty('--cf-red',THEMES[stoneStyle][0]);document.documentElement.style.setProperty('--cf-yellow',THEMES[stoneStyle][1])}
-function setPlayerLabels(){const one=mode==='ai'?'DU':'SPIELER 1';const two=mode==='ai'?'COMPUTER':'SPIELER 2';$('cfPlayerOneName').textContent=one;$('cfPlayerTwoName').textContent=two;$('cfLegendOne').textContent=mode==='ai'?'Du':'Spieler 1';$('cfLegendTwo').textContent=mode==='ai'?'Computer':'Spieler 2'}
-function getMoves(b=board){return Array.from({length:COLS},(_,i)=>i).filter(c=>b[0][c]===0)}
-function landingRow(b,col){for(let r=ROWS-1;r>=0;r--)if(b[r][col]===0)return r;return -1}
-function lineAt(b,row,col,player){const directions=[[0,1],[1,0],[1,1],[1,-1]];for(const[dr,dc]of directions){const line=[[row,col]];for(let sign of [-1,1]){for(let n=1;n<4;n++){const r=row+dr*n*sign,c=col+dc*n*sign;if(r<0||r>=ROWS||c<0||c>=COLS||b[r][c]!==player)break;line.push([r,c])}}if(line.length>=4)return line.slice(0,4)}return null}
-function findWinner(b,player){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(b[r][c]===player){const line=lineAt(b,r,c,player);if(line)return line}return null}
-function isFull(b){return getMoves(b).length===0}
-function render(drop=null){
-  const boardEl=$('cfBoard');boardEl.innerHTML='';boardEl.className='cf-board cf-stones-'+stoneStyle;
-  const slotHeight=Math.max(30,boardEl.clientHeight/ROWS);
+const oldResults=readJSON(RESULT_KEY,{});
+let results={
+  ai:{wins:0,losses:0,draws:0,...((oldResults&&oldResults.ai)||{})},
+  local:{p1:0,p2:0,draws:0,...((oldResults&&oldResults.local)||{})}
+};
+let board=emptyBoard(),turn=1,gameOver=false,winner=0,thinking=false,animating=false;
+let history=[],lastMove=null,winningCells=[],recorded=false;
+let aiTimer=null,moveTimer=null,resultTimer=null,historyMode="ai";
+
+function persistConfig(){writeJSON(SETTINGS_KEY,config)}
+function getLegalMoves(b){const moves=[];for(const c of [3,2,4,1,5,0,6])if(b[0][c]===0)moves.push(c);return moves}
+function landingRow(b,c){for(let r=ROWS-1;r>=0;r--)if(b[r][c]===0)return r;return -1}
+function lineFrom(b,row,col,player){
+  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+    const line=[[row,col]];
+    for(const sign of [-1,1]){
+      for(let n=1;n<4;n++){
+        const r=row+dr*n*sign,c=col+dc*n*sign;
+        if(r<0||r>=ROWS||c<0||c>=COLS||b[r][c]!==player)break;
+        line.push([r,c]);
+      }
+    }
+    if(line.length>=4)return line.slice(0,4);
+  }
+  return null;
+}
+function findWinner(b,player){
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(b[r][c]===player){
+    const line=lineFrom(b,r,c,player);if(line)return line;
+  }
+  return null;
+}
+function isFull(b){return getLegalMoves(b).length===0}
+function snapshot(){return{board:cloneBoard(board),turn,lastMove:lastMove?lastMove.slice():null}}
+function readSave(){
+  const data=readJSON(SAVE_KEY,null);
+  if(!data||!validBoard(data.board)||![1,2].includes(data.turn)||!validMode(data.mode)||!Array.isArray(data.history))return null;
+  const cleanHistory=data.history.filter(s=>s&&validBoard(s.board)&&[1,2].includes(s.turn)).map(s=>({board:cloneBoard(s.board),turn:s.turn,lastMove:Array.isArray(s.lastMove)?s.lastMove.slice():null}));
+  return{board:cloneBoard(data.board),turn:data.turn,mode:data.mode,level:Number.isInteger(+data.level)&&+data.level>=1&&+data.level<=5?+data.level:3,
+    history:cleanHistory,lastMove:Array.isArray(data.lastMove)?data.lastMove.slice():null,
+    boardStyle:BOARD_STYLES.includes(data.boardStyle)?data.boardStyle:({emerald:"midnight",ocean:"graphite",royal:"jade",wood:"walnut"}[data.boardStyle]||config.boardStyle),
+    stoneStyle:STONE_STYLES.includes(data.stoneStyle)?data.stoneStyle:"classic"};
+}
+function hasProgress(data){
+  if(!data)return false;
+  return data.board.some(row=>row.some(v=>v!==0))&&data.board.flat().filter(Boolean).length>0;
+}
+function saveGame(){
+  if(gameOver){removeKey(SAVE_KEY);updateResumeButton();return}
+  if(!board.flat().some(Boolean)){removeKey(SAVE_KEY);updateResumeButton();return}
+  writeJSON(SAVE_KEY,{version:3,board:cloneBoard(board),turn,mode:config.mode,level:config.level,history:history.map(s=>({board:cloneBoard(s.board),turn:s.turn,lastMove:s.lastMove?s.lastMove.slice():null})),lastMove:lastMove?lastMove.slice():null,boardStyle:config.boardStyle,stoneStyle:config.stoneStyle,updated:Date.now()});
+  updateResumeButton();
+}
+function updateResumeButton(){const data=readSave();$("resumeGame").hidden=!hasProgress(data)}
+function applyAppearance(){
+  document.body.dataset.theme=config.theme;
+  document.body.dataset.board=config.boardStyle;
+  document.body.dataset.stones=config.stoneStyle;
+  $("boardFrame").dataset.board=config.boardStyle;
+  $("themeSelect").value=config.theme;
+  $("boardSelect").value=config.boardStyle;
+  $("stoneSelect").value=config.stoneStyle;
+  persistConfig();
+}
+function updateModeUI(){
+  document.querySelectorAll(".mode-card").forEach(button=>{
+    const active=button.dataset.mode===config.mode;
+    button.classList.toggle("selected",active);
+    button.setAttribute("aria-pressed",active?"true":"false");
+  });
+  $("levelPicker").hidden=config.mode!=="ai";
+}
+function showScreen(name){
+  $("homeView").classList.toggle("active",name==="home");
+  $("gameView").classList.toggle("active",name==="game");
+  $("historyView").classList.toggle("active",name==="history");
+  if(name==="home")updateResumeButton();
+}
+function renderHero(){
+  const layout=[
+    0,0,0,0,0,0,0,
+    0,0,0,2,0,0,0,
+    0,0,1,2,0,0,0,
+    0,1,2,1,2,0,0,
+    2,1,2,1,1,2,0,
+    1,2,1,2,1,2,1
+  ];
+  const root=$("heroBoard");root.innerHTML="";
+  layout.forEach(value=>{
+    const slot=document.createElement("span");slot.className="hero-slot";
+    if(value){const chip=document.createElement("i");chip.className="hero-chip"+(value===1?" blue":"");slot.append(chip)}
+    root.append(slot);
+  });
+}
+function setPlayerNames(){
+  $("playerOneName").textContent=config.mode==="ai"?"DU":"SPIELER 1";
+  $("playerTwoName").textContent=config.mode==="ai"?"COMPUTER":"SPIELER 2";
+  $("playerOneCaption").textContent=config.stoneStyle==="ruby"?"RUBIN":config.stoneStyle==="gold"?"GOLD":config.stoneStyle==="jade"?"JADE":"SAPHIR";
+  $("playerTwoCaption").textContent=config.stoneStyle==="ruby"?"EIS":config.stoneStyle==="gold"?"ELFENBEIN":config.stoneStyle==="jade"?"KORALLE":"BERNSTEIN";
+}
+function renderBoard(drop=null){
+  const root=$("gameBoard");root.innerHTML="";
+  const slotSize=Math.max(26,root.clientHeight/ROWS);
   for(let c=0;c<COLS;c++){
-    const col=document.createElement('button');col.type='button';col.className='cf-column';col.setAttribute('aria-label','Stein in Spalte '+(c+1)+' einwerfen');
-    col.disabled=gameOver||thinking||animating||(mode==='ai'&&turn===2)||board[0][c]!==0;
-    col.addEventListener('click',()=>playColumn(c,false));
+    const col=document.createElement("button");col.type="button";col.className="column-button";
+    col.setAttribute("aria-label","Stein in Spalte "+(c+1)+" einwerfen");
+    col.disabled=gameOver||thinking||animating||(config.mode==="ai"&&turn===2)||board[0][c]!==0;
+    col.addEventListener("click",()=>playColumn(c,false));
     for(let r=0;r<ROWS;r++){
-      const slot=document.createElement('span');slot.className='cf-slot';
+      const slot=document.createElement("span");slot.className="slot";
       const value=board[r][c];
       if(value){
-        const stone=document.createElement('i');stone.className='cf-stone '+(value===1?'red':'yellow');
-        if(drop&&drop.row===r&&drop.col===c){stone.classList.add('drop');stone.style.setProperty('--cf-fall',(-((ROWS-r)*slotHeight))+'px')}
-        if(winningCells.some(p=>p[0]===r&&p[1]===c)){
-          slot.classList.add('winning');const index=winningCells.findIndex(p=>p[0]===r&&p[1]===c);stone.style.setProperty('--cf-win-delay',(index*65)+'ms')
-        }
-        if(lastMove&&lastMove[0]===r&&lastMove[1]===c)slot.classList.add('last-move');
-        slot.appendChild(stone)
+        const disc=document.createElement("i");disc.className="disc"+(value===2?" player-two":"");
+        if(drop&&drop.row===r&&drop.col===c){disc.classList.add("drop");disc.style.setProperty("--fall-distance",Math.max(28,(ROWS-r)*slotSize)+"px")}
+        if(winningCells.some(point=>point[0]===r&&point[1]===c))slot.classList.add("winning");
+        if(lastMove&&lastMove[0]===r&&lastMove[1]===c)slot.classList.add("last-move");
+        slot.append(disc);
       }
-      col.appendChild(slot)
+      col.append(slot);
     }
-    boardEl.appendChild(col)
+    root.append(col);
   }
-  $('cfGame').dataset.turn=String(turn);
-  const currentName=turn===1?(mode==='ai'?'Du':'Spieler 1'):(mode==='ai'?'Computer':'Spieler 2');
-  $('cfStatus').textContent=gameOver?(winner===0?'Unentschieden':(winner===1?(mode==='ai'?'Du gewinnst!':'Spieler 1 gewinnt!'):(mode==='ai'?'Computer gewinnt!':'Spieler 2 gewinnt!'))):(thinking?'Computer denkt':currentName+' ist am Zug');
-  $('cfSubstatus').textContent=gameOver?'Die Partie ist beendet.':thinking?'Berechnet den nächsten Zug…':animating?'Stein wird eingeworfen…':'Spalte antippen, um den Stein einzuwerfen.';
-  $('cfTurnDisc').style.setProperty('--cf-turn-color',turn===1?THEMES[stoneStyle][0]:THEMES[stoneStyle][1]);
-  $('cfPlayerOne').classList.toggle('active',!gameOver&&turn===1);$('cfPlayerTwo').classList.toggle('active',!gameOver&&turn===2);
-  $('cfUndo').disabled=history.length===0||thinking||animating||gameOver;
 }
-function recordResult(player){if(gameResultRecorded)return;gameResultRecorded=true;if(mode==='ai'){if(player===1)results.ai.wins++;else if(player===2)results.ai.losses++;else results.ai.draws++}else{if(player===1)results.local.p1++;else if(player===2)results.local.p2++;else results.local.draws++}safeWrite(RESULT_KEY,results)}
+function renderGameInfo(){
+  const currentName=turn===1?(config.mode==="ai"?"Du":"Spieler 1"):(config.mode==="ai"?"Computer":"Spieler 2");
+  $("turnDisc").classList.toggle("player-two",turn===2);
+  $("turnEyebrow").textContent=gameOver?"PARTIE BEENDET":thinking?"GEGNERZUG": "AM ZUG";
+  $("turnTitle").textContent=gameOver?(winner===0?"Unentschieden":(winner===1?(config.mode==="ai"?"Du gewinnst!":"Spieler 1 gewinnt!"):(config.mode==="ai"?"Computer gewinnt!":"Spieler 2 gewinnt!"))):(thinking?"Der Computer denkt …":animating?"Stein fällt …":currentName+" ist am Zug");
+  $("turnHint").textContent=gameOver?"FERTIG":thinking?"KI DENKT":animating?"EINWURF":"SPALTE WÄHLEN";
+  $("playerOneCard").classList.toggle("active",!gameOver&&turn===1);
+  $("playerTwoCard").classList.toggle("active",!gameOver&&turn===2);
+  $("undoMove").disabled=!history.length||thinking||animating||gameOver;
+  $("newRound").disabled=thinking||animating;
+}
+function renderGame(drop=null){renderBoard(drop);renderGameInfo()}
+function recordResult(player){
+  if(recorded)return;recorded=true;
+  if(config.mode==="ai"){if(player===1)results.ai.wins++;else if(player===2)results.ai.losses++;else results.ai.draws++}
+  else{if(player===1)results.local.p1++;else if(player===2)results.local.p2++;else results.local.draws++}
+  writeJSON(RESULT_KEY,results);
+}
+function finishGame(player,line){
+  gameOver=true;winner=player;winningCells=line||[];thinking=false;recordResult(player);removeKey(SAVE_KEY);renderGame();
+  clearTimeout(resultTimer);resultTimer=setTimeout(showResult,player===0?300:850);
+}
 function showResult(){
-  const title=winner===0?'UNENTSCHIEDEN':winner===1?(mode==='ai'?'DU GEWINNST!':'SPIELER 1 GEWINNT!'):(mode==='ai'?'COMPUTER GEWINNT':'SPIELER 2 GEWINNT!');
-  $('cfResultTitle').textContent=title;
-  $('cfResultText').textContent=winner===0?'Das Spielfeld ist voll. Eine Revanche wartet schon.':(winner===1?(mode==='ai'?'Vier Steine in einer Reihe. Stark gespielt!':'Spieler 1 hat vier Steine verbunden.'):(mode==='ai'?'Der Computer hat vier Steine verbunden. Versuch es gleich noch einmal.':'Spieler 2 hat vier Steine verbunden.'));
-  const confetti=$('cfConfetti');confetti.innerHTML='';if(winner!==0){for(let i=0;i<34;i++){const p=document.createElement('i');p.style.setProperty('--x',(Math.random()*100)+'%');p.style.setProperty('--c',['#d8b66a','#f5ecd8','#55bd91','#e45a61','#f0c86c'][i%5]);p.style.setProperty('--delay',(Math.random()*1.8)+'s');p.style.setProperty('--rot',(Math.random()*180)+'deg');p.style.setProperty('--drift',((Math.random()-.5)*140)+'px');confetti.appendChild(p)}}
-  $('cfResult').classList.remove('cf-hidden');$('cfAgain').focus();
+  const winText=winner===0?"Unentschieden. Das Brett ist voll.":winner===1?(config.mode==="ai"?"Du hast vier Steine verbunden. Stark gespielt!":"Spieler 1 hat vier Steine in einer Reihe."):(config.mode==="ai"?"Der Computer hat vier Steine verbunden. Zeit für eine Revanche.":"Spieler 2 hat vier Steine in einer Reihe.");
+  $("resultTitle").innerHTML=winner===0?"UNENTSCHIEDEN<span>.</span>":winner===1?(config.mode==="ai"?"DU GEWINNST<span>.</span>":"SPIELER 1 GEWINNT<span>.</span>"):(config.mode==="ai"?"COMPUTER GEWINNT<span>.</span>":"SPIELER 2 GEWINNT<span>.</span>");
+  $("resultText").textContent=winText;
+  $("resultEyebrow").textContent=winner===0?"PARTIE BEENDET":"VIER IN EINER REIHE";
+  $("resultMedal").classList.toggle("draw",winner===0);
+  $("resultModal").hidden=false;
+  $("resultAgain").focus();
 }
-function finishGame(player,line=null){gameOver=true;winner=player;winningCells=line||[];thinking=false;animating=false;if(aiTimer)clearTimeout(aiTimer);if(moveTimer)clearTimeout(moveTimer);if(resultTimer)clearTimeout(resultTimer);recordResult(player);safeRemove(SAVE_KEY);render();resultTimer=setTimeout(showResult,player===0?250:1100)}
-function afterMove(player,row,col){const line=lineAt(board,row,col,player);if(line){finishGame(player,line);return true}if(isFull(board)){finishGame(0,[]);return true}turn=3-player;saveGame();return false}
-function playColumn(col,fromAI=false){
-  if(gameOver||animating||thinking||(!fromAI&&mode==='ai'&&turn===2))return;
+function clearTimers(){clearTimeout(aiTimer);clearTimeout(moveTimer);clearTimeout(resultTimer);aiTimer=moveTimer=resultTimer=null}
+function playColumn(col,fromAI){
+  if(gameOver||thinking||animating||(!fromAI&&config.mode==="ai"&&turn===2))return;
   if(!Number.isInteger(col)||col<0||col>=COLS)return;
   const row=landingRow(board,col);if(row<0)return;
-  pushUndo();const player=turn;board[row][col]=player;lastMove=[row,col];winningCells=[];animating=true;
-  const ended=afterMove(player,row,col);render({row,col});
-  if(ended)return;
+  history.push(snapshot());
+  const player=turn;board[row][col]=player;lastMove=[row,col];winningCells=[];animating=true;
+  const line=lineFrom(board,row,col,player);
+  if(line){winner=player;gameOver=true;recordResult(player);removeKey(SAVE_KEY)}
+  else if(isFull(board)){winner=0;gameOver=true;recordResult(0);removeKey(SAVE_KEY)}
+  else turn=3-player;
+  renderGame({row,col});
+  if(gameOver){
+    moveTimer=setTimeout(()=>{animating=false;renderGame();showResult()},760);
+    return;
+  }
   saveGame();
-  moveTimer=setTimeout(()=>{animating=false;render();if(mode==='ai'&&turn===2&&!gameOver)startAI()},570);
+  moveTimer=setTimeout(()=>{
+    animating=false;renderGame();saveGame();
+    if(config.mode==="ai"&&turn===2&&!gameOver)scheduleAI();
+  },430);
 }
-function restore(){const data=readSave();if(!data)return;
-  board=data.board;turn=data.turn;mode=data.mode;level=data.level;history=data.history;lastMove=data.lastMove;boardStyle=data.boardStyle;stoneStyle=data.stoneStyle;
-  gameOver=false;winner=0;winningCells=[];thinking=false;animating=false;gameResultRecorded=false;
-  syncLobby();boardTheme();setPlayerLabels();setScreen('game');render();saveGame();if(mode==='ai'&&turn===2)startAI();
+function scheduleAI(){
+  if(config.mode!=="ai"||turn!==2||gameOver||thinking||animating)return;
+  thinking=true;renderGame();saveGame();
+  const delay=[260,360,470,560,680][config.level-1];
+  aiTimer=setTimeout(()=>{
+    if(gameOver||config.mode!=="ai"||turn!==2)return;
+    thinking=false;const column=chooseAI(config.level);playColumn(column,true);
+  },delay);
+}
+function restoreGame(){
+  const data=readSave();if(!hasProgress(data))return;
+  clearTimers();board=cloneBoard(data.board);turn=data.turn;config.mode=data.mode;config.level=data.level;
+  config.boardStyle=data.boardStyle;config.stoneStyle=data.stoneStyle;history=data.history;lastMove=data.lastMove;
+  gameOver=false;winner=0;thinking=false;animating=false;winningCells=[];recorded=false;
+  $("levelSelect").value=String(config.level);updateModeUI();applyAppearance();setPlayerNames();showScreen("game");renderGame();saveGame();
+  if(config.mode==="ai"&&turn===2)scheduleAI();
 }
 function startNewGame(){
-  mode=$('cfMode').value;level=+$('cfLevel').value;boardStyle=$('cfBoardStyle').value;stoneStyle=$('cfStoneStyle').value;
-  syncLobby();board=EMPTY();turn=1;gameOver=false;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];winner=0;gameResultRecorded=false;
-  if(aiTimer)clearTimeout(aiTimer);if(moveTimer)clearTimeout(moveTimer);if(resultTimer)clearTimeout(resultTimer);
-  $('cfResult').classList.add('cf-hidden');boardTheme();setPlayerLabels();setScreen('game');render();saveGame();
+  clearTimers();config.level=Number($("levelSelect").value)||config.level;persistConfig();
+  board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
+  $("resultModal").hidden=true;setPlayerNames();showScreen("game");renderGame();removeKey(SAVE_KEY);updateResumeButton();
 }
-function startAI(){if(mode!=='ai'||turn!==2||gameOver||thinking||animating)return;thinking=true;render();saveGame();const delay=[420,530,650,760,850][level-1];aiTimer=setTimeout(()=>{if(gameOver||mode!=='ai'||turn!==2)return;thinking=false;const col=chooseAI(level);playColumn(col,true)},delay)}
-function undo(){if(!history.length||thinking||animating||gameOver)return;const steps=mode==='ai'&&history.length>=2?2:1;for(let i=0;i<steps;i++){const prev=history.pop();if(!prev)break;board=cloneBoard(prev.board);turn=prev.turn;lastMove=prev.lastMove?prev.lastMove.slice():null}winningCells=[];winner=0;gameOver=false;gameResultRecorded=false;render();saveGame()}
-function restart(){if(aiTimer)clearTimeout(aiTimer);if(moveTimer)clearTimeout(moveTimer);if(resultTimer)clearTimeout(resultTimer);$('cfResult').classList.add('cf-hidden');board=EMPTY();turn=1;gameOver=false;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];winner=0;gameResultRecorded=false;render();saveGame()}
-
-/* Connect Four evaluator and bounded alpha-beta search. */
-function evaluateWindow(cells,player){const opponent=3-player;const own=cells.filter(v=>v===player).length;const other=cells.filter(v=>v===opponent).length;const empty=cells.length-own-other;if(own&&other)return 0;let score=0;if(own===4)score+=100000;if(own===3&&empty===1)score+=120;if(own===2&&empty===2)score+=12;if(own===1&&empty===3)score+=2;if(other===3&&empty===1)score-=145;if(other===2&&empty===2)score-=13;return score}
-function evaluatePosition(b,player=2){let score=0;const center=b.map(row=>row[3]).filter(v=>v===player).length;score+=center*7;
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)for(const[dr,dc]of [[0,1],[1,0],[1,1],[1,-1]]){const cells=[];for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=ROWS||cc<0||cc>=COLS){cells.length=0;break}cells.push(b[rr][cc])}if(cells.length===4)score+=evaluateWindow(cells,player)}return score}
-function immediateMove(b,player){for(const c of getMoves(b)){const r=landingRow(b,c);b[r][c]=player;const win=lineAt(b,r,c,player);b[r][c]=0;if(win)return c}return -1}
-function chooseAI(difficulty){const moves=getMoves(board);if(!moves.length)return 3;if(difficulty===1)return moves[Math.floor(Math.random()*moves.length)];
-  const win=immediateMove(board,2);if(win>=0)return win;const block=immediateMove(board,1);if(block>=0&&difficulty>=2)return block;
-  if(difficulty===2){return moves.slice().sort((a,b)=>Math.abs(a-3)-Math.abs(b-3))[0]}
-  if(difficulty===3){let best=-Infinity,options=[];for(const c of moves){const r=landingRow(board,c);board[r][c]=2;const score=evaluatePosition(board,2)+(c===3?4:0);board[r][c]=0;if(score>best){best=score;options=[c]}else if(score===best)options.push(c)}return options[Math.floor(Math.random()*options.length)]}
-  let nodes=0;const maxNodes=difficulty===4?28000:85000;const depth=difficulty===4?5:7;const cache=new Map();
-  function search(b,remaining,alpha,beta,player){nodes++;const win2=findWinner(b,2),win1=findWinner(b,1);if(win2)return 100000+remaining;if(win1)return -100000-remaining;if(remaining===0||!getMoves(b).length)return evaluatePosition(b,2);
-    const key=b.map(row=>row.join('')).join('')+':'+player+':'+remaining;const cached=cache.get(key);if(cached!==undefined)return cached;
-    const ordered=getMoves(b).sort((a,z)=>Math.abs(a-3)-Math.abs(z-3));let best=player===2?-Infinity:Infinity;let cutoff=false;
-    for(const c of ordered){const r=landingRow(b,c);b[r][c]=player;const val=search(b,remaining-1,alpha,beta,3-player);b[r][c]=0;
-      if(player===2){best=Math.max(best,val);alpha=Math.max(alpha,best)}else{best=Math.min(best,val);beta=Math.min(beta,best)}
-      if(beta<=alpha||nodes>=maxNodes){cutoff=true;break}
-    }
-    if(!cutoff)cache.set(key,best);return best;
+function restartGame(){
+  clearTimers();board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
+  $("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();
+}
+function undoMove(){
+  if(!history.length||thinking||animating||gameOver)return;
+  clearTimers();const count=config.mode==="ai"&&history.length>=2?2:1;
+  let previous=null;for(let i=0;i<count;i++){previous=history.pop();if(!previous)break}
+  if(!previous)return;
+  board=cloneBoard(previous.board);turn=previous.turn;lastMove=previous.lastMove?previous.lastMove.slice():null;
+  gameOver=false;winner=0;thinking=false;animating=false;winningCells=[];recorded=false;renderGame();saveGame();
+}
+function windowScore(values){
+  const ai=values.filter(v=>v===2).length,hu=values.filter(v=>v===1).length,empty=4-ai-hu;
+  if(ai&&hu)return 0;
+  if(ai===4)return 100000;
+  if(hu===4)return -100000;
+  if(ai===3&&empty===1)return 125;
+  if(ai===2&&empty===2)return 18;
+  if(ai===1&&empty===3)return 3;
+  if(hu===3&&empty===1)return -150;
+  if(hu===2&&empty===2)return -20;
+  return 0;
+}
+function evaluatePosition(b){
+  let score=0;
+  for(let r=0;r<ROWS;r++)if(b[r][3]===2)score+=8;else if(b[r][3]===1)score-=8;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+    const values=[];for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=ROWS||cc<0||cc>=COLS){values.length=0;break}values.push(b[rr][cc])}
+    if(values.length===4)score+=windowScore(values);
   }
-  let best=-Infinity,choices=[];const ordered=moves.slice().sort((a,b)=>Math.abs(a-3)-Math.abs(b-3));
-  for(const c of ordered){const r=landingRow(board,c);board[r][c]=2;const score=search(board,depth-1,-Infinity,Infinity,1);board[r][c]=0;if(score>best){best=score;choices=[c]}else if(score===best)choices.push(c);if(nodes>=maxNodes)break}
+  return score;
+}
+function immediateMove(b,player){
+  for(const c of getLegalMoves(b)){const r=landingRow(b,c);b[r][c]=player;const win=lineFrom(b,r,c,player);b[r][c]=0;if(win)return c}
+  return -1;
+}
+function chooseAI(level){
+  const moves=getLegalMoves(board);if(!moves.length)return 3;
+  if(level===1){
+    const bag=[];for(const c of moves){const weight=c===3?4:(Math.abs(c-3)===1?3:1);for(let n=0;n<weight;n++)bag.push(c)}
+    return bag[Math.floor(Math.random()*bag.length)];
+  }
+  const win=immediateMove(board,2);if(win>=0)return win;
+  const block=immediateMove(board,1);if(block>=0)return block;
+  if(level===2){const preferred=moves.filter(c=>Math.abs(c-3)<=2);return preferred[Math.floor(Math.random()*preferred.length)]}
+  const depth=level===3?2:(level===4?4:5);
+  const maxNodes=level===3?2500:(level===4?13000:30000);
+  let nodes=0;const cache=new Map();
+  function search(b,remaining,alpha,beta,player,last){
+    nodes++;
+    if(last){const won=lineFrom(b,last.row,last.col,last.player);if(won)return last.player===2?100000+remaining:-100000-remaining}
+    if(remaining===0||isFull(b)||nodes>=maxNodes)return evaluatePosition(b);
+    const key=b.map(row=>row.join("")).join("")+":"+player+":"+remaining;
+    if(cache.has(key))return cache.get(key);
+    let best=player===2?-Infinity:Infinity,cut=false;
+    for(const c of getLegalMoves(b)){
+      const r=landingRow(b,c);b[r][c]=player;
+      const value=search(b,remaining-1,alpha,beta,3-player,{row:r,col:c,player});
+      b[r][c]=0;
+      if(player===2){best=Math.max(best,value);alpha=Math.max(alpha,best)}
+      else{best=Math.min(best,value);beta=Math.min(beta,best)}
+      if(beta<=alpha||nodes>=maxNodes){cut=true;break}
+    }
+    if(!cut)cache.set(key,best);
+    return best;
+  }
+  let best=-Infinity,choices=[];
+  for(const c of moves){
+    const r=landingRow(board,c);board[r][c]=2;
+    const value=search(board,depth-1,-Infinity,Infinity,1,{row:r,col:c,player:2});
+    board[r][c]=0;
+    if(value>best){best=value;choices=[c]}else if(value===best)choices.push(c);
+    if(nodes>=maxNodes)break;
+  }
   return choices.length?choices[Math.floor(Math.random()*choices.length)]:moves[Math.floor(Math.random()*moves.length)];
 }
-
-function renderChronicle(tab='ai'){const isAI=tab==='ai';$('cfTabAI').classList.toggle('active',isAI);$('cfTabLocal').classList.toggle('active',!isAI);const s=isAI?results.ai:results.local;
-  const rows=isAI?[["Gewonnen",s.wins],["Verloren",s.losses],["Unentschieden",s.draws]]:[["Siege · Spieler 1",s.p1],["Siege · Spieler 2",s.p2],["Unentschieden",s.draws]];
-  $('cfStatsList').innerHTML='';for(const[label,value]of rows){const row=document.createElement('div');row.className='cf-stat-row';const name=document.createElement('span');name.textContent=label;const number=document.createElement('strong');number.textContent=String(value);row.append(name,number);$('cfStatsList').appendChild(row)}
+function renderHistory(mode){
+  historyMode=mode;
+  $("historyTabAI").classList.toggle("active",mode==="ai");
+  $("historyTabLocal").classList.toggle("active",mode==="local");
+  $("historyTabAI").setAttribute("aria-selected",mode==="ai"?"true":"false");
+  $("historyTabLocal").setAttribute("aria-selected",mode==="local"?"true":"false");
+  const values=mode==="ai"?results.ai:results.local;
+  const wins=mode==="ai"?values.wins:values.p1;
+  const losses=mode==="ai"?values.losses:values.p2;
+  const draws=values.draws;
+  $("statPlayed").textContent=String(wins+losses+draws);
+  $("statWins").textContent=String(wins);
+  $("statRate").textContent=(wins+losses+draws)?Math.round(wins/(wins+losses+draws)*100)+"%":"—";
+  const list=$("historyList");list.innerHTML="";
+  const rows=mode==="ai"?[["Gewonnen",wins],["Verloren",losses],["Unentschieden",draws]]:[["Siege · Spieler 1",wins],["Siege · Spieler 2",losses],["Unentschieden",draws]];
+  rows.forEach(([label,value])=>{
+    const row=document.createElement("div");row.className="history-row";
+    const name=document.createElement("span");name.textContent=label;
+    const number=document.createElement("strong");number.textContent=String(value);
+    row.append(name,number);list.append(row);
+  });
 }
-
-$('cfMode').addEventListener('change',()=>{mode=$('cfMode').value;$('cfLevelField').classList.toggle('cf-hidden',mode!=='ai');persistSettings()});
-$('cfLevel').addEventListener('change',()=>{level=+$('cfLevel').value;persistSettings()});
-$('cfBoardStyle').addEventListener('change',()=>{boardStyle=$('cfBoardStyle').value;persistSettings()});
-$('cfStoneStyle').addEventListener('change',()=>{stoneStyle=$('cfStoneStyle').value;persistSettings()});
-$('cfStart').addEventListener('click',startNewGame);
-$('cfResume').addEventListener('click',restore);
-$('cfChronicleOpen').addEventListener('click',()=>{renderChronicle('ai');setScreen('chronicle')});
-$('cfChronicleBack').addEventListener('click',()=>setScreen('lobby'));
-$('cfTabAI').addEventListener('click',()=>renderChronicle('ai'));
-$('cfTabLocal').addEventListener('click',()=>renderChronicle('local'));
-$('cfMenu').addEventListener('click',()=>{if(aiTimer)clearTimeout(aiTimer);if(moveTimer)clearTimeout(moveTimer);thinking=false;animating=false;saveGame();setScreen('lobby')});
-$('cfUndo').addEventListener('click',undo);
-$('cfRematch').addEventListener('click',restart);
-$('cfAgain').addEventListener('click',restart);
-$('cfResultMenu').addEventListener('click',()=>{$('cfResult').classList.add('cf-hidden');setScreen('lobby')});
-window.addEventListener('pagehide',()=>{if(!gameOver&& !$('cfGame').classList.contains('cf-hidden'))saveGame()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!gameOver&& !$('cfGame').classList.contains('cf-hidden'))saveGame()});
-document.addEventListener('keydown',event=>{if($('cfGame').classList.contains('cf-hidden')||!/^Digit[1-7]$/.test(event.code))return;event.preventDefault();playColumn(Number(event.code.slice(-1))-1,false)});
-document.addEventListener('gesturestart',event=>event.preventDefault(),{passive:false});
-document.addEventListener('gesturechange',event=>event.preventDefault(),{passive:false});
-document.addEventListener('gestureend',event=>event.preventDefault(),{passive:false});
-document.addEventListener('dblclick',event=>event.preventDefault(),{passive:false});
-syncLobby();updateResumeButton();setScreen('lobby');
+function openSettings(){
+  clearTimeout(aiTimer);thinking=false;
+  $("themeSelect").value=config.theme;$("boardSelect").value=config.boardStyle;$("stoneSelect").value=config.stoneStyle;
+  $("settingsModal").hidden=false;
+}
+function closeSettings(){
+  $("settingsModal").hidden=true;
+  if($("gameView").classList.contains("active")&&config.mode==="ai"&&turn===2&&!gameOver&&!animating)scheduleAI();
+}
+function saveSettings(){
+  config.theme=$("themeSelect").value==="dark"?"dark":"light";
+  config.boardStyle=BOARD_STYLES.includes($("boardSelect").value)?$("boardSelect").value:"midnight";
+  config.stoneStyle=STONE_STYLES.includes($("stoneSelect").value)?$("stoneSelect").value:"classic";
+  applyAppearance();setPlayerNames();renderGame();saveGame();closeSettings();
+}
+function toggleTheme(){
+  config.theme=config.theme==="dark"?"light":"dark";applyAppearance();
+}
+function goHome(){
+  if($("gameView").classList.contains("active")){clearTimeout(aiTimer);thinking=false;animating=false;saveGame()}
+  $("resultModal").hidden=true;$("settingsModal").hidden=true;showScreen("home");
+}
+function bind(){
+  document.querySelectorAll(".mode-card").forEach(button=>button.addEventListener("click",()=>{
+    config.mode=validMode(button.dataset.mode)?button.dataset.mode:"ai";persistConfig();updateModeUI();
+  }));
+  $("levelSelect").addEventListener("change",()=>{config.level=Number($("levelSelect").value)||3;persistConfig()});
+  $("startGame").addEventListener("click",startNewGame);
+  $("resumeGame").addEventListener("click",restoreGame);
+  $("openSettings").addEventListener("click",openSettings);
+  $("homeSettings").addEventListener("click",openSettings);
+  $("gameSettings").addEventListener("click",openSettings);
+  $("homeThemeToggle").addEventListener("click",toggleTheme);
+  $("settingsClose").addEventListener("click",closeSettings);
+  $("settingsSave").addEventListener("click",saveSettings);
+  $("settingsModal").addEventListener("click",event=>{if(event.target===$("settingsModal"))closeSettings()});
+  $("gameMenu").addEventListener("click",goHome);
+  $("undoMove").addEventListener("click",undoMove);
+  $("newRound").addEventListener("click",restartGame);
+  $("resultAgain").addEventListener("click",restartGame);
+  $("resultHome").addEventListener("click",goHome);
+  $("openChronicle").addEventListener("click",()=>{renderHistory("ai");showScreen("history")});
+  $("historyBack").addEventListener("click",()=>showScreen("home"));
+  $("historyTabAI").addEventListener("click",()=>renderHistory("ai"));
+  $("historyTabLocal").addEventListener("click",()=>renderHistory("local"));
+  document.addEventListener("keydown",event=>{
+    if(!$("gameView").classList.contains("active")||!$("settingsModal").hidden||!$("resultModal").hidden)return;
+    if(/^Digit[1-7]$/.test(event.code)){event.preventDefault();playColumn(Number(event.code.slice(-1))-1,false)}
+    if(event.key==="Escape")goHome();
+    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="z"){event.preventDefault();undoMove()}
+  });
+  window.addEventListener("pagehide",()=>{if(!$("gameView").classList.contains("active"))return;saveGame()});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&!gameOver&&$("gameView").classList.contains("active"))saveGame()});
+  document.addEventListener("gesturestart",event=>event.preventDefault(),{passive:false});
+  document.addEventListener("gesturechange",event=>event.preventDefault(),{passive:false});
+  document.addEventListener("gestureend",event=>event.preventDefault(),{passive:false});
+  document.addEventListener("dblclick",event=>event.preventDefault(),{passive:false});
+  let lastTouchEnd=0;
+  document.addEventListener("touchend",event=>{const now=Date.now();if(now-lastTouchEnd<320)event.preventDefault();lastTouchEnd=now},{passive:false});
+}
+function init(){
+  renderHero();
+  $("levelSelect").value=String(config.level);
+  updateModeUI();applyAppearance();setPlayerNames();updateResumeButton();
+  bind();
+}
+init();
 })();

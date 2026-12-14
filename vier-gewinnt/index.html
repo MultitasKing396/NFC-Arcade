@@ -3,89 +3,175 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#07150f">
-<meta name="description" content="Vier gewinnt – NFC Arcade.">
-<title>Vier gewinnt. – NFC Arcade</title>
-<link rel="stylesheet" href="../arcade-design.css?v=20261214-connect4">
-<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#eef0f3">
+<meta name="description" content="Vier gewinnt. Ein eigenständiges, hochwertiges Strategiespiel für NFC Arcade.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="./style.css?v=20261214-premium">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="../manifest.webmanifest">
+<title>Vier gewinnt. — NFC Arcade</title>
+<link rel="stylesheet" href="./style.css?v=studio-20261214">
 </head>
-<body>
-<main id="connectRoot">
-  <section id="cfLobby" class="cf-screen" aria-label="Vier gewinnt Startmenü">
-    <div class="cf-hero" aria-hidden="true">
-      <svg viewBox="0 0 260 190" role="img">
-        <defs>
-          <linearGradient id="cfFrame" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#397451"/><stop offset=".48" stop-color="#1c4a34"/><stop offset="1" stop-color="#0c2519"/></linearGradient>
-          <linearGradient id="cfGold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff0bf"/><stop offset=".45" stop-color="#d8b66a"/><stop offset="1" stop-color="#79552c"/></linearGradient>
-          <radialGradient id="cfRed" cx="30%" cy="22%"><stop stop-color="#ffd4cc"/><stop offset=".38" stop-color="#e65a62"/><stop offset="1" stop-color="#762932"/></radialGradient>
-          <radialGradient id="cfYellow" cx="30%" cy="22%"><stop stop-color="#fff7d6"/><stop offset=".4" stop-color="#f1c96e"/><stop offset="1" stop-color="#8b632f"/></radialGradient>
-          <filter id="cfGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        </defs>
-        <path d="M24 24Q24 12 38 12h184q14 0 14 14v128q0 14-14 14H38q-14 0-14-14z" fill="#070f0b" opacity=".8"/>
-        <rect x="18" y="7" width="224" height="166" rx="19" fill="url(#cfFrame)" stroke="url(#cfGold)" stroke-width="5"/>
-        <rect x="25" y="14" width="210" height="152" rx="13" fill="none" stroke="#fff0be" stroke-opacity=".3"/>
-        <g fill="#07140d" stroke="#c5a15e" stroke-width="1.7">
-          <circle cx="47" cy="37" r="11"/><circle cx="75" cy="37" r="11"/><circle cx="103" cy="37" r="11"/><circle cx="131" cy="37" r="11"/><circle cx="159" cy="37" r="11"/><circle cx="187" cy="37" r="11"/><circle cx="215" cy="37" r="11"/>
-          <circle cx="47" cy="65" r="11"/><circle cx="75" cy="65" r="11"/><circle cx="103" cy="65" r="11"/><circle cx="131" cy="65" r="11"/><circle cx="159" cy="65" r="11"/><circle cx="187" cy="65" r="11"/><circle cx="215" cy="65" r="11"/>
-          <circle cx="47" cy="93" r="11"/><circle cx="75" cy="93" r="11"/><circle cx="103" cy="93" r="11"/><circle cx="131" cy="93" r="11"/><circle cx="159" cy="93" r="11"/><circle cx="187" cy="93" r="11"/><circle cx="215" cy="93" r="11"/>
-          <circle cx="47" cy="121" r="11"/><circle cx="75" cy="121" r="11"/><circle cx="103" cy="121" r="11"/><circle cx="131" cy="121" r="11"/><circle cx="159" cy="121" r="11"/><circle cx="187" cy="121" r="11"/><circle cx="215" cy="121" r="11"/>
-          <circle cx="47" cy="149" r="11"/><circle cx="75" cy="149" r="11"/><circle cx="103" cy="149" r="11"/><circle cx="131" cy="149" r="11"/><circle cx="159" cy="149" r="11"/><circle cx="187" cy="149" r="11"/><circle cx="215" cy="149" r="11"/>
-        </g>
-        <g stroke="#fff3d4" stroke-width="1.2" filter="url(#cfGlow)">
-          <circle cx="47" cy="149" r="9.5" fill="url(#cfYellow)"/><circle cx="75" cy="149" r="9.5" fill="url(#cfRed)"/><circle cx="103" cy="149" r="9.5" fill="url(#cfYellow)"/><circle cx="131" cy="149" r="9.5" fill="url(#cfRed)"/><circle cx="159" cy="149" r="9.5" fill="url(#cfRed)"/><circle cx="187" cy="149" r="9.5" fill="url(#cfYellow)"/><circle cx="215" cy="149" r="9.5" fill="url(#cfRed)"/>
-          <circle cx="75" cy="121" r="9.5" fill="url(#cfRed)"/><circle cx="103" cy="121" r="9.5" fill="url(#cfYellow)"/><circle cx="131" cy="121" r="9.5" fill="url(#cfRed)"/><circle cx="159" cy="121" r="9.5" fill="url(#cfYellow)"/>
-        </g>
-        <path d="M75 132v-8m28 0v8m28-8v8m28-8v8" stroke="#fff1b6" stroke-width="2" stroke-linecap="round" opacity=".9"/>
-      </svg>
-    </div>
-    <h1>VIER GEWINNT<span>.</span></h1>
-    <div class="cf-controls">
-      <div class="cf-field"><label for="cfMode">Spielmodus</label><select id="cfMode"><option value="ai">Gegen Computer</option><option value="local">Zwei Spieler</option></select></div>
-      <div class="cf-field" id="cfLevelField"><label for="cfLevel">Spielstärke</label><select id="cfLevel"><option value="1">Anfänger</option><option value="2">Einfach</option><option value="3" selected>Mittel</option><option value="4">Schwer</option><option value="5">Meister</option></select></div>
-      <div class="cf-field"><label for="cfBoardStyle">Spielbrett</label><select id="cfBoardStyle"><option value="emerald">Smaragd & Gold</option><option value="wood">Dunkles Holz</option><option value="ocean">Tiefsee</option><option value="royal">Königlich</option></select></div>
-      <div class="cf-field"><label for="cfStoneStyle">Spielsteine</label><select id="cfStoneStyle"><option value="classic">Klassisch</option><option value="gold">Gold & Elfenbein</option><option value="jade">Jade</option><option value="ruby">Rubin & Saphir</option></select></div>
-    </div>
-    <div class="cf-buttons">
-      <button id="cfStart" class="cf-button primary">NEUES SPIEL STARTEN</button>
-      <button id="cfResume" class="cf-button secondary cf-hidden">WEITERSPIELEN</button>
-      <button id="cfChronicleOpen" class="cf-button secondary">SPIELCHRONIK</button>
-    </div>
-  </section>
-
-  <section id="cfChronicle" class="cf-screen cf-hidden" aria-label="Spielchronik">
-    <h1>Spielchronik.</h1>
-    <div class="cf-tab-row"><button id="cfTabAI" class="cf-tab active">GEGEN COMPUTER</button><button id="cfTabLocal" class="cf-tab">ZWEI SPIELER</button></div>
-    <div id="cfStatsList" class="cf-stat-list"></div>
-    <div class="cf-stat-note">Deine Ergebnisse werden auf diesem Gerät gespeichert.</div>
-    <button id="cfChronicleBack" class="cf-button secondary">ZURÜCK</button>
-  </section>
-
-  <section id="cfGame" class="cf-screen cf-hidden" aria-label="Spiel">
-    <header class="cf-game-head">
-      <div class="cf-turn"><span id="cfTurnDisc" class="cf-turn-disc"></span><div class="cf-turn-copy"><div id="cfStatus" aria-live="polite">Du bist am Zug</div><div id="cfSubstatus">Wähle eine Spalte.</div></div></div>
-      <button id="cfMenu" class="cf-head-button">MENÜ</button>
+<body data-theme="light" data-board="midnight" data-stones="classic">
+<main class="app-shell" id="appShell">
+  <section class="screen home-screen active" id="homeView" aria-label="Startseite Vier gewinnt">
+    <header class="topbar">
+      <div class="top-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button class="icon-button" id="homeThemeToggle" type="button" aria-label="Darstellung wechseln" title="Darstellung wechseln">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.8 8.8 0 1 0 20.2 15.1Z"/></svg>
+      </button>
     </header>
-    <div class="cf-players">
-      <div id="cfPlayerOne" class="cf-player active"><span class="cf-player-token" style="--token:var(--cf-red)"></span><span class="cf-player-copy"><b id="cfPlayerOneName" class="cf-player-name">DU</b><small class="cf-player-caption">Rot</small></span></div>
-      <div id="cfPlayerTwo" class="cf-player"><span class="cf-player-token" style="--token:var(--cf-yellow)"></span><span class="cf-player-copy"><b id="cfPlayerTwoName" class="cf-player-name">COMPUTER</b><small class="cf-player-caption">Gelb</small></span></div>
-    </div>
-    <div id="cfBoardFrame" class="cf-board-frame">
-      <div id="cfBoard" class="cf-board cf-stones-classic" role="group" aria-label="Spielfeld mit sieben Spalten und sechs Reihen"></div>
-    </div>
-    <div class="cf-legend"><span><i style="--legend:var(--cf-red)"></i><b id="cfLegendOne">Du</b></span><span><i style="--legend:var(--cf-yellow)"></i><b id="cfLegendTwo">Computer</b></span></div>
-    <div class="cf-game-actions"><button id="cfUndo" class="cf-button secondary">ZUG ZURÜCK</button><button id="cfRematch" class="cf-button">NEUE RUNDE</button></div>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span></span> STRATEGIE · TAKTIK · DUELL</div>
+        <h1>VIER<br><em>GEWINNT.</em></h1>
+        <div class="hero-accent"><span></span><i></i><span></span></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-board-shadow"></div>
+        <div class="hero-board" id="heroBoard"></div>
+        <div class="hero-orbit orbit-one"></div>
+        <div class="hero-orbit orbit-two"></div>
+      </div>
+    </section>
+
+    <section class="setup-panel" aria-label="Spiel konfigurieren">
+      <div class="section-label"><span>01</span> SPIELMODUS</div>
+      <div class="mode-grid">
+        <button class="mode-card selected" type="button" data-mode="ai" aria-pressed="true">
+          <span class="mode-icon ai-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 8.5 6.5 7M16 8.5 17.5 7M8 14.5h8M9 11h.01M15 11h.01"/><rect x="4" y="5" width="16" height="14" rx="4"/><path d="M12 2v3M2 12h2m16 0h2"/></svg></span>
+          <span class="mode-copy"><b>GEGEN KI</b><small>Fünf Spielstärken</small></span>
+          <span class="mode-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="mode-card" type="button" data-mode="local" aria-pressed="false">
+          <span class="mode-icon duo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.8 19c.5-3.1 2.2-4.7 5.2-4.7s4.7 1.6 5.2 4.7M14.2 14.7c3.7-.8 6.2.7 6.9 4.3"/></svg></span>
+          <span class="mode-copy"><b>ZWEI SPIELER</b><small>Am selben Gerät</small></span>
+          <span class="mode-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+
+      <div class="setup-bottom">
+        <label class="level-picker" id="levelPicker">
+          <span class="level-symbol" aria-hidden="true">✦</span>
+          <span class="level-copy"><small>GEGNERSTÄRKE</small>
+            <select id="levelSelect">
+              <option value="1">01 · Anfänger</option>
+              <option value="2">02 · Einfach</option>
+              <option value="3" selected>03 · Ausgewogen</option>
+              <option value="4">04 · Anspruchsvoll</option>
+              <option value="5">05 · Meister</option>
+            </select>
+          </span>
+          <span class="select-chevron" aria-hidden="true">⌄</span>
+        </label>
+        <button class="customize-button" id="openSettings" type="button" aria-label="Gestaltung und Einstellungen öffnen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z"/><path d="m19.4 13.5 1.1.9-1.1 1.9-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-2.2l-.4-1.4a7.8 7.8 0 0 1-1.7 0l-.7 1.3-2.1-.9.2-1.5a7.8 7.8 0 0 1-1.2-1.2l-1.5.2-.9-2.1 1.3-.8a7.8 7.8 0 0 1 0-1.7l-1.2-.8.9-2.1 1.5.2a7.8 7.8 0 0 1 1.2-1.2l-.2-1.5 2.1-.9.8 1.3a7.8 7.8 0 0 1 1.7 0l.8-1.2 2.1.9-.2 1.5a7.8 7.8 0 0 1 1.2 1.2l1.5-.2.9 2.1-1.3.8a7.8 7.8 0 0 1 0 1.7Z"/></svg>
+          <span>ANPASSEN</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="home-actions">
+      <button class="primary-button" id="startGame" type="button">
+        <span>SPIEL STARTEN</span><i aria-hidden="true">↗</i>
+      </button>
+      <button class="resume-button" id="resumeGame" type="button" hidden>
+        <span class="resume-symbol" aria-hidden="true">↻</span><span>WEITERSPIELEN</span><i aria-hidden="true">→</i>
+      </button>
+      <div class="utility-row">
+        <button type="button" id="openChronicle"><span aria-hidden="true">▤</span> SPIELCHRONIK</button>
+        <button type="button" id="homeSettings"><span aria-hidden="true">⚙</span> EINSTELLUNGEN</button>
+      </div>
+    </section>
+    <footer class="home-footer"><span>BY ALP</span><i></i><span>FOUR IN A ROW</span></footer>
   </section>
-  <div id="cfSignature">by Alp</div>
+
+  <section class="screen history-screen" id="historyView" aria-label="Spielchronik">
+    <header class="view-header">
+      <button class="icon-button back-button" id="historyBack" type="button" aria-label="Zurück">←</button>
+      <div class="view-heading"><small>DEINE ERGEBNISSE</small><h2>Spielchronik<span>.</span></h2></div>
+      <div class="header-mark" aria-hidden="true">4</div>
+    </header>
+    <div class="history-tabs" role="tablist" aria-label="Spielmodus">
+      <button type="button" class="active" id="historyTabAI" role="tab" aria-selected="true">GEGEN KI</button>
+      <button type="button" id="historyTabLocal" role="tab" aria-selected="false">ZWEI SPIELER</button>
+    </div>
+    <div class="history-summary">
+      <div><small>PARTIEN</small><strong id="statPlayed">0</strong></div>
+      <div><small>SIEGE</small><strong id="statWins">0</strong></div>
+      <div><small>QUOTE</small><strong id="statRate">—</strong></div>
+    </div>
+    <div class="history-list" id="historyList"></div>
+    <div class="history-note">Die Chronik bleibt lokal auf diesem Gerät gespeichert.</div>
+  </section>
+
+  <section class="screen game-screen" id="gameView" aria-label="Vier gewinnt Spiel">
+    <header class="game-topbar">
+      <button class="icon-button game-menu-button" id="gameMenu" type="button" aria-label="Zum Menü">←</button>
+      <div class="game-wordmark">VIER GEWINNT<span>.</span></div>
+      <button class="icon-button" id="gameSettings" type="button" aria-label="Einstellungen öffnen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M19.2 13.4 20 14l-1.4 2.4-1-.3a6.8 6.8 0 0 1-1.4.8l-.2 1h-2.8l-.3-1a6.8 6.8 0 0 1-1.6 0l-.5 1-2.5-1 .2-1.1a6.8 6.8 0 0 1-1.1-1.1l-1.1.2-1-2.5 1-.6a6.8 6.8 0 0 1 0-1.6l-1-.6 1-2.5 1.1.2a6.8 6.8 0 0 1 1.1-1.1l-.2-1.1 2.5-1 .6 1a6.8 6.8 0 0 1 1.6 0l.6-1 2.5 1-.2 1.1a6.8 6.8 0 0 1 1.1 1.1l1.1-.2 1 2.5-1 .6a6.8 6.8 0 0 1 0 1.6Z"/></svg>
+      </button>
+    </header>
+    <div class="turn-panel" id="turnPanel">
+      <span class="turn-disc" id="turnDisc"></span>
+      <div class="turn-copy"><small id="turnEyebrow">AM ZUG</small><strong id="turnTitle" aria-live="polite">Du bist am Zug</strong></div>
+      <span class="turn-pulse" aria-hidden="true"></span>
+      <span class="turn-hint" id="turnHint">SPALTE WÄHLEN</span>
+    </div>
+    <div class="players-row">
+      <div class="player-card active" id="playerOneCard">
+        <span class="player-token player-one-token"></span>
+        <span class="player-info"><b id="playerOneName">DU</b><small id="playerOneCaption">BLAU</small></span>
+        <span class="player-turn" aria-hidden="true"></span>
+      </div>
+      <div class="player-card" id="playerTwoCard">
+        <span class="player-token player-two-token"></span>
+        <span class="player-info"><b id="playerTwoName">COMPUTER</b><small id="playerTwoCaption">GOLD</small></span>
+        <span class="player-turn" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="board-stage">
+      <div class="board-aura" aria-hidden="true"></div>
+      <div class="board-frame" id="boardFrame" data-board="midnight">
+        <div class="board-rim"></div>
+        <div class="board" id="gameBoard" role="group" aria-label="Spielfeld, sieben Spalten und sechs Reihen"></div>
+        <div class="board-front-edge" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="game-actions">
+      <button class="game-action" id="undoMove" type="button"><span aria-hidden="true">↶</span><b>ZUG ZURÜCK</b></button>
+      <button class="game-action primary-action" id="newRound" type="button"><span aria-hidden="true">↻</span><b>NEUE RUNDE</b></button>
+    </div>
+  </section>
 </main>
 
-<div id="cfResult" class="cf-hidden" role="dialog" aria-modal="true" aria-labelledby="cfResultTitle">
-  <div class="cf-result-card"><div id="cfConfetti" class="cf-confetti" aria-hidden="true"></div><h2 id="cfResultTitle">Du hast gewonnen!</h2><p id="cfResultText"></p><div class="cf-result-actions"><button id="cfAgain" class="cf-button">REVANCHE</button><button id="cfResultMenu" class="cf-button secondary">ZUM MENÜ</button></div></div>
+<div class="modal-layer" id="settingsModal" hidden>
+  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-top"><span class="modal-index">PERSÖNLICHES SETUP</span><button class="modal-close" id="settingsClose" type="button" aria-label="Schließen">×</button></div>
+    <h2 id="settingsTitle">Gestaltung<span>.</span></h2>
+    <p class="modal-description">Passe Brett, Spielsteine und Darstellung an.</p>
+    <label class="modal-field"><span>OBERFLÄCHE</span><select id="themeSelect"><option value="light">Hell · Studio</option><option value="dark">Dunkel · Nacht</option></select></label>
+    <label class="modal-field"><span>SPIELBRETT</span><select id="boardSelect"><option value="midnight">Mitternacht · Saphir</option><option value="graphite">Graphit · Stahl</option><option value="jade">Jade · Smaragd</option><option value="walnut">Walnuss · Holz</option></select></label>
+    <label class="modal-field"><span>SPIELSTEINE</span><select id="stoneSelect"><option value="classic">Saphir & Bernstein</option><option value="ruby">Rubin & Eis</option><option value="gold">Gold & Elfenbein</option><option value="jade">Jade & Koralle</option></select></label>
+    <button class="primary-button modal-save" id="settingsSave" type="button"><span>ÜBERNEHMEN</span><i aria-hidden="true">✓</i></button>
+  </section>
 </div>
 
-<script src="./game.js?v=20261214-premium" defer></script>
+<div class="modal-layer result-layer" id="resultModal" hidden>
+  <section class="modal-card result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="result-medal" id="resultMedal" aria-hidden="true"><span>4</span></div>
+    <div class="modal-index" id="resultEyebrow">PARTIE BEENDET</div>
+    <h2 id="resultTitle">Du gewinnst<span>.</span></h2>
+    <p class="modal-description" id="resultText"></p>
+    <button class="primary-button" id="resultAgain" type="button"><span>REVANCHE</span><i aria-hidden="true">↻</i></button>
+    <button class="secondary-button" id="resultHome" type="button">ZUM MENÜ</button>
+  </section>
+</div>
+
+<script src="./game.js?v=studio-20261214" defer></script>
 <script src="../pwa-init.js" defer></script>
 </body>
 </html>
