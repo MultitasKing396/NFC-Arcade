@@ -23,3 +23,5 @@
 @media(min-width:701px){.home{display:none!important}.home.active{display:flex!important}.hero3d{min-height:300px}.home-content{padding-bottom:18px}.mode-grid{grid-template-columns:repeat(3,1fr)}.mode-card.featured{grid-column:auto}.match-layout{grid-template-columns:minmax(0,1fr) 250px}.board-wrap{width:min(100%,calc(100dvh - 170px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:700px){.match-layout{gap:6px}.side-panel{align-self:stretch;margin-bottom:0}.moves-panel{width:100%;border-radius:11px}.quick-actions{width:100%}.engine-status{margin-bottom:2px}.board-wrap{width:min(92vw,calc(100dvh - 330px));}}
+
+.dialog-card.game-menu{width:min(100%,360px);padding:22px;background:linear-gradient(155deg,#263a50 0%,#111b2b 68%);border-color:#d0b38b88}.game-menu .dialog-top .eyebrow{color:#d9bd98}.game-menu h2{font-size:27px}.game-menu #dialogMessage{max-width:28em;line-height:1.6}.game-menu .menu-action{height:46px;margin:9px 0;font-size:10px;border-radius:10px}.game-menu .menu-primary{border-color:#e8d4b8;background:linear-gradient(145deg,#f0e5d7,#cdb493);color:#182332}
