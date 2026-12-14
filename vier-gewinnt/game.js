@@ -131,16 +131,32 @@ function renderBoard(drop=null){
   const slotSize=Math.max(26,root.clientHeight/ROWS);
   for(let c=0;c<COLS;c++){
     const col=document.createElement("button");col.type="button";col.className="column-button";
-    col.setAttribute("aria-label","Stein in Spalte "+(c+1)+" einwerfen");
+    col.setAttribute("aria-label","Stein in Spalte "+(c+1)+" einwerfen"+(board[0][c]!==0?", Spalte voll":""));
+    col.dataset.column=String(c);
     col.disabled=gameOver||thinking||animating||(config.mode==="ai"&&turn===2)||board[0][c]!==0;
+    col.addEventListener("pointerenter",()=>{if(!col.disabled)col.classList.add("column-preview")});
+    col.addEventListener("pointerleave",()=>col.classList.remove("column-preview"));
+    col.addEventListener("focus",()=>{if(!col.disabled)col.classList.add("column-preview")});
+    col.addEventListener("blur",()=>col.classList.remove("column-preview"));
     col.addEventListener("click",()=>playColumn(c,false));
     for(let r=0;r<ROWS;r++){
       const slot=document.createElement("span");slot.className="slot";
       const value=board[r][c];
       if(value){
         const disc=document.createElement("i");disc.className="disc"+(value===2?" player-two":"");
-        if(drop&&drop.row===r&&drop.col===c){disc.classList.add("drop");disc.style.setProperty("--fall-distance",Math.max(28,(ROWS-r)*slotSize)+"px")}
-        if(winningCells.some(point=>point[0]===r&&point[1]===c))slot.classList.add("winning");
+        if(drop&&drop.row===r&&drop.col===c){
+          disc.classList.add("drop");
+          disc.style.setProperty("--fall-distance",Math.max(28,(ROWS-r)*slotSize)+"px");
+          disc.addEventListener("animationend",()=>{
+            const frame=$("boardFrame");
+            frame.classList.remove("board-impact");
+            void frame.offsetWidth;
+            frame.classList.add("board-impact");
+            setTimeout(()=>frame.classList.remove("board-impact"),260);
+          },{once:true});
+        }
+        const winIndex=winningCells.findIndex(point=>point[0]===r&&point[1]===c);
+        if(winIndex>=0){slot.classList.add("winning");slot.style.setProperty("--win-index",String(winIndex))}
         if(lastMove&&lastMove[0]===r&&lastMove[1]===c)slot.classList.add("last-move");
         slot.append(disc);
       }
@@ -193,14 +209,14 @@ function playColumn(col,fromAI){
   else turn=3-player;
   renderGame({row,col});
   if(gameOver){
-    moveTimer=setTimeout(()=>{animating=false;renderGame();showResult()},760);
+    moveTimer=setTimeout(()=>{animating=false;renderGame();showResult()},860);
     return;
   }
   saveGame();
   moveTimer=setTimeout(()=>{
     animating=false;renderGame();saveGame();
     if(config.mode==="ai"&&turn===2&&!gameOver)scheduleAI();
-  },430);
+  },560);
 }
 function scheduleAI(){
   if(config.mode!=="ai"||turn!==2||gameOver||thinking||animating)return;
