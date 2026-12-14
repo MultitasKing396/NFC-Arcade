@@ -400,7 +400,6 @@ function bind(){
   $("levelSelect").addEventListener("change",()=>{config.level=Number($("levelSelect").value)||3;persistConfig()});
   $("startGame").addEventListener("click",startNewGame);
   $("resumeGame").addEventListener("click",restoreGame);
-  $("openSettings").addEventListener("click",openSettings);
   $("homeSettings").addEventListener("click",openSettings);
   $("gameSettings").addEventListener("click",openSettings);
   $("homeThemeToggle").addEventListener("click",toggleTheme);
