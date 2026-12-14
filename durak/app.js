@@ -102,39 +102,61 @@ function pairTarget() {
   targetIndex = first ? first.index : -1;
   return targetIndex;
 }
+function seatPosition(index) {
+  return game.players.length === 2 ? "north" : game.players.length === 3 ? (index === 1 ? "west" : "east") : (index === 1 ? "west" : index === 2 ? "north" : "east");
+}
 function renderSeats() {
   const bots = game.players.map((player,index)=>({player,index})).filter(item=>item.index!==0);
   ui.opponents.innerHTML = bots.map(item => {
     const active = Engine.currentActor(game) === item.index;
     const player = item.player;
-    const seat = game.players.length === 2 ? "north" : game.players.length === 3 ? (item.index === 1 ? "west" : "east") : (item.index === 1 ? "west" : item.index === 2 ? "north" : "east");
-    const backs = Math.min(5,player.hand.length);
+    const seat = seatPosition(item.index);
+    const backs = Math.min(7,player.hand.length);
     return '<div class="opponent-seat seat-' + seat + ' ' + (active ? "active" : "") + '">' +
-      '<div class="opponent-avatar">' + escapeHTML(initials(player.name)) + '</div>' +
-      '<div class="opponent-info"><b>' + escapeHTML(player.name) + '</b><span>' + (player.hand.length === 1 ? "1 Karte" : player.hand.length + " Karten") + '</span></div>' +
-      '<div class="opponent-stack" aria-hidden="true">' + Array.from({length:backs},(_,i)=>'<i style="--stack:' + i + '"></i>').join("") + '</div>' +
+      '<div class="opponent-person"><div class="opponent-avatar">' + escapeHTML(initials(player.name)) + '</div>' +
+      '<div class="opponent-info"><b>' + escapeHTML(player.name) + '</b><span>' + player.hand.length + (player.hand.length === 1 ? " Karte" : " Karten") + '</span></div></div>' +
+      '<div class="opponent-fan" aria-label="' + player.hand.length + ' verdeckte Handkarten">' + Array.from({length:backs},(_,i)=>'<i style="--fan-index:' + i + ';--fan-count:' + backs + '"></i>').join("") + '</div>' +
       '<span class="seat-light"></span></div>';
   }).join("");
 }
+function cardOrigin(index) {
+  return index === 0 ? "from-human" : index === 1 ? "from-west" : index === 2 ? (game.players.length === 3 ? "from-east" : "from-north") : "from-east";
+}
 function renderPairs() {
+  const existing = new Map(Array.from(ui.pairs.querySelectorAll(".pair-slot")).map(node=>[node.dataset.pairId,node]));
+  const liveIds = new Set();
   if (!game.table.length) {
     ui.pairs.innerHTML = '<div class="table-empty"><span class="empty-sigil">✦</span><span>Die Tischmitte</span></div>';
     return;
   }
-  ui.pairs.innerHTML = game.table.map((pair,index) => {
-    const chosen = pairTarget() === index;
-    const attackFresh = !tableSeen.has(pair.attack.id);
-    const defenseFresh = !!pair.defense && !tableSeen.has(pair.defense.id);
-    const attackOrigin = pair.attackerIndex === 0 ? "from-human" : pair.attackerIndex === 1 ? "from-west" : pair.attackerIndex === 2 ? (game.players.length === 3 ? "from-east" : "from-north") : "from-east";
-    const defenseIndex = pair.defendedBy;
-    const defenseOrigin = defenseIndex === 0 ? "from-human" : defenseIndex === 1 ? "from-west" : defenseIndex === 2 ? (game.players.length === 3 ? "from-east" : "from-north") : "from-east";
-    tableSeen.add(pair.attack.id);
-    if (pair.defense) tableSeen.add(pair.defense.id);
-    return '<button class="pair-slot ' + (chosen ? "chosen " : "") + (pair.defense ? "beaten" : "uncovered") + '" data-pair-index="' + index + '" type="button" aria-label="Angriff ' + (index+1) + (pair.defense ? " verteidigt" : " offen") + '">' +
-      '<span class="pair-attack ' + (attackFresh ? "card-flight " + attackOrigin : "") + '">' + cardFace(pair.attack) + '</span>' +
-      (pair.defense ? '<span class="pair-defense ' + (defenseFresh ? "card-flight " + defenseOrigin : "") + '">' + cardFace(pair.defense) + '</span>' : '') +
-    '</button>';
-  }).join("");
+  ui.pairs.querySelector(".table-empty")?.remove();
+  game.table.forEach((pair,index) => {
+    liveIds.add(pair.id);
+    let node = existing.get(pair.id);
+    if (!node) {
+      const attackOrigin = cardOrigin(pair.attackerIndex ?? game.attacker);
+      ui.pairs.insertAdjacentHTML("beforeend",
+        '<button class="pair-slot uncovered" data-pair-id="' + escapeHTML(pair.id) + '" data-pair-index="' + index + '" type="button" aria-label="Angriff ' + (index+1) + ' offen">' +
+        '<span class="pair-attack card-flight ' + attackOrigin + '">' + cardFace(pair.attack) + '</span></button>');
+      node = Array.from(ui.pairs.querySelectorAll(".pair-slot")).find(el=>el.dataset.pairId===pair.id);
+      if (node) {
+        const flight = node.querySelector(".pair-attack.card-flight");
+        flight?.addEventListener("animationend",()=>flight.classList.remove("card-flight","from-human","from-west","from-east","from-north"),{once:true});
+      }
+    }
+    if (!node) return;
+    node.dataset.pairIndex = String(index);
+    node.classList.toggle("chosen",pairTarget()===index);
+    node.classList.toggle("beaten",!!pair.defense);
+    node.classList.toggle("uncovered",!pair.defense);
+    if (pair.defense && !node.querySelector(".pair-defense")) {
+      const defenseOrigin = cardOrigin(pair.defendedBy ?? game.defender);
+      node.insertAdjacentHTML("beforeend",'<span class="pair-defense card-flight ' + defenseOrigin + '">' + cardFace(pair.defense) + '</span>');
+      const flight = node.querySelector(".pair-defense.card-flight");
+      flight?.addEventListener("animationend",()=>flight.classList.remove("card-flight","from-human","from-west","from-east","from-north"),{once:true});
+    }
+  });
+  for (const [id,node] of existing) if (!liveIds.has(id)) node.remove();
 }
 function renderHand() {
   const hand = Engine.sortHand(game.players[0].hand.slice());
