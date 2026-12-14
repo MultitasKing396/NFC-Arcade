@@ -503,7 +503,7 @@ body.dark-mode .menu-grid .menu-half span{color:#a5b3b7}
   <button class="tool" id="erase" aria-label="Feld löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 12 12-6 6H5l-4-4L8 4Z"/><path d="m7 17 4-4"/></svg><span>Löschen</span></button>
     <button class="tool" id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg><span>Zurück</span></button>
  </div>
- <div class="game-foot"><span id="modeHint">Zelle wählen · Zahl tippen</span><span><strong id="noteState">EINGABE</strong> · LOKAL GESPEICHERT</span></div>
+
 </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -629,9 +629,7 @@ function togglePause(){
 }
 function updateModeUI(){
  $("notesToggle").classList.toggle("active",state.notesMode);$("notesToggle").setAttribute("aria-pressed",String(state.notesMode));
- $("noteState").textContent=state.notesMode?"NOTIZMODUS":"DIREKTE EINGABE";
  $("notesToggle").querySelector("span").textContent=state.notesMode?"Notizen aktiv":"Notizen";
- $("modeHint").textContent=state.selected<0?"Zelle wählen · Zahl tippen":state.notesMode?"Kleine Kandidaten-Notizen eintragen":"Zahl tippen · sofort eintragen";
  $("gameLevel").textContent=LEVELS[state.difficulty].name.toUpperCase()+" · NFC ARCADE";
 }
 function conflictsFor(index,value,grid){
