@@ -249,7 +249,7 @@ function showResult(){
   $("resultSeriesScore").hidden=series.bestOf<=1;
   $("resultSeriesScore").textContent=series.complete?(seriesWinner()===1?"TURNIERSIEG · ":"TURNIER VERLOREN · ")+series.wins[0]+" : "+series.wins[1]:"SERIENSTAND · "+series.wins[0]+" : "+series.wins[1];
   $("resultAgain").querySelector("span").textContent=series.active?"NÄCHSTE RUNDE":"REVANCHE";
-  $("resultModal").hidden=false;$("resultAgain").focus();
+  $("turnPanel").hidden=true;$("resultModal").hidden=false;$("resultAgain").focus();
 }
 function handleResultAction(){
   if(series.active){startNextSeriesRound();return}
@@ -258,7 +258,7 @@ function handleResultAction(){
 }
 function startNextSeriesRound(){
   clearTimers();board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
-  $("boardFrame").classList.remove("victory-board");$("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();persistSeries();
+  $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();persistSeries();
 }
 function clearTimers(){clearTimeout(aiTimer);clearTimeout(moveTimer);clearTimeout(resultTimer);aiTimer=moveTimer=resultTimer=null}
 function playColumn(col,fromAI){
@@ -304,12 +304,12 @@ function startNewGame(){
   const continueSeries=series.active&&series.bestOf===config.bestOf&&series.round>1;
   if(!continueSeries){series={active:config.bestOf>1,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries()}
   board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
-  $("boardFrame").classList.remove("victory-board");$("resultModal").hidden=true;setPlayerNames();showScreen("game");renderGame();removeKey(SAVE_KEY);updateResumeButton();
+  $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;setPlayerNames();showScreen("game");renderGame();removeKey(SAVE_KEY);updateResumeButton();
 }
 function restartGame(){
   clearTimers();if(series.complete||(!series.active&&config.bestOf>1)){series={active:true,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries()}
   board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
-  $("boardFrame").classList.remove("victory-board");$("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();
+  $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();
 }
 function undoMove(){
   if(!history.length||thinking||animating||gameOver)return;
