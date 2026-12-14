@@ -36,6 +36,8 @@ let actionMessage = "";
 let actionMessageTimer = 0;
 let savedResult = false;
 const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tableStage = document.querySelector(".table-stage");
+tableStage.insertBefore(ui.opponents, tableStage.querySelector(".table-glow"));
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -103,8 +105,9 @@ function renderSeats() {
   ui.opponents.innerHTML = bots.map(item => {
     const active = Engine.currentActor(game) === item.index;
     const player = item.player;
+    const seat = game.players.length === 2 ? "north" : game.players.length === 3 ? (item.index === 1 ? "west" : "east") : (item.index === 1 ? "west" : item.index === 2 ? "north" : "east");
     const backs = Math.min(5,player.hand.length);
-    return '<div class="opponent-seat ' + (active ? "active" : "") + '">' +
+    return '<div class="opponent-seat seat-' + seat + ' ' + (active ? "active" : "") + '">' +
       '<div class="opponent-avatar">' + escapeHTML(initials(player.name)) + '</div>' +
       '<div class="opponent-info"><b>' + escapeHTML(player.name) + '</b><span>' + (player.hand.length === 1 ? "1 Karte" : player.hand.length + " Karten") + '</span></div>' +
       '<div class="opponent-stack" aria-hidden="true">' + Array.from({length:backs},(_,i)=>'<i style="--stack:' + i + '"></i>').join("") + '</div>' +
@@ -121,9 +124,11 @@ function renderPairs() {
     const fresh = !tableSeen.has(pair.attack.id) || (pair.defense && !tableSeen.has(pair.defense.id));
     tableSeen.add(pair.attack.id);
     if (pair.defense) tableSeen.add(pair.defense.id);
-    return '<button class="pair-slot ' + (fresh ? "land-in " : "") + (chosen ? "chosen" : "") + (pair.defense ? " beaten" : " uncovered") + '" data-pair-index="' + index + '" type="button" aria-label="Angriff ' + (index+1) + (pair.defense ? " verteidigt" : " offen") + '">' +
+    const sourceIndex = pair.defendedBy !== undefined && pair.defense ? pair.defendedBy : pair.attackerIndex;
+    const origin = sourceIndex === 0 ? "from-human" : sourceIndex === 1 ? "from-west" : sourceIndex === 2 ? (game.players.length === 3 ? "from-east" : "from-north") : "from-east";
+    return '<button class="pair-slot ' + (fresh ? "land-in " : "") + origin + (chosen ? " chosen" : "") + (pair.defense ? " beaten" : " uncovered") + '" data-pair-index="' + index + '" type="button" aria-label="Angriff ' + (index+1) + (pair.defense ? " verteidigt" : " offen") + '">' +
       '<span class="pair-attack">' + cardFace(pair.attack) + '</span>' +
-      (pair.defense ? '<span class="pair-defense">' + cardFace(pair.defense) + '</span>' : '<span class="pair-placeholder" aria-hidden="true"></span>') +
+      (pair.defense ? '<span class="pair-defense">' + cardFace(pair.defense) + '</span>' : '') +
     '</button>';
   }).join("");
 }
@@ -160,9 +165,9 @@ function renderControls() {
     const canDefend = !!(card && Engine.legalDefenses(game,0,index).some(item=>item.card.id===card.id));
     const canPass = !!(card && Engine.canTransfer(game,0,card.id));
     html += controlButton("defend","Verteidigen","primary",!canDefend,"⌁");
-    if (game.variant === "perevodnoy") html += controlButton("transfer","Weitergeben","secondary",!canPass,"↗");
+    html += controlButton("transfer",game.variant === "perevodnoy" ? "Weitergeben" : "Weitergeben · Perevodnoy","secondary",game.variant !== "perevodnoy" || !canPass,"↗");
     html += controlButton("take","Aufnehmen","danger",!game.table.length,"↓");
-    html += '<span class="control-hint">' + (index >= 0 ? "Wähle die offene Angriffskarte und eine passende Karte" : "Keine offene Karte") + '</span>';
+    html += '<span class="control-hint">' + (game.variant !== "perevodnoy" ? "Weitergeben ist nur mit der Regelvariante Perevodnoy möglich." : index >= 0 ? "Wähle eine passende Karte – gleiche Werte kannst du weitergeben." : "Keine offene Karte") + '</span>';
   } else {
     html = '<div class="waiting-pulse"><i></i><span>' + escapeHTML(game.players[actor].name) + ' ist am Zug</span></div>';
   }
@@ -172,7 +177,7 @@ function renderStageInfo() {
   const total = Engine.deckCount(game);
   $("deckNumber").textContent = total;
   ui.discardCount.textContent = game.discard.length + " abgelegt";
-  ui.trump.innerHTML = '<span class="trump-emblem ' + ((game.trump.suit === "♥" || game.trump.suit === "♦") ? "red" : "") + '" aria-label="Trumpf ' + game.trump.suit + '"><span>' + game.trump.suit + '</span></span>';
+  ui.trump.innerHTML = '<span class="trump-emblem ' + ((game.trump.suit === "♥" || game.trump.suit === "♦") ? "red" : "") + '" role="img" aria-label="Trumpffarbe ' + game.trump.suit + '"><span>' + game.trump.suit + '</span></span>';
   $("trumpPod").classList.toggle("spent",!game.trumpAvailable);
   $("roundLabel").textContent = game.mode === "tournament" ? "TURNIERRUNDE " + game.round + " / 5" : modeName(game.mode).toUpperCase();
   const actor = Engine.currentActor(game);
