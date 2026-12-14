@@ -618,3 +618,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   78%{opacity:1;transform:translate(0,0) rotate(1deg) scale(1.015);filter:none}
   100%{opacity:1;transform:none;filter:none}
 }
+
+/* Keep the animated card's exact landing transform after its flight.
+   The former animationend class removal exposed the underlying 90deg card transform,
+   creating the visible second snap/cut. */
+.pair-slot .pair-attack.card-flight>.playing-card,
+.pair-slot .pair-defense.card-flight>.playing-card{
+  animation:card-face-flight .72s cubic-bezier(.22,.72,.24,1) both!important;
+}
+.pair-slot .pair-attack.card-flight{--land-rotation:-3deg}
+.pair-slot.beaten .pair-attack.card-flight{--land-rotation:-5deg}
+.pair-slot .pair-defense.card-flight{--land-rotation:0deg}
+@keyframes card-face-flight{
+  0%{opacity:.15;transform:translate(var(--flight-x),var(--flight-y)) rotate(calc(var(--land-rotation,0deg) - 7deg)) scale(.94);filter:brightness(1.18)}
+  78%{opacity:1;transform:translate(0,0) rotate(calc(var(--land-rotation,0deg) + 1deg)) scale(1.015);filter:none}
+  100%{opacity:1;transform:rotate(var(--land-rotation,0deg));filter:none}
+}
