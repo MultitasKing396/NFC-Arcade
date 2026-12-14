@@ -561,3 +561,41 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .pair-slot .pair-attack.card-flight.from-north,.pair-slot .pair-defense.card-flight.from-north{--flight-y:-105px}
 }
 @media(prefers-reduced-motion:reduce){.pair-slot .card-flight{animation:none!important}}
+
+/* Opponents now sit around the felt with visible, live hand-card fans. */
+.table-stage>.opponents .opponent-seat{
+  width:auto;max-width:none;min-width:0;min-height:0;padding:0;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  overflow:visible;background:transparent;border:0;box-shadow:none;
+  backdrop-filter:none;transition:filter .25s;
+}
+.table-stage>.opponents .opponent-seat.active{border:0;box-shadow:none;filter:drop-shadow(0 0 9px #e4c47f88)}
+.opponent-person{display:flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #d9bd8255;border-radius:22px;background:linear-gradient(145deg,#172b29ed,#0d1919ed);box-shadow:0 5px 14px #0007}
+.opponent-fan{height:clamp(39px,6vw,52px);min-width:50px;position:relative;display:flex;justify-content:center;align-items:flex-start;padding:0 13px;filter:drop-shadow(0 5px 5px #0008)}
+.opponent-fan i{position:relative;display:block;flex:0 0 clamp(22px,3.8vw,31px);width:clamp(22px,3.8vw,31px);height:clamp(34px,5.6vw,45px);margin-left:clamp(-12px,-1.4vw,-7px);border:1px solid #e0cfaa;border-radius:5px;background:linear-gradient(135deg,#31564a,#142f2b 70%);box-shadow:inset 0 0 0 2px #d6bd8055,0 2px 5px #0008;transform:rotate(calc((var(--fan-index) - (var(--fan-count) - 1)/2)*7deg)) translateY(calc(abs(var(--fan-index) - (var(--fan-count) - 1)/2)*1.5px));transform-origin:50% 100%}
+.opponent-fan i:before{content:"✦";position:absolute;inset:4px;border:1px solid #cbb47b88;border-radius:3px;display:grid;place-items:center;color:#e3d09e;font:11px Georgia,serif}
+.opponent-fan i:first-child{margin-left:0}
+.table-stage>.opponents .seat-north{left:50%;top:-1%;transform:translateX(-50%)}
+.table-stage>.opponents .seat-west{left:-1%;top:43%;transform:translate(-5%,-50%)}
+.table-stage>.opponents .seat-east{right:-1%;top:43%;transform:translate(5%,-50%)}
+.table-stage>.opponents .seat-north .opponent-fan{order:2}
+.table-stage>.opponents .seat-west .opponent-fan{transform:rotate(-10deg)}
+.table-stage>.opponents .seat-east .opponent-fan{transform:rotate(10deg)}
+.table-stage>.opponents .seat-light{display:none}
+.pair-slot.land-in,.pair-slot.beaten .pair-attack .playing-card{animation:none!important;transform:none}
+.pair-slot .pair-attack,.pair-slot .pair-defense{will-change:auto}
+.pair-slot .pair-attack.card-flight,.pair-slot .pair-defense.card-flight{animation:single-card-from-seat .88s cubic-bezier(.2,.76,.22,1) both}
+.pair-slot .pair-defense{position:absolute;left:34%;top:16%;width:100%;height:100%;z-index:2;transform:translate(12px,10px) rotate(7deg) translateZ(13px)}
+@media(max-width:620px){
+ .table-stage>.opponents .opponent-seat{gap:3px}
+ .opponent-person{padding:3px 6px;gap:4px}
+ .table-stage>.opponents .opponent-avatar{width:23px;height:23px;flex-basis:23px;font-size:9px}
+ .table-stage>.opponents .opponent-info b{font-size:8px}
+ .table-stage>.opponents .opponent-info span{font-size:6px}
+ .opponent-fan{height:37px;min-width:36px;padding:0 8px}
+ .opponent-fan i{flex-basis:21px;width:21px;height:32px;margin-left:-9px}
+ .opponent-fan i:before{inset:3px;font-size:8px}
+ .table-stage>.opponents .seat-west{left:-2%;top:43%;transform:translate(-4%,-50%)}
+ .table-stage>.opponents .seat-east{right:-2%;top:43%;transform:translate(4%,-50%)}
+ .table-stage>.opponents .seat-north{top:0}
+}
