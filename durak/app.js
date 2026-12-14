@@ -164,23 +164,23 @@ function controlButton(action,label,kind,disabled,icon) {
 function renderControls() {
   const actor = Engine.currentActor(game);
   const human = actor === 0;
-  let html = "";
   const card = selectedCardData();
-  if (human && game.phase === "attack") {
-    const canPlay = card && Engine.legalAttacks(game,0).some(item=>item.id===card.id);
+  let html = "";
+  if (game.phase === "attack") {
+    const canPlay = !!(human && card && Engine.legalAttacks(game,0).some(item=>item.id===card.id));
+    const canFinish = !!(human && game.table.length && !Engine.openPairs(game).length);
     html += controlButton("attack","Angreifen","primary",!canPlay,"↗");
-    if (game.table.length && !Engine.openPairs(game).length) html += controlButton("finish","Angriff beenden","secondary",false,"✓");
-    html += '<span class="control-hint">' + (game.table.length ? "Weitere Karte anlegen oder beenden" : "Antippen oder eine Karte auf den Tisch ziehen") + '</span>';
-  } else if (human && game.phase === "defend") {
-    const index = pairTarget();
-    const canDefend = !!(card && Engine.legalDefenses(game,0,index).some(item=>item.card.id===card.id));
-    const canPass = !!(card && Engine.canTransfer(game,0,card.id));
-    html += controlButton("defend","Verteidigen","primary",!canDefend,"⌁");
-    html += controlButton("transfer",game.variant === "perevodnoy" ? "Weitergeben" : "Weitergeben · Perevodnoy","secondary",game.variant !== "perevodnoy" || !canPass,"↗");
-    html += controlButton("take","Aufnehmen","danger",!game.table.length,"↓");
-    html += '<span class="control-hint">' + (game.variant !== "perevodnoy" ? "Weitergeben ist nur mit der Regelvariante Perevodnoy möglich." : index >= 0 ? "Wähle eine passende Karte – gleiche Werte kannst du weitergeben." : "Keine offene Karte") + '</span>';
+    html += controlButton("finish","Angriff beenden","secondary",!canFinish,"✓");
+    html += '<span class="control-hint">' + (human ? (game.table.length ? "Weitere Karte anlegen oder Angriff beenden" : "Karte antippen oder auf den Tisch ziehen") : escapeHTML(game.players[actor].name) + " ist am Zug – deine Aktionen sind pausiert.") + '</span>';
   } else {
-    html = '<div class="waiting-pulse"><i></i><span>' + escapeHTML(game.players[actor].name) + ' ist am Zug</span></div>';
+    const index = pairTarget();
+    const canDefend = !!(human && card && Engine.legalDefenses(game,0,index).some(item=>item.card.id===card.id));
+    const canPass = !!(human && card && game.variant === "perevodnoy" && Engine.canTransfer(game,0,card.id));
+    const canTake = !!(human && game.table.length);
+    html += controlButton("defend","Verteidigen","primary",!canDefend,"⌁");
+    html += controlButton("transfer",game.variant === "perevodnoy" ? "Weitergeben" : "Weitergeben · Perevodnoy","secondary",!canPass,"↗");
+    html += controlButton("take","Aufnehmen","danger",!canTake,"↓");
+    html += '<span class="control-hint">' + (human ? (game.variant !== "perevodnoy" ? "Weitergeben ist nur mit Perevodnoy möglich." : index >= 0 ? "Wähle eine passende Karte oder nimm auf." : "Keine offene Karte") : escapeHTML(game.players[actor].name) + " ist am Zug – deine Aktionen sind pausiert.") + '</span>';
   }
   ui.actions.innerHTML = html;
 }
