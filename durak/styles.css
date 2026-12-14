@@ -516,12 +516,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 /* Explicitly animate every collected card from the felt to its new owner */
 .table-flights{position:absolute;inset:0;z-index:9;pointer-events:none}
-.pickup-card{position:absolute;left:50%;top:50%;width:clamp(42px,6.6vw,62px);height:clamp(66px,10.4vw,92px);margin:-46px 0 0 -31px;opacity:0;animation:pickup-to-owner 1.15s cubic-bezier(.2,.72,.24,1) var(--pickup-delay) both}
+.pickup-card{position:absolute;left:50%;top:50%;width:clamp(42px,6.6vw,62px);height:clamp(66px,10.4vw,92px);margin:-46px 0 0 -31px;opacity:0;transform-origin:50% 50%;animation:pickup-to-owner 1.12s cubic-bezier(.2,.72,.24,1) var(--pickup-delay) both}
 .pickup-card .playing-card{box-shadow:0 12px 22px #000b}
+.pickup-card.to-discard .playing-card{filter:saturate(.88)}
 @keyframes pickup-to-owner{
-  0%{opacity:0;transform:translate(0,0) scale(.84) rotate(-8deg)}
-  15%{opacity:1;transform:translate(0,0) scale(1.06) rotate(2deg)}
-  100%{opacity:1;transform:translate(var(--pickup-x),var(--pickup-y)) scale(.48) rotate(10deg)}
+  0%{opacity:0;transform:translate(0,0) scale(.9) rotate(calc(var(--pickup-rotation,0deg) - 7deg));filter:brightness(1.25)}
+  12%{opacity:1;transform:translate(0,0) scale(1.08) rotate(calc(var(--pickup-rotation,0deg) + 2deg));filter:none}
+  68%{opacity:1;transform:translate(calc(var(--pickup-x)*.72),calc(var(--pickup-y)*.72 - 16px)) scale(.82) rotate(var(--pickup-rotation,0deg))}
+  88%{opacity:1;transform:translate(calc(var(--pickup-x)*1.02),calc(var(--pickup-y)*1.02 + 3px)) scale(.56) rotate(calc(var(--pickup-rotation,0deg) + 4deg))}
+  100%{opacity:.08;transform:translate(var(--pickup-x),var(--pickup-y)) scale(.38) rotate(calc(var(--pickup-rotation,0deg) + 8deg))}
 }
 .trump-pod #trumpCard .trump-emblem{transform:none!important;rotate:0deg!important}
 .trump-pod #trumpCard .trump-emblem span{transform:none!important}
