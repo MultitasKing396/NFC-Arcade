@@ -37,3 +37,8 @@
 @media(max-width:700px){.match-layout{gap:5px}.board-column{gap:5px}.board-wrap{width:min(96vw,calc(100dvh - 225px));min-width:280px;max-width:620px}.side-panel{width:min(96vw,620px);display:flex;flex-direction:column;gap:7px}.quick-actions{grid-template-columns:1fr 1fr;gap:8px}.quick-actions .utility-btn{height:39px}.engine-status{height:12px;margin:0}}
 @media(max-height:760px) and (max-width:700px){.board-wrap{width:min(94vw,calc(100dvh - 195px));min-width:250px;max-width:590px}.player-card{height:30px;min-height:30px}.quick-actions .utility-btn{height:34px}}
 @media(min-width:701px){.side-panel{width:100%;height:auto;max-height:none;align-self:center}.board-wrap{width:min(100%,calc(100dvh - 130px));max-width:820px}}
+
+/* Explicit focus-mode override: the history stays in the DOM for move tracking, but is never displayed. */
+#game .side-panel .moves-panel[hidden],#game .side-panel .moves-panel{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;max-height:0!important;flex:0 0 0!important;overflow:hidden!important;padding:0!important;margin:0!important;border:0!important}
+@media(max-width:700px){#game .board-column .board-wrap{width:min(97vw,calc(100dvh - 180px))!important;max-width:680px!important;min-width:0!important}#game .side-panel{gap:6px!important}#game .quick-actions{margin-top:0!important}}
+@media(max-height:760px) and (max-width:700px){#game .board-column .board-wrap{width:min(95vw,calc(100dvh - 175px))!important;max-width:600px!important}}
