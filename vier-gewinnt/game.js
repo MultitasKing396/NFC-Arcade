@@ -13,10 +13,11 @@ const writeJSON=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value)
 const removeKey=key=>{try{localStorage.removeItem(key)}catch{}};
 const validMode=v=>v==="ai"||v==="local";
 const validBoard=b=>Array.isArray(b)&&b.length===ROWS&&b.every(row=>Array.isArray(row)&&row.length===COLS&&row.every(v=>v===0||v===1||v===2));
-const BOARD_STYLES=["midnight","graphite","jade","walnut"];
+const BOARD_STYLES=["midnight","graphite","jade","walnut","obsidian","arctic"];
+const LIGHT_STYLES=["studio","cinematic","soft"];
 const STONE_STYLES=["classic","ruby","gold","jade"];
 const LEVELS=["Anfänger","Einfach","Ausgewogen","Anspruchsvoll","Meister"];
-let config={mode:"ai",level:3,theme:"light",boardStyle:"midnight",stoneStyle:"classic",playerName:"Du",bestOf:1};
+let config={mode:"ai",level:3,theme:"light",boardStyle:"midnight",stoneStyle:"classic",lightStyle:"studio",playerName:"Du",bestOf:1};
 const oldConfig=readJSON(SETTINGS_KEY,{});
 if(oldConfig&&typeof oldConfig==="object"){
   if(validMode(oldConfig.mode))config.mode=oldConfig.mode;
@@ -28,6 +29,7 @@ if(oldConfig&&typeof oldConfig==="object"){
   const stoneMap={classic:"classic",ruby:"ruby",gold:"gold",jade:"jade"};
   config.boardStyle=BOARD_STYLES.includes(oldConfig.boardStyle)?oldConfig.boardStyle:(boardMap[oldConfig.boardStyle]||"midnight");
   config.stoneStyle=STONE_STYLES.includes(oldConfig.stoneStyle)?oldConfig.stoneStyle:(stoneMap[oldConfig.stoneStyle]||"classic");
+  config.lightStyle=LIGHT_STYLES.includes(oldConfig.lightStyle)?oldConfig.lightStyle:"studio";
 }
 const oldResults=readJSON(RESULT_KEY,{});
 let results={
@@ -96,14 +98,17 @@ function saveGame(){
 function updateResumeButton(){const data=readSave();$("resumeGame").hidden=!hasProgress(data)}
 function applyAppearance(){
   document.body.dataset.theme=config.theme;
+  document.body.dataset.lighting=config.lightStyle;
   document.body.dataset.board=config.boardStyle;
   document.body.dataset.stones=config.stoneStyle;
   $("boardFrame").dataset.board=config.boardStyle;
+  $("boardFrame").dataset.lighting=config.lightStyle;
   const themeColor=document.querySelector('meta[name="theme-color"]');
   if(themeColor)themeColor.content=config.theme==="dark"?"#091321":"#eef0f3";
   $("themeSelect").value=config.theme;
   $("boardSelect").value=config.boardStyle;
   $("stoneSelect").value=config.stoneStyle;
+  $("lightingSelect").value=config.lightStyle;
   const themeToggle=$("homeThemeToggle");
   if(themeToggle){
     const dark=config.theme==="dark";
@@ -151,9 +156,21 @@ function setPlayerNames(){
   $("playerOneCaption").textContent=config.stoneStyle==="ruby"?"RUBIN":config.stoneStyle==="gold"?"GOLD":config.stoneStyle==="jade"?"JADE":"SAPHIR";
   $("playerTwoCaption").textContent=config.stoneStyle==="ruby"?"EIS":config.stoneStyle==="gold"?"ELFENBEIN":config.stoneStyle==="jade"?"KORALLE":"BERNSTEIN";
 }
+function setColumnPreview(column){
+  const root=$("gameBoard");if(!root)return;
+  const value=Number.isInteger(column)&&column>=0&&column<COLS&&!gameOver&&!thinking&&!animating&&!(config.mode==="ai"&&turn===2)&&board[0][column]===0?column:-1;
+  root.dataset.previewColumn=String(value);
+  root.querySelectorAll(".slot").forEach(slot=>slot.classList.toggle("preview-column",value>=0&&Number(slot.dataset.col)===value));
+  root.querySelectorAll(".column-target").forEach(target=>target.classList.toggle("column-preview",value>=0&&Number(target.dataset.column)===value));
+  const ghost=root.querySelector(".drop-preview");if(ghost){ghost.hidden=value<0;if(value>=0){ghost.style.left=(value*100/COLS)+"%";ghost.querySelector(".disc").classList.toggle("player-two",turn===2)}}
+}
+function playRoundIntro(){
+  const frame=$("boardFrame");frame.classList.remove("round-intro");void frame.offsetWidth;frame.classList.add("round-intro");
+  frame.addEventListener("animationend",event=>{if(event.animationName==="board-reveal")frame.classList.remove("round-intro")},{once:true});
+}
 function renderBoard(drop=null){
   const root=$("gameBoard");
-  root.replaceChildren();
+  root.replaceChildren();root.dataset.previewColumn="-1";
   const blocked=gameOver||thinking||animating||(config.mode==="ai"&&turn===2);
   const bounds=root.getBoundingClientRect();
   const cellSize=Math.max(22,Math.min(bounds.width/COLS,bounds.height/ROWS));
@@ -174,6 +191,7 @@ function renderBoard(drop=null){
         if(drop&&drop.row===r&&drop.col===c){
           disc.classList.add("drop");
           disc.style.setProperty("--fall-distance",Math.max(cellSize,(r+1)*cellSize)+"px");
+          disc.style.setProperty("--fall-time",Math.min(760,560+r*24)+"ms");
           disc.addEventListener("animationend",()=>{
             const frame=$("boardFrame");
             frame.classList.remove("board-impact");
@@ -194,6 +212,9 @@ function renderBoard(drop=null){
     }
   }
 
+  const ghost=document.createElement("span");ghost.className="drop-preview";ghost.setAttribute("aria-hidden","true");ghost.hidden=true;
+  const ghostDisc=document.createElement("i");ghostDisc.className="disc";ghost.append(ghostDisc);root.append(ghost);
+
   for(let c=0;c<COLS;c++){
     const target=document.createElement("button");
     target.type="button";
@@ -203,13 +224,21 @@ function renderBoard(drop=null){
     target.style.width=(100/COLS)+"%";
     target.disabled=blocked||board[0][c]!==0;
     target.setAttribute("aria-label","Stein in Spalte "+(c+1)+" einwerfen"+(board[0][c]!==0?", Spalte voll":""));
-    target.addEventListener("pointerenter",()=>{if(!target.disabled)target.classList.add("column-preview")});
-    target.addEventListener("pointerleave",()=>target.classList.remove("column-preview"));
-    target.addEventListener("focus",()=>{if(!target.disabled)target.classList.add("column-preview")});
-    target.addEventListener("blur",()=>target.classList.remove("column-preview"));
+    target.addEventListener("pointerenter",()=>setColumnPreview(c));
+    target.addEventListener("pointerdown",()=>setColumnPreview(c));
+    target.addEventListener("focus",()=>setColumnPreview(c));
+    target.addEventListener("blur",()=>setColumnPreview(-1));
+    target.addEventListener("keydown",event=>{
+      if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+      event.preventDefault();const step=event.key==="ArrowLeft"?-1:1;let next=c+step;
+      while(next>=0&&next<COLS&&board[0][next]!==0)next+=step;
+      if(next>=0&&next<COLS)root.querySelector(`.column-target[data-column="${next}"]`)?.focus();
+    });
     target.addEventListener("click",()=>playColumn(c,false));
     root.append(target);
   }
+  root.addEventListener("pointermove",event=>{const target=event.target.closest(".column-target");if(target&&!target.disabled)setColumnPreview(Number(target.dataset.column))});
+  root.addEventListener("pointerleave",()=>setColumnPreview(-1));
 }
 function renderGameInfo(){
   const currentName=turn===1?(config.playerName||"Du"):(config.mode==="ai"?"Computer":"Spieler 2");
@@ -218,6 +247,8 @@ function renderGameInfo(){
   $("turnTitle").textContent=gameOver?(winner===0?"Unentschieden":(winner===1?((config.playerName||"Du")+" gewinnt!"):(config.mode==="ai"?"Computer gewinnt!":"Spieler 2 gewinnt!"))):(thinking?"Der Computer denkt …":animating?"Stein fällt …":currentName+" ist am Zug");
   updateSeriesUI();
   $("turnHint").textContent=gameOver?"FERTIG":thinking?"KI DENKT":animating?"EINWURF":"SPALTE WÄHLEN";
+  $("turnPanel").classList.toggle("thinking-state",thinking);
+  $("turnPanel").classList.toggle("active-turn-state",!gameOver&&!thinking&&!animating);
   $("playerOneCard").classList.toggle("active",!gameOver&&turn===1);
   $("playerTwoCard").classList.toggle("active",!gameOver&&turn===2);
   $("undoMove").disabled=!history.length||thinking||animating||gameOver;
@@ -258,7 +289,7 @@ function handleResultAction(){
 }
 function startNextSeriesRound(){
   clearTimers();board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
-  $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();persistSeries();
+  $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;renderGame();playRoundIntro();removeKey(SAVE_KEY);updateResumeButton();persistSeries();
 }
 function clearTimers(){clearTimeout(aiTimer);clearTimeout(moveTimer);clearTimeout(resultTimer);aiTimer=moveTimer=resultTimer=null}
 function playColumn(col,fromAI){
@@ -304,12 +335,12 @@ function startNewGame(){
   const continueSeries=series.active&&series.bestOf===config.bestOf&&series.round>1;
   if(!continueSeries){series={active:config.bestOf>1,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries()}
   board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
-  $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;setPlayerNames();showScreen("game");renderGame();removeKey(SAVE_KEY);updateResumeButton();
+  $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;setPlayerNames();showScreen("game");renderGame();playRoundIntro();removeKey(SAVE_KEY);updateResumeButton();
 }
 function restartGame(){
   clearTimers();if(series.complete||(!series.active&&config.bestOf>1)){series={active:true,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries()}
   board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
-  $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();
+  $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;renderGame();playRoundIntro();removeKey(SAVE_KEY);updateResumeButton();
 }
 function undoMove(){
   if(!history.length||thinking||animating||gameOver)return;
@@ -414,7 +445,7 @@ function renderHistory(mode){
 }
 function openSettings(){
   clearTimeout(aiTimer);thinking=false;
-  $("themeSelect").value=config.theme;$("boardSelect").value=config.boardStyle;$("stoneSelect").value=config.stoneStyle;$("playerNameInput").value=config.playerName||"Du";$("bestOfSelect").value=String(config.bestOf);
+  $("themeSelect").value=config.theme;$("boardSelect").value=config.boardStyle;$("stoneSelect").value=config.stoneStyle;$("lightingSelect").value=config.lightStyle;$("playerNameInput").value=config.playerName||"Du";$("bestOfSelect").value=String(config.bestOf);
   renderSettingsPreview();$("settingsModal").hidden=false;
 }
 function closeSettings(){
@@ -425,22 +456,23 @@ function applySettingsChange(){
   config.theme=$("themeSelect").value==="dark"?"dark":"light";
   config.boardStyle=BOARD_STYLES.includes($("boardSelect").value)?$("boardSelect").value:"midnight";
   config.stoneStyle=STONE_STYLES.includes($("stoneSelect").value)?$("stoneSelect").value:"classic";
+  config.lightStyle=LIGHT_STYLES.includes($("lightingSelect").value)?$("lightingSelect").value:"studio";
   config.playerName=$("playerNameInput").value.trim().slice(0,18)||"Du";config.bestOf=Number($("bestOfSelect").value)||1;
   applyAppearance();setPlayerNames();renderSettingsPreview();if($("historyView").classList.contains("active"))renderHistory(historyMode);renderGame();saveGame();
 }
 function renderSettingsPreview(){
-  const preview=$("settingsPreview");preview.dataset.board=config.boardStyle;preview.dataset.stones=config.stoneStyle;preview.dataset.theme=config.theme;
+  const preview=$("settingsPreview");preview.dataset.board=config.boardStyle;preview.dataset.stones=config.stoneStyle;preview.dataset.theme=config.theme;preview.dataset.lighting=config.lightStyle;
   const root=$("previewBoard");root.replaceChildren();
   [0,0,1,0,0,0,0,0,2,1,0,0,0,0,2,1,2,1,0,0,0,1,2,1,2,1,0,0].forEach(value=>{const slot=document.createElement("i");slot.className="preview-hole";if(value){const disc=document.createElement("b");disc.className="preview-disc"+(value===2?" second":"");slot.append(disc)}root.append(slot)});
-  const bn={midnight:"MITTERNACHT · SAPHIR",graphite:"GRAPHIT · STAHL",jade:"JADE · SMARAGD",walnut:"WALNUSS · HOLZ"},sn={classic:"SAPHIR & BERNSTEIN",ruby:"RUBIN & EIS",gold:"GOLD & ELFENBEIN",jade:"JADE & KORALLE"};
-  $("previewBoardName").textContent=bn[config.boardStyle];$("previewStoneName").textContent=sn[config.stoneStyle];
+  const bn={midnight:"MITTERNACHT · SAPHIR",graphite:"GRAPHIT · STAHL",jade:"JADE · SMARAGD",walnut:"WALNUSS · HOLZ",obsidian:"OBSIDIAN · ONYX",arctic:"ARKTIS · KRISTALL"},sn={classic:"SAPHIR & BERNSTEIN",ruby:"RUBIN & EIS",gold:"GOLD & ELFENBEIN",jade:"JADE & KORALLE"},ln={studio:"STUDIO-LICHT",cinematic:"CINEMATIC-LICHT",soft:"SOFTBOX-LICHT"};
+  $("previewBoardName").textContent=bn[config.boardStyle];$("previewStoneName").textContent=sn[config.stoneStyle];$("previewLightName").textContent=ln[config.lightStyle];
 }
 function toggleTheme(){
   config.theme=config.theme==="dark"?"light":"dark";applyAppearance();
 }
 function goHome(){
   if($("gameView").classList.contains("active")){clearTimers();thinking=false;animating=false;saveGame()}
-  $("resultModal").hidden=true;$("settingsModal").hidden=true;$("boardFrame").classList.remove("victory-board");showScreen("home");
+  $("resultModal").hidden=true;$("settingsModal").hidden=true;$("boardFrame").classList.remove("victory-board","round-intro");showScreen("home");
 }
 function bind(){
   document.querySelectorAll(".mode-card").forEach(button=>button.addEventListener("click",()=>{
@@ -454,7 +486,7 @@ function bind(){
   $("gameSettings").addEventListener("click",openSettings);
   $("homeThemeToggle").addEventListener("click",toggleTheme);
   $("settingsClose").addEventListener("click",closeSettings);
-  ["themeSelect","boardSelect","stoneSelect","bestOfSelect"].forEach(id=>$(id).addEventListener("change",applySettingsChange));
+  ["themeSelect","boardSelect","stoneSelect","lightingSelect","bestOfSelect"].forEach(id=>$(id).addEventListener("change",applySettingsChange));
   $("playerNameInput").addEventListener("input",applySettingsChange);
   $("settingsModal").addEventListener("click",event=>{if(event.target===$("settingsModal"))closeSettings()});
   $("gameMenu").addEventListener("click",goHome);

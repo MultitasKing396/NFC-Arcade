@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="../manifest.webmanifest">
 <title>Vier gewinnt. — NFC Arcade</title>
-<link rel="stylesheet" href="./style.css?v=top-result-panel-equal-actions-20261214">
+<link rel="stylesheet" href="./style.css?v=physics-controls-materials-20261214">
 </head>
 <body data-theme="light" data-board="midnight" data-stones="classic">
 <main class="app-shell" id="appShell">
@@ -166,15 +166,16 @@
     <p class="modal-description">Änderungen werden sofort übernommen und automatisch gespeichert.</p>
     <label class="modal-field"><span>DEIN SPIELERNAME</span><input id="playerNameInput" type="text" maxlength="18" autocomplete="nickname" placeholder="Du"></label>
     <label class="modal-field"><span>OBERFLÄCHE</span><select id="themeSelect"><option value="light">Hell · Studio</option><option value="dark">Dunkel · Nacht</option></select></label>
-    <label class="modal-field"><span>SPIELBRETT</span><select id="boardSelect"><option value="midnight">Mitternacht · Saphir</option><option value="graphite">Graphit · Stahl</option><option value="jade">Jade · Smaragd</option><option value="walnut">Walnuss · Holz</option></select></label>
+    <label class="modal-field"><span>SPIELBRETT</span><select id="boardSelect"><option value="midnight">Mitternacht · Saphir</option><option value="graphite">Graphit · Stahl</option><option value="jade">Jade · Smaragd</option><option value="walnut">Walnuss · Holz</option><option value="obsidian">Obsidian · Onyx</option><option value="arctic">Arktis · Kristall</option></select></label>
+    <label class="modal-field"><span>LICHTSTIMMUNG</span><select id="lightingSelect"><option value="studio">Studio · Ausgewogen</option><option value="cinematic">Cinematic · Dramatisch</option><option value="soft">Softbox · Sanft</option></select></label>
     <label class="modal-field"><span>SPIELSTEINE</span><select id="stoneSelect"><option value="classic">Saphir & Bernstein</option><option value="ruby">Rubin & Eis</option><option value="gold">Gold & Elfenbein</option><option value="jade">Jade & Koralle</option></select></label>
-    <div class="preview-wrap"><div class="preview-heading"><span>LIVE-VORSCHAU</span><small>Änderungen sofort sichtbar</small></div><div class="settings-preview" id="settingsPreview" data-board="midnight" data-stones="classic"><div class="preview-board" id="previewBoard"></div><div class="preview-caption"><span id="previewBoardName">MITTERNACHT · SAPHIR</span><span id="previewStoneName">SAPHIR & BERNSTEIN</span></div></div></div>
+    <div class="preview-wrap"><div class="preview-heading"><span>LIVE-VORSCHAU</span><small>Änderungen sofort sichtbar</small></div><div class="settings-preview" id="settingsPreview" data-board="midnight" data-stones="classic"><div class="preview-board" id="previewBoard"></div><div class="preview-caption"><span id="previewBoardName">MITTERNACHT · SAPHIR</span><span id="previewStoneName">SAPHIR & BERNSTEIN</span><span id="previewLightName">STUDIO-LICHT</span></div></div></div>
   </section>
 </div>
 
 
 
-<script src="./game.js?v=inline-victory-top-20261214" defer></script>
+<script src="./game.js?v=physics-controls-materials-20261214" defer></script>
 <script src="../pwa-init.js" defer></script>
 </body>
 </html>
