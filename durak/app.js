@@ -32,6 +32,8 @@ let targetIndex = 0;
 const handSeen = new Set();
 const tableSeen = new Set();
 let aiTimer = 0;
+let actionMessage = "";
+let actionMessageTimer = 0;
 let savedResult = false;
 const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -176,10 +178,16 @@ function renderStageInfo() {
   const actor = Engine.currentActor(game);
   ui.badge.textContent = actor === 0 ? "DEIN ZUG" : game.players[actor].name.toUpperCase() + " AM ZUG";
   ui.badge.classList.toggle("human-turn",actor===0);
-  if (actor === 0) {
-    ui.status.textContent = game.phase === "attack" ? (game.table.length ? "Du kannst den Angriff erweitern oder beenden." : "Du eröffnest den Angriff.") : "Du verteidigst. Wähle eine offene Karte.";
+  if (actionMessage) {
+    ui.status.textContent = actionMessage;
+    ui.status.classList.add("action-callout");
   } else {
-    ui.status.textContent = game.phase === "attack" ? game.players[actor].name + " greift an …" : game.players[actor].name + " überlegt bei der Verteidigung …";
+    ui.status.classList.remove("action-callout");
+    if (actor === 0) {
+      ui.status.textContent = game.phase === "attack" ? (game.table.length ? "Du kannst den Angriff erweitern oder beenden." : "Du eröffnest den Angriff.") : "Du verteidigst. Wähle eine offene Karte.";
+    } else {
+      ui.status.textContent = game.players[actor].name + (game.phase === "attack" ? " ist am Zug und wählt eine Angriffskarte …" : " prüft die Verteidigung …");
+    }
   }
   $("attackName").textContent = game.players[game.attacker].name;
   $("defendName").textContent = game.players[game.defender].name;
@@ -221,11 +229,18 @@ function scheduleAI() {
       else if (game.phase === "attack" && actor === game.attacker && game.table.length && !Engine.openPairs(game).length) Engine.finishAttack(game,actor);
     }
     afterAction();
-  }, reducedMotion ? 180 : 620);
+  }, reducedMotion ? 350 : 1450);
 }
 function afterAction() {
   selectedCard = null;
   if (!game || game.done) { finishGame(); return; }
+  const latest = game.log && game.log[0];
+  actionMessage = latest ? latest.message : "";
+  window.clearTimeout(actionMessageTimer);
+  actionMessageTimer = window.setTimeout(() => {
+    actionMessage = "";
+    if (game && !game.done) renderStageInfo();
+  }, reducedMotion ? 650 : 1350);
   const open = Engine.openPairs(game);
   targetIndex = open.length ? open[0].index : 0;
   renderGame();
@@ -233,6 +248,7 @@ function afterAction() {
 function startRound(round) {
   handSeen.clear();
   tableSeen.clear();
+  actionMessage = "";
   const config = {
     players:series ? series.players : profile.players,
     names:[profile.name,...botProfiles.map(item=>item.name)],
