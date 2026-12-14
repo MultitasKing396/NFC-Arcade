@@ -8,55 +8,63 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=98">
+<link rel="stylesheet" href="styles.css?v=99">
 <title>Durak. — NFC Arcade</title>
 <script src="../pwa-init.js"></script>
 </head>
 <body>
 <div id="app"><div class="shell">
-<section id="homeScreen" class="home-screen">
-  <header class="home-top">
-    <div class="brand"><span class="brand-mark">♠</span><span class="brand-label">NFC ARCADE</span><span id="profileInitials" hidden></span></div>
+<section id="homeScreen" class="home-screen home-premium">
+  <header class="home-top premium-top">
+    <div class="brand"><span class="brand-mark">♠</span><span class="brand-label">NFC <i>ARCADE</i></span></div>
     <div class="top-actions">
-      <button id="homeStats" class="icon-button" aria-label="Statistik">⌁</button>
-      <button id="homeSettings" class="icon-button" aria-label="Einstellungen">⚙</button>
+      <button id="homeStats" class="icon-button" aria-label="Statistik" title="Statistik">↗</button>
+      <button id="homeSettings" class="icon-button" aria-label="Einstellungen" title="Einstellungen">⚙</button>
     </div>
   </header>
-  <section class="hero" aria-label="Durak">
-    <div class="hero-copy">
-      <span class="hero-eyebrow">DAS STRATEGISCHE KARTENSPIEL</span>
+
+  <section class="hero premium-hero" aria-label="Durak">
+    <div class="hero-grain"></div>
+    <div class="hero-copy premium-copy">
+      <span class="hero-eyebrow"><i></i> DAS STRATEGISCHE KARTENSPIEL</span>
       <h1>Durak<span>.</span></h1>
-      <p>Jeder Zug zählt.<br>Der letzte ohne Karten gewinnt.</p>
+      <p>Ein gutes Blatt ist Glück.<br><strong>Der richtige Zug ist Können.</strong></p>
+      <div class="hero-edition-line"><span>KLASSISCHES KARTENSPIEL</span><b>EST. N° 01</b></div>
     </div>
-    <div class="hero-sparks" aria-hidden="true">
-      <div class="hero-orbit"></div>
+    <div class="hero-sparks premium-art" aria-hidden="true">
+      <div class="art-halo"></div>
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
       <div class="hero-card back"><span>✦</span></div>
       <div class="hero-card"><span>♠</span></div>
       <div class="hero-card side"><span>♥</span></div>
-      <span class="hero-edition">N° 01 <i>•</i> CLASSIC</span>
+      <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
     </div>
   </section>
-  <div class="home-stats" aria-label="Deine Bilanz">
-    <div class="stat-tile"><strong id="statGames">0</strong><span>Gespielt</span></div>
-    <div class="stat-tile"><strong id="statWins">0</strong><span>Gewonnen</span></div>
-    <div class="stat-tile"><strong id="statStreak">0</strong><span>Bestserie</span></div>
-  </div>
-  <section class="setup-card">
-    <div class="setup-head"><div><span class="setup-kicker">BEREIT FÜR DIE NÄCHSTE RUNDE?</span><h2>Dein Spiel</h2></div></div>
-    <div class="settings-grid">
+
+  <section class="home-stats premium-stats" aria-label="Deine Bilanz">
+    <div class="stat-tile"><span>PARTIEN</span><strong id="statGames">0</strong><i>GESPIELT</i></div>
+    <div class="stat-tile"><span>SIEGE</span><strong id="statWins">0</strong><i>GEWONNEN</i></div>
+    <div class="stat-tile"><span>SERIE</span><strong id="statStreak">0</strong><i>BESTMARKE</i></div>
+  </section>
+
+  <section class="setup-card premium-setup">
+    <div class="setup-head">
+      <div><span class="setup-kicker">DEIN NÄCHSTER ZUG BEGINNT HIER</span><h2>Partie vorbereiten</h2></div>
+      <span class="setup-index">01 <i>/</i> 02</span>
+    </div>
+    <div class="settings-grid premium-fields">
       <div class="field"><label for="profileName">Spielername</label><input id="profileName" maxlength="18" autocomplete="nickname" value="Spieler"></div>
       <div class="field"><label for="gameMode">Spielmodus</label><select id="gameMode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Runden</option></select></div>
-      <div class="field"><label for="playerCount">Spieler</label><select id="playerCount"><option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4">4 Spieler</option></select></div>
+      <div class="field"><label for="playerCount">Spieleranzahl</label><select id="playerCount"><option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4">4 Spieler</option></select></div>
       <div class="field"><label for="difficulty">KI-Stärke</label><select id="difficulty"><option value="easy">Einfach</option><option value="normal">Normal</option><option value="hard">Anspruchsvoll</option></select></div>
-      <div class="field"><label for="variant">Regelvariante</label><select id="variant"><option value="classic">Klassisches Durak</option><option value="perevodnoy">Perevodnoy · Weitergeben</option></select></div>
+      <div class="field field-variant"><label for="variant">Regelvariante</label><select id="variant"><option value="classic">Klassisches Durak</option><option value="perevodnoy">Perevodnoy · Weitergeben</option></select></div>
     </div>
-    <div class="launch-row">
-      <button class="launch-button" data-action="new-game">Partie starten <span>↗</span></button>
-      <button id="resumeGame" class="resume-button hidden" data-action="resume">Fortsetzen</button>
+    <div class="launch-row premium-launch">
+      <button class="launch-button" data-action="new-game"><span>Partie starten</span><b>↗</b></button>
+      <button id="resumeGame" class="resume-button hidden" data-action="resume">Fortsetzen <span>→</span></button>
     </div>
-  
   </section>
-  <footer class="home-footer">By <span>Alp</span></footer>
+  <footer class="home-footer premium-footer"><span>BY <b>ALP</b></span><i></i><span>PLAY WITH INTENT</span></footer>
 </section>
 
 <section id="gameScreen" class="game-screen hidden">
@@ -98,6 +106,6 @@
   </div>
 </div>
 </div></div>
-<script type="module" src="app.js?v=98"></script>
+<script type="module" src="app.js?v=99"></script>
 </body>
 </html>
