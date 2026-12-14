@@ -1,309 +1,91 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#06130f"><title>Vier gewinnt. – NFC Arcade</title>
-<style>
-:root{color-scheme:dark;--bg:#081711;--panel:#173428;--panel2:#214536;--gold:#d8b66a;--cream:#f5ecd8;--muted:#c4bba9;--red:#d94e55;--ivory:#f2e6c9}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;background:#06130f;background-image:radial-gradient(ellipse at 50% 0,#285a43 0,#10251e 42%,#06130f 100%);color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{min-height:100vh;min-height:100svh;min-height:100dvh;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;user-select:none;background-attachment:fixed;overscroll-behavior-y:none}.app{width:min(100%,520px);min-height:calc(100svh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));display:flex;flex-direction:column;justify-content:center;gap:13px}.hidden{display:none!important}
-h1{font:700 clamp(35px,9vw,52px)/1.05 Georgia,serif;letter-spacing:.07em;text-align:center;color:#f5ecd8;text-shadow:0 2px 0 #6b5836;margin:0}.eyebrow{text-align:center;color:var(--gold);font-size:10px;font-weight:850;letter-spacing:.24em}.by{text-align:center;color:#e2c17b;font:700 11px Georgia,serif;letter-spacing:.24em;padding:5px}
-.card{position:relative;overflow:hidden;border:1px solid #d9b66a99;border-radius:24px;background:linear-gradient(145deg,#214536,#10251e 72%);box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 7px #e5c77b25,0 7px 0 #071711,0 18px 35px #0008;padding:clamp(20px,5.5vw,30px)}.card:before{content:"";position:absolute;inset:9px;border:1px solid #f0d69a44;border-radius:17px;pointer-events:none}
-.connect-hero{width:min(100%,250px);margin:12px auto 5px;filter:drop-shadow(0 12px 16px #0008)}.connect-hero svg{display:block;width:100%;height:auto}.connect-title{font:700 clamp(34px,8vw,48px)/1.04 Georgia,serif;letter-spacing:.055em;text-align:center;color:#f5ecd8;text-shadow:0 2px 0 #6b5836;margin:8px 0 0}.connect-title span{color:#e5c77b}.connect-by{text-align:center;color:#e2c17b;font:700 12px Georgia,serif;letter-spacing:.24em;margin:5px 0 17px}.lead{text-align:center;color:#d6d1bd;line-height:1.55;font-size:13px;max-width:36ch;margin:8px auto 18px}
-label.field{display:block;color:#e5c77b;font-size:10px;font-weight:850;letter-spacing:.15em;margin:12px 0 6px}select{width:100%;min-height:47px;padding:0 12px;border:1px solid #8d7955;border-radius:11px;background:#101d17;color:var(--cream);font:650 14px system-ui}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:1px solid #fff0c080;border-radius:14px;min-height:51px;padding:12px 14px;background:linear-gradient(180deg,#ffe4a0,#e2bb70 52%,#b98540);color:#2b2114;font-weight:900;box-shadow:inset 0 2px #fff9,0 4px 0 #79542b,0 7px 0 #352719,0 12px 18px #0006;cursor:pointer;touch-action:manipulation}.btn:active{transform:translateY(2px);box-shadow:inset 0 2px #fff9,0 2px 0 #79542b,0 4px 0 #352719}.btn.secondary{background:linear-gradient(#343d35,#1b2820);border-color:#8d7955;color:#f1eadb;box-shadow:0 3px 0 #07130d}.btn:disabled{opacity:.45}
-.menu-actions{display:grid;gap:11px;margin-top:20px}.unlocks{font-size:11px;color:#c4bba9;line-height:1.5;margin-top:14px;text-align:center}
-.game-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.status{font:700 15px Georgia,serif;color:#f0d38c}.small{font-size:11px;color:#c4bba9}.game-top .btn{min-height:38px;padding:7px 12px;font-size:11px}
-.chronicle-stats{display:grid;gap:10px;margin-top:18px}.chronicle-stat{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border:1px solid #d8b66a66;border-radius:12px;background:#0c2118;color:#e7dcc6;font-size:13px}.chronicle-stat b{font:700 22px Georgia,serif;color:#f0d38c}
-.board-shell{border:2px solid #d8b66a;border-radius:18px;padding:8px;background:linear-gradient(145deg,#315a43,#143325 65%,#0d241a);box-shadow:inset 0 2px 8px #0008,0 6px 0 #06120d,0 12px 25px #0007;position:relative}
-.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.3vw,7px);padding:4px;border-radius:12px;overflow:visible;position:relative;touch-action:manipulation}
-.cell{aspect-ratio:1;min-width:0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#0b1711,#07100c 72%);border:2px solid #8d7955;box-shadow:inset 0 3px 6px #000c,0 1px 0 #ffffff16;position:relative;overflow:visible;cursor:pointer;padding:0}
-.cell:disabled{cursor:default}.cell .disc{position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff4,var(--piece) 42%,#0009 125%);border:2px solid color-mix(in srgb,var(--piece) 70%,#fff);box-shadow:inset 0 2px 5px #fff3,inset 0 -5px 7px #0006,0 2px 4px #0009;display:block}
-.cell:has(.disc.drop){z-index:8}.cell .disc.drop{z-index:9;animation:drop-in .62s cubic-bezier(.18,.72,.28,1.12) both;will-change:transform;box-shadow:inset 0 2px 5px #fff5,inset 0 -5px 7px #0008,0 5px 12px #000b}
-@keyframes drop-in{0%{transform:translateY(var(--fall,-450px)) scale(.82);filter:brightness(1.55)}78%{transform:translateY(3px) scale(1.04);filter:brightness(1.12)}90%{transform:translateY(-2px) scale(.99)}100%{transform:translateY(0) scale(1);filter:none}}
-.cell.winning{z-index:10;border-color:#ffe7a8;box-shadow:0 0 0 2px #ffe7a855,0 0 16px #ffe7a855}.cell.winning .disc{animation:win-glow .62s ease-in-out var(--win-delay,0ms) 2 both}
-@keyframes win-glow{0%,100%{filter:brightness(1);transform:scale(1);box-shadow:inset 0 2px 5px #fff3,0 2px 4px #0009}45%,65%{filter:brightness(1.65);transform:scale(1.12);box-shadow:0 0 22px 7px #ffe7a8,inset 0 2px 8px #fff9}}
-.board-shell.board-design-wood{background:linear-gradient(145deg,#754b2d,#3b2418);border-color:#d7a95e}.board-shell.board-design-ocean{background:linear-gradient(145deg,#22566b,#102b42);border-color:#73d4dc}.board-shell.board-design-royal{background:linear-gradient(145deg,#51406d,#211b37);border-color:#d6a6ed}
-.piece-theme-classic .disc.red{--piece:#d94e55}.piece-theme-classic .disc.yellow{--piece:#e8bd55}
-.piece-theme-gold .disc.red{--piece:#d8b66a}.piece-theme-gold .disc.yellow{--piece:#f2e6c9}
-.piece-theme-jade .disc.red{--piece:#54b98b}.piece-theme-jade .disc.yellow{--piece:#c9e4a1}
-.piece-theme-ruby .disc.red{--piece:#e45b78}.piece-theme-ruby .disc.yellow{--piece:#8e9fe8}
-.legend{display:flex;justify-content:center;gap:22px;font-size:11px;color:#d8c9a9;margin-top:9px}.legend span{display:flex;align-items:center;gap:7px}.legend i{width:15px;height:15px;border-radius:50%;display:inline-block;border:1px solid #fff7;box-shadow:inset 0 2px 4px #fff4,0 2px 3px #0008}.legend .p1{background:var(--p1)}.legend .p2{background:var(--p2)}
-.bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}.bottom-actions .btn{min-height:42px;font-size:12px}
-.result{position:fixed;inset:0;z-index:20;background:#06130fdd;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:22px}.result-card{width:min(100%,390px);border:1px solid #d9b66a;border-radius:24px;background:linear-gradient(145deg,#214536,#10251e);box-shadow:0 10px 0 #071711,0 25px 55px #000b;padding:28px 22px;text-align:center;position:relative;overflow:hidden}.result h2{font:700 32px Georgia,serif;color:#f3d994;margin:0 0 8px}.result p{color:#e0d7c4;font-size:13px;line-height:1.5}.result .btn{width:100%;margin-top:10px}.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-12px;width:7px;height:13px;background:var(--c);left:var(--x);animation:confetti-fall 2.4s linear var(--delay) infinite;transform:rotate(var(--rot))}@keyframes confetti-fall{to{transform:translateY(470px) rotate(650deg);opacity:.1}}
-.footer{text-align:center;color:#8d9c90;font-size:9px;letter-spacing:.18em;margin-top:auto;padding-top:3px}
-@media(max-width:370px){.app{gap:9px}.card{padding:18px}.board-shell{padding:5px}.board{gap:3px;padding:2px}.cell{border-width:1px}.cell .disc{inset:2px;border-width:1px}.lead{font-size:12px}}
-html{background-color:#06130f;overscroll-behavior:none}body{overscroll-behavior:none}button,select{touch-action:manipulation}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* Kein Seiten-Scrollen auf Vier Gewinnt – auch nicht durch Wischen oder Overscroll auf iOS. */
-html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;}
-body{position:fixed;inset:0;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));touch-action:pan-x pan-y;}
-.app{height:100%;min-height:0;overflow:hidden;}
-
-/* Das Startmenü nutzt die verfügbare Höhe gleichmäßig bis zum unteren Kartenrand. */
-@media(max-height:820px){.app{height:100%;}.footer{flex:0 0 auto;}#menu>.grid2,#menu>.menu-actions{flex-shrink:0;} }
-/* Kompakteres Startmenü auf niedrigen iPhone-Ansichten: der Kartenhintergrund umfasst alle Menütasten. */
-@media(max-height:820px){
-  .app{justify-content:center;gap:8px}
-  #menu{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:16px 18px 18px}
-  #menu .connect-hero{width:min(100%,190px);margin:5px auto 2px}
-  #menu .connect-title{font-size:clamp(30px,7.5vw,40px);margin-top:4px}
-  #menu .connect-by{margin:3px 0 9px}
-  #menu label.field{margin:7px 0 4px;font-size:9px}
-  #menu select{min-height:40px;padding:0 9px;font-size:13px}
-  #menu .grid2{gap:8px}
-  #menu .menu-actions{gap:8px;margin-top:13px}
-  #menu .menu-actions .btn{min-height:44px;padding:9px 10px;font-size:12px}
-  #menu .unlocks{margin-top:9px;font-size:10px}
-  #menu>.by:last-child{padding:2px;margin-top:2px}
-  .footer{padding-top:0}
-}
-@media(max-height:680px){
-  #menu{padding:13px 15px 14px}
-  #menu .connect-hero{width:min(100%,155px);margin:2px auto 0}
-  #menu .connect-title{font-size:30px}
-  #menu .connect-by{margin:2px 0 6px}
-  #menu label.field{margin:5px 0 3px}
-  #menu select{min-height:36px}
-  #menu .menu-actions{margin-top:9px;gap:7px}
-  #menu .menu-actions .btn{min-height:40px}
-  #menu .unlocks{margin-top:6px}
-}
-
-
-/* Vier gewinnt: große Spielscheibe und hochwertiger Rahmen */
-#menu.card{width:min(100%,720px);margin:12px auto;padding:clamp(17px,3.8vh,30px) clamp(15px,4vw,28px);border:1px solid #c6a15f;border-radius:28px;background:linear-gradient(145deg,#214536,#17382d 52%,#10251e);box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 9px 0 #071711,0 25px 55px #000b;position:relative;overflow:hidden}
-#menu.card:before{content:"";position:absolute;inset:10px;border:1px solid #f0d69a44;border-radius:20px;pointer-events:none}
-#menu .connect-four-kicker{position:relative;text-align:center;color:#e5c77b;font:900 9px system-ui;letter-spacing:.22em;margin:0 auto 5px}
-#menu .connect-hero{width:min(100%,370px);height:clamp(150px,22vh,190px);margin:0 auto 2px;filter:drop-shadow(0 13px 20px #0009);animation:four-board-float 4.7s ease-in-out infinite}
-#menu .connect-hero svg{width:100%;height:100%;overflow:visible}
-#menu .connect-hero svg circle[fill^="url"]{transform-box:fill-box;transform-origin:center;animation:four-disc-glow 3.2s ease-in-out infinite}
-#menu h1{font:800 clamp(38px,9vw,57px)/1 Georgia,serif;color:#f5ecd8;text-align:center;letter-spacing:.045em;text-shadow:0 3px 0 #6b5836;margin:0 0 5px}
-#menu .menu-actions{position:relative;z-index:1;gap:10px;margin-top:12px}
-#menu .menu-actions>.btn{min-height:51px}
-@keyframes four-board-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes four-disc-glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25) drop-shadow(0 0 6px #f5d58b88)}}
-@media(max-height:740px){#menu.card{margin:5px auto;padding:10px 13px}#menu .connect-four-kicker{font-size:8px;margin-bottom:0}#menu .connect-hero{height:clamp(105px,17vh,135px)}#menu h1{font-size:clamp(32px,7vw,43px);margin-bottom:3px}#menu .menu-actions{gap:7px;margin-top:7px}#menu .menu-actions>.btn{min-height:42px}}
-@media(prefers-reduced-motion:reduce){#menu .connect-hero,#menu .connect-hero svg circle{animation:none!important}}
-
-</style>
-<link rel="stylesheet" href="../arcade-design.css?v=20261201-quality10">
-
-<style id="arcade-menu-signature">
-/* Show the signature only while this game's start/menu screen is visible. */
-body:has(#menu:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:100000;display:block;margin:0;padding:0;color:#9aa49e!important;font:600 12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:.24em;text-align:center;text-transform:none;opacity:.88;pointer-events:none}
-</style>
-<style id="four-in-row-menu-spacing">/* Use the empty lobby space more deliberately. */
-#menu{padding:clamp(22px,4vh,34px) clamp(22px,5vw,36px)!important}
-#menu .connect-hero{width:min(100%,285px)!important;margin:0 auto 2px!important;transform:translateY(-3px)}
-#menu .connect-title{margin:4px 0 2px!important}
-#menu .connect-by{margin:3px 0 18px!important}
-#menu .grid2{gap:16px!important;margin-top:8px!important}
-#menu label.field{margin-bottom:7px!important}
-#menu select{min-height:49px!important}
-#menu .menu-actions{gap:13px!important;margin-top:20px!important}
-#menu .menu-actions button{min-height:53px!important}
-</style><link rel="manifest" href="../manifest.webmanifest">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07150f">
+<meta name="description" content="Vier gewinnt – NFC Arcade.">
+<title>Vier gewinnt. – NFC Arcade</title>
+<link rel="stylesheet" href="../arcade-design.css?v=20261214-connect4">
+<link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style id="vier-gewinnt-quality-2026">
-/* 2026 quality pass — VIER GEWINNT: mechanisches Einwurfbrett mit Emaille-Steinen */
-#game{width:100%;max-width:570px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-#game .game-top{padding:9px 11px;border:1px solid #d8b66a66;border-radius:14px;background:linear-gradient(145deg,#263a30,#17271f);box-shadow:inset 0 1px #ffffff18,0 4px 0 #0b1711,0 8px 16px #0005}
-#game .status{display:inline-flex;align-items:center;min-height:31px;padding:5px 10px;border-left:3px solid #d8b66a;border-radius:5px;background:#10251c;color:#f1d28e;font:800 14px Georgia,serif}
-#game .small{margin-top:5px;color:#c9c1ae;font-size:11px;letter-spacing:.02em}
-#game .game-top .btn{border:1px solid #b9975d!important;border-radius:10px!important;background:linear-gradient(180deg,#e1c783,#aa8950)!important;color:#241b10!important;box-shadow:0 3px 0 #49351c!important;font-weight:850}
-#game .board-shell{padding:13px 10px 11px;border:3px solid #c7a15d;border-radius:22px;background:linear-gradient(145deg,#6a4b2d 0%,#3b2a1d 22%,#172c21 23%,#102218 100%);box-shadow:inset 0 0 0 3px #f4dfa033,inset 0 3px 9px #000b,0 7px 0 #0a130d,0 16px 27px #0009;position:relative}
-#game .board-shell:before{content:"";position:absolute;inset:6px;border:1px solid #f4dfa055;border-radius:14px;pointer-events:none}
-#game .board-shell:after{content:"";position:absolute;left:12%;right:12%;top:5px;height:5px;border-radius:50%;background:linear-gradient(90deg,transparent,#f4dfa088,transparent);filter:blur(1px);pointer-events:none}
-#game .board{gap:clamp(4px,1.1vw,7px);padding:10px 5px 5px;border-radius:12px;background:linear-gradient(180deg,#0b1711aa,#08120c66);box-shadow:inset 0 3px 10px #000b;isolation:isolate}
-#game .cell{border:2px solid #9a7a4d;background:radial-gradient(circle at 34% 26%,#26372b 0,#101d15 48%,#07100b 78%);box-shadow:inset 0 4px 7px #000d,inset 0 -1px 0 #ffffff17,0 1px 0 #ffffff1c;transition:transform .13s ease,border-color .13s ease,filter .13s ease}
-#game .cell:before{content:"⌄";position:absolute;left:50%;top:-19px;transform:translateX(-50%);font:900 13px/1 system-ui;color:#e4c57f;opacity:.26;pointer-events:none;text-shadow:0 1px 3px #000}
-#game .cell:disabled:before{opacity:.08}
-#game .cell .disc{inset:2px;border-width:2px;background:radial-gradient(circle at 30% 23%,#ffffffa6 0 5%,#ffffff35 10%,transparent 25%),radial-gradient(circle at 34% 28%,#fff5,var(--piece) 43%,#000b 118%);box-shadow:inset 0 2px 5px #fff5,inset 0 -6px 8px #0008,0 3px 6px #000a}
-#game .cell .disc.drop{animation:drop-in .58s cubic-bezier(.16,.76,.22,1.18) both}
-#game .cell.winning{border-color:#ffe8a5;box-shadow:0 0 0 2px #ffe8a566,0 0 19px #ffe8a588}
-#game .cell.winning .disc{animation:win-glow .72s ease-in-out var(--win-delay,0ms) 3 both}
-#game .legend{gap:13px;margin:0;padding:4px 0}
-#game .legend span{padding:6px 11px;border:1px solid #d8b66a55;border-radius:999px;background:#12251b;color:#f1e5c8;box-shadow:inset 0 1px #ffffff12}
-#game .legend i{width:17px;height:17px;border-width:2px}
-#game .bottom-actions{gap:10px;margin-top:0}
-#game .bottom-actions .btn{min-height:45px;border-radius:12px!important;font-size:11px;letter-spacing:.04em}
-#game .bottom-actions .btn:not(.secondary){background:linear-gradient(180deg,#e1c783,#aa8950)!important;color:#241b10!important;border:1px solid #f0d99b;box-shadow:0 4px 0 #49351c,0 8px 14px #0005}
-#game .bottom-actions .btn.secondary{background:linear-gradient(145deg,#30382e,#1d2820)!important;border:1px solid #b9975d;color:#f1eadb;box-shadow:0 4px 0 #0b1711}
-#game[data-turn="1"] .status{border-color:#e7a0a0;color:#ffcccc;box-shadow:inset 3px 0 #d94e55}
-#game[data-turn="2"] .status{border-color:#f0d58a;color:#fff0bd;box-shadow:inset 3px 0 #e8bd55}
-#game .cell:active:not(:disabled){transform:scale(.94);filter:brightness(1.2)}
-@media(hover:hover){#game .cell:hover:not(:disabled){transform:translateY(-2px);border-color:#f2d58d;filter:brightness(1.12)}#game .cell:hover:not(:disabled):before{opacity:.9}}
-@media(max-width:390px){#game{gap:9px}#game .board-shell{padding:10px 6px 8px;border-radius:17px}#game .board{gap:3px;padding:8px 3px 3px}#game .cell{border-width:1px}#game .cell .disc{inset:2px}}
-@media(max-height:700px){#game{gap:7px}#game .board-shell{padding:8px 7px}#game .game-top{padding:6px 9px}#game .bottom-actions .btn{min-height:40px}}
-@media(prefers-reduced-motion:reduce){#game .cell,#game .cell .disc{transition:none!important}}
-</style>
-<style id="connect-four-solid-token-finish">
-/* Vier gewinnt: flache, präzise Spielsteine statt glänzender Gummikugeln. */
-#game .cell .disc{
-  inset:3px!important;
-  border:3px solid color-mix(in srgb,var(--piece) 72%,#17130e)!important;
-  border-radius:50%!important;
-  background:
-    linear-gradient(155deg,#ffffff22 0%,transparent 24%,#00000012 62%,#00000038 100%),
-    var(--piece)!important;
-  box-shadow:
-    inset 0 1px 0 #ffffff66,
-    inset 0 -2px 0 #00000038,
-    0 1px 2px #0009!important;
-  transform:none;
-}
-#game .cell .disc:after{
-  content:"";
-  position:absolute;
-  inset:4px;
-  border:1px solid #ffffff55;
-  border-radius:50%;
-  box-shadow:inset 0 1px 0 #ffffff20;
-  pointer-events:none;
-}
-#game .cell .disc.drop{
-  animation:connect-token-drop .58s cubic-bezier(.2,.72,.25,1) both!important;
-  box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 0 #00000038,0 3px 5px #0009!important;
-}
-@keyframes connect-token-drop{
-  0%{transform:translateY(var(--fall,-450px));filter:brightness(1.16)}
-  82%{transform:translateY(2px);filter:brightness(1.03)}
-  100%{transform:translateY(0);filter:none}
-}
-#game .cell.winning .disc{
-  animation:connect-token-win .72s ease-in-out var(--win-delay,0ms) 2 both!important;
-}
-@keyframes connect-token-win{
-  0%,100%{filter:brightness(1);box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 0 #00000038,0 1px 2px #0009}
-  50%{filter:brightness(1.22);box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #0004,0 0 0 3px #ffe7a877,0 0 13px #ffe7a855}
-}
-#game .legend i{
-  border:2px solid color-mix(in srgb,var(--p1) 65%,#17130e);
-  box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 0 #00000038,0 1px 2px #0009;
-}
-#game .legend span:nth-child(2) i{border-color:color-mix(in srgb,var(--p2) 65%,#17130e)}
-</style>
-\n<style id="premium-start-connect-four">
-#menu{position:relative;isolation:isolate;width:min(100%,560px)!important;margin:auto!important;padding:clamp(20px,4vh,32px)!important;border:1px solid #bda36d!important;border-radius:25px!important;background:linear-gradient(145deg,#263d31,#172b21 58%,#102018)!important;box-shadow:inset 0 0 0 5px #e6d4a20c,0 10px 0 #08130d,0 28px 70px #000b!important;overflow:hidden}
-#menu:before{content:"";position:absolute;inset:11px;border:1px solid #d8b66a44;border-radius:17px;pointer-events:none;z-index:-1}
-#menu .connect-hero{width:min(100%,clamp(165px,24vh,205px))!important;height:clamp(112px,18vh,145px)!important;margin:0 auto 5px!important;filter:drop-shadow(0 12px 15px #0008)}
-#menu .premium-kicker{color:#d9bd7a;font-size:9px;font-weight:900;letter-spacing:.23em;margin:0 auto 5px;text-align:center}
-#menu .premium-kicker span{color:#f2e7ca}
-#menu h1{font:800 clamp(31px,8vw,47px)/1 Georgia,serif!important;letter-spacing:.02em!important;color:#f4ead1!important;text-shadow:0 2px 0 #705a35!important;margin:4px 0 3px!important;text-align:center}
-#menu .premium-tagline{margin:0 auto 17px;color:#f0e5ca;font:600 14px/1.55 Georgia,serif;text-align:center}
-#menu .premium-tagline span{color:#c0c3b4;font:11px system-ui}
-#menu .grid2{gap:10px!important;margin:10px 0!important}
-#menu .field{color:#d5c9aa!important;font-size:10px!important;letter-spacing:.13em!important;font-weight:850!important}
-#menu select{min-height:44px!important;border:1px solid #697b68!important;border-radius:8px!important;background:#14241b!important;color:#f5edda!important}
-#menu .menu-actions{gap:9px!important;margin-top:14px!important}
-#menu .menu-actions .btn{min-height:49px!important;border:1px solid #e2cc91!important;border-radius:10px!important;background:linear-gradient(180deg,#e3cf98,#b99555)!important;color:#201a10!important;box-shadow:0 4px 0 #70552f!important;font-weight:900!important;letter-spacing:.08em!important}
-#menu .menu-actions .btn.secondary{background:linear-gradient(145deg,#34493a,#203529)!important;color:#f1eadb!important;border-color:#7d916f!important;box-shadow:0 4px 0 #0d1b12!important}
-#menu .connect-by,#menu .by{color:#d8b66a!important;letter-spacing:.25em!important}
-</style>
-<style id="one-screen-start-vier-gewinnt">
-html,body{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
-body{min-height:100dvh!important;padding:8px 10px 48px!important;box-sizing:border-box!important}
-.app{width:min(100%,520px)!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;justify-content:center!important;gap:5px!important}
-#menu{width:min(100%,520px)!important;max-height:calc(100dvh - 66px - env(safe-area-inset-top))!important;min-height:0!important;overflow:hidden!important;padding:clamp(10px,2vh,18px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important}
-#menu .connect-hero{width:min(64vw,clamp(90px,15vh,140px))!important;height:clamp(70px,13vh,110px)!important;max-height:14vh!important;margin:0 auto 2px!important}
-#menu h1{font-size:clamp(28px,5.4vh,42px)!important;line-height:1!important;margin:0 0 3px!important}
-#menu .grid2{gap:6px!important;margin:4px 0!important}
-#menu label.field{margin-bottom:3px!important;font-size:10px!important}
-#menu select{min-height:36px!important}
-#menu .menu-actions{gap:6px!important;margin-top:6px!important}
-#menu .menu-actions button{min-height:39px!important;padding:6px 8px!important}
-#app>.footer,.app>.footer,.footer{position:absolute!important;left:0!important;right:0!important;bottom:max(5px,env(safe-area-inset-bottom))!important;margin:0!important;text-align:center!important}
-@media(max-height:740px){#menu{gap:3px!important;padding:8px 12px!important}#menu .connect-hero{width:min(58vw,100px)!important;height:clamp(60px,10vh,78px)!important}#menu h1{font-size:clamp(25px,4.7vh,34px)!important}#menu select{min-height:32px!important}#menu .menu-actions button{min-height:34px!important}}
-</style>
-<style id="arcade-screen-state-fix">
-/* Screen state must always win over layout rules: never leave a hidden lobby above a running game. */
-#menu.hidden,#home.hidden,#homePage.hidden,#arcadeWelcome[hidden],#menuScreen.hidden,#setup.hidden,#game.hidden,#play.hidden,#settingsPage.hidden,#setupPage.hidden,#gamePage.hidden,#chronicle.hidden,#result.hidden{display:none!important}
-#menu[hidden],#home[hidden],#homePage[hidden],#menuScreen[hidden],#setup[hidden],#game[hidden],#play[hidden],#settingsPage[hidden],#setupPage[hidden],#gamePage[hidden],#chronicle[hidden],#result[hidden]{display:none!important}
-</style>
+<link rel="stylesheet" href="./style.css?v=20261214-premium">
 </head>
 <body>
-<main class="app">
-<section id="menu" class="card">
-<div class="connect-hero" aria-hidden="true"><svg viewBox="0 0 280 190"><defs><linearGradient id="cg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#315b45"/><stop offset="1" stop-color="#10271d"/></linearGradient><radialGradient id="gd" cx="32%" cy="25%"><stop stop-color="#fff0c0"/><stop offset=".42" stop-color="#e7bd65"/><stop offset="1" stop-color="#795126"/></radialGradient><radialGradient id="rd" cx="32%" cy="25%"><stop stop-color="#ffb2a8"/><stop offset=".45" stop-color="#d84d55"/><stop offset="1" stop-color="#75252e"/></radialGradient></defs><rect x="19" y="12" width="242" height="166" rx="19" fill="url(#cg)" stroke="#d8b66a" stroke-width="4"/><rect x="25" y="18" width="230" height="154" rx="14" fill="none" stroke="#f4dfaa" stroke-opacity=".3"/><g fill="#07150f" stroke="#d8b66a" stroke-width="2"><circle cx="48" cy="42" r="13"/><circle cx="79" cy="42" r="13"/><circle cx="110" cy="42" r="13"/><circle cx="141" cy="42" r="13"/><circle cx="172" cy="42" r="13"/><circle cx="203" cy="42" r="13"/><circle cx="234" cy="42" r="13"/><circle cx="48" cy="73" r="13"/><circle cx="79" cy="73" r="13"/><circle cx="110" cy="73" r="13"/><circle cx="141" cy="73" r="13"/><circle cx="172" cy="73" r="13"/><circle cx="203" cy="73" r="13"/><circle cx="234" cy="73" r="13"/><circle cx="48" cy="104" r="13"/><circle cx="79" cy="104" r="13"/><circle cx="110" cy="104" r="13"/><circle cx="141" cy="104" r="13"/><circle cx="172" cy="104" r="13"/><circle cx="203" cy="104" r="13"/><circle cx="234" cy="104" r="13"/><circle cx="48" cy="135" r="13"/><circle cx="79" cy="135" r="13"/><circle cx="110" cy="135" r="13"/><circle cx="141" cy="135" r="13"/><circle cx="172" cy="135" r="13"/><circle cx="203" cy="135" r="13"/><circle cx="234" cy="135" r="13"/></g><g stroke="#fff2d0" stroke-width="1.4"><circle cx="48" cy="135" r="11" fill="url(#gd)"/><circle cx="79" cy="135" r="11" fill="url(#rd)"/><circle cx="110" cy="135" r="11" fill="url(#rd)"/><circle cx="141" cy="135" r="11" fill="url(#rd)"/><circle cx="172" cy="135" r="11" fill="url(#gd)"/><circle cx="203" cy="135" r="11" fill="url(#gd)"/><circle cx="234" cy="135" r="11" fill="url(#rd)"/><circle cx="48" cy="104" r="11" fill="url(#gd)"/><circle cx="172" cy="104" r="11" fill="url(#rd)"/><circle cx="203" cy="104" r="11" fill="url(#gd)"/></g><g fill="none" stroke="#ffe6a5" stroke-width="2" opacity=".85"><circle cx="79" cy="135" r="14"/><circle cx="110" cy="135" r="14"/><circle cx="141" cy="135" r="14"/></g><path d="M79 157h62" stroke="#f2d58d" stroke-width="2.5" stroke-linecap="round" opacity=".85"/></svg></div><h1 class="connect-title">VIER GEWINNT<span>.</span></h1>
-<div class="grid2">
-<div><label class="field" for="mode">SPIELMODUS</label><select id="mode"><option value="ai">Gegen Computer</option><option value="local">Zwei Spieler</option></select></div>
-<div id="aiField"><label class="field" for="level">KI-SCHWIERIGKEIT</label><select id="level"><option value="1">Anfänger</option><option value="2">Einfach</option><option value="3" selected>Mittel</option><option value="4">Schwer</option><option value="5">Meister</option></select></div>
-</div>
-<div class="grid2">
-<div><label class="field" for="boardDesign">SPIELBRETT</label><select id="boardDesign"><option value="emerald">Smaragd & Gold</option><option value="wood">Dunkles Holz</option><option value="ocean">Tiefsee</option><option value="royal">Königlich</option></select></div>
-<div><label class="field" for="pieceDesign">SPIELSTEINE</label><select id="pieceDesign"><option value="classic">Klassisch</option><option value="gold">Gold & Elfenbein</option><option value="jade">Jade</option><option value="ruby">Rubin & Saphir</option></select></div>
-</div>
-<div class="menu-actions"><button class="btn" id="newGame">NEUES SPIEL STARTEN</button><button class="btn secondary hidden" id="resumeGame">SPIEL FORTSETZEN</button><button class="btn secondary" id="chronicleBtn">CHRONIK / BESTENLISTE</button></div>
+<main id="connectRoot">
+  <section id="cfLobby" class="cf-screen" aria-label="Vier gewinnt Startmenü">
+    <div class="cf-hero" aria-hidden="true">
+      <svg viewBox="0 0 260 190" role="img">
+        <defs>
+          <linearGradient id="cfFrame" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#397451"/><stop offset=".48" stop-color="#1c4a34"/><stop offset="1" stop-color="#0c2519"/></linearGradient>
+          <linearGradient id="cfGold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff0bf"/><stop offset=".45" stop-color="#d8b66a"/><stop offset="1" stop-color="#79552c"/></linearGradient>
+          <radialGradient id="cfRed" cx="30%" cy="22%"><stop stop-color="#ffd4cc"/><stop offset=".38" stop-color="#e65a62"/><stop offset="1" stop-color="#762932"/></radialGradient>
+          <radialGradient id="cfYellow" cx="30%" cy="22%"><stop stop-color="#fff7d6"/><stop offset=".4" stop-color="#f1c96e"/><stop offset="1" stop-color="#8b632f"/></radialGradient>
+          <filter id="cfGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <path d="M24 24Q24 12 38 12h184q14 0 14 14v128q0 14-14 14H38q-14 0-14-14z" fill="#070f0b" opacity=".8"/>
+        <rect x="18" y="7" width="224" height="166" rx="19" fill="url(#cfFrame)" stroke="url(#cfGold)" stroke-width="5"/>
+        <rect x="25" y="14" width="210" height="152" rx="13" fill="none" stroke="#fff0be" stroke-opacity=".3"/>
+        <g fill="#07140d" stroke="#c5a15e" stroke-width="1.7">
+          <circle cx="47" cy="37" r="11"/><circle cx="75" cy="37" r="11"/><circle cx="103" cy="37" r="11"/><circle cx="131" cy="37" r="11"/><circle cx="159" cy="37" r="11"/><circle cx="187" cy="37" r="11"/><circle cx="215" cy="37" r="11"/>
+          <circle cx="47" cy="65" r="11"/><circle cx="75" cy="65" r="11"/><circle cx="103" cy="65" r="11"/><circle cx="131" cy="65" r="11"/><circle cx="159" cy="65" r="11"/><circle cx="187" cy="65" r="11"/><circle cx="215" cy="65" r="11"/>
+          <circle cx="47" cy="93" r="11"/><circle cx="75" cy="93" r="11"/><circle cx="103" cy="93" r="11"/><circle cx="131" cy="93" r="11"/><circle cx="159" cy="93" r="11"/><circle cx="187" cy="93" r="11"/><circle cx="215" cy="93" r="11"/>
+          <circle cx="47" cy="121" r="11"/><circle cx="75" cy="121" r="11"/><circle cx="103" cy="121" r="11"/><circle cx="131" cy="121" r="11"/><circle cx="159" cy="121" r="11"/><circle cx="187" cy="121" r="11"/><circle cx="215" cy="121" r="11"/>
+          <circle cx="47" cy="149" r="11"/><circle cx="75" cy="149" r="11"/><circle cx="103" cy="149" r="11"/><circle cx="131" cy="149" r="11"/><circle cx="159" cy="149" r="11"/><circle cx="187" cy="149" r="11"/><circle cx="215" cy="149" r="11"/>
+        </g>
+        <g stroke="#fff3d4" stroke-width="1.2" filter="url(#cfGlow)">
+          <circle cx="47" cy="149" r="9.5" fill="url(#cfYellow)"/><circle cx="75" cy="149" r="9.5" fill="url(#cfRed)"/><circle cx="103" cy="149" r="9.5" fill="url(#cfYellow)"/><circle cx="131" cy="149" r="9.5" fill="url(#cfRed)"/><circle cx="159" cy="149" r="9.5" fill="url(#cfRed)"/><circle cx="187" cy="149" r="9.5" fill="url(#cfYellow)"/><circle cx="215" cy="149" r="9.5" fill="url(#cfRed)"/>
+          <circle cx="75" cy="121" r="9.5" fill="url(#cfRed)"/><circle cx="103" cy="121" r="9.5" fill="url(#cfYellow)"/><circle cx="131" cy="121" r="9.5" fill="url(#cfRed)"/><circle cx="159" cy="121" r="9.5" fill="url(#cfYellow)"/>
+        </g>
+        <path d="M75 132v-8m28 0v8m28-8v8m28-8v8" stroke="#fff1b6" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+      </svg>
+    </div>
+    <h1>VIER GEWINNT<span>.</span></h1>
+    <div class="cf-controls">
+      <div class="cf-field"><label for="cfMode">Spielmodus</label><select id="cfMode"><option value="ai">Gegen Computer</option><option value="local">Zwei Spieler</option></select></div>
+      <div class="cf-field" id="cfLevelField"><label for="cfLevel">Spielstärke</label><select id="cfLevel"><option value="1">Anfänger</option><option value="2">Einfach</option><option value="3" selected>Mittel</option><option value="4">Schwer</option><option value="5">Meister</option></select></div>
+      <div class="cf-field"><label for="cfBoardStyle">Spielbrett</label><select id="cfBoardStyle"><option value="emerald">Smaragd & Gold</option><option value="wood">Dunkles Holz</option><option value="ocean">Tiefsee</option><option value="royal">Königlich</option></select></div>
+      <div class="cf-field"><label for="cfStoneStyle">Spielsteine</label><select id="cfStoneStyle"><option value="classic">Klassisch</option><option value="gold">Gold & Elfenbein</option><option value="jade">Jade</option><option value="ruby">Rubin & Saphir</option></select></div>
+    </div>
+    <div class="cf-buttons">
+      <button id="cfStart" class="cf-button primary">NEUES SPIEL STARTEN</button>
+      <button id="cfResume" class="cf-button secondary cf-hidden">WEITERSPIELEN</button>
+      <button id="cfChronicleOpen" class="cf-button secondary">SPIELCHRONIK</button>
+    </div>
+  </section>
 
-</section>
-<section id="chronicle" class="card hidden"><div class="eyebrow">NFC ARCADE · DEINE STATISTIK</div><h1 style="font-size:34px">Chronik.</h1><p class="lead">Deine bisherigen Ergebnisse in Vier gewinnt.</p><div class="grid2"><button class="btn" id="tabAI">GEGEN COMPUTER</button><button class="btn secondary" id="tabLocal">ZWEI SPIELER</button></div><div id="chronicleStats" class="chronicle-stats"></div><button class="btn secondary" id="chronicleBack" style="width:100%;margin-top:18px">ZURÜCK ZUM MENÜ</button><div class="by">by Alp</div></section>
-<section id="game" class="hidden">
-<div class="game-top"><div><div class="status" id="status">Rot ist am Zug</div><div class="small" id="substatus">Wähle eine Spalte.</div></div><button class="btn secondary" id="menuBtn">MENÜ</button></div>
+  <section id="cfChronicle" class="cf-screen cf-hidden" aria-label="Spielchronik">
+    <h1>Spielchronik.</h1>
+    <div class="cf-tab-row"><button id="cfTabAI" class="cf-tab active">GEGEN COMPUTER</button><button id="cfTabLocal" class="cf-tab">ZWEI SPIELER</button></div>
+    <div id="cfStatsList" class="cf-stat-list"></div>
+    <div class="cf-stat-note">Deine Ergebnisse werden auf diesem Gerät gespeichert.</div>
+    <button id="cfChronicleBack" class="cf-button secondary">ZURÜCK</button>
+  </section>
 
-<div class="board-shell" id="boardShell"><div class="board" id="board" role="group" aria-label="Vier gewinnt Spielfeld"></div></div>
-<div class="legend"><span><i class="p1"></i><b id="name1">Rot</b></span><span><i class="p2"></i><b id="name2">Gelb</b></span></div>
-<div class="bottom-actions"><button class="btn secondary" id="undoBtn">ZUG ZURÜCK</button><button class="btn" id="restartBtn">NEUE RUNDE</button></div>
-</section>
-<div class="footer">by Alp</div>
+  <section id="cfGame" class="cf-screen cf-hidden" aria-label="Spiel">
+    <header class="cf-game-head">
+      <div class="cf-turn"><span id="cfTurnDisc" class="cf-turn-disc"></span><div class="cf-turn-copy"><div id="cfStatus" aria-live="polite">Du bist am Zug</div><div id="cfSubstatus">Wähle eine Spalte.</div></div></div>
+      <button id="cfMenu" class="cf-head-button">MENÜ</button>
+    </header>
+    <div class="cf-players">
+      <div id="cfPlayerOne" class="cf-player active"><span class="cf-player-token" style="--token:var(--cf-red)"></span><span class="cf-player-copy"><b id="cfPlayerOneName" class="cf-player-name">DU</b><small class="cf-player-caption">Rot</small></span></div>
+      <div id="cfPlayerTwo" class="cf-player"><span class="cf-player-token" style="--token:var(--cf-yellow)"></span><span class="cf-player-copy"><b id="cfPlayerTwoName" class="cf-player-name">COMPUTER</b><small class="cf-player-caption">Gelb</small></span></div>
+    </div>
+    <div id="cfBoardFrame" class="cf-board-frame">
+      <div id="cfBoard" class="cf-board cf-stones-classic" role="group" aria-label="Spielfeld mit sieben Spalten und sechs Reihen"></div>
+    </div>
+    <div class="cf-legend"><span><i style="--legend:var(--cf-red)"></i><b id="cfLegendOne">Du</b></span><span><i style="--legend:var(--cf-yellow)"></i><b id="cfLegendTwo">Computer</b></span></div>
+    <div class="cf-game-actions"><button id="cfUndo" class="cf-button secondary">ZUG ZURÜCK</button><button id="cfRematch" class="cf-button">NEUE RUNDE</button></div>
+  </section>
+  <div id="cfSignature">by Alp</div>
 </main>
-<div id="result" class="result hidden"><div class="result-card"><div class="confetti" id="confetti"></div><h2 id="resultTitle">Gewonnen!</h2><p id="resultText"></p><button class="btn" id="rematch">REVANCHE</button><button class="btn secondary" id="resultMenu">ZUM MENÜ</button></div></div>
-<script>
-(()=>{
-const $=id=>document.getElementById(id),ROWS=6,COLS=7,KEY='nfcArcadeVierGewinntSaveV1',STATS='nfcArcadeVierGewinntStatsV1';
-const empty=()=>Array.from({length:ROWS},()=>Array(COLS).fill(0));
-const storageGet=key=>{try{return window['localStorage'].getItem(key)}catch{return null}};
-const storageSet=(key,value)=>{try{window['localStorage'].setItem(key,String(value));return true}catch{return false}};
-const storageRemove=key=>{try{window['localStorage'].removeItem(key)}catch{}};
-const storageParse=(key,fallback=null)=>{try{const raw=storageGet(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};
-const RESULTKEY='nfcArcadeVierGewinntResultsV1';
-let results=storageParse(RESULTKEY);if(!results||typeof results!=='object')results={};results.ai={wins:0,losses:0,draws:0,...(results.ai||{})};results.local={p1:0,p2:0,draws:0,...(results.local||{})};
-function recordResult(p){if(mode==='ai'){if(p===1)results.ai.wins++;else if(p===2)results.ai.losses++;else results.ai.draws++}else{if(p===1)results.local.p1++;else if(p===2)results.local.p2++;else results.local.draws++}storageSet(RESULTKEY,JSON.stringify(results))}
-let board=empty(),turn=1,mode='ai',level=3,over=false,history=[],lastMove=null,winning=[],thinking=false,animating=false,sessionWins=[0,0],wins=storageParse(STATS,{red:0,yellow:0}),saveTimer=null;
-const themes={classic:['#d94e55','#e8bd55'],gold:['#d8b66a','#f2e6c9'],jade:['#54b98b','#c9e4a1'],ruby:['#e45b78','#8e9fe8']};
-function unlockCount(){return wins.red+wins.yellow}
-function refreshUnlocks(){const sel=$('pieceDesign');[...sel.options].forEach(o=>{o.disabled=false;o.textContent=({classic:'Klassisch',gold:'Gold & Elfenbein',jade:'Jade',ruby:'Rubin & Saphir'})[o.value]||o.textContent})}
-function save(){if(over)return;const data={board,turn,mode,level,over,history,lastMove,winning,sessionWins,boardDesign:$('boardDesign').value,pieceDesign:$('pieceDesign').value,updated:Date.now()};storageSet(KEY,JSON.stringify(data));$('resumeGame').classList.remove('hidden')}
-function clearSave(){storageRemove(KEY);$('resumeGame').classList.add('hidden')}
-function validSave(s){return s&&Array.isArray(s.board)&&s.board.length===ROWS&&s.board.every(r=>Array.isArray(r)&&r.length===COLS)&&[1,2].includes(s.turn)&&Array.isArray(s.history)}
-function setTheme(){const bd=$('boardDesign').value,pt=$('pieceDesign').value;$('boardShell').className='board-shell board-design-'+bd;$('board').className='board piece-theme-'+pt;document.documentElement.style.setProperty('--p1',themes[pt][0]);document.documentElement.style.setProperty('--p2',themes[pt][1]);$('name1').textContent=pt==='classic'?'Rot':pt==='gold'?'Gold':pt==='jade'?'Jade':'Rubin';$('name2').textContent=pt==='classic'?'Gelb':pt==='gold'?'Elfenbein':pt==='jade'?'Limette':'Saphir'}
-function menu(){thinking=false;$('menu').classList.remove('hidden');$('game').classList.add('hidden');$('chronicle').classList.add('hidden');$('result').classList.add('hidden');refreshUnlocks();const s=storageParse(KEY);$('resumeGame').classList.toggle('hidden',!validSave(s))}
-function renderChronicle(tab='ai'){const ai=tab==='ai';$('tabAI').classList.toggle('secondary',!ai);$('tabLocal').classList.toggle('secondary',ai);const s=ai?results.ai:results.local;$('chronicleStats').innerHTML=ai?'<div class="chronicle-stat"><span>Gewonnen</span><b>'+s.wins+'</b></div><div class="chronicle-stat"><span>Verloren</span><b>'+s.losses+'</b></div><div class="chronicle-stat"><span>Unentschieden</span><b>'+s.draws+'</b></div>':'<div class="chronicle-stat"><span>Spieler 1 – Siege</span><b>'+s.p1+'</b></div><div class="chronicle-stat"><span>Spieler 2 – Siege</span><b>'+s.p2+'</b></div><div class="chronicle-stat"><span>Unentschieden</span><b>'+s.draws+'</b></div>'}
-function begin(newMatch=true){mode=$('mode').value;level=+$('level').value;if(newMatch){board=empty();turn=1;over=false;history=[];lastMove=null;winning=[];thinking=false;sessionWins=[0,0]}$('menu').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');setTheme();render();save();if(mode==='ai'&&turn===2&&!over)aiMove()}
-function restore(){const s=JSON.parse(storageGet(KEY)||'null');if(!validSave(s))return;board=s.board;turn=s.turn;mode=s.mode;level=s.level;over=!!s.over;history=s.history;lastMove=s.lastMove;winning=s.winning||[];sessionWins=s.sessionWins||[0,0];$('mode').value=mode;$('level').value=String(level);$('boardDesign').value=s.boardDesign||'emerald';$('pieceDesign').value=s.pieceDesign||'classic';$('aiField').classList.toggle('hidden',mode!=='ai');$('menu').classList.add('hidden');$('game').classList.remove('hidden');setTheme();render();if(over)showResult(turn===0?0:turn===1?1:2);else if(mode==='ai'&&turn===2)aiMove()}
-function render(dropCol=-1,dropRow=-1){$('game').dataset.turn=String(turn);$('game').dataset.mode=mode;const el=$('board');el.innerHTML='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const winIndex=winning.findIndex(p=>p[0]===r&&p[1]===c);const b=document.createElement('button');b.className='cell'+(winIndex>=0?' winning':'');b.setAttribute('aria-label','Reihe '+(r+1)+', Spalte '+(c+1));b.disabled=over||thinking||board[0][c]!==0||(mode==='ai'&&turn===2);b.onclick=()=>play(c);const v=board[r][c];if(v){const d=document.createElement('span');d.className='disc'+(c===dropCol&&r===dropRow?' drop':'')+(v===1?' red':' yellow');d.style.setProperty('--fall',(-((r+1)*Math.max(42,el.clientWidth/7)))+'px');if(winIndex>=0)d.style.setProperty('--win-delay',(winIndex*150)+'ms');b.append(d)}el.append(b)}$('status').textContent=over?'Runde beendet':thinking?'Computer denkt …':turn===1?(mode==='ai'?'Du bist am Zug':'Rot ist am Zug'):'Gelb ist am Zug';$('substatus').textContent=over?'Revanche oder Menü wählen.':thinking?'Der Computer überlegt seinen nächsten Zug.':'Tippe auf eine Spalte, um deinen Stein fallen zu lassen.';$('undoBtn').disabled=history.length===0||thinking||over}
-function validMoves(b=board){return [3,2,4,1,5,0,6].filter(c=>b[0][c]===0)}
-function landing(b,c){for(let r=ROWS-1;r>=0;r--)if(!b[r][c])return r;return -1}
-function put(b,c,p){const r=landing(b,c);if(r<0)return -1;b[r][c]=p;return r}
-function findWin(b,p){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(b[r][c]===p){for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const cells=[[r,c]];for(let k=1;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=ROWS||cc<0||cc>=COLS||b[rr][cc]!==p)break;cells.push([rr,cc])}if(cells.length===4)return cells}}return null}
-function checkEnd(p){const line=findWin(board,p);if(line){over=true;winning=line;sessionWins[p-1]++;wins[p===1?'red':'yellow']++;storageSet(STATS,JSON.stringify(wins));recordResult(p);clearSave();setTimeout(()=>{animating=false;render();setTimeout(()=>showResult(p),1550)},650);return true}if(!validMoves().length){over=true;recordResult(0);clearSave();setTimeout(()=>{animating=false;render();showResult(0)},650);return true}return false}
-function play(c){if(over||thinking||animating||(mode==='ai'&&turn===2))return;const r=landing(board,c);if(r<0)return;history.push({board:board.map(row=>row.slice()),turn,lastMove});board[r][c]=turn;lastMove=[r,c];const p=turn;turn=3-turn;animating=true;render(c,r);save();if(checkEnd(p))return;setTimeout(()=>{animating=false;if(mode==='ai'&&turn===2){thinking=true;$('status').textContent='Computer denkt …';$('substatus').textContent='Der Computer überlegt seinen nächsten Zug.';const delay=[180,430,760,1120,1550][level-1]+Math.random()*[120,180,260,380,500][level-1];setTimeout(()=>{if(!over&&turn===2){thinking=false;const col=chooseAI();const rr=landing(board,col);history.push({board:board.map(row=>row.slice()),turn,lastMove});board[rr][col]=2;lastMove=[rr,col];turn=1;animating=true;render(col,rr);save();if(!checkEnd(2))setTimeout(()=>{animating=false;render()},650)}else render()},delay)}else render()},650)}
-function scoreBoard(b,p){let s=0;const opp=3-p;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const cells=[];for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=ROWS||cc<0||cc>=COLS){cells.length=0;break}cells.push(b[rr][cc])}if(cells.length!==4)continue;const own=cells.filter(x=>x===p).length,enemy=cells.filter(x=>x===opp).length,emptyN=4-own-enemy;if(!enemy)s+=[0,2,12,80,100000][own];if(!own)s-=[0,3,15,95,120000][enemy];if(c===3&&own)s+=own*3}}return s}
-function minimax(b,depth,alpha,beta,p,maximizing){const win=findWin(b,2),lose=findWin(b,1);if(win)return 100000+depth;if(lose)return -100000-depth;const moves=validMoves(b);if(!depth||!moves.length)return scoreBoard(b,2);if(maximizing){let best=-Infinity;for(const c of moves){const cp=b.map(r=>r.slice());put(cp,c,2);best=Math.max(best,minimax(cp,depth-1,alpha,beta,1,false));alpha=Math.max(alpha,best);if(beta<=alpha)break}return best}else{let best=Infinity;for(const c of moves){const cp=b.map(r=>r.slice());put(cp,c,1);best=Math.min(best,minimax(cp,depth-1,alpha,beta,2,true));beta=Math.min(beta,best);if(beta<=alpha)break}return best}}
-function chooseAI(){const moves=validMoves();if(level===1)return moves[Math.floor(Math.random()*moves.length)];for(const c of moves){const cp=board.map(r=>r.slice());put(cp,c,2);if(findWin(cp,2))return c}for(const c of moves){const cp=board.map(r=>r.slice());put(cp,c,1);if(findWin(cp,1))return c}if(level===2){return moves.sort((a,b)=>Math.abs(a-3)-Math.abs(b-3))[0]}if(level===3){let best=-Infinity,choices=[];for(const c of moves){const cp=board.map(r=>r.slice());put(cp,c,2);const s=scoreBoard(cp,2);if(s>best){best=s;choices=[c]}else if(s===best)choices.push(c)}return choices[Math.floor(Math.random()*choices.length)]}const depth=level===4?5:8;let best=-Infinity,choices=[];for(const c of moves){const cp=board.map(r=>r.slice());put(cp,c,2);const s=minimax(cp,depth-1,-Infinity,Infinity,1,false);if(s>best){best=s;choices=[c]}else if(s===best)choices.push(c)}return choices[Math.floor(Math.random()*choices.length)]}
-function showResult(p){$('result').classList.remove('hidden');$('resultTitle').textContent=p===0?'UNENTSCHIEDEN':p===1?'ROT GEWINNT!':'GELB GEWINNT!';$('resultText').textContent=p===0?'Das Spielfeld ist voll. Zeit für eine Revanche!':(mode==='ai'?(p===1?'Du hast die Partie gewonnen. Stark gespielt!':'Der Computer hat diese Runde gewonnen.'):(p===1?'Rot hat vier Steine in einer Reihe.':'Gelb hat vier Steine in einer Reihe.'))+' Die Gewinnreihe ist auf dem Brett markiert.';$('confetti').innerHTML='';if(p){for(let i=0;i<36;i++){const x=document.createElement('i');x.style.setProperty('--x',Math.random()*100+'%');x.style.setProperty('--c',['#d8b66a','#f5ecd8','#55b98b','#e18a8a'][i%4]);x.style.setProperty('--delay',Math.random()*1.8+'s');x.style.setProperty('--rot',Math.random()*180+'deg');$('confetti').append(x)}}}
-function undo(){if(!history.length||thinking||animating||over)return;const s=history.pop();board=s.board;turn=s.turn;lastMove=s.lastMove;if(mode==='ai'&&turn===2&&history.length){const prev=history.pop();board=prev.board;turn=prev.turn;lastMove=prev.lastMove}render();save()}
-function restart(){board=empty();turn=1;over=false;thinking=false;animating=false;history=[];lastMove=null;winning=[];$('result').classList.add('hidden');render();save()}
-$('mode').onchange=()=>{$('aiField').classList.toggle('hidden',$('mode').value!=='ai')};
-$('newGame').onclick=()=>{clearSave();begin(true)};$('resumeGame').onclick=restore;$('chronicleBtn').onclick=()=>{$('menu').classList.add('hidden');$('chronicle').classList.remove('hidden');renderChronicle('ai')};$('tabAI').onclick=()=>renderChronicle('ai');$('tabLocal').onclick=()=>renderChronicle('local');$('chronicleBack').onclick=menu;$('menuBtn').onclick=()=>{save();menu()};$('restartBtn').onclick=restart;$('undoBtn').onclick=undo;$('rematch').onclick=restart;$('resultMenu').onclick=()=>{$('result').classList.add('hidden');menu()};
-$('boardDesign').onchange=()=>{if(!$('game').classList.contains('hidden'))setTheme();save()};$('pieceDesign').onchange=()=>{if(!$('game').classList.contains('hidden'))setTheme();save()};
-window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-refreshUnlocks();menu();
-})();
 
-// iOS Safari: native edge-swipe navigation must remain available.
-// Page scrolling is already disabled through the fixed viewport and overflow:hidden CSS.
-document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
-document.addEventListener('gesturechange',function(e){e.preventDefault();},{passive:false});
-document.addEventListener('gestureend',function(e){e.preventDefault();},{passive:false});
-</script>
-<script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});</script>
+<div id="cfResult" class="cf-hidden" role="dialog" aria-modal="true" aria-labelledby="cfResultTitle">
+  <div class="cf-result-card"><div id="cfConfetti" class="cf-confetti" aria-hidden="true"></div><h2 id="cfResultTitle">Du hast gewonnen!</h2><p id="cfResultText"></p><div class="cf-result-actions"><button id="cfAgain" class="cf-button">REVANCHE</button><button id="cfResultMenu" class="cf-button secondary">ZUM MENÜ</button></div></div>
+</div>
 
-<style id="connect-four-clean-menu">
-#menu .connect-hero{width:min(100%,clamp(150px,22vh,190px))!important;height:clamp(130px,21vh,170px)!important;margin:0 auto 8px!important}
-#menu .connect-hero svg{width:100%!important;height:100%!important}
-#menu h1{margin:2px 0 8px!important}
-#menu .unlocks{display:none!important}
-</style>
+<script src="./game.js?v=20261214-premium" defer></script>
 <script src="../pwa-init.js" defer></script>
-</body></html>
+</body>
+</html>
