@@ -440,3 +440,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .launch-button,.resume-button{min-height:39px}
  .career-row{margin-top:6px}
 }
+
+/* Slower, readable turn choreography */
+@keyframes card-deal-in{
+  0%{opacity:0;transform:translateY(38px) rotate(9deg) rotateY(34deg) scale(.84);filter:blur(2px)}
+  58%{opacity:1;transform:translateY(-7px) rotate(-2deg) rotateY(-7deg) scale(1.035);filter:blur(0)}
+  82%{transform:translateY(2px) rotate(1deg) scale(.99)}
+  100%{opacity:1;transform:translateY(0) rotate(var(--card-rotation)) rotateY(0) scale(1);filter:none}
+}
+@keyframes card-land-in{
+  0%{opacity:0;transform:translateY(-48px) rotateX(42deg) rotateZ(-10deg) scale(1.18);filter:brightness(1.55) blur(2px)}
+  52%{opacity:1;transform:translateY(5px) rotateX(-5deg) rotateZ(3deg) scale(.98);filter:brightness(1.12) blur(0)}
+  76%{transform:translateY(-2px) rotateX(2deg) rotateZ(-1deg) scale(1.01)}
+  100%{opacity:1;transform:translateY(0) rotateX(0) rotateZ(0) scale(1);filter:none}
+}
+.hand-card.deal-in{animation:card-deal-in .82s cubic-bezier(.18,.78,.22,1) both}
+.pair-slot.land-in{animation:card-land-in .9s cubic-bezier(.18,.78,.22,1) both}
+.pair-slot.land-in .pair-defense .playing-card{animation:card-land-in .92s .12s cubic-bezier(.18,.78,.22,1) both}
+.action-callout{color:#f2d89e;text-shadow:0 0 16px #e1bf7540;font-weight:700;letter-spacing:.025em;animation:callout-in .35s ease both}
+@keyframes callout-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.opponent-seat.active{border-color:#e4c47f;box-shadow:0 0 0 1px #d9bd8244,0 0 26px #d9bd8228;animation:seat-turn 1.8s ease-in-out infinite}
+@keyframes seat-turn{0%,100%{box-shadow:0 0 0 1px #d9bd8222,0 0 12px #d9bd8210}50%{box-shadow:0 0 0 2px #e6c98266,0 0 25px #d9bd8238}}
+@media(prefers-reduced-motion:reduce){
+ .hand-card.deal-in,.pair-slot.land-in,.pair-slot.land-in .pair-defense .playing-card,.opponent-seat.active{animation:none}
+}
