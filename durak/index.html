@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=91">
+<link rel="stylesheet" href="styles.css?v=92">
 <title>Durak. — NFC Arcade</title>
 <script src="../pwa-init.js"></script>
 </head>
@@ -42,10 +42,10 @@
     <div class="stat-tile"><strong id="statStreak">0</strong><span>Bestserie</span></div>
   </div>
   <section class="setup-card">
-    <div class="setup-head"><div><span class="setup-kicker">BEREIT FÜR DIE NÄCHSTE RUNDE?</span><h2>Dein Spiel</h2></div><span class="career-pill"><b id="careerLevel">1</b> · <span id="homeRank">Neuling</span></span></div>
+    <div class="setup-head"><div><span class="setup-kicker">BEREIT FÜR DIE NÄCHSTE RUNDE?</span><h2>Dein Spiel</h2></div></div>
     <div class="settings-grid">
       <div class="field"><label for="profileName">Spielername</label><input id="profileName" maxlength="18" autocomplete="nickname" value="Spieler"></div>
-      <div class="field"><label for="gameMode">Spielmodus</label><select id="gameMode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Runden</option><option value="career">Karriere</option></select></div>
+      <div class="field"><label for="gameMode">Spielmodus</label><select id="gameMode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Runden</option></select></div>
       <div class="field"><label for="playerCount">Spieler</label><select id="playerCount"><option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4">4 Spieler</option></select></div>
       <div class="field"><label for="difficulty">KI-Stärke</label><select id="difficulty"><option value="easy">Einfach</option><option value="normal">Normal</option><option value="hard">Anspruchsvoll</option></select></div>
       <div class="field"><label for="variant">Regelvariante</label><select id="variant"><option value="classic">Klassisches Durak</option><option value="perevodnoy">Perevodnoy · Weitergeben</option></select></div>
@@ -54,7 +54,7 @@
       <button class="launch-button" data-action="new-game">Partie starten <span>↗</span></button>
       <button id="resumeGame" class="resume-button hidden" data-action="resume">Fortsetzen</button>
     </div>
-    <div class="career-row"><span>STUFE <b id="careerLevelInline">1</b></span><div class="career-track"><div id="careerProgress" class="career-fill"></div></div><span id="careerXp">0 / 100 XP</span></div>
+  
   </section>
   <footer class="home-footer">By <span>Alp</span></footer>
 </section>
@@ -98,6 +98,6 @@
   </div>
 </div>
 </div></div>
-<script type="module" src="app.js?v=90"></script>
+<script type="module" src="app.js?v=92"></script>
 </body>
 </html>
