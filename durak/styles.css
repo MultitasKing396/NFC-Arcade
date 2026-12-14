@@ -464,3 +464,52 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(prefers-reduced-motion:reduce){
  .hand-card.deal-in,.pair-slot.land-in,.pair-slot.land-in .pair-defense .playing-card,.opponent-seat.active{animation:none}
 }
+
+/* Table seating and card provenance */
+.table-stage>.opponents{position:absolute;inset:2% 5% auto;z-index:5;display:block;min-height:0;max-height:none;height:0;pointer-events:none}
+.table-stage>.opponents .opponent-seat{position:absolute;width:clamp(112px,28vw,185px);max-width:185px;min-height:43px;pointer-events:auto;background:linear-gradient(145deg,#172b29ed,#0d1919ed);backdrop-filter:blur(8px);box-shadow:0 6px 16px #0006}
+.table-stage>.opponents .seat-north{left:50%;top:-2%;transform:translateX(-50%)}
+.table-stage>.opponents .seat-west{left:-3%;top:32%;transform:translate(-12%,-50%)}
+.table-stage>.opponents .seat-east{right:-3%;top:32%;transform:translate(12%,-50%)}
+.table-stage>.opponents .opponent-stack{margin-left:auto}
+.table-stage .stage-meta{top:17%;z-index:4}
+.table-stage .table-cards{z-index:6}
+.pair-placeholder,.pair-placeholder:before,.pair-placeholder:after{display:none!important;content:none!important}
+.trump-pod{right:12%;bottom:16%;z-index:4}
+.trump-pod #trumpCard{width:58px;height:80px;display:grid;place-items:center;overflow:visible}
+.trump-pod .trump-emblem{width:100%;height:100%;display:grid;place-items:center;position:relative;border:1px solid #f1e4c9;border-radius:10px;background:linear-gradient(145deg,#fffdf5,#e9dfcc);color:#26352f;box-shadow:0 10px 22px #0009,inset 0 0 0 3px #fff,inset 0 0 0 5px #b6a27c55;transform:none}
+.trump-pod .trump-emblem:before{content:"";position:absolute;inset:5px;border:1px solid #b6a27c80;border-radius:6px}
+.trump-pod .trump-emblem span{font:48px/1 Georgia,serif;text-shadow:0 2px #fff8}
+.trump-pod .trump-emblem.red{color:#a33e42}
+.pair-slot.from-human{--flight-x:0px;--flight-y:145px}
+.pair-slot.from-west{--flight-x:-125px;--flight-y:-90px}
+.pair-slot.from-east{--flight-x:125px;--flight-y:-90px}
+.pair-slot.from-north{--flight-x:0px;--flight-y:-140px}
+.pair-slot.land-in{animation:seat-deal-in 1.05s cubic-bezier(.18,.78,.22,1) both}
+@keyframes seat-deal-in{
+  0%{opacity:0;transform:translate(var(--flight-x,0px),var(--flight-y,0px)) rotate(-9deg) scale(.78);filter:brightness(1.35) blur(1px)}
+  68%{opacity:1;transform:translate(0,0) rotate(2deg) scale(1.025);filter:none}
+  84%{transform:translate(0,0) rotate(-1deg) scale(.99)}
+  100%{opacity:1;transform:translate(0,0) rotate(0) scale(1);filter:none}
+}
+.pair-defense{transform:translate(12px,10px) rotate(7deg) translateZ(13px)}
+.pair-slot.beaten .pair-defense{animation:defense-land .65s .22s ease-out both}
+@keyframes defense-land{from{opacity:0;transform:translate(42px,34px) rotate(18deg) scale(.9)}to{opacity:1;transform:translate(12px,10px) rotate(7deg) translateZ(13px)}}
+@media(max-width:620px){
+ .table-stage>.opponents{inset:1% 4% auto}
+ .table-stage>.opponents .opponent-seat{width:clamp(104px,31vw,145px);min-height:38px;padding:4px 6px;gap:5px}
+ .table-stage>.opponents .seat-west{left:-2%;top:30%;transform:translate(-8%,-50%)}
+ .table-stage>.opponents .seat-east{right:-2%;top:30%;transform:translate(8%,-50%)}
+ .table-stage>.opponents .opponent-avatar{width:24px;height:24px;flex-basis:24px}
+ .table-stage>.opponents .opponent-info b{font-size:9px}
+ .table-stage>.opponents .opponent-info span{font-size:7px}
+ .table-stage .stage-meta{top:17%}
+ .trump-pod{right:9%;bottom:13%}
+ .trump-pod #trumpCard{width:42px;height:61px}
+ .trump-pod .trump-emblem span{font-size:35px}
+ .pair-slot.from-human{--flight-y:105px}
+ .pair-slot.from-west{--flight-x:-88px;--flight-y:-60px}
+ .pair-slot.from-east{--flight-x:88px;--flight-y:-60px}
+ .pair-slot.from-north{--flight-y:-105px}
+}
+@media(prefers-reduced-motion:reduce){.pair-slot.land-in,.pair-slot.beaten .pair-defense{animation:none}}
