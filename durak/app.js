@@ -11,6 +11,14 @@ const ui = {
   profileName:$("profileName"), gameMode:$("gameMode"), playerCount:$("playerCount"),
   difficulty:$("difficulty"), variant:$("variant"), resume:$("resumeGame")
 };
+const ACHIEVEMENTS = [
+  {id:"first-game",name:"Am Tisch angekommen",detail:"Deine erste Partie abgeschlossen."},
+  {id:"first-win",name:"Erster Triumph",detail:"Deinen ersten Sieg errungen."},
+  {id:"streak-three",name:"Lauf aufgenommen",detail:"Drei Siege in Folge erreicht."},
+  {id:"first-transfer",name:"Weitergereicht",detail:"Eine Perevodnoy-Weitergabe ausgeführt."},
+  {id:"ten-games",name:"Stammspieler",detail:"Zehn Partien abgeschlossen."},
+  {id:"level-five",name:"Tischmeister",detail:"Karrierestufe fünf erreicht."}
+];
 const botProfiles = [
   {name:"Mira",personality:"strategic"},
   {name:"Viktor",personality:"bold"},
@@ -285,19 +293,27 @@ function openSettings() {
   showModal("Einstellungen",
     '<div class="modal-fields">' +
       '<label>Spielername<input id="settingsName" maxlength="18" value="' + escapeHTML(profile.name) + '"></label>' +
-      '<label>Spieltisch<select id="settingsTheme"><option value="emerald">Smaragdgrün</option><option value="wine">Rubinrot</option><option value="obsidian">Onyx & Gold</option></select></label>' +
-      '<label>Kartenrücken<select id="settingsBack"><option value="classic">Klassisch</option><option value="gold">Goldornament</option><option value="ruby">Rubin</option></select></label>' +
+      '<label>Spieltisch<select id="settingsTheme"><option value="emerald">Smaragdgrün · frei</option><option value="wine" >Rubinrot · 100 XP</option><option value="obsidian">Onyx & Gold · 250 XP</option></select></label>' +
+      '<label>Kartenrücken<select id="settingsBack"><option value="classic">Klassisch · frei</option><option value="gold">Goldornament · 100 XP</option><option value="ruby">Rubin · 250 XP</option></select></label>' +
       '<label>Schwierigkeit<select id="settingsDifficulty"><option value="easy">Einfach</option><option value="normal">Normal</option><option value="hard">Anspruchsvoll</option></select></label>' +
     '</div>',
     '<button class="modal-button secondary" data-action="close-modal">Abbrechen</button><button class="modal-button primary" data-action="settings-save">Speichern</button>');
-  $("settingsTheme").value = profile.tableTheme;
-  $("settingsBack").value = profile.cardBack;
+  $("settingsTheme").options[1].disabled = profile.xp < 100;
+  $("settingsTheme").options[2].disabled = profile.xp < 250;
+  $("settingsBack").options[1].disabled = profile.xp < 100;
+  $("settingsBack").options[2].disabled = profile.xp < 250;
+  $("settingsBack").options[1].textContent = "Goldornament · 100 XP";
+  $("settingsBack").options[2].textContent = "Rubin · 250 XP";
+  $("settingsTheme").value = profile.xp < 100 && profile.tableTheme === "wine" || profile.xp < 250 && profile.tableTheme === "obsidian" ? "emerald" : profile.tableTheme;
+  $("settingsBack").value = profile.xp < 100 && profile.cardBack === "gold" || profile.xp < 250 && profile.cardBack === "ruby" ? "classic" : profile.cardBack;
   $("settingsDifficulty").value = profile.difficulty;
 }
 function saveSettings() {
   profile.name = ($("settingsName").value || "Spieler").replace(/[<>]/g,"").trim().slice(0,18) || "Spieler";
-  profile.tableTheme = $("settingsTheme").value;
-  profile.cardBack = $("settingsBack").value;
+  const chosenTable = $("settingsTheme").value;
+  const chosenBack = $("settingsBack").value;
+  profile.tableTheme = chosenTable === "wine" && profile.xp < 100 || chosenTable === "obsidian" && profile.xp < 250 ? "emerald" : chosenTable;
+  profile.cardBack = chosenBack === "gold" && profile.xp < 100 || chosenBack === "ruby" && profile.xp < 250 ? "classic" : chosenBack;
   profile.difficulty = $("settingsDifficulty").value;
   saveProfile(profile);
   closeModal();
@@ -315,6 +331,7 @@ function openStats() {
       '<div><strong>' + rate + '%</strong><span>Quote</span></div>' +
       '<div><strong>' + profile.bestStreak + '</strong><span>Bestserie</span></div>' +
     '</div><div class="career-summary"><b>Karrierestufe ' + profile.careerLevel + '</b><span>' + profile.xp + ' Erfahrungspunkte</span></div>' +
+    '<h3 class="history-heading">Erfolge · ' + (profile.achievements || []).length + '/6</h3><div class="achievement-list">' + ACHIEVEMENTS.map(item=>'<div class="achievement-row ' + (profile.achievements.includes(item.id) ? "unlocked" : "") + '"><span><b>' + item.name + '</b><small>' + item.detail + '</small></span><em>' + (profile.achievements.includes(item.id) ? "✓" : "–") + '</em></div>').join("") + '</div>' +
     '<h3 class="history-heading">Letzte Partien</h3><div class="history-list">' + history + '</div>',
     '<button class="modal-button secondary" data-action="close-modal">Schließen</button>');
 }
@@ -340,6 +357,16 @@ function finishGame() {
     detail:game.stats.attacks + " Angriffe"
   });
   profile.history = profile.history.slice(0,20);
+  const earnedAchievements = [];
+  const unlocked = new Set(profile.achievements || []);
+  const grant = id => { if (!unlocked.has(id)) { unlocked.add(id); earnedAchievements.push(ACHIEVEMENTS.find(item=>item.id===id)); } };
+  if (profile.games >= 1) grant("first-game");
+  if (profile.wins >= 1) grant("first-win");
+  if (profile.streak >= 3) grant("streak-three");
+  if (game.stats.transfers > 0) grant("first-transfer");
+  if (profile.games >= 10) grant("ten-games");
+  if (profile.careerLevel >= 5) grant("level-five");
+  profile.achievements = Array.from(unlocked);
   if (series && won) series.wins++;
   if (series) saveSeries(series);
   saveProfile(profile);
@@ -357,7 +384,8 @@ function finishGame() {
   if (series && series.round < 5) buttons = '<button class="modal-button secondary" data-action="modal-menu">Menü</button><button class="modal-button primary" data-action="next-round">Nächste Runde <span>↗</span></button>';
   else if (series) buttons = '<button class="modal-button primary" data-action="series-finish">Turnier abschließen</button>';
   else buttons = '<button class="modal-button secondary" data-action="modal-menu">Menü</button><button class="modal-button primary" data-action="rematch">Revanche</button>';
-  showModal(title,body,buttons);
+  const earnedNotice = earnedAchievements.length ? '<div class="achievement-earned"><b>Neu freigeschaltet</b><span>' + earnedAchievements.map(item=>escapeHTML(item.name)).join(" · ") + '</span></div>' : "";
+  showModal(title,body + earnedNotice,buttons);
 }
 function nextRound() {
   closeModal();

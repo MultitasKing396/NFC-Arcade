@@ -334,3 +334,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .pair-slot.land-in{animation:card-land-in .43s cubic-bezier(.18,.78,.22,1) both}
 .pair-slot.land-in .pair-defense .playing-card{animation:card-land-in .5s .07s cubic-bezier(.18,.78,.22,1) both}
 @media(prefers-reduced-motion:reduce){.hand-card.deal-in,.pair-slot.land-in,.pair-slot.land-in .pair-defense .playing-card{animation:none}}
+
+.achievement-list{display:grid;gap:6px;margin:8px 0 14px;text-align:left}
+.achievement-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #ffffff0d;border-radius:10px;background:#ffffff04;opacity:.55}
+.achievement-row.unlocked{border-color:#d8bf8055;background:#d8bf800b;opacity:1}
+.achievement-row span{display:grid;gap:3px;min-width:0}
+.achievement-row b{font-size:10px;color:#e8ddc6}
+.achievement-row small{font-size:8px;color:#93a69b}
+.achievement-row em{font:17px Georgia,serif;color:#d9bd82;font-style:normal}
+.achievement-earned{display:grid;gap:4px;padding:10px;border:1px solid #d5b97855;border-radius:11px;background:#cfad5b0d;color:#e4d1a5;text-align:center;margin-top:8px}
+.achievement-earned b{font-size:8px;letter-spacing:.14em;text-transform:uppercase}
+.achievement-earned span{font-size:10px}

@@ -10,7 +10,7 @@ const defaults = {
   xp:0,careerLevel:1,cardsPlayed:0,tournaments:0,
   tableTheme:"emerald",cardBack:"classic",difficulty:"normal",
   variant:"classic",players:3,mode:"single",
-  history:[]
+  achievements:[],history:[]
 };
 
 function safeRead(key,fallback) {
@@ -24,6 +24,7 @@ export function loadProfile() {
   profile.name = String(profile.name || "Spieler").replace(/[<>]/g,"").slice(0,18) || "Spieler";
   ["games","wins","losses","draws","streak","bestStreak","xp","careerLevel","cardsPlayed","tournaments"].forEach(key => profile[key] = Math.max(0,Number(profile[key]) || 0));
   profile.history = Array.isArray(profile.history) ? profile.history.slice(0,20) : [];
+  profile.achievements = Array.isArray(profile.achievements) ? profile.achievements.filter(value=>typeof value==="string").slice(0,20) : [];
   if (!["emerald","wine","obsidian"].includes(profile.tableTheme)) profile.tableTheme = "emerald";
   if (!["classic","gold","ruby"].includes(profile.cardBack)) profile.cardBack = "classic";
   if (!["easy","normal","hard"].includes(profile.difficulty)) profile.difficulty = "normal";
