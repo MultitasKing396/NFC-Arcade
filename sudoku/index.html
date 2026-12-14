@@ -101,7 +101,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
 .digit .remaining{display:block;margin-top:1px;color:#655333;font-size:7px;font-weight:800;line-height:1}
 .numbers.notes-mode .digit{background:linear-gradient(180deg,#dce9d5,#9eb891);border-color:#718d68;color:#203b29;box-shadow:0 2px 0 #3f5b3b,0 4px 8px #0002}
 .numbers.notes-mode .digit .remaining{color:#405c43}
-.action-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:none}
+.action-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
 .tool{min-width:0;min-height:42px;padding:5px 2px;border:1px solid #56695a;border-radius:11px;background:linear-gradient(145deg,#243a30,#16271f);color:#d8dfd1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;font-weight:800;letter-spacing:.01em;box-shadow:0 2px 0 #07120d;transition:transform .12s ease,background .15s ease,border-color .15s ease}
 .tool svg{width:15px;height:15px;color:#e1c17e}
 .tool.active{border-color:#e3c27b;background:linear-gradient(145deg,#79613b,#4f402a);color:#fff3d4;box-shadow:0 0 0 2px #dfbd7833,0 2px 0 #07120d}
@@ -408,7 +408,7 @@ function render(){
  if(!state.puzzle)return;
  $("timer").textContent=formatTime(state.elapsed);$("mistakes").textContent=state.mistakes+" / "+(prefs.limitMistakes?3:"∞");$("remaining").textContent=String(remainingCount()).padStart(2,"0");
  const pct=Math.round(filledCount()/81*100);$("progressFill").style.width=pct+"%";$("progressLabel").textContent=pct+"%";
- $("undo").disabled=!state.history.length;$("check").disabled=remainingCount()===81;
+ $("undo").disabled=!state.history.length;
  renderBoard();renderNumbers();updateModeUI();scheduleSave();
 }
 function selectCell(i){if(state.paused||state.won)return;state.selected=i;state.lastPlaced=-1;renderBoard();updateModeUI();if(navigator.vibrate&&prefs.vibration)navigator.vibrate(8)}
@@ -448,14 +448,6 @@ function fillHint(){
  if(i<0)i=state.board.findIndex((v,j)=>!v&&!state.puzzle[j]);
  if(i<0){toast("Es gibt kein freies Feld mehr.");return}
  pushHistory();state.board[i]=state.solution[i];state.notes[i]=[];state.selected=i;state.hints++;state.wrong=[];removeNoteFromPeers(i,state.board[i]);render();toast("Ein Feld wurde korrekt ergänzt.");checkWin();
-}
-function checkBoard(){
- if(state.paused||state.won)return;
- const bad=allConflicts();state.wrong=[];
- for(let i=0;i<81;i++)if(state.board[i]&&!state.puzzle[i]&&state.board[i]!==state.solution[i])state.wrong.push(i);
- if(bad.size||state.wrong.length){renderBoard();toast("Noch nicht ganz: Prüfe die markierten Zahlen.");return}
- if(remainingCount()===0){checkWin();return}
- toast("Bis hierhin ist alles korrekt. Weiter so!");
 }
 function checkWin(){
  if(!state.board||remainingCount()!==0)return;
