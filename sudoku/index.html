@@ -278,6 +278,57 @@ button:disabled{opacity:.36;cursor:not-allowed}
 @media(max-height:660px){.board-frame{width:min(100%,calc(100dvh - 274px))}}
 @media(max-width:360px){.board-frame{width:min(100%,calc(100dvh - 286px))}}
 </style>
+<style id="sudoku-welcome-redesign">
+#home{justify-content:flex-start;gap:0;padding:calc(var(--safe-top) + 18px) 2px calc(var(--safe-bottom) + 4px);background:radial-gradient(ellipse at 50% 20%,#34585a55,transparent 52%),radial-gradient(ellipse at 80% 75%,#c49d5b13,transparent 45%)}
+#home:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#ffffff04,transparent 34%,#050b0a30);z-index:0}
+#home>*{position:relative;z-index:1}
+#home .s-home-hero{flex:0 0 auto;min-height:0;height:clamp(265px,39vh,355px);margin:0 0 10px;padding:17px 13px 10px;grid-template-columns:.94fr 1.06fr;align-items:center;border:1px solid #8daea13b;border-radius:23px;background:linear-gradient(145deg,#213a3b99,#102126a8 62%,#14231f99);box-shadow:inset 0 1px #ffffff12,0 13px 28px #0003;overflow:hidden}
+#home .s-home-hero:before{content:"";position:absolute;width:72%;height:130%;right:-18%;top:-30%;background:radial-gradient(ellipse,#a6c4b51c,transparent 66%);pointer-events:none}
+#home .s-hero-copy{align-self:center;transform:translateY(-3px);padding-left:0}
+#home .s-welcome-kicker{display:flex;align-items:center;gap:7px;margin-bottom:12px;color:#b4c9bd;font-size:7px;font-weight:900;letter-spacing:.18em;white-space:nowrap}
+#home .s-kicker-line{width:17px;height:1px;background:var(--s-gold);box-shadow:0 0 9px #d7b77b88}
+#home .s-hero-copy h1{font-size:clamp(43px,10.5vw,60px);line-height:.98;margin:0;text-shadow:0 2px 0 #263b39,0 8px 20px #0008}
+#home .s-welcome-copy{max-width:145px;margin:12px 0 0;color:#c0cec4;font:italic 12px/1.5 Georgia,serif}
+#home .s-stage{height:100%;min-height:0;max-height:300px;align-self:stretch}
+#home .s-stage-glow{width:96%;height:74%;background:#79b4a64d;filter:blur(29px)}
+#home .s-orbit-a{width:104%;height:81%}
+#home .s-board-3d{width:min(92%,255px);transform:rotateX(53deg) rotateZ(-29deg) translateY(-2px);box-shadow:0 4px 0 #806440,0 9px 0 #29403b,0 13px 0 #14252a,0 27px 38px #000a,inset 0 1px #fff;animation:s-board-float 5.2s ease-in-out infinite}
+#home .s-active-tile{box-shadow:0 2px 0 #8e6d3e,0 7px 15px #0007,0 0 22px #f4d28a55}
+#home .s-home-controls{padding:0 3px}
+#home .s-section-label{margin:0 2px 2px;font-size:8px;letter-spacing:.2em}
+#home .s-difficulty-wrap{margin-top:8px;padding:12px 14px 13px;border-radius:16px;background:linear-gradient(145deg,#20383b,#12252b);border-color:#9bb8a65c;box-shadow:inset 0 1px #ffffff18,0 5px 0 #070e13,0 12px 24px #0004}
+#home .s-difficulty-wrap label{font-size:8px}
+#home #homeDifficulty.home-select{height:30px;font-size:14px}
+#home .s-start-button{min-height:65px;margin-top:13px;padding:9px 15px;border-radius:16px;background:linear-gradient(155deg,#f7e4b9 0%,#e0c184 47%,#bd9455 100%);box-shadow:inset 0 1px #fff, inset 0 -2px #987444,0 4px 0 #72572f,0 8px 0 #17282a,0 15px 25px #0008}
+#home .s-start-button b{font-size:14px}
+#home .s-start-button small{font-size:9px;color:#5a4a30}
+#home .s-start-icon{width:37px;height:37px;border-radius:11px}
+#home .s-resume-button{min-height:57px;margin-top:10px;border-radius:15px}
+#home .s-quick-actions{margin-top:14px;gap:24px}
+#home .s-quick-actions button{font-size:8px;letter-spacing:.16em}
+#home .s-home-footer{margin-top:auto;height:26px;flex:none;justify-content:center;align-items:center}
+@media(max-height:740px){
+ #home{padding-top:calc(var(--safe-top) + 9px)}
+ #home .s-home-hero{height:clamp(215px,34vh,275px);padding:11px 10px 8px;margin-bottom:7px}
+ #home .s-hero-copy h1{font-size:clamp(39px,9vw,52px)}
+ #home .s-welcome-copy{font-size:10px;margin-top:8px}
+ #home .s-difficulty-wrap{margin-top:6px;padding:9px 12px}
+ #home .s-start-button{min-height:56px;margin-top:9px}
+ #home .s-quick-actions{margin-top:9px}
+}
+@media(max-height:650px){
+ #home .s-home-hero{height:200px}
+ #home .s-board-3d{width:min(78%,210px)}
+ #home .s-home-footer{height:19px}
+}
+@media(max-width:370px){
+ #home .s-home-hero{grid-template-columns:.9fr 1.1fr;padding-left:10px;padding-right:8px}
+ #home .s-welcome-kicker{font-size:6px}
+ #home .s-hero-copy h1{font-size:41px}
+ #home .s-board-3d{width:95%}
+}
+@media(prefers-reduced-motion:reduce){#home .s-board-3d{animation:none}}
+</style>
 </head>
 <body>
 <main class="app">
@@ -286,7 +337,9 @@ button:disabled{opacity:.36;cursor:not-allowed}
  <div class="s-home-hero">
   <div class="s-hero-copy">
    
-   <h1>Sudoku<span>.</span></h1>
+   <div class="s-welcome-kicker"><span class="s-kicker-line"></span> DEIN NÄCHSTES RÄTSEL</div>
+    <h1>Sudoku<span>.</span></h1>
+    <p class="s-welcome-copy">Ein klarer Kopf. Ein schöner Moment nur für dich.</p>
    
   </div>
   <div class="s-stage" aria-hidden="true">
