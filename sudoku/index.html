@@ -260,6 +260,8 @@ const LEVELS={easy:{name:"Leicht",holes:34},medium:{name:"Mittel",holes:40},hard
 const state={puzzle:null,solution:null,board:null,notes:null,selected:-1,difficulty:"medium",elapsed:0,mistakes:0,hints:0,paused:false,won:false,notesMode:false,history:[],redo:[],wrong:[],startedAt:0};
 let stats=readJSON(STATS_KEY,{played:0,solved:0,best:{},streak:0,lastSolved:""});
 let prefs=readJSON(PREFS_KEY,{showConflicts:true,limitMistakes:false,autoNotes:false});
+stats.played=Number(stats.played)||0;stats.solved=Number(stats.solved)||0;stats.best=stats.best&&typeof stats.best==="object"?stats.best:{};stats.streak=Number(stats.streak)||0;
+prefs.showConflicts=prefs.showConflicts!==false;prefs.limitMistakes=!!prefs.limitMistakes;prefs.autoNotes=!!prefs.autoNotes;
 let timerHandle=null,toastHandle=null,saveHandle=null,confettiHandle=[];
 function readJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v&&typeof v==="object"?v:fallback}catch(e){return fallback}}
 function writeJSON(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("Speicher voll – bitte alten Spielstand löschen.")}}
@@ -510,7 +512,7 @@ function showSettings(){
  const items=[
   ["showConflicts","Konflikte markieren","Gleiche Zahlen in Zeile, Spalte oder Block hervorheben."],
   ["limitMistakes","Fehlerlimit aktivieren","Nach drei Fehlern erscheint ein zusätzlicher Hinweis."],
-  ["autoNotes","Notizmodus nach Feldwahl","Beim Auswählen eines Feldes direkt Kandidaten eintragen."]
+  ["autoNotes","Notizmodus nach Feldwahl","Beim Auswählen eines leeren Feldes in den Notizmodus wechseln."]
  ];
  items.forEach(([key,label,desc])=>{const line=document.createElement("label");line.className="setting-line";const text=document.createElement("span");text.textContent=label;const small=document.createElement("small");small.textContent=desc;text.append(small);const input=document.createElement("input");input.type="checkbox";input.checked=!!prefs[key];input.addEventListener("change",()=>{prefs[key]=input.checked;writeJSON(PREFS_KEY,prefs);if(key==="showConflicts")renderBoard()});line.append(text,input);body.append(line)});
  openDialog("Einstellungen","Passe dein Sudoku an. Die Auswahl wird lokal gespeichert.",body,[{label:"Speichern",action:()=>{writeJSON(PREFS_KEY,prefs);closeDialog();render();toast("Einstellungen gespeichert.")}}]);
