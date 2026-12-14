@@ -342,7 +342,7 @@ function toggleTheme(){
   config.theme=config.theme==="dark"?"light":"dark";applyAppearance();
 }
 function goHome(){
-  if($("gameView").classList.contains("active")){clearTimeout(aiTimer);thinking=false;animating=false;saveGame()}
+  if($("gameView").classList.contains("active")){clearTimers();thinking=false;animating=false;saveGame()}
   $("resultModal").hidden=true;$("settingsModal").hidden=true;showScreen("home");
 }
 function bind(){
