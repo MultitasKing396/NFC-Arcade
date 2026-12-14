@@ -1067,3 +1067,37 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     height:21px;
   }
 }
+
+
+/* V103 · centered shared deck position + lower play area */
+.table-stage .stage-meta{
+  top:28%!important;
+  left:50%!important;
+  right:auto!important;
+  width:max-content!important;
+  max-width:88%!important;
+  transform:translateX(-50%)!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center;
+  gap:8px!important;
+  z-index:4;
+}
+.table-stage .stage-meta .meta-pile{
+  flex:0 0 auto;
+}
+.table-stage .table-cards{
+  transform:translateY(clamp(22px,4.2vh,38px));
+}
+@media(max-width:620px){
+  .table-stage .stage-meta{
+    top:28%!important;
+    left:50%!important;
+    right:auto!important;
+    max-width:88%!important;
+    gap:6px!important;
+  }
+  .table-stage .table-cards{
+    transform:translateY(clamp(24px,4.5vh,34px));
+  }
+}
