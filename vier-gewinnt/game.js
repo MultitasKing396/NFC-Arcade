@@ -241,7 +241,8 @@ function finishGame(player,line){
 function showResult(){
   const ownName=config.playerName||"Du";
   const winText=winner===0?"Unentschieden. Das Brett ist voll.":winner===1?(ownName+" hat vier Steine verbunden. Stark gespielt!"):(config.mode==="ai"?"Der Computer hat vier Steine verbunden. Zeit für eine Revanche.":"Spieler 2 hat vier Steine in einer Reihe.");
-  $("resultTitle").innerHTML=winner===0?"UNENTSCHIEDEN<span>.</span>":winner===1?(ownName.toLocaleUpperCase("de-DE")+" GEWINNT<span>.</span>"):(config.mode==="ai"?"COMPUTER GEWINNT<span>.</span>":"SPIELER 2 GEWINNT<span>.</span>");
+  const resultLabel=winner===0?"UNENTSCHIEDEN":winner===1?ownName.toLocaleUpperCase("de-DE")+" GEWINNT":(config.mode==="ai"?"COMPUTER GEWINNT":"SPIELER 2 GEWINNT");
+  const resultTitle=$("resultTitle");resultTitle.replaceChildren(document.createTextNode(resultLabel));const period=document.createElement("span");period.textContent=".";resultTitle.append(period);
   $("resultText").textContent=winText;
   $("resultEyebrow").textContent=winner===0?"PARTIE BEENDET":"VIER IN EINER REIHE";
   $("resultMedal").classList.toggle("draw",winner===0);
