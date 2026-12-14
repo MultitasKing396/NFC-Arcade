@@ -106,6 +106,8 @@ button:disabled{opacity:.36;cursor:not-allowed}
 .tool svg{width:15px;height:15px;color:#e1c17e}
 .tool.active{border-color:#e3c27b;background:linear-gradient(145deg,#79613b,#4f402a);color:#fff3d4;box-shadow:0 0 0 2px #dfbd7833,0 2px 0 #07120d}
 .tool.active svg{color:#fff0c4}
+ .tool.confirm{border-color:#e4bd70;background:linear-gradient(145deg,#8a6532,#604522);color:#fff4d8;box-shadow:0 0 0 2px #dfbd7840,0 2px 0 #07120d}
+ .tool:disabled{opacity:.42;filter:saturate(.5)}
 .game-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none;min-height:13px;color:#809081;font-size:8px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
 .game-foot strong{color:var(--gold);font-weight:850}
 .toast{position:fixed;z-index:50;left:50%;bottom:calc(var(--safe-bottom) + 78px);max-width:calc(100vw - 35px);padding:10px 15px;border:1px solid #c5a568;border-radius:12px;background:#172b21;color:#f4ead6;box-shadow:0 10px 28px #0008;font-size:11px;font-weight:750;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
@@ -245,7 +247,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
  <div class="action-row">
   <button class="tool" id="notesToggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4h16v16H4zM8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01M8 17h.01"/></svg><span>Notizen</span></button>
   <button class="tool" id="erase" aria-label="Feld löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 12 12-6 6H5l-4-4L8 4Z"/><path d="m7 17 4-4"/></svg><span>Löschen</span></button>
-  <button class="tool" id="hint" aria-label="Hinweis verwenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6M10 22h4M8 14c-1.6-1.1-2.5-2.9-2.5-5a6.5 6.5 0 1 1 13 0c0 2.1-.9 3.9-2.5 5-.8.6-1 1.1-1 2h-6c0-.9-.2-1.4-1-2Z"/></svg><span>Tipp</span></button>
+  <button class="tool" id="hint" aria-label="Tipp anfordern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6M10 22h4M8 14c-1.6-1.1-2.5-2.9-2.5-5a6.5 6.5 0 1 1 13 0c0 2.1-.9 3.9-2.5 5-.8.6-1 1.1-1 2h-6c0-.9-.2-1.4-1-2Z"/></svg><span>Tipp</span></button>
   <button class="tool" id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg><span>Zurück</span></button>
  </div>
  <div class="game-foot"><span id="modeHint">Zelle wählen · Zahl tippen</span><span><strong id="noteState">EINGABE</strong> · LOKAL GESPEICHERT</span></div>
@@ -267,7 +269,7 @@ let stats=readJSON(STATS_KEY,{played:0,solved:0,best:{},streak:0,lastSolved:""})
 let prefs=readJSON(PREFS_KEY,{showConflicts:true,autoNotes:false});
 stats.played=Number(stats.played)||0;stats.solved=Number(stats.solved)||0;stats.best=stats.best&&typeof stats.best==="object"?stats.best:{};stats.streak=Number(stats.streak)||0;
 prefs.showConflicts=prefs.showConflicts!==false;prefs.autoNotes=!!prefs.autoNotes;
-let timerHandle=null,toastHandle=null,saveHandle=null,confettiHandle=[];
+let timerHandle=null,toastHandle=null,saveHandle=null,confettiHandle=[],hintArmed=false;
 function readJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v&&typeof v==="object"?v:fallback}catch(e){return fallback}}
 function writeJSON(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("Speicher voll – bitte alten Spielstand löschen.")}}
 function clone(v){return JSON.parse(JSON.stringify(v))}
@@ -312,6 +314,9 @@ function formatTime(seconds){const m=Math.floor(seconds/60),s=seconds%60;return 
 function filledCount(){return state.board?state.board.filter(Boolean).length:0}
 function remainingCount(){return state.board?state.board.filter(v=>!v).length:81}
 function mistakeLimit(level){return ({easy:Infinity,medium:10,hard:5,expert:3,master:1})[level]??5}
+function hintLimit(level){return ({easy:Infinity,medium:Infinity,hard:Infinity,expert:1,master:0})[level]??Infinity}
+function updateHintButton(){const b=$("hint"),limit=hintLimit(state.difficulty),used=state.hints||0,remaining=limit===Infinity?Infinity:Math.max(0,limit-used);b.classList.toggle("confirm",hintArmed);b.disabled=state.paused||state.won||remaining===0;b.querySelector("span").textContent=remaining===0?"Keine Tipps":hintArmed?"Sicher?":"Tipp";b.setAttribute("aria-label",remaining===0?"Keine Tipps mehr verfügbar":hintArmed?"Tipp jetzt bestätigen":"Tipp anfordern")}
+function cancelHintConfirmation(){if(!hintArmed)return;hintArmed=false;updateHintButton()}
 function refreshWrongCells(){state.wrong=state.board.map((v,i)=>v&&!state.puzzle[i]&&v!==state.solution[i]?i:-1).filter(i=>i>=0)}
 function makeSnapshot(){return {board:state.board.slice(),notes:state.notes.map(a=>a.slice()),hints:state.hints,selected:state.selected}}
 function restoreSnapshot(s){state.board=s.board.slice();state.notes=s.notes.map(a=>a.slice());state.hints=s.hints;state.selected=s.selected;refreshWrongCells()}
@@ -408,12 +413,13 @@ function renderNumbers(){
 }
 function render(){
  if(!state.puzzle)return;
+ updateHintButton();
  $("timer").textContent=formatTime(state.elapsed);const limit=mistakeLimit(state.difficulty);$("mistakes").textContent=state.mistakes+" / "+(limit===Infinity?"∞":limit);$("remaining").textContent=String(remainingCount()).padStart(2,"0");
  const pct=Math.round(filledCount()/81*100);$("progressFill").style.width=pct+"%";$("progressLabel").textContent=pct+"%";
  $("undo").disabled=!state.history.length;
  renderBoard();renderNumbers();updateModeUI();scheduleSave();
 }
-function selectCell(i){if(state.paused||state.won)return;state.selected=i;state.lastPlaced=-1;renderBoard();updateModeUI();if(navigator.vibrate&&prefs.vibration)navigator.vibrate(8)}
+function selectCell(i){if(state.paused||state.won)return;cancelHintConfirmation();state.selected=i;state.lastPlaced=-1;renderBoard();updateModeUI();if(navigator.vibrate&&prefs.vibration)navigator.vibrate(8)}
 function removeNoteFromPeers(index,value){
  const r=Math.floor(index/9),c=index%9,br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
  for(let i=0;i<81;i++){if(i===index||state.puzzle[i]||state.board[i])continue;const rr=Math.floor(i/9),cc=i%9;if(rr===r||cc===c||(Math.floor(rr/3)===Math.floor(br/3)&&Math.floor(cc/3)===Math.floor(bc/3)))state.notes[i]=state.notes[i].filter(v=>v!==value)}
@@ -450,6 +456,9 @@ function redo(){
 }
 function fillHint(){
  if(state.paused||state.won)return;
+ const limit=hintLimit(state.difficulty);if(state.hints>=limit){cancelHintConfirmation();toast(state.difficulty==="master"?"Auf Meister sind keine Tipps erlaubt.":"Du hast alle Tipps für diese Schwierigkeitsstufe verwendet.");return}
+ if(!hintArmed){hintArmed=true;updateHintButton();toast("Noch einmal auf „Sicher?“ tippen, um den Tipp zu erhalten.");return}
+ hintArmed=false;
  let i=state.selected>=0&&!state.puzzle[state.selected]&&!state.board[state.selected]?state.selected:-1;
  if(i<0)i=state.board.findIndex((v,j)=>!v&&!state.puzzle[j]);
  if(i<0){toast("Es gibt kein freies Feld mehr.");return}
@@ -544,8 +553,8 @@ function bind(){
  $("gameMenu").addEventListener("click",showMenu);
  $("pauseTimer").addEventListener("click",togglePause);
  $("resumeTimer").addEventListener("click",togglePause);
- $("notesToggle").addEventListener("click",()=>{state.notesMode=!state.notesMode;updateModeUI();toast(state.notesMode?"Notizmodus aktiviert.":"Zahleneingabe aktiviert.")});
- $("erase").addEventListener("click",eraseCell);$("hint").addEventListener("click",fillHint);$("undo").addEventListener("click",undo);
+ $("notesToggle").addEventListener("click",()=>{cancelHintConfirmation();state.notesMode=!state.notesMode;updateModeUI();toast(state.notesMode?"Notizmodus aktiviert.":"Zahleneingabe aktiviert.")});
+ $("erase").addEventListener("click",()=>{cancelHintConfirmation();eraseCell()});$("hint").addEventListener("click",fillHint);$("undo").addEventListener("click",undo);
  $("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeDialog()});
  document.addEventListener("keydown",e=>{
   if(!$("game").classList.contains("active"))return;
