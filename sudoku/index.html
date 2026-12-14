@@ -88,6 +88,10 @@ button:disabled{opacity:.36;cursor:not-allowed}
 .notes-grid{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);pointer-events:none;color:#60745b;font-size:clamp(6px,1.55vw,9px);font-weight:750;line-height:1}
 .notes-grid span{display:grid;place-items:center;min-width:0;min-height:0}
 .cell.selected .notes-grid{color:#405c43}
+.notes-grid span{animation:note-pop .16s ease both}
+@keyframes note-pop{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+.cell.placed{animation:place-pop .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes place-pop{0%{transform:scale(.88);opacity:.55}65%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
 .pause-cover{position:absolute;inset:7px;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#0a1712d9;backdrop-filter:blur(5px);animation:fade-in .2s both}
 .pause-card{width:min(82%,280px);padding:23px 18px;border:1px solid #b99a61;border-radius:18px;background:linear-gradient(145deg,#243d30,#13241d);text-align:center;box-shadow:var(--shadow)}
 .pause-card h2{margin:0 0 7px;color:var(--gold2);font:700 27px Georgia,serif}
@@ -257,7 +261,7 @@ const SAVE_KEY="nfc-arcade-sudoku-premium-v1";
 const STATS_KEY="nfc-arcade-sudoku-stats-v1";
 const PREFS_KEY="nfc-arcade-sudoku-prefs-v1";
 const LEVELS={easy:{name:"Leicht",holes:34},medium:{name:"Mittel",holes:40},hard:{name:"Schwer",holes:46},expert:{name:"Experte",holes:50},master:{name:"Meister",holes:53}};
-const state={puzzle:null,solution:null,board:null,notes:null,selected:-1,difficulty:"medium",elapsed:0,mistakes:0,hints:0,paused:false,won:false,notesMode:false,history:[],redo:[],wrong:[],startedAt:0};
+const state={puzzle:null,solution:null,board:null,notes:null,selected:-1,difficulty:"medium",elapsed:0,mistakes:0,hints:0,paused:false,won:false,notesMode:false,history:[],redo:[],wrong:[],lastPlaced:-1,startedAt:0};
 let stats=readJSON(STATS_KEY,{played:0,solved:0,best:{},streak:0,lastSolved:""});
 let prefs=readJSON(PREFS_KEY,{showConflicts:true,limitMistakes:false,autoNotes:false});
 stats.played=Number(stats.played)||0;stats.solved=Number(stats.solved)||0;stats.best=stats.best&&typeof stats.best==="object"?stats.best:{};stats.streak=Number(stats.streak)||0;
@@ -361,7 +365,7 @@ function togglePause(){
 function updateModeUI(){
  $("notesToggle").classList.toggle("active",state.notesMode);$("notesToggle").setAttribute("aria-pressed",String(state.notesMode));
  $("noteState").textContent=state.notesMode?"NOTIZMODUS":"EINGABE";
- $("modeHint").textContent=state.selected<0?"Zelle wählen · Zahl tippen":state.notesMode?"Kandidaten eintragen":"Zahl auswählen oder Feld bearbeiten";
+ $("modeHint").textContent=state.selected<0?"Zelle wählen · Zahl tippen":state.notesMode?"Kleine Kandidaten-Notizen eintragen":"Zahl tippen · sofort eintragen";
  $("gameLevel").textContent=LEVELS[state.difficulty].name.toUpperCase()+" · NFC ARCADE";
 }
 function conflictsFor(index,value,grid){
@@ -379,7 +383,7 @@ function renderBoard(){
  const board=$("board");board.replaceChildren();const bad=allConflicts();
  for(let i=0;i<81;i++){
   const n=state.board[i],btn=document.createElement("button");btn.type="button";btn.className="cell";btn.setAttribute("role","gridcell");btn.setAttribute("aria-label","Zeile "+(Math.floor(i/9)+1)+", Spalte "+(i%9+1)+(n?", Zahl "+n:", leer"));btn.dataset.index=String(i);
-  if(state.puzzle[i])btn.classList.add("fixed");
+  if(state.puzzle[i])btn.classList.add("fixed");if(state.lastPlaced===i)btn.classList.add("placed");
   if(state.selected>=0){const sr=Math.floor(state.selected/9),sc=state.selected%9,r=Math.floor(i/9),c=i%9;if(r===sr||c===sc||(Math.floor(r/3)===Math.floor(sr/3)&&Math.floor(c/3)===Math.floor(sc/3)))btn.classList.add("related");if(n&&n===state.board[state.selected])btn.classList.add("same");if(i===state.selected)btn.classList.add("selected")}
   if(prefs.showConflicts&&bad.has(i))btn.classList.add("conflict");
   if(state.wrong.includes(i))btn.classList.add("wrong");
@@ -405,7 +409,7 @@ function render(){
  $("undo").disabled=!state.history.length;$("check").disabled=remainingCount()===81;
  renderBoard();renderNumbers();updateModeUI();scheduleSave();
 }
-function selectCell(i){if(state.paused||state.won)return;state.selected=i;if(prefs.autoNotes&&!state.puzzle[i]&&!state.board[i])state.notesMode=true;renderBoard();updateModeUI();if(navigator.vibrate&&prefs.vibration)navigator.vibrate(8)}
+function selectCell(i){if(state.paused||state.won)return;state.selected=i;state.lastPlaced=-1;renderBoard();updateModeUI();if(navigator.vibrate&&prefs.vibration)navigator.vibrate(8)}
 function removeNoteFromPeers(index,value){
  const r=Math.floor(index/9),c=index%9,br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
  for(let i=0;i<81;i++){if(i===index||state.puzzle[i]||state.board[i])continue;const rr=Math.floor(i/9),cc=i%9;if(rr===r||cc===c||(Math.floor(rr/3)===Math.floor(br/3)&&Math.floor(cc/3)===Math.floor(bc/3)))state.notes[i]=state.notes[i].filter(v=>v!==value)}
@@ -417,10 +421,10 @@ function enterNumber(n){
  if(state.notesMode){
   const arr=state.notes[i];state.notes[i]=arr.includes(n)?arr.filter(v=>v!==n):[...arr,n].sort((a,b)=>a-b);
  }else{
-  state.board[i]=n;state.notes[i]=[];
-  if(n!==state.solution[i]){state.mistakes++;state.wrong=[i];if(prefs.limitMistakes&&state.mistakes>=3){render();scheduleSave();openDialog("Drei Fehler","Du hast die Fehlergrenze erreicht. Dein Rätsel bleibt gespeichert.",null,[{label:"Weiter versuchen",action:closeDialog},{label:"Lösung ansehen",secondary:true,action:()=>{closeDialog();revealSolution()}}]);return}}
-  else{state.wrong=[];removeNoteFromPeers(i,n)}
+  state.board[i]=n;state.notes[i]=[];state.wrong=[];
+  removeNoteFromPeers(i,n);
  }
+ state.lastPlaced=state.notesMode?-1:i;
  render();checkWin();
 }
 function eraseCell(){
