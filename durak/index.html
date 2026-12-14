@@ -8,67 +8,64 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=103">
+<link rel="stylesheet" href="styles.css?v=104">
 <title>Durak. — NFC Arcade</title>
 <script src="../pwa-init.js"></script>
 </head>
 <body>
 <div id="app"><div class="shell">
-<section id="homeScreen" class="home-screen home-revolution">
-  <header class="rev-header">
-    <div class="rev-brand"><span class="rev-brand-symbol">N°</span><span>NFC ARCADE <i> / GAME 01</i></span></div>
-    <div class="rev-tools">
-      <button id="homeStats" class="rev-tool" aria-label="Statistik">STATS ↗</button>
-      <button id="homeSettings" class="rev-tool rev-gear" aria-label="Einstellungen">⚙</button>
+<section id="homeScreen" class="home-screen home-atelier">
+  <header class="atelier-header">
+    <div class="atelier-brand"><span class="atelier-brand-icon">♠</span><span><b>NFC ARCADE</b><small>SPIELSAAL · 01</small></span></div>
+    <div class="atelier-tools">
+      <button id="homeStats" class="atelier-icon" aria-label="Statistik" title="Statistik">↗</button>
+      <button id="homeSettings" class="atelier-icon" aria-label="Einstellungen" title="Einstellungen">⚙</button>
     </div>
   </header>
 
-  <section class="rev-hero">
-    <div class="rev-hero-copy">
-      <div class="rev-kicker"><span>THE CLASSIC</span><b>•</b><span>STRATEGY CARD GAME</span></div>
-      <h1>DUR<br>AK<span>.</span></h1>
-      <p>Play your hand.<br><strong>Outthink the table.</strong></p>
-      <div class="rev-edition">NO. 001 <span>—</span> THE ORIGINAL</div>
+  <section class="atelier-hero">
+    <div class="atelier-hero-text">
+      <span class="atelier-eyebrow"><i></i> DAS ORIGINAL · SEIT JEHER</span>
+      <h1>Durak<span>.</span></h1>
+      <p>Ein Spiel aus Mut,<br>Timing und Taktik.</p>
+      <div class="atelier-edition"><b>01</b><span>DER KARTENKLASSIKER</span></div>
     </div>
-    <div class="rev-art" aria-hidden="true">
-      <div class="rev-disc"></div>
-      <div class="rev-suit">♠</div>
-      <div class="rev-card rev-card-one"><small>A</small><b>♠</b><i>ACE</i></div>
-      <div class="rev-card rev-card-two"><small>K</small><b>♥</b><i>KING</i></div>
-      <div class="rev-card rev-card-three"><small>✦</small><b>✦</b><i>WILD</i></div>
-      <span class="rev-plus">+</span>
+    <div class="atelier-showcase" aria-hidden="true">
+      <div class="atelier-table-ring"></div>
+      <div class="atelier-card atelier-card-shadow"></div>
+      <div class="atelier-card atelier-card-ace"><span>A</span><b>♠</b><i>ASS</i></div>
+      <div class="atelier-card atelier-card-queen"><span>D</span><b>♥</b><i>DAME</i></div>
+      <div class="atelier-card atelier-card-back"><b>✦</b><i>DURAK</i></div>
+      <div class="atelier-chip"><span>♠</span> KLASSISCH</div>
+      <div class="atelier-light"></div>
     </div>
-    <div class="rev-side-note">A GAME OF<br>READING PEOPLE</div>
+    <div class="atelier-bottomline"><span>DEIN TISCH. DEIN ZUG.</span><span>✦</span><span>SPIEL MIT VERSTAND</span></div>
   </section>
 
-  <section class="rev-score" aria-label="Deine Spielbilanz">
-    <div class="rev-score-label">YOUR<br>RECORD</div>
-    <div class="rev-score-item"><b id="statGames">0</b><span>GAMES</span></div>
-    <div class="rev-score-item"><b id="statWins">0</b><span>WINS</span></div>
-    <div class="rev-score-item"><b id="statStreak">0</b><span>BEST STREAK</span></div>
-  </section>
-
-  <section class="rev-setup">
-    <div class="rev-setup-title">
-      <div><span>MAKE YOUR MOVE</span><h2>Set the table.</h2></div>
-      <div class="rev-setup-number">01<span>/</span>05</div>
+  <section class="atelier-dashboard">
+    <div class="atelier-record">
+      <div class="atelier-record-title">DEINE<br>BILANZ</div>
+      <div class="atelier-stat"><b id="statGames">0</b><span>PARTIEN</span></div>
+      <div class="atelier-stat"><b id="statWins">0</b><span>SIEGE</span></div>
+      <div class="atelier-stat"><b id="statStreak">0</b><span>BESTSERIE</span></div>
     </div>
-    <div class="rev-form">
-      <label class="rev-field rev-player" for="profileName"><span>YOUR NAME</span><input id="profileName" maxlength="18" autocomplete="nickname" value="Spieler"></label>
-      <label class="rev-field" for="playerCount"><span>PLAYERS</span><select id="playerCount"><option value="2">2 Players</option><option value="3">3 Players</option><option value="4">4 Players</option></select></label>
-      <label class="rev-field" for="difficulty"><span>AI LEVEL</span><select id="difficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
-      <label class="rev-field" for="variant"><span>RULESET</span><select id="variant"><option value="classic">Classic Durak</option><option value="perevodnoy">Perevodnoy</option></select></label>
-      <label class="rev-field" for="gameMode"><span>GAME TYPE</span><select id="gameMode"><option value="single">Single Game</option><option value="tournament">Tournament · 5 rounds</option></select></label>
-    </div>
-    <div class="rev-cta-row">
-      <button class="rev-start" data-action="new-game"><span>START NEW GAME</span><b>↗</b></button>
-      <button id="resumeGame" class="rev-resume hidden" data-action="resume">RESUME <span>→</span></button>
+    <div class="atelier-setup">
+      <div class="atelier-setup-heading"><div><span>NEUE RUNDE</span><h2>Nimm Platz.</h2></div><div class="atelier-number">SPIEL<br><b>01</b></div></div>
+      <div class="atelier-fields">
+        <label class="atelier-field atelier-player" for="profileName"><span>DEIN NAME</span><input id="profileName" maxlength="18" autocomplete="nickname" value="Spieler"></label>
+        <label class="atelier-field" for="playerCount"><span>SPIELER</span><select id="playerCount"><option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4">4 Spieler</option></select></label>
+        <label class="atelier-field" for="difficulty"><span>GEGNERSTÄRKE</span><select id="difficulty"><option value="easy">Einfach</option><option value="normal">Normal</option><option value="hard">Anspruchsvoll</option></select></label>
+        <label class="atelier-field" for="variant"><span>REGELN</span><select id="variant"><option value="classic">Klassisches Durak</option><option value="perevodnoy">Perevodnoy · Weitergeben</option></select></label>
+        <label class="atelier-field" for="gameMode"><span>SPIELART</span><select id="gameMode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Runden</option></select></label>
+      </div>
+      <div class="atelier-actions">
+        <button class="atelier-start" data-action="new-game"><span>Jetzt spielen</span><b>↗</b></button>
+        <button id="resumeGame" class="atelier-resume hidden" data-action="resume">Fortsetzen <span>→</span></button>
+      </div>
     </div>
   </section>
-  <footer class="rev-footer"><span>DESIGNED TO PLAY</span><b>ALP</b><span>© NFC ARCADE</span></footer>
-</section>
-
-<section id="gameScreen" class="game-screen hidden">
+  <footer class="atelier-footer"><span>ENTWICKELT MIT LEIDENSCHAFT</span><b>ALP</b><span>NFC ARCADE</span></footer>
+</section><section id="gameScreen" class="game-screen hidden">
   <header class="game-top">
     <div class="game-brand">Durak<span>.</span><small id="roundLabel">EINZELPARTIE</small></div>
     <div class="game-top-right"><span id="turnBadge" class="turn-badge">DEIN ZUG</span><button id="gameMenu" class="game-menu">Menü</button></div>
@@ -107,6 +104,6 @@
   </div>
 </div>
 </div></div>
-<script type="module" src="app.js?v=103"></script>
+<script type="module" src="app.js?v=104"></script>
 </body>
 </html>
