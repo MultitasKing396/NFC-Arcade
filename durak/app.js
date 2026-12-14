@@ -22,7 +22,6 @@ let series = loadSeries();
 let selectedCard = null;
 let targetIndex = 0;
 const handSeen = new Set();
-const tableSeen = new Set();
 let aiTimer = 0;
 let actionMessage = "";
 let actionMessageTimer = 0;
@@ -101,7 +100,7 @@ function renderSeats() {
     return '<div class="opponent-seat seat-' + seat + ' ' + (active ? "active" : "") + '">' +
       '<div class="opponent-person"><div class="opponent-avatar">' + escapeHTML(initials(player.name)) + '</div>' +
       '<div class="opponent-info"><b>' + escapeHTML(player.name) + '</b><span>' + player.hand.length + (player.hand.length === 1 ? " Karte" : " Karten") + '</span></div></div>' +
-      '<div class="opponent-fan" aria-label="' + player.hand.length + ' verdeckte Handkarten">' + Array.from({length:backs},(_,i)=>'<i style="--fan-index:' + i + ';--fan-count:' + backs + '"></i>').join("") + '</div>' +
+      '<div class="opponent-fan card-back-' + profile.cardBack + '" aria-label="' + player.hand.length + ' verdeckte Handkarten">' + Array.from({length:backs},(_,i)=>'<i style="--fan-index:' + i + ';--fan-count:' + backs + '"></i>').join("") + '</div>' +
       '<span class="seat-light"></span></div>';
   }).join("");
 }
@@ -281,7 +280,6 @@ function afterAction() {
 }
 function startRound(round) {
   handSeen.clear();
-  tableSeen.clear();
   pickupEvent = null;
   actionMessage = "";
   const config = {
@@ -318,7 +316,6 @@ function resumeGame() {
   game = saved.game;
   game.players[0].name = profile.name;
   game.players[0].hand.forEach(card=>handSeen.add(card.id));
-  game.table.forEach(pair=>{tableSeen.add(pair.attack.id);if(pair.defense)tableSeen.add(pair.defense.id);});
   series = saved.series || loadSeries();
   selectedCard = null;
   targetIndex = 0;
@@ -375,7 +372,7 @@ function openStats() {
       '<div><strong>' + profile.wins + '</strong><span>Siege</span></div>' +
       '<div><strong>' + rate + '%</strong><span>Quote</span></div>' +
       '<div><strong>' + profile.bestStreak + '</strong><span>Bestserie</span></div>' +
-    '<h3 class="history-heading">Letzte Partien</h3><div class="history-list">' + history + '</div>',
+    '</div><h3 class="history-heading">Letzte Partien</h3><div class="history-list">' + history + '</div>',
     '<button class="modal-button secondary" data-action="close-modal">Schließen</button>');
 }
 function finishGame() {
