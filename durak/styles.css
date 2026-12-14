@@ -572,7 +572,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .table-stage>.opponents .opponent-seat.active{border:0;box-shadow:none;filter:drop-shadow(0 0 9px #e4c47f88)}
 .opponent-person{display:flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #d9bd8255;border-radius:22px;background:linear-gradient(145deg,#172b29ed,#0d1919ed);box-shadow:0 5px 14px #0007}
 .opponent-fan{height:clamp(39px,6vw,52px);min-width:50px;position:relative;display:flex;justify-content:center;align-items:flex-start;padding:0 13px;filter:drop-shadow(0 5px 5px #0008)}
-.opponent-fan i{position:relative;display:block;flex:0 0 clamp(22px,3.8vw,31px);width:clamp(22px,3.8vw,31px);height:clamp(34px,5.6vw,45px);margin-left:clamp(-12px,-1.4vw,-7px);border:1px solid #e0cfaa;border-radius:5px;background:linear-gradient(135deg,#31564a,#142f2b 70%);box-shadow:inset 0 0 0 2px #d6bd8055,0 2px 5px #0008;transform:rotate(calc((var(--fan-index) - (var(--fan-count) - 1)/2)*7deg)) translateY(calc(abs(var(--fan-index) - (var(--fan-count) - 1)/2)*1.5px));transform-origin:50% 100%}
+.opponent-fan i{position:relative;display:block;flex:0 0 clamp(22px,3.8vw,31px);width:clamp(22px,3.8vw,31px);height:clamp(34px,5.6vw,45px);margin-left:clamp(-12px,-1.4vw,-7px);border:1px solid #e0cfaa;border-radius:5px;background:linear-gradient(135deg,#31564a,#142f2b 70%);box-shadow:inset 0 0 0 2px #d6bd8055,0 2px 5px #0008;transform:rotate(calc((var(--fan-index) - (var(--fan-count) - 1)/2)*7deg)) translateY(0);transform-origin:50% 100%}
 .opponent-fan i:before{content:"✦";position:absolute;inset:4px;border:1px solid #cbb47b88;border-radius:3px;display:grid;place-items:center;color:#e3d09e;font:11px Georgia,serif}
 .opponent-fan i:first-child{margin-left:0}
 .table-stage>.opponents .seat-north{left:50%;top:-1%;transform:translateX(-50%)}
@@ -599,3 +599,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .table-stage>.opponents .seat-east{right:-2%;top:43%;transform:translate(4%,-50%)}
  .table-stage>.opponents .seat-north{top:0}
 }
+
+@media(min-width:621px){.table-stage>.opponents .seat-north{top:-11%}}
+@media(max-width:620px){.table-stage>.opponents .seat-north{top:-9%}}
