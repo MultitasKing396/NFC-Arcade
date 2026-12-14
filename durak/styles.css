@@ -345,3 +345,98 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .achievement-earned{display:grid;gap:4px;padding:10px;border:1px solid #d5b97855;border-radius:11px;background:#cfad5b0d;color:#e4d1a5;text-align:center;margin-top:8px}
 .achievement-earned b{font-size:8px;letter-spacing:.14em;text-transform:uppercase}
 .achievement-earned span{font-size:10px}
+
+/* Durak home refresh — editorial casino identity */
+.home-screen{gap:clamp(9px,1.65vh,17px);padding-inline:clamp(16px,4.2vw,42px)}
+.home-top{min-height:44px}
+.brand-mark{width:39px;height:39px;border-radius:13px;font-size:23px}
+.brand-label{font-size:10px;letter-spacing:.3em}
+.icon-button{width:42px;height:42px;border-radius:14px}
+.hero{height:clamp(190px,29vh,270px);min-height:175px;border-radius:25px;background:radial-gradient(ellipse at 82% 55%,#c6a25b20,transparent 42%),linear-gradient(112deg,#1b3430 0%,#102322 52%,#0d191b 100%);border-color:#d6b77a55;box-shadow:0 24px 55px #0007,inset 0 1px #fff2}
+.hero:before{background:linear-gradient(110deg,#f1d8a512,transparent 44%,#f1d8a50b 72%,transparent)}
+.hero-copy{padding-left:clamp(22px,5vw,54px);max-width:62%;z-index:3}
+.hero-eyebrow{display:block;color:#d9bd82;font-size:8px;font-weight:900;letter-spacing:.22em;margin-bottom:13px}
+.hero-copy h1{font-size:clamp(55px,10vw,100px);letter-spacing:-.085em}
+.hero-copy p{font:clamp(11px,1.5vw,14px)/1.55 Georgia,serif;color:#b8c5b9;margin:13px 0 0;letter-spacing:.015em}
+.hero-orbit{width:clamp(205px,27vw,300px);height:clamp(205px,27vw,300px);right:1%;border-color:#d5bd8450}
+.hero-card{width:clamp(59px,8vw,91px);height:clamp(88px,12vw,135px);right:22%;border-radius:13px;box-shadow:0 24px 42px #000b,0 0 35px #f4d18c26}
+.hero-card.back{right:42%}
+.hero-card.side{right:8%}
+.hero-card span{font-size:clamp(38px,6vw,61px)}
+.hero-edition{position:absolute;right:17px;bottom:15px;color:#c5b58f;font-size:7px;letter-spacing:.2em;font-weight:800}
+.hero-edition i{font-style:normal;color:#d8b979;padding:0 5px}
+.home-stats{gap:9px}
+.stat-tile{padding:10px 13px 9px;border-radius:13px;background:linear-gradient(145deg,#1c302d,#101b1c);border-color:#d8c18a2b;position:relative;overflow:hidden}
+.stat-tile:after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#d9bd82,#9a7846);opacity:.7}
+.stat-tile strong{font:clamp(22px,3vw,28px)/1 Georgia,serif}
+.stat-tile span{font-size:8px;letter-spacing:.2em}
+.setup-card{border-radius:20px;padding:clamp(14px,2.1vh,21px);background:linear-gradient(145deg,#1b302e,#111d1e 76%);border-color:#d7bf873b;box-shadow:0 18px 40px #0005,inset 0 1px #fff1}
+.setup-head{margin-bottom:15px}
+.setup-head h2{font-size:25px;letter-spacing:-.035em;margin-top:3px}
+.setup-kicker{font-size:7px;font-weight:900;letter-spacing:.2em;color:#9eb0a6}
+.career-pill{padding:7px 11px;background:#d9bd820b;border-color:#d9bd8255}
+.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{gap:7px}
+.field label{font-size:8px;letter-spacing:.17em}
+.field input,.field select{height:45px;border-radius:11px;padding:0 12px;font-size:12px;background:#091617;border-color:#d4c09238}
+.launch-row{margin-top:15px}
+.launch-button{min-height:53px;border-radius:13px;font-size:11px;letter-spacing:.17em}
+.career-row{margin-top:13px;font-size:9px}
+.home-footer{letter-spacing:.28em}
+.trump-pod{right:13%;bottom:16%;gap:7px;font-size:8px;letter-spacing:.2em}
+.trump-pod .trump-emblem{width:54px;height:76px;display:grid;place-items:center;position:relative;border:1px solid #f1e4c9;border-radius:10px;background:linear-gradient(145deg,#fffdf5,#e9dfcc);color:#26352f;box-shadow:0 10px 22px #0009,inset 0 0 0 3px #fff,inset 0 0 0 5px #b6a27c55;transform:rotate(7deg)}
+.trump-pod .trump-emblem:before{content:"";position:absolute;inset:5px;border:1px solid #b6a27c80;border-radius:6px}
+.trump-pod .trump-emblem span{font:42px Georgia,serif;line-height:1;text-shadow:0 2px #fff8}
+.trump-pod .trump-emblem.red{color:#a33e42}
+.trump-pod.spent .trump-emblem{opacity:.5;filter:grayscale(.8)}
+.pair-placeholder{left:36%;top:19%;width:78%;height:79%;border:1px solid #e9d8b64a;background:linear-gradient(145deg,#0b1c1970,#0b1c1920);box-shadow:inset 0 0 18px #0002}
+.pair-placeholder:after{content:"";position:absolute;inset:5px;border:1px dashed #e9d8b622;border-radius:5px}
+@media(max-width:620px){
+ .home-screen{padding-inline:13px;gap:8px}
+ .home-top{min-height:39px}
+ .brand-mark{width:35px;height:35px}
+ .icon-button{width:38px;height:38px}
+ .hero{height:clamp(168px,23vh,205px);min-height:158px;border-radius:20px}
+ .hero-copy{padding-left:19px;max-width:64%}
+ .hero-eyebrow{font-size:6px;letter-spacing:.16em;margin-bottom:11px}
+ .hero-copy h1{font-size:clamp(51px,12vw,68px)}
+ .hero-copy p{font-size:10px;margin-top:10px}
+ .hero-orbit{width:190px;height:190px;right:-7%}
+ .hero-card{right:23%;width:50px;height:75px}
+ .hero-card.back{right:43%;width:45px;height:68px}
+ .hero-card.side{right:7%;width:44px;height:66px}
+ .hero-card span{font-size:34px}
+ .hero-edition{font-size:6px;right:10px;bottom:10px}
+ .home-stats{gap:6px}
+ .stat-tile{padding:8px 8px 7px;border-radius:11px}
+ .stat-tile strong{font-size:20px}
+ .stat-tile span{font-size:7px;letter-spacing:.14em}
+ .setup-card{padding:12px;border-radius:17px}
+ .setup-head{margin-bottom:10px}
+ .setup-head h2{font-size:21px}
+ .setup-kicker{font-size:6px;letter-spacing:.14em}
+ .career-pill{font-size:8px;padding:6px 8px}
+ .settings-grid{gap:9px}
+ .field{gap:5px}
+ .field label{font-size:7px;letter-spacing:.13em}
+ .field input,.field select{height:40px;padding:0 9px;font-size:11px}
+ .launch-row{margin-top:11px}
+ .launch-button,.resume-button{min-height:47px}
+ .career-row{margin-top:9px}
+ .trump-pod{right:10%;bottom:15%}
+ .trump-pod .trump-emblem{width:43px;height:62px}
+ .trump-pod .trump-emblem span{font-size:34px}
+}
+@media(max-height:700px) and (max-width:620px){
+ .home-screen{gap:6px;padding-top:7px}
+ .hero{height:145px;min-height:145px}
+ .hero-copy h1{font-size:50px}
+ .hero-copy p{font-size:9px;margin-top:7px}
+ .setup-card{padding:9px}
+ .setup-head{margin-bottom:7px}
+ .settings-grid{gap:6px}
+ .field input,.field select{height:34px}
+ .launch-row{margin-top:8px}
+ .launch-button,.resume-button{min-height:39px}
+ .career-row{margin-top:6px}
+}
