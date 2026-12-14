@@ -213,17 +213,30 @@ function renderPickupFlight() {
   if (!host) return;
   if (!pickupEvent) { host.innerHTML = ""; return; }
   const event = pickupEvent;
-  const destination = event.playerIndex === 0 ? [0,135] : event.playerIndex === 1 ? [-112,-76] : event.playerIndex === 2 ? (game.players.length === 3 ? [112,-76] : [0,-132]) : [112,-76];
-  host.innerHTML = event.cards.map((card,index) => '<span class="pickup-card" style="--pickup-x:'+destination[0]+'px;--pickup-y:'+destination[1]+'px;--pickup-delay:'+(index*85)+'ms">'+cardFace(card)+'</span>').join("");
+  const stage = document.querySelector(".table-stage");
+  const stageRect = stage.getBoundingClientRect();
+  const target = event.kind === "discard"
+    ? $("discardCount")
+    : event.playerIndex === 0
+      ? $("playerHand")
+      : ui.opponents.querySelector(".seat-" + seatPosition(event.playerIndex) + " .opponent-person");
+  const targetRect = target ? target.getBoundingClientRect() : stageRect;
+  const destination = {
+    x: targetRect.left + targetRect.width / 2 - (stageRect.left + stageRect.width / 2),
+    y: targetRect.top + targetRect.height / 2 - (stageRect.top + stageRect.height / 2)
+  };
+  host.innerHTML = event.cards.map((card,index) => '<span class="pickup-card ' + (event.kind === "discard" ? "to-discard" : "to-hand") + '" style="--pickup-x:'+destination.x.toFixed(1)+'px;--pickup-y:'+destination.y.toFixed(1)+'px;--pickup-delay:'+(index*72)+'ms;--pickup-rotation:'+(((index%5)-2)*5)+'deg">'+cardFace(card)+'</span>').join("");
   window.clearTimeout(pickupTimer);
-  pickupTimer = window.setTimeout(() => { pickupEvent = null; host.innerHTML = ""; }, reducedMotion ? 150 : 1350);
+  const duration = reducedMotion ? 120 : 1120 + Math.max(0,event.cards.length-1)*72 + 220;
+  pickupTimer = window.setTimeout(() => { pickupEvent = null; host.innerHTML = ""; }, duration);
 }
-function preparePickup(playerIndex) {
+function prepareCollection(playerIndex,kind) {
   const cards = game.table.flatMap(pair => [pair.attack,pair.defense].filter(Boolean));
   if (!cards.length) return;
-  cards.forEach(card => handSeen.add(card.id));
-  pickupEvent = {playerIndex,cards};
+  if (kind === "pickup" && playerIndex === 0) cards.forEach(card => handSeen.add(card.id));
+  pickupEvent = {playerIndex,cards,kind};
 }
+function preparePickup(playerIndex) { prepareCollection(playerIndex,"pickup"); }
 function renderGame() {
   if (!game) return;
   ui.home.classList.add("hidden");
@@ -256,10 +269,10 @@ function scheduleAI() {
     else if (decision.type === "defend") changed = Engine.playDefense(game,actor,decision.cardId,decision.pairIndex);
     else if (decision.type === "transfer") changed = Engine.transferAttack(game,actor,decision.cardId);
     else if (decision.type === "take") { preparePickup(actor); changed = Engine.takeCards(game,actor); }
-    else if (decision.type === "finish") changed = game.phase === "attack" ? Engine.finishAttack(game,actor) : Engine.takeCards(game,actor);
+    else if (decision.type === "finish") { if (game.phase === "attack") { prepareCollection(actor,"discard"); changed = Engine.finishAttack(game,actor); } else { preparePickup(actor); changed = Engine.takeCards(game,actor); } }
     if (!changed) {
       if (game.phase === "defend" && actor === game.defender) { preparePickup(actor); Engine.takeCards(game,actor); }
-      else if (game.phase === "attack" && actor === game.attacker && game.table.length && !Engine.openPairs(game).length) Engine.finishAttack(game,actor);
+      else if (game.phase === "attack" && actor === game.attacker && game.table.length && !Engine.openPairs(game).length) { prepareCollection(actor,"discard"); Engine.finishAttack(game,actor); }
     }
     afterAction();
   }, reducedMotion ? 350 : 1450);
@@ -449,7 +462,7 @@ function handleAction(action) {
   if (action === "defend" && selectedCard) changed = Engine.playDefense(game,0,selectedCard,pairTarget());
   if (action === "transfer" && selectedCard && game.variant === "perevodnoy") changed = Engine.transferAttack(game,0,selectedCard);
   if (action === "take") { preparePickup(0); changed = Engine.takeCards(game,0); if (!changed) pickupEvent = null; }
-  if (action === "finish") changed = Engine.finishAttack(game,0);
+  if (action === "finish") { prepareCollection(0,"discard"); changed = Engine.finishAttack(game,0); if (!changed) pickupEvent = null; }
   if (changed) afterAction();
   else if (action === "attack" || action === "defend") ui.status.textContent = "Diese Karte ist hier nicht erlaubt.";
 }
