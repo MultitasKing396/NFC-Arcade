@@ -405,6 +405,31 @@ body.dark-mode .toast{background:#1c3037;border-color:#71858c;color:#edf3f4}
 body.dark-mode .dialog-option:focus-visible{outline-color:#a9bcff}
 body.dark-mode .setting-line input{accent-color:#7896ff}
 </style>
+<style id="sudoku-clean-game-menu">
+.menu-grid{grid-template-columns:1fr 1fr;gap:10px}
+.menu-grid .dialog-option{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;min-height:88px;padding:15px 16px;text-align:left;overflow:hidden}
+.menu-grid .dialog-option b{font-size:15px;line-height:1.2}
+.menu-grid .dialog-option span{max-width:90%;font-size:11px;line-height:1.35}
+.menu-grid .menu-wide{grid-column:1/-1;min-height:70px;padding:13px 18px}
+.menu-grid .menu-wide b{font-size:16px}
+.menu-grid .menu-new{background:linear-gradient(145deg,#3158e8,#2446c7);border-color:#7893ff;color:#fff;box-shadow:0 3px 0 #1838ae}
+.menu-grid .menu-new b,.menu-grid .menu-new span{color:#fff}
+.menu-grid .menu-continue{background:linear-gradient(145deg,#e8edff,#dbe4ff);border-color:#aabaff;color:#1c347f;box-shadow:0 3px 0 #aab9e8}
+.menu-grid .menu-continue b{color:#1c347f}
+.menu-grid .menu-continue span{color:#536a9f}
+.menu-grid .menu-half{min-height:82px;background:#fff;border-color:#c5ccca}
+.menu-grid .menu-half b{color:#24323b}
+.menu-grid .menu-half span{color:#69777e}
+.menu-arrow{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-style:normal;font-size:21px;color:#244fe4}
+.menu-grid .menu-wide span{max-width:calc(100% - 25px)}
+body.dark-mode .menu-grid .menu-new{background:linear-gradient(145deg,#5276f0,#294ac0);border-color:#7893ff;color:#fff}
+body.dark-mode .menu-grid .menu-continue{background:linear-gradient(145deg,#263a63,#1d2b49);border-color:#6e86c8;color:#edf2ff}
+body.dark-mode .menu-grid .menu-continue b,body.dark-mode .menu-grid .menu-continue span{color:#edf2ff}
+body.dark-mode .menu-grid .menu-half{background:linear-gradient(145deg,#26373d,#18252b);border-color:#4b6067;color:#e4ecee}
+body.dark-mode .menu-grid .menu-half b{color:#e4ecee}
+body.dark-mode .menu-grid .menu-half span{color:#a5b3b7}
+@media(max-width:360px){.menu-grid{gap:7px}.menu-grid .dialog-option{padding:12px}.menu-grid .dialog-option b{font-size:13px}}
+</style>
 </head>
 <body>
 <main class="app">
@@ -741,17 +766,28 @@ function openDialog(title,copy,body,actions,result){
 }
 function closeDialog(){$("overlay").hidden=true}
 function showMenu(){
- const body=document.createElement("div");body.className="dialog-grid";
+ const body=document.createElement("div");body.className="dialog-grid menu-grid";
  const options=[
-  ["Neues Spiel","Neues Rätsel beginnen","new"],
-  ["Weiter spielen","Zurück zum Spielfeld","continue"],
-  ["Statistik","Deine Bestzeiten ansehen","stats"],
-  ["Einstellungen","Spielverhalten anpassen","settings"],
-  ["Startseite","Zur Sudoku-Auswahl","home"],
-  ["Notizen ergänzen","Mögliche Kandidaten eintragen","autonotes"],
-  ["Spiel zurücksetzen","Aktuelles Rätsel neu starten","reset"]
+  ["Neues Spiel","Ein neues Sudoku beginnen","new","menu-wide menu-new"],
+  ["Weiter spielen","Deine laufende Partie fortsetzen","continue","menu-wide menu-continue"],
+  ["Einstellungen","Darstellung und Spielverhalten","settings","menu-half"],
+  ["Startseite","Zurück zur Sudoku-Auswahl","home","menu-half"]
  ];
- options.forEach(([name,desc,action])=>{const b=document.createElement("button");b.type="button";b.className="dialog-option";const strong=document.createElement("b");strong.textContent=name;const small=document.createElement("span");small.textContent=desc;b.append(strong,small);b.addEventListener("click",()=>{closeDialog();if(action==="new")startNewFromMenu();if(action==="continue")return;if(action==="stats")showStats();if(action==="settings")showSettings();if(action==="autonotes")autoNotes();if(action==="home"){save();stopTimer();showView("home");refreshHome()}if(action==="reset")confirmReset()});body.append(b)});
+ options.forEach(([name,desc,action,layout])=>{
+  const b=document.createElement("button");b.type="button";b.className="dialog-option "+layout;
+  const strong=document.createElement("b");strong.textContent=name;
+  const small=document.createElement("span");small.textContent=desc;
+  const arrow=document.createElement("i");arrow.className="menu-arrow";arrow.textContent="↗";
+  b.append(strong,small,arrow);
+  b.addEventListener("click",()=>{
+   closeDialog();
+   if(action==="new")startNewFromMenu();
+   if(action==="continue")return;
+   if(action==="settings")showSettings();
+   if(action==="home"){save();stopTimer();showView("home");refreshHome()}
+  });
+  body.append(b)
+ });
  openDialog("Spielmenü","Dein Spiel wird automatisch auf diesem Gerät gespeichert.",body,[{label:"Zurück zum Rätsel",action:closeDialog}]);
 }
 function confirmReset(){
