@@ -1,10 +1,11 @@
 (function(){
 'use strict';
 const T=window.THREE;
+const PALETTES={classic:{background:0x0d1119,floor:0x0d131e,dark:0x1d2c40,light:0x667587,edge:0x76543f,under:0x090f19,white:0xd2bc95,black:0x080f1a,accent:0xc2a276,outline:0x273342,lightSquare:0xd9d3c7,darkSquare:0x526980,style:'classic'},emerald:{background:0x071812,floor:0x081b15,dark:0x174c3b,light:0xd9d2b9,edge:0x9b784b,under:0x06100d,white:0xf2e5c9,black:0x12392d,accent:0xd8b56f,outline:0x17372d,lightSquare:0xe9dfc6,darkSquare:0x2d7057,style:'regal'},royale:{background:0x1b101b,floor:0x1b101b,dark:0x59364c,light:0xe6d6c6,edge:0xb18a70,under:0x120c14,white:0xf4e4d3,black:0x30212f,accent:0xd8b18b,outline:0x241a27,lightSquare:0xf0dfcf,darkSquare:0x79516b,style:'faceted'}};
 if(!T){window.Chess3D=null;return;}
 const GLYPH={p:'',r:'',n:'',b:'',q:'',k:''};
 function ChessScene(host,opts={}){
- this.host=host;this.opts=opts;this.scene=new T.Scene();this.scene.background=new T.Color(0x0d1119);
+ this.host=host;this.opts=opts;this.theme=opts.theme||'classic';this.palette=PALETTES[this.theme]||PALETTES.classic;this.scene=new T.Scene();this.scene.background=new T.Color(this.palette.background);
  this.camera=new T.PerspectiveCamera(34,1,.1,100);this.camera.position.set(8.7,10.6,12.4);
  this.renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
  this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));this.renderer.setSize(host.clientWidth,host.clientHeight);
@@ -24,24 +25,24 @@ function ChessScene(host,opts={}){
 }
 ChessScene.prototype.material=function(color,roughness,metalness){return new T.MeshStandardMaterial({color,roughness,metalness})};
 ChessScene.prototype.buildBoard=function(){
- const dark=this.material(0x1d2c40,.48,.08),light=this.material(0x667587,.55,.02),edge=this.material(0x76543f,.42,.36),black=this.material(0x090f19,.34,.42),white=this.material(0xa58f72,.52,.06);
+ const p=this.palette,dark=this.material(p.dark,.48,.08),light=this.material(p.light,.55,.02),edge=this.material(p.edge,.42,.36),black=this.material(p.under,.34,.42),white=this.material(p.white,.52,.06);
  const base=new T.Mesh(new T.BoxGeometry(8.45,.38,8.45),edge);base.position.y=-.22;base.receiveShadow=true;base.castShadow=true;this.boardGroup.add(base);
  const under=new T.Mesh(new T.BoxGeometry(8.62,.12,8.62),black);under.position.y=-.43;under.receiveShadow=true;this.boardGroup.add(under);
  for(let r=0;r<8;r++)for(let f=0;f<8;f++){
   const m=new T.Mesh(new T.BoxGeometry(.99,.1,.99),(r+f)%2?dark:light);m.position.set(f-3.5,.015,r-3.5);m.receiveShadow=true;m.castShadow=true;m.userData.square=String.fromCharCode(97+f)+(8-r);this.boardGroup.add(m);this.squares.push(m);this.hitTargets.push(m);
  }
  const trim=new T.Mesh(new T.BoxGeometry(8.72,.05,8.72),edge);trim.position.y=-.49;this.boardGroup.add(trim);
- const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshBasicMaterial({color:0x0d131e}));floor.rotation.x=-Math.PI/2;floor.position.y=-.56;floor.receiveShadow=true;this.scene.add(floor);
+ const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshBasicMaterial({color:this.palette.floor}));floor.rotation.x=-Math.PI/2;floor.position.y=-.56;floor.receiveShadow=true;this.scene.add(floor);
  this.makeCoordinates();
 };
 ChessScene.prototype.makeCoordinates=function(){
  const make=(txt,x,z)=>{const c=document.createElement('canvas');c.width=128;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,128,128);ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#d2b69a';ctx.fillText(txt,64,64);const tex=new T.CanvasTexture(c);const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});const mesh=new T.Mesh(new T.PlaneGeometry(.32,.32),mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.078,z);this.boardGroup.add(mesh)};
  for(let i=0;i<8;i++){make(String.fromCharCode(97+i),i-3.5,4.14);make(String(8-i),-4.14,i-3.5)}
 };
-ChessScene.prototype.pieceMaterial=function(color){return color==='w'?this.material(0xd2bc95,.44,.04):this.material(0x080f1a,.3,.48)};
+ChessScene.prototype.pieceMaterial=function(color){return color==='w'?this.material(this.palette.white,.38,.12):this.material(this.palette.black,.3,.48)};
 ChessScene.prototype.lathe=function(points,mat){const geo=new T.LatheGeometry(points.map(p=>new T.Vector2(p[0],p[1])),32);const mesh=new T.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh};
 ChessScene.prototype.makePiece=function(type,color){
- const g=new T.Group(),mat=this.pieceMaterial(color),gold=this.material(color==='w'?0x76563c:0xc2a276,.38,.42);
+ const g=new T.Group(),mat=this.pieceMaterial(color),gold=this.material(this.palette.accent,.32,.55);
  const base=this.lathe([[.19,0],[.28,.035],[.3,.09],[.25,.13],[.2,.17],[.17,.23],[.13,.27]],mat);g.add(base);
  const stem=this.lathe([[.13,.25],[.16,.31],[.12,.39],[.09,.5],[.12,.56],[.17,.6],[.18,.64]],mat);g.add(stem);
  const collar=new T.Mesh(new T.TorusGeometry(.16,.025,8,32),gold);collar.rotation.x=Math.PI/2;collar.position.y=.29;g.add(collar);
@@ -69,7 +70,8 @@ ChessScene.prototype.makePiece=function(type,color){
   const crossV=new T.Mesh(new T.BoxGeometry(.07,.38,.07),gold);crossV.position.y=1.35;g.add(crossV);
   const crossH=new T.Mesh(new T.BoxGeometry(.28,.07,.07),gold);crossH.position.y=1.39;g.add(crossH);
  }
- const pieceMeshes=[];g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;pieceMeshes.push(o)}});if(color==='w'){pieceMeshes.forEach(o=>{const outline=new T.Mesh(o.geometry.clone(),new T.MeshBasicMaterial({color:0x273342,side:T.BackSide}));outline.position.copy(o.position);outline.rotation.copy(o.rotation);outline.scale.copy(o.scale).multiplyScalar(1.055);outline.renderOrder=1;o.renderOrder=2;g.add(outline)})}return g;
+ if(this.palette.style==='regal'){const crest=new T.Mesh(new T.TorusGeometry(type==='k'?.19:.14,.025,8,24),gold);crest.position.y=type==='k'?1.47:type==='q'?1.27:.98;g.add(crest)}else if(this.palette.style==='faceted'){g.rotation.y=Math.PI/8;const jewel=new T.Mesh(new T.OctahedronGeometry(type==='k'?.12:.085,0),gold);jewel.position.y=type==='k'?1.5:type==='q'?1.29:.98;g.add(jewel)}
+ const pieceMeshes=[];g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;pieceMeshes.push(o)}});if(color==='w'){pieceMeshes.forEach(o=>{const outline=new T.Mesh(o.geometry.clone(),new T.MeshBasicMaterial({color:this.palette.outline,side:T.BackSide}));outline.position.copy(o.position);outline.rotation.copy(o.rotation);outline.scale.copy(o.scale).multiplyScalar(1.055);outline.renderOrder=1;o.renderOrder=2;g.add(outline)})}return g;
 };
 ChessScene.prototype.setBoard=function(matrix,opts={}){
  this.pieceGroup.children.forEach(o=>o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}}));this.pieceGroup.clear();this.pieces={};for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=matrix[r][f];if(!p)continue;const sq=String.fromCharCode(97+f)+(8-r),mesh=this.makePiece(p.type,p.color);const moving=opts.animateMove&&opts.last&&opts.last.to===sq?opts.last.from:null;mesh.position.set(moving?moving.charCodeAt(0)-97-3.5:f-3.5,.08,moving?8-Number(moving[1])-3.5:r-3.5);if(moving)mesh.userData.motion={from:mesh.position.clone(),to:new T.Vector3(f-3.5,.08,r-3.5),start:performance.now()};mesh.userData.square=sq;this.pieceGroup.add(mesh);this.pieces[sq]=mesh}
