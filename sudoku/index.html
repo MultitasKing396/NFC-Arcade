@@ -99,6 +99,8 @@ button:disabled{opacity:.36;cursor:not-allowed}
 .numbers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;flex:none}
 .digit{height:clamp(38px,6.6vh,49px);min-width:0;padding:0;border:1px solid #8e7950;border-radius:10px;background:linear-gradient(180deg,#f1dba8,#cba564);color:#2a2419;font-size:clamp(17px,4.8vw,22px);font-weight:900;box-shadow:0 2px 0 #624d2e,0 4px 8px #0002;transition:transform .12s ease,filter .12s ease}
 .digit .remaining{display:block;margin-top:1px;color:#655333;font-size:7px;font-weight:800;line-height:1}
+.numbers.notes-mode .digit{background:linear-gradient(180deg,#dce9d5,#9eb891);border-color:#718d68;color:#203b29;box-shadow:0 2px 0 #3f5b3b,0 4px 8px #0002}
+.numbers.notes-mode .digit .remaining{color:#405c43}
 .action-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:none}
 .tool{min-width:0;min-height:42px;padding:5px 2px;border:1px solid #56695a;border-radius:11px;background:linear-gradient(145deg,#243a30,#16271f);color:#d8dfd1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;font-weight:800;letter-spacing:.01em;box-shadow:0 2px 0 #07120d;transition:transform .12s ease,background .15s ease,border-color .15s ease}
 .tool svg{width:15px;height:15px;color:#e1c17e}
@@ -364,7 +366,8 @@ function togglePause(){
 }
 function updateModeUI(){
  $("notesToggle").classList.toggle("active",state.notesMode);$("notesToggle").setAttribute("aria-pressed",String(state.notesMode));
- $("noteState").textContent=state.notesMode?"NOTIZMODUS":"EINGABE";
+ $("noteState").textContent=state.notesMode?"NOTIZMODUS":"DIREKTE EINGABE";
+ $("notesToggle").querySelector("span").textContent=state.notesMode?"Notizen aktiv":"Notizen";
  $("modeHint").textContent=state.selected<0?"Zelle wählen · Zahl tippen":state.notesMode?"Kleine Kandidaten-Notizen eintragen":"Zahl tippen · sofort eintragen";
  $("gameLevel").textContent=LEVELS[state.difficulty].name.toUpperCase()+" · NFC ARCADE";
 }
@@ -395,10 +398,10 @@ function renderBoard(){
  }
 }
 function renderNumbers(){
- const root=$("numbers");root.replaceChildren();
+ const root=$("numbers");root.replaceChildren();root.classList.toggle("notes-mode",state.notesMode);root.setAttribute("aria-label",state.notesMode?"Zahl als kleine Notiz eintragen":"Zahl direkt ins Feld eintragen");
  const counts=Array(10).fill(0);for(const n of state.board)if(n)counts[n]++;
  for(let n=1;n<=9;n++){
-  const btn=document.createElement("button");btn.type="button";btn.className="digit";btn.setAttribute("aria-label","Zahl "+n);btn.innerHTML=String(n)+'<span class="remaining">'+(9-counts[n])+'</span>';
+  const btn=document.createElement("button");btn.type="button";btn.className="digit";btn.setAttribute("aria-label",state.notesMode?"Notiz "+n+" hinzufügen oder entfernen":"Zahl "+n+" direkt eintragen");btn.title=state.notesMode?"Als kleine Notiz eintragen":"Direkt als Zahl eintragen";btn.innerHTML=String(n)+'<span class="remaining">'+(9-counts[n])+'</span>';
   btn.disabled=counts[n]>=9;btn.addEventListener("click",()=>enterNumber(n));root.append(btn);
  }
 }
