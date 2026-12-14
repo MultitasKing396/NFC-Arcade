@@ -357,6 +357,7 @@ function saveSettings() {
   profile.tableTheme = chosenTable;
   profile.cardBack = chosenBack;
   profile.difficulty = $("settingsDifficulty").value;
+  if (game) { game.players[0].name = profile.name; game.difficulty = profile.difficulty; }
   saveProfile(profile);
   closeModal();
   if (game) renderGame(); else renderHome();
