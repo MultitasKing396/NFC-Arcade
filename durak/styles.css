@@ -1239,3 +1239,31 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .atelier-start,.atelier-resume{height:37px}
 }
 @media(prefers-reduced-motion:reduce){.atelier-card{animation:none}}
+
+
+/* V105 · reserve a constant action dock so the table never jumps between turns */
+.controls{
+  min-height:82px;
+  flex:0 0 82px;
+  align-content:center;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+.controls .action-button{transition:opacity .18s ease,filter .18s ease,transform .18s ease}
+.controls .action-button:disabled{
+  opacity:.34;
+  filter:saturate(.45);
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+.controls .control-hint{min-height:14px;display:block;flex:1 0 100%;line-height:1.35}
+@media(max-width:620px){
+ .controls{min-height:82px;flex-basis:82px;gap:6px}
+ .controls .action-button{min-height:39px}
+ .controls .control-hint{min-height:13px;font-size:8px}
+}
+@media(max-height:760px){
+ .controls{min-height:72px;flex-basis:72px}
+}
