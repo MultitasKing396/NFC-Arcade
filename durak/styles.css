@@ -644,3 +644,29 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .opponent-fan.card-back-gold i:before{color:#f3dda8;border-color:#e7cf9188}
 .opponent-fan.card-back-ruby i{background:linear-gradient(135deg,#793d4c,#3d202b 72%);border-color:#e5b7ad;box-shadow:inset 0 0 0 2px #dca29a55,0 2px 5px #0008}
 .opponent-fan.card-back-ruby i:before{color:#f0c8b9;border-color:#e5b7ad88}
+
+
+/* A successful defense clears the table as one coherent stack flight. */
+.discard-stack-flight{
+  position:absolute;left:50%;top:50%;width:clamp(42px,6.6vw,62px);height:clamp(66px,10.4vw,92px);
+  margin:-46px 0 0 -31px;opacity:0;transform-origin:50% 50%;
+  animation:discard-stack-to-pile 1.28s cubic-bezier(.2,.76,.2,1) both;
+  filter:drop-shadow(0 10px 16px #0009);
+}
+.discard-stack-card{position:absolute;inset:0;display:block}
+.discard-stack-card .playing-card{width:100%;height:100%;box-shadow:0 7px 15px #0008}
+.discard-stack-card:nth-child(1){transform:translate(-3px,2px) rotate(-5deg)}
+.discard-stack-card:nth-child(2){transform:translate(2px,-2px) rotate(3deg)}
+.discard-stack-card:nth-child(3){transform:translate(-1px,-1px) rotate(-1deg)}
+.discard-stack-card:nth-child(n+4){transform:translate(1px,1px) rotate(1deg)}
+@keyframes discard-stack-to-pile{
+  0%{opacity:0;transform:translate(0,0) scale(.96) rotate(-4deg);filter:drop-shadow(0 14px 18px #000b) brightness(1.15)}
+  14%{opacity:1;transform:translate(0,0) scale(1.04) rotate(1deg);filter:drop-shadow(0 12px 16px #0009)}
+  58%{opacity:1;transform:translate(calc(var(--pickup-x)*.58),calc(var(--pickup-y)*.58 - 22px)) scale(.9) rotate(2deg)}
+  84%{opacity:1;transform:translate(calc(var(--pickup-x)*.94),calc(var(--pickup-y)*.94)) scale(.58) rotate(5deg)}
+  100%{opacity:0;transform:translate(var(--pickup-x),var(--pickup-y)) scale(.46) rotate(7deg);filter:drop-shadow(0 2px 3px #0005)}
+}
+@media(max-width:620px){
+  .discard-stack-flight{width:43px;height:65px;margin:-32px 0 0 -21px}
+}
+@media(prefers-reduced-motion:reduce){.discard-stack-flight{animation:none;opacity:1;transform:translate(var(--pickup-x),var(--pickup-y)) scale(.5)}}
