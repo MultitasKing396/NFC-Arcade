@@ -403,7 +403,7 @@ function render(){
  $("undo").disabled=!state.history.length;$("check").disabled=remainingCount()===81;
  renderBoard();renderNumbers();updateModeUI();scheduleSave();
 }
-function selectCell(i){if(state.paused||state.won)return;state.selected=i;renderBoard();updateModeUI();if(navigator.vibrate&&prefs.vibration)navigator.vibrate(8)}
+function selectCell(i){if(state.paused||state.won)return;state.selected=i;if(prefs.autoNotes&&!state.puzzle[i]&&!state.board[i])state.notesMode=true;renderBoard();updateModeUI();if(navigator.vibrate&&prefs.vibration)navigator.vibrate(8)}
 function removeNoteFromPeers(index,value){
  const r=Math.floor(index/9),c=index%9,br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
  for(let i=0;i<81;i++){if(i===index||state.puzzle[i]||state.board[i])continue;const rr=Math.floor(i/9),cc=i%9;if(rr===r||cc===c||(Math.floor(rr/3)===Math.floor(br/3)&&Math.floor(cc/3)===Math.floor(bc/3)))state.notes[i]=state.notes[i].filter(v=>v!==value)}
@@ -493,9 +493,10 @@ function showMenu(){
   ["Statistik","Deine Bestzeiten ansehen","stats"],
   ["Einstellungen","Spielverhalten anpassen","settings"],
   ["Startseite","Zur Sudoku-Auswahl","home"],
+  ["Notizen ergänzen","Mögliche Kandidaten eintragen","autonotes"],
   ["Spiel zurücksetzen","Aktuelles Rätsel neu starten","reset"]
  ];
- options.forEach(([name,desc,action])=>{const b=document.createElement("button");b.type="button";b.className="dialog-option";const strong=document.createElement("b");strong.textContent=name;const small=document.createElement("span");small.textContent=desc;b.append(strong,small);b.addEventListener("click",()=>{closeDialog();if(action==="new")startNewFromMenu();if(action==="continue")return;if(action==="stats")showStats();if(action==="settings")showSettings();if(action==="home"){save();stopTimer();showView("home");refreshHome()}if(action==="reset")confirmReset()});body.append(b)});
+ options.forEach(([name,desc,action])=>{const b=document.createElement("button");b.type="button";b.className="dialog-option";const strong=document.createElement("b");strong.textContent=name;const small=document.createElement("span");small.textContent=desc;b.append(strong,small);b.addEventListener("click",()=>{closeDialog();if(action==="new")startNewFromMenu();if(action==="continue")return;if(action==="stats")showStats();if(action==="settings")showSettings();if(action==="autonotes")autoNotes();if(action==="home"){save();stopTimer();showView("home");refreshHome()}if(action==="reset")confirmReset()});body.append(b)});
  openDialog("Spielmenü","Dein Spiel wird automatisch auf diesem Gerät gespeichert.",body,[{label:"Zurück zum Rätsel",action:closeDialog}]);
 }
 function confirmReset(){
@@ -516,7 +517,7 @@ function showSettings(){
 }
 function showStats(){
  const body=document.createElement("div");body.className="result-stats";
- [["Gespielt",stats.played],["Gelöst",stats.solved],["Serie",stats.streak]].forEach(([label,value])=>{const d=document.createElement("div");d.className="result-stat";const b=document.createElement("b");b.textContent=String(value);const s=document.createElement("span");s.textContent=label;d.append(b,s);body.append(d)});
+ [["Gespielt",stats.played],["Gelöst",stats.solved],["Bestzeiten",Object.keys(stats.best||{}).length]].forEach(([label,value])=>{const d=document.createElement("div");d.className="result-stat";const b=document.createElement("b");b.textContent=String(value);const s=document.createElement("span");s.textContent=label;d.append(b,s);body.append(d)});
  const best=document.createElement("div");best.style.marginTop="12px";
  Object.keys(LEVELS).forEach(key=>{const row=document.createElement("div");row.className="setting-line";const name=document.createElement("span");name.textContent=LEVELS[key].name;const value=document.createElement("b");value.style.color="var(--gold2)";value.textContent=stats.best[key]?formatTime(stats.best[key]):"—";row.append(name,value);best.append(row)});
  body.append(best);
@@ -534,7 +535,7 @@ function bind(){
  $("erase").addEventListener("click",eraseCell);$("hint").addEventListener("click",fillHint);$("undo").addEventListener("click",undo);$("check").addEventListener("click",checkBoard);
  $("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeDialog()});
  document.addEventListener("keydown",e=>{
-  if(!$("game").classList.contains("active")||$("overlay").hidden)return;
+  if(!$("game").classList.contains("active")||!$("overlay").hidden)return;
   if(e.key==="Escape"){closeDialog();return}
   if(e.key>="1"&&e.key<="9"){enterNumber(Number(e.key));return}
   if(e.key==="Backspace"||e.key==="Delete"){eraseCell();return}
