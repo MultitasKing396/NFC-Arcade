@@ -8,63 +8,63 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=99">
+<link rel="stylesheet" href="styles.css?v=100">
 <title>Durak. — NFC Arcade</title>
 <script src="../pwa-init.js"></script>
 </head>
 <body>
 <div id="app"><div class="shell">
-<section id="homeScreen" class="home-screen home-premium">
-  <header class="home-top premium-top">
-    <div class="brand"><span class="brand-mark">♠</span><span class="brand-label">NFC <i>ARCADE</i></span></div>
-    <div class="top-actions">
-      <button id="homeStats" class="icon-button" aria-label="Statistik" title="Statistik">↗</button>
-      <button id="homeSettings" class="icon-button" aria-label="Einstellungen" title="Einstellungen">⚙</button>
+<section id="homeScreen" class="home-screen home-lounge">
+  <header class="lounge-header">
+    <div class="lounge-brand">
+      <span class="lounge-mark">♠</span>
+      <span><b>NFC ARCADE</b><small>THE CARD ROOM · 01</small></span>
+    </div>
+    <div class="lounge-tools">
+      <button id="homeStats" class="lounge-tool" aria-label="Statistik" title="Statistik">↗</button>
+      <button id="homeSettings" class="lounge-tool" aria-label="Einstellungen" title="Einstellungen">⚙</button>
     </div>
   </header>
 
-  <section class="hero premium-hero" aria-label="Durak">
-    <div class="hero-grain"></div>
-    <div class="hero-copy premium-copy">
-      <span class="hero-eyebrow"><i></i> DAS STRATEGISCHE KARTENSPIEL</span>
-      <h1>Durak<span>.</span></h1>
-      <p>Ein gutes Blatt ist Glück.<br><strong>Der richtige Zug ist Können.</strong></p>
-      <div class="hero-edition-line"><span>KLASSISCHES KARTENSPIEL</span><b>EST. N° 01</b></div>
+  <section class="lounge-stage" aria-label="Durak Spiel-Lobby">
+    <div class="lounge-stage-lines"></div>
+    <div class="lounge-overline"><span></span> DAS SPIEL DER TAKTIK <span></span></div>
+    <div class="lounge-title">DURAK<span>.</span></div>
+    <p class="lounge-motto">Nicht das Blatt entscheidet.<br><strong>Sondern was du daraus machst.</strong></p>
+    <div class="lounge-card-art" aria-hidden="true">
+      <div class="lounge-ring"></div>
+      <div class="lounge-card lounge-card-back"><i>✦</i><small>NFC</small></div>
+      <div class="lounge-card lounge-card-spade"><i>♠</i><small>A</small></div>
+      <div class="lounge-card lounge-card-heart"><i>♥</i><small>K</small></div>
+      <span class="lounge-glint glint-a">✧</span><span class="lounge-glint glint-b">✦</span>
     </div>
-    <div class="hero-sparks premium-art" aria-hidden="true">
-      <div class="art-halo"></div>
-      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-      <div class="hero-card back"><span>✦</span></div>
-      <div class="hero-card"><span>♠</span></div>
-      <div class="hero-card side"><span>♥</span></div>
-      <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
+    <div class="lounge-record">
+      <div><b id="statGames">0</b><span>PARTIEN</span></div>
+      <i></i>
+      <div><b id="statWins">0</b><span>SIEGE</span></div>
+      <i></i>
+      <div><b id="statStreak">0</b><span>BESTSERIE</span></div>
     </div>
   </section>
 
-  <section class="home-stats premium-stats" aria-label="Deine Bilanz">
-    <div class="stat-tile"><span>PARTIEN</span><strong id="statGames">0</strong><i>GESPIELT</i></div>
-    <div class="stat-tile"><span>SIEGE</span><strong id="statWins">0</strong><i>GEWONNEN</i></div>
-    <div class="stat-tile"><span>SERIE</span><strong id="statStreak">0</strong><i>BESTMARKE</i></div>
-  </section>
-
-  <section class="setup-card premium-setup">
-    <div class="setup-head">
-      <div><span class="setup-kicker">DEIN NÄCHSTER ZUG BEGINNT HIER</span><h2>Partie vorbereiten</h2></div>
-      <span class="setup-index">01 <i>/</i> 02</span>
+  <section class="lounge-config">
+    <div class="lounge-config-head">
+      <div><span class="lounge-kicker">DEIN TISCH · DEINE REGELN</span><h2>Neue Partie</h2></div>
+      <span class="lounge-step">01 <i>—</i> 05</span>
     </div>
-    <div class="settings-grid premium-fields">
-      <div class="field"><label for="profileName">Spielername</label><input id="profileName" maxlength="18" autocomplete="nickname" value="Spieler"></div>
-      <div class="field"><label for="gameMode">Spielmodus</label><select id="gameMode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Runden</option></select></div>
-      <div class="field"><label for="playerCount">Spieleranzahl</label><select id="playerCount"><option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4">4 Spieler</option></select></div>
-      <div class="field"><label for="difficulty">KI-Stärke</label><select id="difficulty"><option value="easy">Einfach</option><option value="normal">Normal</option><option value="hard">Anspruchsvoll</option></select></div>
-      <div class="field field-variant"><label for="variant">Regelvariante</label><select id="variant"><option value="classic">Klassisches Durak</option><option value="perevodnoy">Perevodnoy · Weitergeben</option></select></div>
+    <div class="lounge-fields">
+      <label class="lounge-field lounge-name" for="profileName"><span>SPIELERNAME</span><input id="profileName" maxlength="18" autocomplete="nickname" value="Spieler"></label>
+      <label class="lounge-field" for="playerCount"><span>MITSPIELER</span><select id="playerCount"><option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4">4 Spieler</option></select></label>
+      <label class="lounge-field" for="difficulty"><span>KI-STÄRKE</span><select id="difficulty"><option value="easy">Einfach</option><option value="normal">Normal</option><option value="hard">Anspruchsvoll</option></select></label>
+      <label class="lounge-field" for="variant"><span>REGELWERK</span><select id="variant"><option value="classic">Klassisches Durak</option><option value="perevodnoy">Perevodnoy · Weitergeben</option></select></label>
+      <label class="lounge-field" for="gameMode"><span>SPIELMODUS</span><select id="gameMode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Runden</option></select></label>
     </div>
-    <div class="launch-row premium-launch">
-      <button class="launch-button" data-action="new-game"><span>Partie starten</span><b>↗</b></button>
-      <button id="resumeGame" class="resume-button hidden" data-action="resume">Fortsetzen <span>→</span></button>
+    <div class="lounge-actions">
+      <button class="lounge-start" data-action="new-game"><span>Am Tisch Platz nehmen</span><b>↗</b></button>
+      <button id="resumeGame" class="lounge-resume hidden" data-action="resume">Partie fortsetzen <span>→</span></button>
     </div>
   </section>
-  <footer class="home-footer premium-footer"><span>BY <b>ALP</b></span><i></i><span>PLAY WITH INTENT</span></footer>
+  <footer class="lounge-footer"><span>BY <b>ALP</b></span><i></i><span>PLAY WITH INTENT</span><i></i><span>EST. N° 01</span></footer>
 </section>
 
 <section id="gameScreen" class="game-screen hidden">
@@ -106,6 +106,6 @@
   </div>
 </div>
 </div></div>
-<script type="module" src="app.js?v=99"></script>
+<script type="module" src="app.js?v=100"></script>
 </body>
 </html>
