@@ -85,9 +85,17 @@ function applyAppearance(){
   document.body.dataset.board=config.boardStyle;
   document.body.dataset.stones=config.stoneStyle;
   $("boardFrame").dataset.board=config.boardStyle;
+  const themeColor=document.querySelector('meta[name="theme-color"]');
+  if(themeColor)themeColor.content=config.theme==="dark"?"#091321":"#eef0f3";
   $("themeSelect").value=config.theme;
   $("boardSelect").value=config.boardStyle;
   $("stoneSelect").value=config.stoneStyle;
+  const themeToggle=$("homeThemeToggle");
+  if(themeToggle){
+    const dark=config.theme==="dark";
+    themeToggle.setAttribute("aria-label",dark?"Helles Design aktivieren":"Dunkles Design aktivieren");
+    themeToggle.setAttribute("title",dark?"Helles Design aktivieren":"Dunkles Design aktivieren");
+  }
   persistConfig();
 }
 function updateModeUI(){
