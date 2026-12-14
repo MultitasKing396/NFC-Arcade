@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="../manifest.webmanifest">
 <title>Vier gewinnt. — NFC Arcade</title>
-<link rel="stylesheet" href="./style.css?v=compact-victory-overlay-20261214">
+<link rel="stylesheet" href="./style.css?v=top-result-panel-equal-actions-20261214">
 </head>
 <body data-theme="light" data-board="midnight" data-stones="classic">
 <main class="app-shell" id="appShell">
@@ -113,6 +113,18 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M19.2 13.4 20 14l-1.4 2.4-1-.3a6.8 6.8 0 0 1-1.4.8l-.2 1h-2.8l-.3-1a6.8 6.8 0 0 1-1.6 0l-.5 1-2.5-1 .2-1.1a6.8 6.8 0 0 1-1.1-1.1l-1.1.2-1-2.5 1-.6a6.8 6.8 0 0 1 0-1.6l-1-.6 1-2.5 1.1.2a6.8 6.8 0 0 1 1.1-1.1l-.2-1.1 2.5-1 .6 1a6.8 6.8 0 0 1 1.6 0l.6-1 2.5 1-.2 1.1a6.8 6.8 0 0 1 1.1 1.1l1.1-.2 1 2.5-1 .6a6.8 6.8 0 0 1 0 1.6Z"/></svg>
       </button>
     </header>
+    <section class="result-inline" id="resultModal" hidden role="status" aria-labelledby="resultTitle">
+      <div class="result-inline-main">
+        <div class="result-medal" id="resultMedal" aria-hidden="true"><span>4</span></div>
+        <div class="result-inline-copy"><div class="modal-index" id="resultEyebrow">PARTIE BEENDET</div><h2 id="resultTitle">Du gewinnst<span>.</span></h2></div>
+      </div>
+      <p class="modal-description" id="resultText"></p>
+      <div class="result-series-score" id="resultSeriesScore" hidden></div>
+      <div class="result-inline-actions">
+        <button class="primary-button" id="resultAgain" type="button"><span>REVANCHE</span><i aria-hidden="true">↻</i></button>
+        <button class="secondary-button" id="resultHome" type="button">ZUM MENÜ</button>
+      </div>
+    </section>
     <div class="turn-panel" id="turnPanel">
       <span class="turn-disc" id="turnDisc"></span>
       <div class="turn-copy"><small id="turnEyebrow">AM ZUG</small><strong id="turnTitle" aria-live="polite">Du bist am Zug</strong></div>
@@ -160,16 +172,7 @@
   </section>
 </div>
 
-<div class="modal-layer result-layer" id="resultModal" hidden>
-  <section class="modal-card result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
-    <div class="result-medal" id="resultMedal" aria-hidden="true"><span>4</span></div>
-    <div class="modal-index" id="resultEyebrow">PARTIE BEENDET</div>
-    <h2 id="resultTitle">Du gewinnst<span>.</span></h2>
-    <p class="modal-description" id="resultText"></p><div class="result-series-score" id="resultSeriesScore" hidden></div>
-    <button class="primary-button" id="resultAgain" type="button"><span>REVANCHE</span><i aria-hidden="true">↻</i></button>
-    <button class="secondary-button" id="resultHome" type="button">ZUM MENÜ</button>
-  </section>
-</div>
+
 
 <script src="./game.js?v=series-resume-fix-20261214" defer></script>
 <script src="../pwa-init.js" defer></script>
