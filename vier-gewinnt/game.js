@@ -301,7 +301,8 @@ function restoreGame(){
 }
 function startNewGame(){
   clearTimers();config.level=Number($("levelSelect").value)||config.level;config.bestOf=Number($("bestOfSelect").value)||config.bestOf;persistConfig();
-  series={active:config.bestOf>1,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries();
+  const continueSeries=series.active&&series.bestOf===config.bestOf&&series.round>1;
+  if(!continueSeries){series={active:config.bestOf>1,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries()}
   board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
   $("boardFrame").classList.remove("victory-board");$("resultModal").hidden=true;setPlayerNames();showScreen("game");renderGame();removeKey(SAVE_KEY);updateResumeButton();
 }
