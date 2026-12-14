@@ -121,7 +121,7 @@ function renderPairs() {
     if (pair.defense) tableSeen.add(pair.defense.id);
     return '<button class="pair-slot ' + (fresh ? "land-in " : "") + (chosen ? "chosen" : "") + (pair.defense ? " beaten" : " uncovered") + '" data-pair-index="' + index + '" type="button" aria-label="Angriff ' + (index+1) + (pair.defense ? " verteidigt" : " offen") + '">' +
       '<span class="pair-attack">' + cardFace(pair.attack) + '</span>' +
-      (pair.defense ? '<span class="pair-defense">' + cardFace(pair.defense) + '</span>' : '<span class="pair-placeholder"><i>?</i></span>') +
+      (pair.defense ? '<span class="pair-defense">' + cardFace(pair.defense) + '</span>' : '<span class="pair-placeholder" aria-hidden="true"></span>') +
     '</button>';
   }).join("");
 }
@@ -170,7 +170,7 @@ function renderStageInfo() {
   const total = Engine.deckCount(game);
   $("deckNumber").textContent = total;
   ui.discardCount.textContent = game.discard.length + " abgelegt";
-  ui.trump.innerHTML = cardFace(game.trump,"trump-face");
+  ui.trump.innerHTML = '<span class="trump-emblem ' + ((game.trump.suit === "♥" || game.trump.suit === "♦") ? "red" : "") + '" aria-label="Trumpf ' + game.trump.suit + '"><span>' + game.trump.suit + '</span></span>';
   $("trumpPod").classList.toggle("spent",!game.trumpAvailable);
   $("roundLabel").textContent = game.mode === "tournament" ? "TURNIERRUNDE " + game.round + " / 5" : modeName(game.mode).toUpperCase();
   const actor = Engine.currentActor(game);
