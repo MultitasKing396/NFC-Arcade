@@ -1,398 +1,560 @@
 <!doctype html>
-<html lang="de"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#e9e6df"><title>Sudoku – By Alp</title>
-<style>
-:root{--bg:#e9e6df;--paper:#faf9f5;--ink:#30332e;--muted:#7c8177;--sage:#71836c;--sage2:#e5ebdf;--blue:#dce8f5;--red:#c94e4e;--line:#d8d8ce}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
-body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;justify-content:center}
-.app{width:min(100%,480px);height:100dvh;min-height:0;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(5px,1.1vh,10px);align-items:stretch}
-header{display:flex;justify-content:center;align-items:center;flex:none}
-h1{font-size:clamp(25px,7vw,34px);line-height:1;margin:0;font-weight:850;letter-spacing:-1.4px}.brand{font-size:10px;font-weight:750;letter-spacing:.16em;color:var(--muted)}
-.topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:none}.stat{background:var(--paper);border:1px solid #dfdfd5;border-radius:12px;padding:6px 5px;text-align:center;color:var(--muted);font-size:9px;letter-spacing:.07em}.stat b{display:block;color:var(--ink);font-size:clamp(15px,4vw,19px);font-variant-numeric:tabular-nums;letter-spacing:0}.time-toggle{width:100%;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0}.pause-label{display:block;font-size:8px;letter-spacing:.08em;color:var(--sage);min-height:10px;margin-top:1px}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}.toolbar label{font-size:11px;color:var(--muted);font-weight:650}.toolbar select{border:1px solid #d5d8cd;border-radius:10px;background:var(--paper);padding:7px 10px;color:var(--ink);font:650 12px system-ui;max-width:190px}
-.progress{height:5px;background:#d9dcd2;border-radius:9px;overflow:hidden;flex:none}.progress span{height:100%;display:block;width:0;background:var(--sage);transition:width .2s}
-.board-wrap{width:min(100%,calc(100dvh - 300px));max-width:440px;aspect-ratio:1;align-self:center;flex:none;display:flex;align-items:center;justify-content:center}
-.board{width:100%;height:100%;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);background:var(--paper);border:2px solid #737c6c;border-radius:9px;overflow:hidden;box-shadow:0 8px 24px #515b4510}
-.cell{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;font:500 clamp(15px,4.8vw,23px) system-ui;position:relative;padding:0;min-width:0;min-height:0;touch-action:manipulation}
-.cell:nth-child(3n){border-right:2px solid #89917f}.cell:nth-child(9n){border-right:0}.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #89917f}.cell:nth-child(n+73){border-bottom:0}
-.cell.fixed{font-weight:750}.cell.related{background:#f0f1e9}.cell.same{background:#e4eadf}.cell.selected{background:var(--blue)!important;box-shadow:inset 0 0 0 2px #7898b7;z-index:1}.cell.error{color:var(--red)!important;background:#f9e9e6}.cell .notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:clamp(6px,1.8vw,9px);line-height:1;color:#7d8877;font-weight:500}
-.actions{display:flex;gap:7px;flex:none}.btn{border:0;border-radius:11px;padding:9px 10px;background:var(--sage);color:white;font:700 12px system-ui;flex:1;touch-action:manipulation}.btn.light{background:#dfe3d9;color:var(--ink)}.btn:active,.num:active{transform:scale(.97)}
-.numbers{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;flex:none}.num{height:clamp(39px,7vh,49px);border:1px solid #d9ddd2;border-radius:10px;background:var(--paper);color:var(--ink);font:700 clamp(16px,4vw,20px) system-ui;touch-action:manipulation}.num:disabled{opacity:.32}
-.tools{display:flex;gap:6px;flex:none}.tools button{border:1px solid #d8dbd1;border-radius:10px;background:#f5f5ef;color:#535a4f;padding:8px 4px;font:650 10px system-ui;flex:1;touch-action:manipulation}
-footer{text-align:center;color:#92968c;font-size:10px;font-weight:700;letter-spacing:.13em;flex:none;margin-top:auto;padding-top:1px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,12px);background:#303a30;color:white;padding:10px 15px;border-radius:12px;font-size:12px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:5;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
-.win{position:fixed;inset:0;background:#283326b8;display:flex;align-items:center;justify-content:center;padding:24px;z-index:10}.win.hidden{display:none}.win-card{background:var(--paper);border-radius:22px;padding:26px 22px;text-align:center;width:min(100%,330px);box-shadow:0 18px 60px #0003;animation:pop .35s ease-out}.win-card h2{margin:0 0 8px;font-size:27px}.win-card p{color:var(--muted);font-size:13px;line-height:1.5}@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}@media(max-height:700px){.app{gap:4px;padding-top:5px;padding-bottom:5px}.board-wrap{width:min(100%,calc(100dvh - 275px))}.stat{padding:4px}.num{height:36px}.cell{font-size:clamp(14px,4.4vw,20px)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-/* Einheitliches NFC-Arcade / Mastermind-Design – reine Darstellung */
-:root{--brand-bg:#171717;--brand-panel:#242424;--brand-edge:#555;--brand-cream:#f1eadb;--brand-muted:#aaa;--brand-gold:#d8b66a}
-html,body{background:radial-gradient(ellipse at 50% 0,#333 0,#171717 65%)!important;color:var(--brand-cream)!important}
-body{font-family:system-ui,-apple-system,Segoe UI,sans-serif!important}
-.app{color:var(--brand-cream)}
-h1{font-family:Georgia,serif!important;color:#e7d7b3!important;text-shadow:0 2px 0 #6b5836!important;letter-spacing:.12em!important}
-h2{font-family:Georgia,serif;color:#e8d8b5}
-.panel,.stat,.stat,.settings,.side .panel,.theme-preview-wrap{background:linear-gradient(145deg,#2b2b2b,#202020)!important;border:1px solid #555!important;color:#c4bba9!important;box-shadow:0 4px 0 #090909}
-button,.btn,.miniAction,.sound,.sprint{border:1px solid #8d7955!important;border-radius:10px!important;background:linear-gradient(#d7bd83,#a88a53)!important;color:#211b12!important;font-weight:800!important;box-shadow:0 3px 0 #100e0b!important}
-button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #100e0b!important}
-button:disabled{opacity:.4}
-select{border:1px solid #666!important;border-radius:9px!important;background:#171717!important;color:#f4ead6!important}
-footer,.byline,.sub.byline{display:block;text-align:center;color:#aaa!important;font-size:10px!important;font-weight:700!important;letter-spacing:.16em!important;text-transform:none!important;margin-top:auto!important;padding:8px 0 max(4px,env(safe-area-inset-bottom))!important}
-
-:root{--bg:#171717!important;--paper:#242424!important;--ink:#f1eadb!important;--muted:#aaa!important;--sage:#d8b66a!important;--sage2:#3a3326!important;--blue:#343434!important;--line:#555!important}
-body{background:radial-gradient(ellipse at 50% 0,#333 0,#171717 65%)!important}
-.app{background:transparent}
-.stat{background:#222!important;border-color:#4d4d4d!important;color:#aaa!important}.stat b{color:#f3e8d2!important}
-.toolbar label{color:#c4bba9!important}
-.board-wrap,.board{border-color:#666!important}
-.cell{background:#242424!important;color:#f1eadb!important;border-color:#555!important}
-.board{border:2px solid #b89a62!important;gap:0!important}
-.cell{border-right:1px solid #555!important;border-bottom:1px solid #555!important}
-.cell:nth-child(3n){border-right:3px solid #b89a62!important}
-.cell:nth-child(n+19):nth-child(-n+27),
-.cell:nth-child(n+46):nth-child(-n+54){border-bottom:3px solid #b89a62!important}
-.cell:nth-child(9n){border-right:0!important}
-.cell:nth-child(n+73){border-bottom:0!important}
-.cell:nth-child(3n+1){border-left:0!important}
-
-.cell.selected,.cell.related{background:#55472d!important}
-/* Aktive Zelle: heller Goldton und klarer Innenrahmen, auch am unteren Rasterrand gut erkennbar. */
-.cell.selected{background:#75613d!important;box-shadow:inset 0 0 0 3px #f0d38c, inset 0 0 13px #f0d38c55!important;z-index:2;filter:brightness(1.2)}
-footer{margin-top:auto!important}
-
-
-/* NFC ARCADE — gemeinsames Finish: Typografie, Oberflächen, Dialoge und Bedienzustände */
-:root{
- --arc-bg:#171717;--arc-surface:#252525;--arc-surface-hi:#303030;--arc-border:#595959;
- --arc-gold:#d8b66a;--arc-gold-hi:#ead39c;--arc-text:#f1eadb;--arc-muted:#aaa397;
- --arc-shadow:0 4px 0 #0b0b0b,0 8px 18px #0003;
- color-scheme:dark;
-}
-html{scrollbar-color:#766344 #171717;scrollbar-width:thin}
-body{color:var(--arc-text)!important;accent-color:var(--arc-gold)}
-::selection{background:#d8b66a55;color:#fff}
-:focus-visible{outline:2px solid var(--arc-gold-hi)!important;outline-offset:3px}
-button,.btn,select,input,textarea{font:inherit}
-button,.btn{
- transition:transform .12s ease,filter .15s ease,box-shadow .15s ease;
-}
-button:hover:not(:disabled),.btn:hover:not(:disabled){filter:brightness(1.08)}
-button:active:not(:disabled),.btn:active:not(:disabled){filter:brightness(.96)}
-button:disabled,.btn:disabled{cursor:not-allowed;filter:saturate(.45);opacity:.48}
-input:not([type=checkbox]):not([type=radio]),select,textarea{
- background:#191919!important;color:var(--arc-text)!important;border:1px solid #68604f!important;
- border-radius:9px!important;box-shadow:inset 0 1px 3px #0008!important;
-}
-input::placeholder,textarea::placeholder{color:#827d73!important}
-.panel,.stat,.settings,.side .panel,.theme-preview-wrap,.result,.win-card,.dialog{
- background:linear-gradient(145deg,#303030,#202020)!important;
- border:1px solid var(--arc-border)!important;border-radius:13px!important;
- box-shadow:var(--arc-shadow)!important;color:#d8d0c2!important;
-}
-h1,h2,h3{ text-wrap:balance }
-h2,h3{color:#e8d8b5}
-.stat,.statsPanel,.note,.message,.help,.hint,.gesture-hint{color:var(--arc-muted)}
-hr{border:0;border-top:1px solid #5b4b30}
-a{color:var(--arc-gold-hi)}
-.overlay,.modal,.win{
- background:#101010df!important;backdrop-filter:blur(7px);
-}
-.overlay h2,.modal h2,.win h2,.result h2{color:#ead8ae!important;font-family:Georgia,serif!important}
-footer,.byline{color:#aaa!important}
-@media(hover:none){button:hover:not(:disabled),.btn:hover:not(:disabled){filter:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
-
-
-/* Deutlichere 3x3-Blockgrenzen im Sudoku-Raster. */
-.cell:nth-child(3n){border-right:4px solid #d8b66a!important}
-.cell:nth-child(n+19):nth-child(-n+27),
-.cell:nth-child(n+46):nth-child(-n+54){border-bottom:4px solid #d8b66a!important}
-/* Hinweis: erster Tipp schaltet in einen klar erkennbaren Bestätigungszustand. */
-#hint.hint-armed{
- background:#fff!important;color:#211b12!important;border:2px solid #d8b66a!important;
- box-shadow:0 0 0 3px #d8b66a55,0 3px 0 #100e0b!important;
-}
-
-/* Sudoku: Zahlenfeld bekommt dieselbe Gold-Bedienoptik; Rasterfarben bleiben erhalten. */
-.numbers button,.num{border:1px solid #8d7955!important;border-radius:9px!important;background:linear-gradient(#d7bd83,#a88a53)!important;color:#211b12!important;box-shadow:0 2px 0 #100e0b!important}
-.cell{transition:background-color .12s ease}
-
-
-/* Durak-inspired visual language — landing surfaces only */
-body{background:radial-gradient(ellipse at 50% 8%,#285a4377,transparent 42%),linear-gradient(155deg,#06130f,#10251e 52%,#08131a)!important;color:#f5ecd8!important}
-h1,h2{font-family:Georgia,serif!important;color:#f5ecd8!important}
-button,.btn,.primary,.secondary{border-radius:15px!important}
-.arcade-welcome{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:max(22px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 18%,#2b654a99,transparent 45%),linear-gradient(155deg,#06130f,#10251e 55%,#08131a)}
-.arcade-welcome[hidden]{display:none!important}
-.arcade-welcome-card{width:min(100%,560px);padding:clamp(25px,6vw,46px);border:1px solid #d9b66a99;border-radius:30px;background:linear-gradient(145deg,#214536,#10251e 72%);box-shadow:inset 0 0 0 6px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 9px 0 #071711,0 25px 55px #000b;text-align:center;position:relative;overflow:hidden}
-.arcade-welcome-card:before{content:"";position:absolute;inset:10px;border:1px solid #f0d69a55;border-radius:21px;pointer-events:none}
-.arcade-welcome-mark{font-size:clamp(58px,15vw,90px);line-height:1.1;color:#e5c77b;text-shadow:0 8px 22px #0009;margin-bottom:12px}
-.arcade-welcome-kicker{font:800 10px system-ui;letter-spacing:.24em;color:#e5c77b;text-transform:uppercase}
-.arcade-welcome h1{font-size:clamp(42px,10vw,68px);margin:12px 0}
-.arcade-welcome p{color:#d6d1bd;line-height:1.6;margin:0 auto 24px;max-width:34ch}
-.arcade-welcome button{width:100%;min-height:66px;font-size:17px!important;border:1px solid #fff0c080!important;border-radius:16px!important;background:linear-gradient(180deg,#ffe4a0,#e2bb70 52%,#b98540)!important;color:#2b2114!important;font-weight:900!important;box-shadow:inset 0 2px #fff9,0 5px 0 #79542b,0 9px 0 #352719,0 15px 24px #0008!important}
-.arcade-welcome .by{display:block;margin-top:19px;color:#e2c17b;letter-spacing:.24em;font:700 11px Georgia,serif}
-@media(prefers-reduced-motion:no-preference){.arcade-welcome-mark{animation:arcade-float 4s ease-in-out infinite}@keyframes arcade-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
-
-
-.sudoku-start-label{display:block;text-align:left;color:#e5c77b;font:800 10px system-ui;letter-spacing:.2em;margin:0 0 8px}.sudoku-start-select{width:100%;height:54px;margin-bottom:15px;padding:0 14px;font-size:16px;font-weight:700;border-radius:14px!important;background:linear-gradient(180deg,#2a4037,#182b24)!important;color:#f8f0df!important;border:1px solid #d8b97788!important}.arcade-welcome .sudoku-resume{margin-top:12px;background:linear-gradient(155deg,#29483a,#142820)!important;color:#f4e8cc!important;border:1px solid #d8b97788!important;box-shadow:inset 0 1px #ffffff25,0 4px 0 #07140f,0 9px 18px #0007!important}
-.game-logo{display:flex;align-items:center;justify-content:center;margin:0 auto 12px;width:116px;height:104px;border:1px solid #d8b66a;border-radius:22px;background:linear-gradient(145deg,#315744,#10251e);box-shadow:inset 0 0 0 5px #f0d69a14,0 10px 24px #0008;color:#e5c77b;font:700 64px Georgia,serif;text-shadow:0 5px 12px #0008}.game-logo.mastermind{font:700 19px system-ui;letter-spacing:3px;color:#e5c77b}.game-logo.tictactoe{font-size:62px;gap:12px}.game-logo.tictactoe span{color:#e5c77b}.game-logo.higherlower{font-size:66px;gap:7px}.game-logo.higherlower span{font-size:48px;color:#e5c77b}.byline{margin:4px 0 18px;color:#e2c17b;font:700 12px Georgia,serif;letter-spacing:.24em;text-align:center}
-.game-logo svg{display:block;width:100%;height:100%;overflow:visible}
-
-/* Sudoku: das Zahlenraster erhält eine eigene, ruhige Premium-Titelbühne */
-#arcadeWelcome{padding:clamp(10px,3vh,24px) 14px;background:radial-gradient(ellipse at 50% 0,#285a43 0,#10251e 68%)}
-#arcadeWelcome .arcade-welcome-card{width:min(100%,650px);padding:clamp(20px,4vh,34px) clamp(17px,4vw,30px);border:1px solid #d9b66a;border-radius:28px;background:linear-gradient(145deg,#214536,#17382d 52%,#10251e);box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 9px 0 #071711,0 25px 55px #000b}
-#arcadeWelcome .sudoku-kicker{color:#e5c77b;font:900 9px system-ui;letter-spacing:.22em;margin:0 auto 7px}
-#arcadeWelcome .arcade-welcome-mark{width:clamp(145px,26vh,195px);height:clamp(135px,24vh,180px);margin:0 auto 5px;filter:drop-shadow(0 13px 20px #0009);animation:sudoku-mark-float 4.8s ease-in-out infinite}
-#arcadeWelcome .arcade-welcome-mark svg{width:100%;height:100%;overflow:visible}
-#arcadeWelcome h1{font:800 clamp(40px,9vw,58px)/1 Georgia,serif!important;letter-spacing:.04em!important;color:#f5ecd8!important;text-shadow:0 3px 0 #6b5836!important;margin:0 0 18px}
-#arcadeWelcome select,#arcadeWelcome button{min-height:50px;border-radius:13px}
-@keyframes sudoku-mark-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@media(max-height:740px){#arcadeWelcome .arcade-welcome-card{padding:12px 16px}#arcadeWelcome .sudoku-kicker{font-size:8px;margin-bottom:0}#arcadeWelcome .arcade-welcome-mark{width:clamp(100px,18vh,135px);height:clamp(95px,17vh,125px);margin-bottom:0}#arcadeWelcome h1{font-size:clamp(33px,7vw,45px)!important;margin-bottom:9px}#arcadeWelcome select,#arcadeWelcome button{min-height:42px}}
-@media(prefers-reduced-motion:reduce){#arcadeWelcome .arcade-welcome-mark{animation:none!important}}
-
-</style><link rel="stylesheet" href="../arcade-design.css?v=20261201-quality10">
-
-<style id="arcade-menu-signature">
-/* Show the signature only while this game's start/menu screen is visible. */
-body:has(#arcadeWelcome:not([hidden])):after{content:"by Alp";position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:100000;display:block;margin:0;padding:0;color:#9aa49e!important;font:600 12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:.24em;text-align:center;text-transform:none;opacity:.88;pointer-events:none}
-</style>
-<link rel="manifest" href="../manifest.webmanifest">
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1714">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style id="sudoku-notes-upgrade">
-/* Sudoku: kleine, lesbare Kandidaten statt eines bloßen Ein/Aus-Schalters. */
-.cell .notes{color:#e2c47d!important;font-size:clamp(7px,1.9vw,10px)!important;font-weight:750!important;z-index:0}
-.cell .notes span{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
-#notesToggle[aria-pressed="true"]{background:linear-gradient(180deg,#f0d99f,#c69d59)!important;color:#241d12!important;border-color:#f0d99f!important;box-shadow:0 0 0 2px #e4c27a44,0 3px 0 #59452a!important}
-#notesToggle{white-space:nowrap;min-width:0;padding-left:5px!important;padding-right:5px!important}
+<meta name="description" content="Sudoku. – ein hochwertiges, offline spielbares Zahlenrätsel.">
+<link rel="manifest" href="../manifest.webmanifest">
+<title>Sudoku. — NFC Arcade</title>
+<style>
+:root{
+ --bg:#0b1714;--bg2:#101e1a;--panel:#172923;--panel2:#1d332b;--panel3:#233c32;
+ --gold:#dfbd78;--gold2:#f0d9a8;--cream:#f6efdf;--muted:#a9b5a8;
+ --line:#42574b;--line-strong:#b18e50;--green:#99b58a;--red:#e58d83;
+ --shadow:0 16px 38px #0005;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--cream)}
+body{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:pan-x pan-y}
+button,select{font:inherit}
+button{color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+button:disabled{opacity:.36;cursor:not-allowed}
+[hidden]{display:none!important}
+.app{position:relative;width:min(100%,560px);height:100dvh;height:100svh;min-height:0;margin:0 auto;padding:calc(var(--safe-top) + 10px) 16px calc(var(--safe-bottom) + 8px);overflow:hidden}
+.app:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% -10%,#41604b66,transparent 52%),radial-gradient(ellipse at 50% 110%,#6e56331d,transparent 50%)}
+.view{position:relative;z-index:1;width:100%;height:100%;min-height:0;display:none}
+.view.active{display:flex}
+#home{flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.1vh,18px);text-align:center;animation:fade-up .55s both}
+.home-kicker{font-size:9px;font-weight:850;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
+.hero-mark{width:min(72vw,330px);height:clamp(154px,25vh,226px);filter:drop-shadow(0 16px 20px #0008);flex:none;animation:float 5.2s ease-in-out infinite}
+.hero-mark svg{width:100%;height:100%;overflow:visible}
+.home-title{font:700 clamp(46px,10vw,64px)/.95 Georgia,"Times New Roman",serif;letter-spacing:-.045em;color:var(--cream);text-shadow:0 3px 0 #53694f}
+.home-title span{color:var(--gold)}
+.home-subtitle{margin-top:-5px;color:#c1c6b7;font:italic 15px Georgia,serif;letter-spacing:.015em}
+.home-panel{width:min(100%,410px);padding:16px;border:1px solid #9c875b77;border-radius:22px;background:linear-gradient(145deg,#20382eeb,#12241eeb);box-shadow:inset 0 1px #ffffff12,0 12px 30px #0005;text-align:left}
+.field-label{display:block;margin:0 0 7px;color:var(--gold2);font-size:9px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+.home-select{width:100%;height:48px;padding:0 14px;border:1px solid #728271;border-radius:12px;background:#0e1e18;color:var(--cream);font-weight:700;font-size:14px;outline:none}
+.primary,.secondary,.quiet{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:49px;padding:0 16px;border-radius:13px;border:1px solid transparent;
+ font-size:12px;font-weight:850;letter-spacing:.035em;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.primary{width:100%;margin-top:12px;color:#292113;background:linear-gradient(180deg,#f3dba7,#d1aa65 72%,#b48c4e);border-color:#f6e5bb;box-shadow:inset 0 1px #fff9,0 4px 0 #72572f,0 9px 18px #0004}
+.secondary{width:100%;margin-top:9px;color:#f0e5cf;background:linear-gradient(145deg,#2c493a,#192e25);border-color:#7e906f;box-shadow:inset 0 1px #ffffff16,0 3px 0 #07120d}
+.quiet{color:#d9d4c7;background:#ffffff08;border-color:#637466;min-height:39px}
+.primary:active,.secondary:active,.quiet:active,.tool:active,.digit:active{transform:translateY(2px);filter:brightness(.96)}
+.home-resume{display:none}
+.home-resume.visible{display:flex}
+.home-foot{margin-top:auto;color:#8f9c8d;font-size:10px;font-weight:700;letter-spacing:.25em;text-transform:uppercase}
+.home-foot b{color:var(--gold);font:700 12px Georgia,serif;letter-spacing:.22em}
+.home-record{font-size:10px;color:#9da99a;letter-spacing:.06em}
+#game{flex-direction:column;gap:clamp(5px,1vh,9px);animation:fade-in .28s both}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;min-height:36px}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid #596d5d;background:linear-gradient(145deg,#233a30,#14251f);display:grid;place-items:center;color:#e9dfc9;box-shadow:0 3px 0 #07120d}
+.icon-btn svg{width:17px;height:17px}
+.head-center{min-width:0;text-align:center;flex:1}
+.game-title{font:700 22px/1 Georgia,serif;letter-spacing:-.02em;color:var(--cream)}
+.game-title span{color:var(--gold)}
+.game-level{display:block;margin-top:4px;color:#9fae9d;font-size:8px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+.head-right{width:38px;height:38px;display:grid;place-items:center}
+.head-mark{width:29px;height:29px;border:1px solid #a48a56;border-radius:10px;display:grid;place-items:center;color:var(--gold);font:700 18px Georgia,serif;background:#1a2c23}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:none}
+.metric{min-width:0;padding:7px 5px 6px;border:1px solid #465c4d;border-radius:12px;background:linear-gradient(145deg,#20352b,#14261f);box-shadow:inset 0 1px #ffffff0a;text-align:center}
+.metric-label{display:block;color:#9eaa9b;font-size:8px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+.metric-value{display:block;margin-top:3px;color:var(--gold2);font-size:clamp(16px,4.2vw,20px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.metric-button{width:100%;border:0;background:transparent;padding:0;display:block}
+.metric-button .metric-value{font-size:clamp(14px,3.8vw,18px)}
+.progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;color:#aab5a8;font-size:9px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.progress-track{height:4px;flex:1;border-radius:10px;background:#263a30;overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#8da982,#e0bd79);transition:width .35s ease}
+.board-zone{min-height:0;flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.board-frame{width:min(100%,460px,calc(100dvh - 354px));aspect-ratio:1;padding:7px;border:1px solid #a78c58;border-radius:18px;background:linear-gradient(145deg,#30473a,#14271f 78%);box-shadow:inset 0 0 0 4px #f4dfae0d,0 10px 24px #0005;position:relative;flex:none}
+.board{width:100%;height:100%;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));overflow:hidden;border:1px solid #b89a65;border-radius:8px;background:#eae5d8;touch-action:manipulation}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid #c8c0b0;border-bottom:1px solid #c8c0b0;background:#eee9dd;color:#25332a;font-size:clamp(15px,4.8vw,24px);font-weight:560;line-height:1;font-variant-numeric:tabular-nums;transition:background-color .13s ease,color .13s ease}
+.cell:nth-child(3n){border-right:2px solid #7d806c}
+.cell:nth-child(9n){border-right:0}
+.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #7d806c}
+.cell:nth-child(n+73){border-bottom:0}
+.cell.fixed{font-weight:850;color:#26382d}
+.cell.related{background:#e2e4d8}
+.cell.same{background:#d6e2d0;color:#1c422b;font-weight:850}
+.cell.selected{z-index:2;background:#f4dfad!important;box-shadow:inset 0 0 0 2px #b58b43;color:#1d2c21!important}
+.cell.conflict{background:#f2d5ce!important;color:#9b3933!important}
+.cell.wrong{color:#b64237!important;background:#f2d5ce!important}
+.cell:focus-visible{outline:0;box-shadow:inset 0 0 0 2px #a77b32}
+.notes-grid{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);pointer-events:none;color:#60745b;font-size:clamp(6px,1.55vw,9px);font-weight:750;line-height:1}
+.notes-grid span{display:grid;place-items:center;min-width:0;min-height:0}
+.cell.selected .notes-grid{color:#405c43}
+.pause-cover{position:absolute;inset:7px;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#0a1712d9;backdrop-filter:blur(5px);animation:fade-in .2s both}
+.pause-card{width:min(82%,280px);padding:23px 18px;border:1px solid #b99a61;border-radius:18px;background:linear-gradient(145deg,#243d30,#13241d);text-align:center;box-shadow:var(--shadow)}
+.pause-card h2{margin:0 0 7px;color:var(--gold2);font:700 27px Georgia,serif}
+.pause-card p{margin:0 0 16px;color:#b5c0b1;font-size:12px;line-height:1.55}
+.numbers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;flex:none}
+.digit{height:clamp(38px,6.6vh,49px);min-width:0;padding:0;border:1px solid #8e7950;border-radius:10px;background:linear-gradient(180deg,#f1dba8,#cba564);color:#2a2419;font-size:clamp(17px,4.8vw,22px);font-weight:900;box-shadow:0 2px 0 #624d2e,0 4px 8px #0002;transition:transform .12s ease,filter .12s ease}
+.digit .remaining{display:block;margin-top:1px;color:#655333;font-size:7px;font-weight:800;line-height:1}
+.action-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:none}
+.tool{min-width:0;min-height:42px;padding:5px 2px;border:1px solid #56695a;border-radius:11px;background:linear-gradient(145deg,#243a30,#16271f);color:#d8dfd1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;font-weight:800;letter-spacing:.01em;box-shadow:0 2px 0 #07120d;transition:transform .12s ease,background .15s ease,border-color .15s ease}
+.tool svg{width:15px;height:15px;color:#e1c17e}
+.tool.active{border-color:#e3c27b;background:linear-gradient(145deg,#79613b,#4f402a);color:#fff3d4;box-shadow:0 0 0 2px #dfbd7833,0 2px 0 #07120d}
+.tool.active svg{color:#fff0c4}
+.game-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none;min-height:13px;color:#809081;font-size:8px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.game-foot strong{color:var(--gold);font-weight:850}
+.toast{position:fixed;z-index:50;left:50%;bottom:calc(var(--safe-bottom) + 78px);max-width:calc(100vw - 35px);padding:10px 15px;border:1px solid #c5a568;border-radius:12px;background:#172b21;color:#f4ead6;box-shadow:0 10px 28px #0008;font-size:11px;font-weight:750;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-top) + 18px) 18px calc(var(--safe-bottom) + 18px);background:#07120fe8;backdrop-filter:blur(9px);animation:fade-in .18s both}
+.dialog{width:min(100%,390px);max-height:100%;overflow:auto;padding:21px;border:1px solid #a78e5d;border-radius:22px;background:linear-gradient(145deg,#253d31,#14251f);box-shadow:0 24px 70px #0009;animation:dialog-in .25s cubic-bezier(.2,.8,.2,1) both}
+.dialog h2{margin:0;color:var(--gold2);font:700 27px/1.1 Georgia,serif;letter-spacing:-.02em}
+.dialog-copy{margin:8px 0 17px;color:#b6c1b2;font-size:12px;line-height:1.6}
+.dialog-actions{display:grid;gap:8px;margin-top:15px}
+.dialog-actions .primary,.dialog-actions .secondary{margin:0;min-height:45px}
+.dialog-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dialog-option{min-height:64px;padding:10px;border:1px solid #536a59;border-radius:12px;background:#172a21;color:#e9e3d3;text-align:left}
+.dialog-option b{display:block;color:var(--gold2);font-size:12px}
+.dialog-option span{display:block;margin-top:4px;color:#a6b3a5;font-size:9px}
+.setting-line{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #ffffff16;color:#e6e1d5;font-size:12px}
+.setting-line small{display:block;margin-top:3px;color:#9ba99b;font-size:9px}
+.setting-line input{width:19px;height:19px;accent-color:#dfbd78}
+.result-medal{width:68px;height:68px;margin:0 auto 13px;border:1px solid #dbbd7b;border-radius:50%;display:grid;place-items:center;color:#e9cf95;font:700 37px Georgia,serif;background:radial-gradient(circle,#6a5737,#273b2f);box-shadow:0 0 0 6px #dfbd7814,0 0 28px #dfbd7833}
+.result-title{text-align:center}
+.result-copy{text-align:center}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+.result-stat{padding:10px 4px;border-radius:11px;background:#0d1d16;border:1px solid #4d6352;text-align:center}
+.result-stat b{display:block;color:var(--gold2);font-size:17px}
+.result-stat span{display:block;margin-top:3px;color:#9ba99b;font-size:8px;text-transform:uppercase;letter-spacing:.1em}
+.confetti{position:fixed;z-index:120;top:-12px;width:7px;height:12px;border-radius:2px;pointer-events:none;animation:confetti-fall 1.8s ease-in forwards}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes confetti-fall{to{transform:translate3d(var(--drift),105vh,0) rotate(680deg);opacity:0}}
+@media(max-height:740px){
+ .app{padding-top:calc(var(--safe-top) + 6px);padding-bottom:calc(var(--safe-bottom) + 5px)}
+ #home{gap:9px}
+ .hero-mark{height:clamp(130px,21vh,168px)}
+ .home-panel{padding:12px}
+ .game-title{font-size:20px}
+ #game{gap:5px}
+ .board-frame{width:min(100%,420px,calc(100dvh - 320px));padding:5px}
+ .metric{padding:6px 4px 5px}
+ .digit{height:clamp(34px,5.9vh,42px)}
+ .tool{min-height:38px}
+}
+@media(max-height:660px){
+ .board-frame{width:min(100%,calc(100dvh - 288px))}
+ .metrics{gap:5px}
+ .game-foot{display:none}
+ .hero-mark{height:118px}
+ .home-title{font-size:43px}
+}
+@media(max-width:360px){
+ .app{padding-left:10px;padding-right:10px}
+ .action-row{gap:3px}
+ .tool{font-size:8px}
+ .board-frame{width:min(100%,calc(100dvh - 300px))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .app{width:min(100%,820px);padding:5px 12px}
+ #game{display:none;grid-template-columns:minmax(0,1fr) 240px;grid-template-rows:auto auto 1fr auto;column-gap:12px}
+ #game.active{display:grid}
+ .game-head,.metrics,.progress-row{grid-column:1}
+ .board-zone{grid-column:1;grid-row:3}
+ .board-frame{width:min(100%,calc(100dvh - 90px));max-width:calc(100dvh - 90px)}
+ .numbers,.action-row,.game-foot{grid-column:2}
+ .numbers{grid-row:1/3;align-self:end}
+ .action-row{grid-row:3;align-self:end}
+ .game-foot{grid-row:4}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
-<style id="premium-start-sudoku">
-#arcadeWelcome{background:radial-gradient(ellipse at 50% 8%,#e6d9bb 0,#a99a7c 43%,#28271f 100%)!important}
-#arcadeWelcome:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff0c 1px,transparent 1px),linear-gradient(#ffffff0c 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(#000,transparent 85%);pointer-events:none}
-#arcadeWelcome .arcade-welcome-card{width:min(100%,520px)!important;padding:clamp(22px,5vh,38px)!important;border:1px solid #f0dfb8!important;border-radius:8px!important;background:linear-gradient(145deg,#f6f0e3,#e7dcc4)!important;box-shadow:inset 0 0 0 5px #fff9,0 8px 0 #71634d,0 28px 65px #0008!important;color:#26382d!important}
-#arcadeWelcome .arcade-welcome-card:before{content:"";position:absolute;inset:13px;border:1px solid #bba77d88;pointer-events:none}
-#arcadeWelcome .premium-kicker{color:#71806a;font-size:9px;font-weight:900;letter-spacing:.22em;margin-bottom:7px}
-#arcadeWelcome .premium-kicker span{color:#ad8749}
-#arcadeWelcome .arcade-welcome-mark{width:clamp(150px,25vh,190px)!important;height:clamp(105px,18vh,140px)!important;margin:0 auto 4px!important;filter:drop-shadow(0 9px 9px #54452a55)}
-#arcadeWelcome h1{font:800 clamp(38px,9vw,56px)/1 Georgia,serif!important;letter-spacing:.025em!important;color:#263e31!important;text-shadow:0 1px #fff!important;margin:5px 0 7px!important}
-#arcadeWelcome .premium-tagline{margin:0 auto 21px;color:#405544;font:600 14px/1.6 Georgia,serif}
-#arcadeWelcome .premium-tagline span{color:#7d806e;font:12px system-ui}
-#arcadeWelcome .sudoku-start-label{color:#657362!important;font-size:10px!important;letter-spacing:.16em!important;font-weight:850!important}
-#arcadeWelcome .sudoku-start-select{min-height:47px!important;border:1px solid #c5b99e!important;border-radius:5px!important;background:#fffdf7!important;color:#29392f!important;box-shadow:inset 0 1px 3px #46351b16!important}
-#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:52px!important;border:1px solid #304d3c!important;border-radius:5px!important;background:linear-gradient(180deg,#456b51,#294936)!important;color:#fff8e9!important;box-shadow:0 4px 0 #1b3024,0 9px 18px #3a302022!important;font-size:11px!important;letter-spacing:.13em!important}
-#arcadeWelcome .by{color:#7b785f!important;letter-spacing:.25em!important}
-</style>
-<style id="start-footer-position">#arcadeWelcome{padding-bottom:max(58px,calc(env(safe-area-inset-bottom) + 48px))!important}#arcadeWelcome>.start-footer{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:block;text-align:center;color:#d8b66a;font:700 11px Georgia,serif;letter-spacing:.24em;z-index:2}</style>
-<style id="one-screen-start-sudoku">
-#arcadeWelcome{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:8px 12px 48px!important;box-sizing:border-box!important}
-#arcadeWelcome .arcade-welcome-card{width:min(100%,480px)!important;max-height:calc(100dvh - 66px - env(safe-area-inset-top))!important;min-height:0!important;overflow:hidden!important;justify-content:center!important;gap:clamp(4px,1vh,9px)!important;padding:clamp(12px,2.2vh,22px)!important}
-body #arcadeWelcome .arcade-welcome-card>.arcade-welcome-mark.game-logo.sudoku{width:min(70vw,clamp(100px,19vh,160px))!important;height:clamp(90px,17vh,145px)!important;max-height:18vh!important;margin:0 auto 2px!important;flex:0 1 auto!important}
-#arcadeWelcome h1{font-size:clamp(31px,6vh,46px)!important;line-height:1!important;margin:0 0 3px!important}
-#arcadeWelcome .sudoku-start-label{margin:2px 0 0!important;font-size:9px!important}
-#arcadeWelcome .sudoku-start-select{min-height:38px!important}
-#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:40px!important;margin-top:3px!important}
-#arcadeWelcome .by{margin-top:3px!important}
-#arcadeWelcome>.start-footer{bottom:max(5px,env(safe-area-inset-bottom))!important}
-@media(max-height:740px){body #arcadeWelcome .arcade-welcome-card>.arcade-welcome-mark.game-logo.sudoku{height:clamp(78px,14vh,108px)!important;width:min(62vw,120px)!important}#arcadeWelcome .arcade-welcome-card{gap:4px!important;padding:10px 14px!important}#arcadeWelcome h1{font-size:clamp(28px,5vh,37px)!important}#arcadeWelcome .sudoku-start-select{min-height:34px!important}#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:36px!important}}
-</style>
-<style id="arcade-screen-state-fix">
-/* Screen state must always win over layout rules: never leave a hidden lobby above a running game. */
-#menu.hidden,#home.hidden,#homePage.hidden,#arcadeWelcome[hidden],#menuScreen.hidden,#setup.hidden,#game.hidden,#play.hidden,#settingsPage.hidden,#setupPage.hidden,#gamePage.hidden,#chronicle.hidden,#result.hidden{display:none!important}
-#menu[hidden],#home[hidden],#homePage[hidden],#menuScreen[hidden],#setup[hidden],#game[hidden],#play[hidden],#settingsPage[hidden],#setupPage[hidden],#gamePage[hidden],#chronicle[hidden],#result[hidden]{display:none!important}
-</style>
-</head><body><main class="app">
-<section class="arcade-welcome" id="arcadeWelcome">
-<div class="arcade-welcome-card"><div class="arcade-welcome-mark game-logo sudoku" aria-hidden="true"><svg viewBox="0 0 240 160" role="img" aria-label="Schwebende Sudoku-Zahlen und Zahlenplättchen"><defs><linearGradient id="suTile" x2="0" y2="1"><stop stop-color="#fff8e9"/><stop offset="1" stop-color="#d9c9a7"/></linearGradient><linearGradient id="suGold" x2="0" y2="1"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#b9823c"/></linearGradient><filter id="suShadow"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="118" cy="145" rx="87" ry="8" fill="#0008" filter="url(#suShadow)"/><g transform="rotate(-9 75 78)"><rect x="28" y="25" width="92" height="104" rx="10" fill="#10251e" stroke="#d8b66a" stroke-width="5"/><rect x="36" y="33" width="76" height="88" rx="4" fill="url(#suTile)"/><path d="M61 33v88M87 33v88M36 62h76M36 92h76" stroke="#637d68" stroke-width="2"/><g fill="#2c503d" font-family="Georgia" font-size="21" font-weight="bold" text-anchor="middle"><text x="49" y="56">4</text><text x="74" y="56">8</text><text x="100" y="56">2</text><text x="49" y="86">9</text><text x="100" y="86">6</text><text x="49" y="114">3</text><text x="74" y="114">1</text><text x="100" y="114">7</text></g><rect x="61" y="62" width="26" height="30" fill="url(#suGold)"/><text x="74" y="85" fill="#18372a" font-size="21" font-weight="bold" text-anchor="middle">5</text></g><g fill="url(#suGold)" stroke="#fff0c1" stroke-width="2"><rect x="144" y="25" width="38" height="38" rx="7"/><rect x="183" y="67" width="38" height="38" rx="7"/><rect x="138" y="108" width="38" height="30" rx="6"/></g><g fill="#254635" font-family="Georgia" font-size="23" font-weight="bold" text-anchor="middle"><text x="163" y="52">7</text><text x="202" y="94">3</text><text x="157" y="131">9</text></g></svg></div><h1>Sudoku.</h1><label class="sudoku-start-label" for="welcomeDifficulty">SCHWIERIGKEIT</label><select id="welcomeDifficulty" class="sudoku-start-select"><option value="0">Anfänger</option><option value="1" selected>Einfach</option><option value="2">Mittel</option><option value="3">Schwer</option><option value="4">Meister</option></select><button type="button" id="arcadeLaunch">NEUES RÄTSEL STARTEN</button><button type="button" id="arcadeResume" class="sudoku-resume" hidden>SPIEL FORTSETZEN</button></div><footer class="start-footer">by Alp</footer></section>
+</head>
+<body>
+<main class="app">
+<section class="view active" id="home" aria-label="Sudoku Startseite">
+ <div class="home-kicker">NFC ARCADE · PREMIUM PUZZLE</div>
+ <div class="hero-mark" aria-hidden="true">
+  <svg viewBox="0 0 300 220" role="img">
+   <defs>
+    <linearGradient id="tile" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f8e8bf"/><stop offset="1" stop-color="#c59b58"/></linearGradient>
+    <linearGradient id="tileDark" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#385847"/><stop offset="1" stop-color="#172b21"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   </defs>
+   <g filter="url(#shadow)" transform="rotate(-7 150 110)">
+    <rect x="51" y="12" width="198" height="196" rx="20" fill="#091711" stroke="#b48f51" stroke-width="2"/>
+    <rect x="58" y="19" width="184" height="182" rx="13" fill="url(#tileDark)" stroke="#d4b678" stroke-opacity=".45"/>
+    <g stroke="#cdbb92" stroke-opacity=".35" stroke-width="1">
+     <path d="M119 20V200M180 20V200M59 80H241M59 140H241"/>
+     <path d="M79 20V200M99 20V200M139 20V200M159 20V200M200 20V200M220 20V200M59 40H241M59 60H241M59 100H241M59 120H241M59 160H241M59 180H241"/>
+    </g>
+    <g fill="#e9ddc3" font-family="Georgia,serif" font-size="24" text-anchor="middle" dominant-baseline="middle">
+     <text x="89" y="50">7</text><text x="149" y="50">2</text><text x="209" y="50">6</text>
+     <text x="69" y="110">4</text><text x="129" y="110">8</text><text x="189" y="110">3</text>
+     <text x="109" y="170">5</text><text x="169" y="170">1</text><text x="229" y="170">9</text>
+    </g>
+    <rect x="121" y="82" width="58" height="58" rx="6" fill="url(#tile)" stroke="#fff1ce" stroke-width="1.5"/>
+    <text x="150" y="112" text-anchor="middle" dominant-baseline="middle" fill="#25382b" font-family="Georgia,serif" font-size="32" font-weight="bold">5</text>
+   </g>
+   <circle cx="238" cy="33" r="13" fill="#dfbd78"/><path d="M232 33l4 4 8-9" fill="none" stroke="#21372a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+ </div>
+ <h1 class="home-title">Sudoku<span>.</span></h1>
+ <div class="home-subtitle">Ein ruhiger Kopf. Eine klare Lösung.</div>
+ <div class="home-panel">
+  <label class="field-label" for="homeDifficulty">Schwierigkeitsgrad</label>
+  <select id="homeDifficulty" class="home-select">
+   <option value="easy">01 · Leicht</option><option value="medium" selected>02 · Mittel</option><option value="hard">03 · Schwer</option><option value="expert">04 · Experte</option><option value="master">05 · Meister</option>
+  </select>
+  <button class="primary" id="startGame">NEUES SPIEL STARTEN <span aria-hidden="true">→</span></button>
+  <button class="secondary home-resume" id="resumeGame">WEITERSPIELEN <span aria-hidden="true">↗</span></button>
+ </div>
+ <div class="home-record" id="homeRecord">Dein nächstes Rätsel wartet.</div>
+ <div class="home-foot">crafted with care · <b>by Alp</b></div>
+</section>
 
-<header><h1>Sudoku.</h1></header>
-<section class="topstats"><div class="stat"><button class="time-toggle" id="timeToggle" type="button" aria-label="Timer pausieren">ZEIT<b id="timer">00:00</b><span class="pause-label" id="pauseLabel">TIPPE ZUM PAUSIEREN</span></button></div><div class="stat">FEHLER<b id="mistakes">0 / 3</b></div><div class="stat">BESTZEIT<b id="best">—</b></div></section>
-<div class="toolbar"><label for="difficulty">SCHWIERIGKEIT</label><select id="difficulty"><option value="0">Anfänger</option><option value="1" selected>Einfach</option><option value="2">Mittel</option><option value="3">Schwer</option><option value="4">Meister</option></select><button class="btn light" id="new">Zurück zum Menü</button></div>
-<div class="progress"><span id="progress"></span></div>
-<div class="board-wrap"><div class="board" id="board" role="grid" aria-label="Sudoku-Spielfeld"></div></div>
-<div class="numbers" id="numbers"></div>
-<div class="actions"><button class="btn light" id="notesToggle" type="button" aria-pressed="false">✎ Notizen</button><button class="btn light" id="erase">⌫ Löschen</button><button class="btn" id="hint">Hinweis</button></div>
-<footer>by Alp</footer></main>
-<div class="toast" id="toast"></div>
-<div class="win hidden" id="win"><div class="win-card"><h2 id="win-card-title">Wunderbar gelöst!</h2><p id="wintext"></p><button class="btn" id="winnew">Neues Sudoku</button></div></div>
+<section class="view" id="game" aria-label="Sudoku Spiel">
+ <header class="game-head">
+  <button class="icon-btn" id="gameMenu" aria-label="Menü öffnen" title="Menü öffnen">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="head-center"><div class="game-title">Sudoku<span>.</span></div><span class="game-level" id="gameLevel">MITTEL · RÄTSEL 01</span></div>
+  <div class="head-right"><div class="head-mark" aria-hidden="true">S</div></div>
+ </header>
+ <div class="metrics">
+  <div class="metric"><span class="metric-label">Spielzeit</span><button class="metric-button" id="pauseTimer" aria-label="Timer pausieren"><span class="metric-value" id="timer">00:00</span></button></div>
+  <div class="metric"><span class="metric-label">Fehler</span><span class="metric-value" id="mistakes">0 / 3</span></div>
+  <div class="metric"><span class="metric-label">Offen</span><span class="metric-value" id="remaining">00</span></div>
+ </div>
+ <div class="progress-row"><span>Fortschritt</span><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><span id="progressLabel">0%</span></div>
+ <div class="board-zone">
+  <div class="board-frame">
+   <div class="board" id="board" role="grid" aria-label="Sudoku Spielfeld"></div>
+   <div class="pause-cover" id="pauseCover" hidden><div class="pause-card"><h2>Kurze Pause</h2><p>Dein Rätsel ist gespeichert. Nimm dir einen Moment.</p><button class="primary" id="resumeTimer">WEITERSPIELEN</button></div></div>
+  </div>
+ </div>
+ <div class="numbers" id="numbers" aria-label="Zahl auswählen"></div>
+ <div class="action-row">
+  <button class="tool" id="notesToggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4h16v16H4zM8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01M8 17h.01"/></svg><span>Notizen</span></button>
+  <button class="tool" id="erase" aria-label="Feld löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 12 12-6 6H5l-4-4L8 4Z"/><path d="m7 17 4-4"/></svg><span>Löschen</span></button>
+  <button class="tool" id="hint" aria-label="Hinweis verwenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6M10 22h4M8 14c-1.6-1.1-2.5-2.9-2.5-5a6.5 6.5 0 1 1 13 0c0 2.1-.9 3.9-2.5 5-.8.6-1 1.1-1 2h-6c0-.9-.2-1.4-1-2Z"/></svg><span>Tipp</span></button>
+  <button class="tool" id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg><span>Zurück</span></button>
+  <button class="tool" id="check" aria-label="Spiel prüfen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>Prüfen</span></button>
+ </div>
+ <div class="game-foot"><span id="modeHint">Zelle wählen · Zahl tippen</span><span><strong id="noteState">EINGABE</strong> · LOKAL GESPEICHERT</span></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle">Menü</h2><div class="dialog-copy" id="dialogCopy"></div><div id="dialogBody"></div><div class="dialog-actions" id="dialogActions"></div></div></div>
+
 <script>
-(()=>{'use strict';
-const $=id=>document.getElementById(id),boardEl=$('board'),difficulty=$('difficulty');
-const storageGet=key=>{try{return window['localStorage'].getItem(key)}catch{return null}};
-const storageSet=(key,value)=>{try{window['localStorage'].setItem(key,String(value));return true}catch{return false}};
-const storageRemove=key=>{try{window['localStorage'].removeItem(key)}catch{}};
-const storageParse=(key,fallback=null)=>{try{const raw=storageGet(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};
-let solution=[],puzzle=[],values=[],fixed=[],notes=Array.from({length:81},()=>[]),selected=-1,mistakes=0,seconds=0,completed=false,tick=null,toastTimer=null,clockPaused=true,hintArmed=false,notesMode=false;
-const targets=[28,36,45,52,58],names=['Anfänger','Einfach','Mittel','Schwer','Meister'];
-function maxMistakes(){const level=Number(difficulty.value);return [10,7,5,3,1][level]??10}
-function hintsDisabled(){return Number(difficulty.value)>=3}
-function updateHintControl(){const b=$('hint');b.disabled=hintsDisabled();b.textContent=hintsDisabled()?'Hinweis deaktiviert':'Hinweis';b.classList.remove('hint-armed');hintArmed=false}
-function updateNotesControl(){const b=$('notesToggle');b.setAttribute('aria-pressed',String(notesMode));b.textContent=notesMode?'✎ Notizen AN':'✎ Notizen';b.classList.toggle('notes-active',notesMode)}
-const key='sudokuByAlpSaveV1';
-function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const SAVE_KEY="nfc-arcade-sudoku-premium-v1";
+const STATS_KEY="nfc-arcade-sudoku-stats-v1";
+const PREFS_KEY="nfc-arcade-sudoku-prefs-v1";
+const LEVELS={easy:{name:"Leicht",holes:34},medium:{name:"Mittel",holes:40},hard:{name:"Schwer",holes:46},expert:{name:"Experte",holes:50},master:{name:"Meister",holes:53}};
+const state={puzzle:null,solution:null,board:null,notes:null,selected:-1,difficulty:"medium",elapsed:0,mistakes:0,hints:0,paused:false,won:false,notesMode:false,history:[],redo:[],wrong:[],startedAt:0};
+let stats=readJSON(STATS_KEY,{played:0,solved:0,best:{},streak:0,lastSolved:""});
+let prefs=readJSON(PREFS_KEY,{showConflicts:true,limitMistakes:false,autoNotes:false});
+let timerHandle=null,toastHandle=null,saveHandle=null,confettiHandle=[];
+function readJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v&&typeof v==="object"?v:fallback}catch(e){return fallback}}
+function writeJSON(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("Speicher voll – bitte alten Spielstand löschen.")}}
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pattern(r,c){return (r*3+Math.floor(r/3)+c)%9}
-function solvedGrid(){let rows=shuffle([0,1,2]).flatMap(g=>shuffle([0,1,2]).map(x=>g*3+x));let cols=shuffle([0,1,2]).flatMap(g=>shuffle([0,1,2]).map(x=>g*3+x));let nums=shuffle([1,2,3,4,5,6,7,8,9]);return rows.map(r=>cols.map(c=>nums[pattern(r,c)]))}
-function countSolutions(g,limit=2){let count=0;function solve(){let best=-1,opts=null;for(let i=0;i<81;i++)if(!g[Math.floor(i/9)][i%9]){let r=Math.floor(i/9),c=i%9,used=new Set([...g[r],...g.map(row=>row[c]),...g.slice(Math.floor(r/3)*3,Math.floor(r/3)*3+3).flatMap(row=>row.slice(Math.floor(c/3)*3,Math.floor(c/3)*3+3))]);let o=[1,2,3,4,5,6,7,8,9].filter(n=>!used.has(n));if(!opts||o.length<opts.length){best=i;opts=o;if(o.length===0)break;if(o.length===1)break}}if(best<0){count++;return count>=limit}let r=Math.floor(best/9),c=best%9;for(const n of opts){g[r][c]=n;if(solve())return true;g[r][c]=0}return false}solve();return count}
-function makePuzzle(level){disarmHint();notesMode=false;updateNotesControl();solution=solvedGrid();puzzle=solution.map(r=>r.slice());let indices=shuffle(Array.from({length:81},(_,i)=>i)),removed=0,target=targets[level];for(const i of indices){if(removed>=target)break;let r=Math.floor(i/9),c=i%9,old=puzzle[r][c];puzzle[r][c]=0;if(countSolutions(puzzle.map(row=>row.slice()))===1)removed++;else puzzle[r][c]=old}values=puzzle.flat();fixed=values.map(v=>v!==0);notes=Array.from({length:81},()=>[]);mistakes=0;seconds=0;selected=-1;completed=false;clockPaused=false;startClock();save();render()}
+function makeSolution(){
+ const bands=shuffle([0,1,2]),rows=bands.flatMap(b=>shuffle([0,1,2]).map(r=>b*3+r));
+ const stacks=shuffle([0,1,2]),cols=stacks.flatMap(s=>shuffle([0,1,2]).map(c=>s*3+c));
+ const digits=shuffle([1,2,3,4,5,6,7,8,9]);
+ return rows.map(r=>cols.map(c=>digits[pattern(r,c)]));
+}
+function candidates(grid,index){
+ const r=Math.floor(index/9),c=index%9,used=new Set();
+ for(let i=0;i<9;i++){if(grid[r*9+i])used.add(grid[r*9+i]);if(grid[i*9+c])used.add(grid[i*9+c])}
+ const br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+ for(let y=0;y<3;y++)for(let x=0;x<3;x++)if(grid[(br+y)*9+bc+x])used.add(grid[(br+y)*9+bc+x]);
+ const out=[];for(let n=1;n<=9;n++)if(!used.has(n))out.push(n);return out;
+}
+function countSolutions(grid,limit){
+ let best=-1,options=null;
+ for(let i=0;i<81;i++)if(grid[i]===0){
+  const opts=candidates(grid,i);if(!opts.length)return 0;
+  if(!options||opts.length<options.length){best=i;options=opts;if(opts.length===1)break}
+ }
+ if(best<0)return 1;
+ let count=0;
+ for(const n of options){grid[best]=n;count+=countSolutions(grid,limit-count);if(count>=limit){grid[best]=0;return count}}
+ grid[best]=0;return count;
+}
+function createPuzzle(level){
+ const solution=makeSolution().flat(),puzzle=solution.slice(),positions=shuffle(Array.from({length:81},(_,i)=>i));
+ const target=LEVELS[level].holes;let removed=0;
+ for(const pos of positions){
+  if(removed>=target)break;
+  const old=puzzle[pos];puzzle[pos]=0;
+  if(countSolutions(puzzle,2)===1)removed++;else puzzle[pos]=old;
+ }
+ return {puzzle,solution};
+}
+function dayStamp(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function formatTime(seconds){const m=Math.floor(seconds/60),s=seconds%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+function filledCount(){return state.board?state.board.filter(Boolean).length:0}
+function remainingCount(){return state.board?state.board.filter(v=>!v).length:81}
+function makeSnapshot(){return {board:state.board.slice(),notes:state.notes.map(a=>a.slice()),mistakes:state.mistakes,hints:state.hints,selected:state.selected}}
+function restoreSnapshot(s){state.board=s.board.slice();state.notes=s.notes.map(a=>a.slice());state.mistakes=s.mistakes;state.hints=s.hints;state.selected=s.selected;state.wrong=[]}
+function pushHistory(){state.history.push(makeSnapshot());if(state.history.length>120)state.history.shift();state.redo=[]}
+function scheduleSave(){clearTimeout(saveHandle);saveHandle=setTimeout(save,180)}
+function save(){
+ if(!state.puzzle||state.won)return;
+ const data={version:1,puzzle:state.puzzle,solution:state.solution,board:state.board,notes:state.notes,difficulty:state.difficulty,elapsed:state.elapsed,mistakes:state.mistakes,hints:state.hints,selected:state.selected,history:state.history.slice(-60),redo:state.redo.slice(-30),savedAt:Date.now()};
+ writeJSON(SAVE_KEY,data);
+}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function validSave(d){return d&&d.version===1&&Array.isArray(d.puzzle)&&d.puzzle.length===81&&Array.isArray(d.solution)&&d.solution.length===81&&Array.isArray(d.board)&&d.board.length===81&&Array.isArray(d.notes)&&d.notes.length===81&&LEVELS[d.difficulty]}
+function showView(which){$("home").classList.toggle("active",which==="home");$("game").classList.toggle("active",which==="game")}
+function toast(message){
+ const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastHandle);toastHandle=setTimeout(()=>el.classList.remove("show"),1900);
+}
+function refreshHome(){
+ const d=readJSON(SAVE_KEY,null),can=validSave(d)&&d.board.some((v,i)=>!v&&d.puzzle[i]===0);
+ $("resumeGame").classList.toggle("visible",!!can);
+ $("homeRecord").textContent=stats.solved?stats.solved+" Rätsel gelöst · "+stats.played+" Partien gespielt":"Dein nächstes Rätsel wartet.";
+ if(can)$("homeDifficulty").value=d.difficulty;
+}
+function updateHomeDifficulty(){state.difficulty=$("homeDifficulty").value}
+function startTimer(){clearInterval(timerHandle);timerHandle=setInterval(()=>{if(state.puzzle&&!state.paused&&!state.won){state.elapsed++;$("timer").textContent=formatTime(state.elapsed);if(state.elapsed%8===0)scheduleSave()}},1000)}
+function stopTimer(){clearInterval(timerHandle);timerHandle=null}
+function startGame(level){
+ state.difficulty=LEVELS[level]?level:"medium";$("startGame").disabled=true;$("startGame").textContent="RÄTSEL WIRD ERSTELLT …";
+ setTimeout(()=>{
+  const generated=createPuzzle(state.difficulty);
+  state.puzzle=generated.puzzle;state.solution=generated.solution;state.board=generated.puzzle.slice();state.notes=Array.from({length:81},()=>[]);state.selected=-1;state.elapsed=0;state.mistakes=0;state.hints=0;state.paused=false;state.won=false;state.notesMode=false;state.history=[];state.redo=[];state.wrong=[];
+  stats.played++;writeJSON(STATS_KEY,stats);clearSave();$("homeDifficulty").value=state.difficulty;
+  showView("game");$("pauseCover").hidden=true;updateModeUI();render();startTimer();save();
+  $("startGame").disabled=false;$("startGame").innerHTML='NEUES SPIEL STARTEN <span aria-hidden="true">→</span>';
+ },30);
+}
+function loadGame(){
+ const d=readJSON(SAVE_KEY,null);if(!validSave(d)){toast("Kein gespeicherter Spielstand gefunden.");refreshHome();return}
+ state.puzzle=d.puzzle.slice();state.solution=d.solution.slice();state.board=d.board.slice();state.notes=d.notes.map(a=>Array.isArray(a)?a.slice():[]);state.difficulty=d.difficulty;state.elapsed=Math.max(0,Number(d.elapsed)||0);state.mistakes=Math.max(0,Number(d.mistakes)||0);state.hints=Math.max(0,Number(d.hints)||0);state.selected=Number.isInteger(d.selected)?d.selected:-1;state.paused=false;state.won=false;state.notesMode=false;state.history=Array.isArray(d.history)?d.history.slice(-60):[];state.redo=Array.isArray(d.redo)?d.redo.slice(-30):[];state.wrong=[];
+ showView("game");$("pauseCover").hidden=true;updateModeUI();render();startTimer();toast("Dein Spielstand ist wieder da.");
+}
+function startNewFromMenu(){
+ closeDialog();const level=state.difficulty;
+ openDialog("Neues Rätsel?","Dein aktueller Fortschritt wird beendet. Möchtest du wirklich ein neues Sudoku starten?",null,[
+  {label:"Weiter spielen",secondary:true,action:closeDialog},
+  {label:"Neues Rätsel",action:()=>{closeDialog();clearSave();stopTimer();startGame(level)}}
+ ]);
+}
+function togglePause(){
+ if(!state.puzzle||state.won)return;
+ state.paused=!state.paused;$("pauseCover").hidden=!state.paused;
+ $("pauseTimer").setAttribute("aria-label",state.paused?"Timer fortsetzen":"Timer pausieren");$("pauseTimer").innerHTML=state.paused?'Ⅱ':'▶';
+ if(state.paused)save();else $("timer").textContent=formatTime(state.elapsed);
+}
+function updateModeUI(){
+ $("notesToggle").classList.toggle("active",state.notesMode);$("notesToggle").setAttribute("aria-pressed",String(state.notesMode));
+ $("noteState").textContent=state.notesMode?"NOTIZMODUS":"EINGABE";
+ $("modeHint").textContent=state.selected<0?"Zelle wählen · Zahl tippen":state.notesMode?"Kandidaten eintragen":"Zahl auswählen oder Feld bearbeiten";
+ $("gameLevel").textContent=LEVELS[state.difficulty].name.toUpperCase()+" · NFC ARCADE";
+}
+function conflictsFor(index,value,grid){
+ const r=Math.floor(index/9),c=index%9,found=[];
+ for(let i=0;i<9;i++){const ri=r*9+i,ci=i*9+c;if(ri!==index&&grid[ri]===value)found.push(ri);if(ci!==index&&grid[ci]===value)found.push(ci)}
+ const br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+ for(let y=0;y<3;y++)for(let x=0;x<3;x++){const i=(br+y)*9+bc+x;if(i!==index&&grid[i]===value)found.push(i)}
+ return [...new Set(found)];
+}
+function allConflicts(){
+ const bad=new Set();for(let i=0;i<81;i++)if(state.board[i])for(const j of conflictsFor(i,state.board[i],state.board)){bad.add(i);bad.add(j)}
+ return bad;
+}
+function renderBoard(){
+ const board=$("board");board.replaceChildren();const bad=allConflicts();
+ for(let i=0;i<81;i++){
+  const n=state.board[i],btn=document.createElement("button");btn.type="button";btn.className="cell";btn.setAttribute("role","gridcell");btn.setAttribute("aria-label","Zeile "+(Math.floor(i/9)+1)+", Spalte "+(i%9+1)+(n?", Zahl "+n:", leer"));btn.dataset.index=String(i);
+  if(state.puzzle[i])btn.classList.add("fixed");
+  if(state.selected>=0){const sr=Math.floor(state.selected/9),sc=state.selected%9,r=Math.floor(i/9),c=i%9;if(r===sr||c===sc||(Math.floor(r/3)===Math.floor(sr/3)&&Math.floor(c/3)===Math.floor(sc/3)))btn.classList.add("related");if(n&&n===state.board[state.selected])btn.classList.add("same");if(i===state.selected)btn.classList.add("selected")}
+  if(prefs.showConflicts&&bad.has(i))btn.classList.add("conflict");
+  if(state.wrong.includes(i))btn.classList.add("wrong");
+  if(n){btn.textContent=String(n)}else if(state.notes[i]&&state.notes[i].length){
+   const grid=document.createElement("span");grid.className="notes-grid";
+   for(let v=1;v<=9;v++){const span=document.createElement("span");span.textContent=state.notes[i].includes(v)?String(v):"";grid.append(span)}btn.append(grid);
+  }
+  btn.addEventListener("click",()=>selectCell(i));board.append(btn);
+ }
+}
+function renderNumbers(){
+ const root=$("numbers");root.replaceChildren();
+ const counts=Array(10).fill(0);for(const n of state.board)if(n)counts[n]++;
+ for(let n=1;n<=9;n++){
+  const btn=document.createElement("button");btn.type="button";btn.className="digit";btn.setAttribute("aria-label","Zahl "+n);btn.innerHTML=String(n)+'<span class="remaining">'+(9-counts[n])+'</span>';
+  btn.disabled=counts[n]>=9;btn.addEventListener("click",()=>enterNumber(n));root.append(btn);
+ }
+}
 function render(){
- boardEl.innerHTML='';
- for(let i=0;i<81;i++){
-  let r=Math.floor(i/9),col=i%9,v=values[i],el=document.createElement('button');
-  el.className='cell'+(fixed[i]?' fixed':'');el.type='button';el.setAttribute('role','gridcell');
-  el.setAttribute('aria-label','Zeile '+(r+1)+', Spalte '+(col+1)+(v?', Zahl '+v:notes[i]&&notes[i].length?', Notizen '+notes[i].join(', '):' leer'));
-  if(selected>=0){let sr=Math.floor(selected/9),sc=selected%9;if(r===sr||col===sc||(Math.floor(r/3)===Math.floor(sr/3)&&Math.floor(col/3)===Math.floor(sc/3)))el.classList.add('related');if(i===selected)el.classList.add('selected');if(v&&v===values[selected])el.classList.add('same')}
-  if(v){el.textContent=v;if(!fixed[i]&&isWrong(i))el.classList.add('error')}
-  else if(notes[i]&&notes[i].length){
-   const wrap=document.createElement('span');wrap.className='notes';wrap.setAttribute('aria-hidden','true');
-   for(let n=1;n<=9;n++){const mark=document.createElement('span');mark.textContent=notes[i].includes(n)?String(n):'';wrap.append(mark)}
-   el.append(wrap);
+ if(!state.puzzle)return;
+ $("timer").textContent=formatTime(state.elapsed);$("mistakes").textContent=state.mistakes+" / "+(prefs.limitMistakes?3:"∞");$("remaining").textContent=String(remainingCount()).padStart(2,"0");
+ const pct=Math.round(filledCount()/81*100);$("progressFill").style.width=pct+"%";$("progressLabel").textContent=pct+"%";
+ $("undo").disabled=!state.history.length;$("check").disabled=remainingCount()===81;
+ renderBoard();renderNumbers();updateModeUI();scheduleSave();
+}
+function selectCell(i){if(state.paused||state.won)return;state.selected=i;renderBoard();updateModeUI();if(navigator.vibrate&&prefs.vibration)navigator.vibrate(8)}
+function removeNoteFromPeers(index,value){
+ const r=Math.floor(index/9),c=index%9,br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+ for(let i=0;i<81;i++){if(i===index||state.puzzle[i]||state.board[i])continue;const rr=Math.floor(i/9),cc=i%9;if(rr===r||cc===c||(Math.floor(rr/3)===Math.floor(br/3)&&Math.floor(cc/3)===Math.floor(bc/3)))state.notes[i]=state.notes[i].filter(v=>v!==value)}
+}
+function enterNumber(n){
+ if(state.paused||state.won)return;
+ const i=state.selected;if(i<0){toast("Wähle zuerst ein freies Feld.");return}if(state.puzzle[i]){toast("Diese Zahl gehört zum Rätsel.");return}
+ pushHistory();
+ if(state.notesMode){
+  const arr=state.notes[i];state.notes[i]=arr.includes(n)?arr.filter(v=>v!==n):[...arr,n].sort((a,b)=>a-b);
+ }else{
+  state.board[i]=n;state.notes[i]=[];
+  if(n!==state.solution[i]){state.mistakes++;state.wrong=[i];if(prefs.limitMistakes&&state.mistakes>=3){render();scheduleSave();openDialog("Drei Fehler","Du hast die Fehlergrenze erreicht. Dein Rätsel bleibt gespeichert.",null,[{label:"Weiter versuchen",action:closeDialog},{label:"Lösung ansehen",secondary:true,action:()=>{closeDialog();revealSolution()}}]);return}}
+  else{state.wrong=[];removeNoteFromPeers(i,n)}
+ }
+ render();checkWin();
+}
+function eraseCell(){
+ if(state.selected<0||state.paused||state.won){toast("Wähle zuerst ein Feld.");return}
+ if(state.puzzle[state.selected]){toast("Vorgegebene Zahlen lassen sich nicht löschen.");return}
+ pushHistory();state.board[state.selected]=0;state.notes[state.selected]=[];state.wrong=[];render();
+}
+function undo(){
+ if(!state.history.length||state.paused||state.won)return;
+ state.redo.push(makeSnapshot());restoreSnapshot(state.history.pop());render();toast("Letzter Schritt rückgängig.");
+}
+function redo(){
+ if(!state.redo.length||state.paused||state.won)return;
+ state.history.push(makeSnapshot());restoreSnapshot(state.redo.pop());render();toast("Schritt wiederhergestellt.");
+}
+function fillHint(){
+ if(state.paused||state.won)return;
+ let i=state.selected>=0&&!state.puzzle[state.selected]&&!state.board[state.selected]?state.selected:-1;
+ if(i<0)i=state.board.findIndex((v,j)=>!v&&!state.puzzle[j]);
+ if(i<0){toast("Es gibt kein freies Feld mehr.");return}
+ pushHistory();state.board[i]=state.solution[i];state.notes[i]=[];state.selected=i;state.hints++;state.wrong=[];removeNoteFromPeers(i,state.board[i]);render();toast("Ein Feld wurde korrekt ergänzt.");checkWin();
+}
+function checkBoard(){
+ if(state.paused||state.won)return;
+ const bad=allConflicts();state.wrong=[];
+ for(let i=0;i<81;i++)if(state.board[i]&&!state.puzzle[i]&&state.board[i]!==state.solution[i])state.wrong.push(i);
+ if(bad.size||state.wrong.length){renderBoard();toast("Noch nicht ganz: Prüfe die markierten Zahlen.");return}
+ if(remainingCount()===0){checkWin();return}
+ toast("Bis hierhin ist alles korrekt. Weiter so!");
+}
+function checkWin(){
+ if(!state.board||remainingCount()!==0)return;
+ const solved=state.board.every((v,i)=>v===state.solution[i]);
+ if(solved)finishGame();
+ else{state.wrong=state.board.map((v,i)=>v&&v!==state.solution[i]?i:-1).filter(i=>i>=0);renderBoard();toast("Einige Zahlen sind noch falsch.")}
+}
+function finishGame(){
+ state.won=true;state.paused=false;stopTimer();clearSave();stats.solved++;stats.streak++;const key=state.difficulty,old=stats.best[key];if(!old||state.elapsed<old)stats.best[key]=state.elapsed;stats.lastSolved=dayStamp();writeJSON(STATS_KEY,stats);render();
+ const title=LEVELS[state.difficulty].name;
+ openDialog("Rätsel gelöst!", "Großartig. Du hast das "+title+"-Sudoku vollständig gelöst.",null,[
+  {label:"Neues Sudoku",action:()=>{closeDialog();showView("home");refreshHome();celebrate()}},
+  {label:"Statistik ansehen",secondary:true,action:()=>{closeDialog();showStats()}}
+ ],true);
+ celebrate();
+}
+function celebrate(){
+ for(let i=0;i<36;i++){const p=document.createElement("i");p.className="confetti";p.style.left=(Math.random()*100)+"vw";p.style.background=["#e5c27b","#8eae81","#f2e7cb","#b97f58","#d4e0bd"][i%5];p.style.setProperty("--drift",((Math.random()-.5)*140)+"px");p.style.animationDelay=(Math.random()*.35)+"s";document.body.append(p);confettiHandle.push(p)}
+ setTimeout(()=>{confettiHandle.forEach(p=>p.remove());confettiHandle=[]},2600);
+}
+function autoNotes(){
+ if(state.paused||state.won)return;
+ pushHistory();
+ for(let i=0;i<81;i++)if(!state.board[i]&&!state.puzzle[i])state.notes[i]=candidates(state.board,i);
+ state.notesMode=true;render();toast("Alle möglichen Kandidaten wurden eingetragen.");
+}
+function revealSolution(){
+ pushHistory();state.board=state.solution.slice();state.notes=Array.from({length:81},()=>[]);state.selected=-1;state.hints++;render();finishGame();
+}
+function openDialog(title,copy,body,actions,result){
+ $("dialogTitle").textContent=title;$("dialogCopy").textContent=copy||"";$("dialogBody").replaceChildren();
+ if(body)$("dialogBody").append(body);
+ const wrap=$("dialogActions");wrap.replaceChildren();
+ (actions||[{label:"Schließen",action:closeDialog}]).forEach((a,i)=>{const b=document.createElement("button");b.className=a.secondary?"secondary":"primary";b.textContent=a.label;b.type="button";b.addEventListener("click",a.action||closeDialog);wrap.append(b)});
+ $("overlay").hidden=false;
+}
+function closeDialog(){$("overlay").hidden=true}
+function showMenu(){
+ const body=document.createElement("div");body.className="dialog-grid";
+ const options=[
+  ["Neues Spiel","Neues Rätsel beginnen","new"],
+  ["Weiter spielen","Zurück zum Spielfeld","continue"],
+  ["Statistik","Deine Bestzeiten ansehen","stats"],
+  ["Einstellungen","Spielverhalten anpassen","settings"],
+  ["Startseite","Zur Sudoku-Auswahl","home"],
+  ["Spiel zurücksetzen","Aktuelles Rätsel neu starten","reset"]
+ ];
+ options.forEach(([name,desc,action])=>{const b=document.createElement("button");b.type="button";b.className="dialog-option";const strong=document.createElement("b");strong.textContent=name;const small=document.createElement("span");small.textContent=desc;b.append(strong,small);b.addEventListener("click",()=>{closeDialog();if(action==="new")startNewFromMenu();if(action==="continue")return;if(action==="stats")showStats();if(action==="settings")showSettings();if(action==="home"){save();stopTimer();showView("home");refreshHome()}if(action==="reset")confirmReset()});body.append(b)});
+ openDialog("Spielmenü","Dein Spiel wird automatisch auf diesem Gerät gespeichert.",body,[{label:"Zurück zum Rätsel",action:closeDialog}]);
+}
+function confirmReset(){
+ openDialog("Rätsel zurücksetzen","Alle eingetragenen Zahlen werden entfernt. Möchtest du von vorne beginnen?",null,[
+  {label:"Abbrechen",secondary:true,action:closeDialog},
+  {label:"Zurücksetzen",action:()=>{closeDialog();pushHistory();state.board=state.puzzle.slice();state.notes=Array.from({length:81},()=>[]);state.selected=-1;state.mistakes=0;state.hints=0;state.wrong=[];state.elapsed=0;state.paused=false;$("pauseCover").hidden=true;render();save()}}
+ ]);
+}
+function showSettings(){
+ const body=document.createElement("div");
+ const items=[
+  ["showConflicts","Konflikte markieren","Gleiche Zahlen in Zeile, Spalte oder Block hervorheben."],
+  ["limitMistakes","Fehlerlimit aktivieren","Nach drei Fehlern erscheint ein zusätzlicher Hinweis."],
+  ["autoNotes","Notizmodus nach Feldwahl","Beim Auswählen eines Feldes direkt Kandidaten eintragen."]
+ ];
+ items.forEach(([key,label,desc])=>{const line=document.createElement("label");line.className="setting-line";const text=document.createElement("span");text.textContent=label;const small=document.createElement("small");small.textContent=desc;text.append(small);const input=document.createElement("input");input.type="checkbox";input.checked=!!prefs[key];input.addEventListener("change",()=>{prefs[key]=input.checked;writeJSON(PREFS_KEY,prefs);if(key==="showConflicts")renderBoard()});line.append(text,input);body.append(line)});
+ openDialog("Einstellungen","Passe dein Sudoku an. Die Auswahl wird lokal gespeichert.",body,[{label:"Speichern",action:()=>{writeJSON(PREFS_KEY,prefs);closeDialog();render();toast("Einstellungen gespeichert.")}}]);
+}
+function showStats(){
+ const body=document.createElement("div");body.className="result-stats";
+ [["Gespielt",stats.played],["Gelöst",stats.solved],["Serie",stats.streak]].forEach(([label,value])=>{const d=document.createElement("div");d.className="result-stat";const b=document.createElement("b");b.textContent=String(value);const s=document.createElement("span");s.textContent=label;d.append(b,s);body.append(d)});
+ const best=document.createElement("div");best.style.marginTop="12px";
+ Object.keys(LEVELS).forEach(key=>{const row=document.createElement("div");row.className="setting-line";const name=document.createElement("span");name.textContent=LEVELS[key].name;const value=document.createElement("b");value.style.color="var(--gold2)";value.textContent=stats.best[key]?formatTime(stats.best[key]):"—";row.append(name,value);best.append(row)});
+ body.append(best);
+ openDialog("Deine Statistik","Persönliche Bestzeiten auf diesem Gerät.",body,[{label:"Schließen",action:closeDialog}]);
+}
+function selectDifficulty(level){state.difficulty=LEVELS[level]?level:"medium"}
+function bind(){
+ $("startGame").addEventListener("click",()=>startGame($("homeDifficulty").value));
+ $("homeDifficulty").addEventListener("change",e=>selectDifficulty(e.target.value));
+ $("resumeGame").addEventListener("click",loadGame);
+ $("gameMenu").addEventListener("click",showMenu);
+ $("pauseTimer").addEventListener("click",togglePause);
+ $("resumeTimer").addEventListener("click",togglePause);
+ $("notesToggle").addEventListener("click",()=>{state.notesMode=!state.notesMode;updateModeUI();toast(state.notesMode?"Notizmodus aktiviert.":"Zahleneingabe aktiviert.")});
+ $("erase").addEventListener("click",eraseCell);$("hint").addEventListener("click",fillHint);$("undo").addEventListener("click",undo);$("check").addEventListener("click",checkBoard);
+ $("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeDialog()});
+ document.addEventListener("keydown",e=>{
+  if(!$("game").classList.contains("active")||$("overlay").hidden)return;
+  if(e.key==="Escape"){closeDialog();return}
+  if(e.key>="1"&&e.key<="9"){enterNumber(Number(e.key));return}
+  if(e.key==="Backspace"||e.key==="Delete"){eraseCell();return}
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="ArrowUp"||e.key==="ArrowDown"){
+   e.preventDefault();const i=state.selected<0?0:state.selected;let next=i;
+   if(e.key==="ArrowLeft")next=i%9?i-1:i;if(e.key==="ArrowRight")next=i%9<8?i+1:i;if(e.key==="ArrowUp")next=i>=9?i-9:i;if(e.key==="ArrowDown")next=i<72?i+9:i;selectCell(next);
   }
-  el.addEventListener('click',()=>{disarmHint();selected=i;render()});
-  boardEl.append(el);
- }
- $('mistakes').textContent=mistakes+' / '+maxMistakes();
- updateHintControl();updateNotesControl();
- let done=values.filter(Boolean).length;$('progress').style.width=(done/81*100)+'%';
- document.querySelectorAll('.num').forEach(b=>{let n=Number(b.dataset.n),left=values.filter(v=>v===n).length;b.disabled=left>=9;b.style.opacity=left>=9?'.35':'1'});
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo()}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo()}
+ });
+ window.addEventListener("pagehide",save);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 }
-function isWrong(i){let r=Math.floor(i/9),c=i%9;return values[i]!==solution[r][c]}
-function input(n){
- disarmHint();if(selected<0||fixed[selected]||completed)return;
- if(notesMode){
-  if(!notes[selected])notes[selected]=[];
-  const at=notes[selected].indexOf(n);if(at>=0)notes[selected].splice(at,1);else notes[selected].push(n);
-  notes[selected].sort((a,b)=>a-b);save();render();return;
- }
- values[selected]=n;notes[selected]=[];
- const row=Math.floor(selected/9),col=selected%9;
- for(let i=0;i<81;i++){
-  if(i===selected||!notes[i]||!notes[i].length)continue;
-  const r=Math.floor(i/9),c=i%9;
-  if(r===row||c===col||(Math.floor(r/3)===Math.floor(row/3)&&Math.floor(c/3)===Math.floor(col/3))){
-   notes[i]=notes[i].filter(v=>v!==n);
-  }
- }
- let wrong=isWrong(selected);if(wrong){mistakes++;showToast('Diese Zahl stimmt leider nicht.')}
- save();render();if(wrong&&mistakes>maxMistakes()){loseGame();return}
- if(values.every((v,i)=>v===solution[Math.floor(i/9)][i%9]))winGame()
+function init(){
+ bind();refreshHome();
+ const d=readJSON(SAVE_KEY,null);if(validSave(d))$("resumeGame").classList.add("visible");
 }
-function clearCell(){if(selected<0||fixed[selected]||completed)return;values[selected]=0;notes[selected]=[];save();render()}
-function toggleNotes(){if(completed)return;notesMode=!notesMode;updateNotesControl();showToast(notesMode?'Notizmodus aktiv – Zahlen antippen, um Kandidaten zu setzen.':'Notizmodus beendet')}
-function disarmHint(){hintArmed=false;const b=$('hint');b.classList.remove('hint-armed');b.textContent='Hinweis'}
-function hint(){if(hintsDisabled()){disarmHint();showToast('Hinweise sind im schweren Modus deaktiviert.');return}if(selected<0){disarmHint();showToast('Wähle zuerst ein Feld aus.');return}if(fixed[selected]){disarmHint();showToast('Diese Zahl ist bereits vorgegeben.');return}if(!hintArmed){hintArmed=true;$('hint').classList.add('hint-armed');$('hint').textContent='NOCHMAL TIPPEN';return}disarmHint();values[selected]=solution[Math.floor(selected/9)][selected%9];save();render();if(values.every((v,i)=>v===solution[Math.floor(i/9)][i%9]))winGame()}
-function showToast(msg){let el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1700)}
-function startClock(){clearInterval(tick);tick=setInterval(()=>{if(!completed&&!clockPaused){seconds++;$('timer').textContent=formatTime(seconds);save()}},1000);$('timer').textContent=formatTime(seconds);updateClockControl()}
-function updateClockControl(){$('pauseLabel').textContent=clockPaused?'PAUSIERT · TIPPE ZUM FORTSETZEN':'TIPPE ZUM PAUSIEREN';$('timeToggle').setAttribute('aria-label',clockPaused?'Timer fortsetzen':'Timer pausieren')}
-function toggleClock(){if(completed)return;clockPaused=!clockPaused;updateClockControl();showToast(clockPaused?'Zeitmessung pausiert':'Zeitmessung läuft weiter')}
-function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function bestKey(){return 'sudokuBest_'+difficulty.value}
-function loadBest(){let b=Number(storageGet(bestKey())||0);$('best').textContent=b?formatTime(b):'—'}
-function save(){try{if(completed){storageRemove(key);return}storageSet(key,JSON.stringify({version:3,puzzle:Array.isArray(puzzle[0])?puzzle.flat():puzzle,values:values.slice(),notes:notes.map(a=>a.slice()),mistakes,seconds,level:difficulty.value,solution:Array.isArray(solution[0])?solution.flat():solution,completed:false,savedAt:Date.now()}))}catch(e){}}
-function normalizeSavedGame(s){if(!s||s.completed||!Array.isArray(s.values)||!Array.isArray(s.puzzle)||!Array.isArray(s.solution))return null;const flat=a=>Array.isArray(a[0])?a.flat():a;const p=flat(s.puzzle),v=flat(s.values),sol=flat(s.solution);if(p.length!==81||v.length!==81||sol.length!==81||!p.every(Number.isInteger)||!v.every(Number.isInteger)||!sol.every(Number.isInteger)||!sol.every(n=>n>=1&&n<=9)||!p.every(n=>n>=0&&n<=9)||!v.every(n=>n>=0&&n<=9))return null;const level=String(s.level??1);if(!/^[0-4]$/.test(level))return null;const savedNotes=Array.isArray(s.notes)&&s.notes.length===81?s.notes.map(a=>Array.isArray(a)?[...new Set(a.filter(n=>Number.isInteger(n)&&n>=1&&n<=9))].sort((a,b)=>a-b):[]):Array.from({length:81},()=>[]);return {...s,puzzle:p,values:v,notes:savedNotes,solution:sol,level}}
-function restore(){try{const s=normalizeSavedGame(storageParse(key));if(!s||s.level!==difficulty.value||s.values.every((v,i)=>v===s.solution[i])||Number(s.mistakes)>maxMistakes())return false;puzzle=s.puzzle.slice();values=s.values.slice();notes=s.notes.map(a=>a.slice());solution=s.solution.slice().reduce((rows,n,i)=>{if(i%9===0)rows.push([]);rows[rows.length-1].push(n);return rows},[]);fixed=puzzle.map(v=>v!==0);mistakes=Number(s.mistakes)||0;seconds=Number(s.seconds)||0;completed=false;clockPaused=true;notesMode=false;updateNotesControl();selected=-1;startClock();returnToMenuSafeRender();return true}catch(e){return false}}
-function returnToMenuSafeRender(){render()}
-function loseGame(){completed=true;clockPaused=false;clearInterval(tick);$('win-card-title').textContent='Spiel vorbei';$('wintext').textContent='Du hast die maximale Fehleranzahl von '+maxMistakes()+' erreicht. Starte ein neues Sudoku und versuche es erneut.';$('winnew').textContent='Neues Sudoku';$('win').classList.remove('hidden');save()}
-function winGame(){completed=true;clockPaused=false;clearInterval(tick);$('win-card-title').textContent='Wunderbar gelöst!';$('winnew').textContent='Neues Sudoku';let b=Number(storageGet(bestKey())||0);if(!b||seconds<b){storageSet(bestKey(),String(seconds));b=seconds}loadBest();$('wintext').textContent='Du hast das '+names[Number(difficulty.value)]+'-Sudoku in '+formatTime(seconds)+' gelöst – mit '+mistakes+' Fehlern. '+(seconds===b?'Neue Bestzeit!':'Deine Bestzeit: '+formatTime(b)+'.');$('win').classList.remove('hidden');save()}
-function newGame(){difficulty.value=difficulty.value;loadBest();makePuzzle(Number(difficulty.value))}
-function returnToMenu(){
- clockPaused=true;updateClockControl();save();
- $('welcomeDifficulty').value=difficulty.value;
- const saved=(()=>{try{return storageParse(key)}catch(e){return null}})();
- $('arcadeResume').hidden=!(saved&&saved.level===difficulty.value&&Array.isArray(saved.values)&&saved.values.length===81);
- $('arcadeWelcome').hidden=false;
-}
-$('numbers').innerHTML='';for(let n=1;n<=9;n++){let b=document.createElement('button');b.className='num';b.textContent=n;b.dataset.n=n;b.addEventListener('click',()=>input(n));$('numbers').append(b)}
-$('new').addEventListener('click',returnToMenu);$('erase').addEventListener('click',()=>{disarmHint();clearCell()});$('notesToggle').addEventListener('click',toggleNotes);$('hint').addEventListener('click',hint);$('timeToggle').addEventListener('click',toggleClock);$('winnew').addEventListener('click',()=>{$('win').classList.add('hidden');newGame()});difficulty.addEventListener('change',()=>{loadBest();newGame()});
-document.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9')input(Number(e.key));if(e.key==='Backspace'||e.key==='Delete')clearCell();if(e.key.startsWith('Arrow')&&selected>=0){e.preventDefault();let r=Math.floor(selected/9),c=selected%9;if(e.key==='ArrowUp')r=Math.max(0,r-1);if(e.key==='ArrowDown')r=Math.min(8,r+1);if(e.key==='ArrowLeft')c=Math.max(0,c-1);if(e.key==='ArrowRight')c=Math.min(8,c+1);selected=r*9+c;render()}});
-// Einen vorhandenen Spielstand unabhängig von der zuletzt eingestellten Stufe erkennen.
-let hasSavedGame=false;try{const saved=normalizeSavedGame(storageParse(key));if(saved&&!saved.values.every((v,i)=>v===saved.solution[i])&&Number(saved.mistakes)<=[10,7,5,3,1][Number(saved.level)]){difficulty.value=saved.level;$('welcomeDifficulty').value=difficulty.value;hasSavedGame=true}}catch(e){}
-if(!restore()){hasSavedGame=false;loadBest();makePuzzle(Number(difficulty.value))}else loadBest();clockPaused=true;updateClockControl();
-$('arcadeResume').hidden=!hasSavedGame;
-$('welcomeDifficulty').value=difficulty.value;
-$('welcomeDifficulty').addEventListener('change',()=>{difficulty.value=$('welcomeDifficulty').value;loadBest();$('arcadeResume').hidden=String(storageParse(key,{}).level)!==difficulty.value});
-function enterSudoku(resume){$('arcadeWelcome').hidden=true;if(resume){clockPaused=false;updateClockControl();startClock()}else{difficulty.value=$('welcomeDifficulty').value;loadBest();makePuzzle(Number(difficulty.value))}}
-$('arcadeLaunch').addEventListener('click',()=>enterSudoku(false));
-$('arcadeResume').addEventListener('click',()=>enterSudoku(true));
-window.addEventListener('pagehide',save);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+init();
 })();
-
-</script><script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
-
-<style id="individual-emblem-layout">
-/* Individuelles Emblem- und Titelverhältnis: nicht vom globalen Kompakt-Override verkleinern. */
-#arcadeWelcome .arcade-welcome-card{gap:0!important;padding:clamp(18px,4vh,30px)!important}
-#arcadeWelcome .arcade-welcome-mark{display:flex!important;width:clamp(132px,19vh,158px)!important;height:clamp(120px,17vh,145px)!important;margin:0 auto 8px!important;border-radius:24px!important;flex:0 0 auto!important}
-#arcadeWelcome .arcade-welcome-mark svg{display:block!important;width:100%!important;height:100%!important}
-#arcadeWelcome h1{font-size:clamp(39px,6.5vh,52px)!important;line-height:1.04!important;margin:4px 0 14px!important}
-#arcadeWelcome button,#arcadeWelcome select{min-height:48px!important;margin-top:6px!important}
-@media(max-height:700px){#arcadeWelcome .arcade-welcome-mark{width:112px!important;height:104px!important;margin-bottom:5px!important}#arcadeWelcome h1{font-size:36px!important;margin:3px 0 8px!important}#arcadeWelcome button,#arcadeWelcome select{min-height:42px!important}}
-</style>
-<style id="sudoku-menu-finish">#arcadeWelcome .arcade-welcome-card{max-width:550px!important;padding:24px!important}#arcadeWelcome .arcade-welcome-mark{width:138px!important;height:138px!important;background:radial-gradient(circle,#263f35,#10251e 75%)!important;border-color:#d9b86c!important;box-shadow:0 0 0 5px #d9b86c18,0 14px 28px #0008!important}#arcadeWelcome h1{margin:5px 0 12px!important}@media(max-height:700px){#arcadeWelcome .arcade-welcome-mark{width:112px!important;height:112px!important}}</style><script src="../pwa-init.js" defer></script>
-</body></html>
-<style id="sudoku-integrated-title">#arcadeWelcome .arcade-welcome-card{display:grid!important;grid-template-columns:145px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-items:center!important;column-gap:10px!important;row-gap:3px!important;padding:20px!important}#arcadeWelcome .arcade-welcome-mark{grid-column:1;grid-row:1/3;width:100%!important;height:132px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 12px 16px #0008)}#arcadeWelcome h1{grid-column:2;grid-row:1/3;text-align:left!important;font-size:clamp(35px,7vw,50px)!important;margin:0!important}#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{grid-column:1/-1}@media(max-width:390px){#arcadeWelcome .arcade-welcome-card{grid-template-columns:115px minmax(0,1fr)!important}#arcadeWelcome .arcade-welcome-mark{height:108px!important}#arcadeWelcome h1{font-size:34px!important}}@media(max-height:680px){#arcadeWelcome .arcade-welcome-card{padding:12px!important}#arcadeWelcome .arcade-welcome-mark{height:92px!important}}</style>
-
-<style id="sudoku-final-welcome">#arcadeWelcome .arcade-welcome-card{display:grid!important;grid-template-columns:120px minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;align-content:center!important;align-items:center!important;gap:9px 14px!important;padding:clamp(20px,4vh,32px)!important}#arcadeWelcome .arcade-welcome-mark{grid-column:1;grid-row:1;width:100%!important;height:112px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 10px 12px #0008)!important}#arcadeWelcome h1{grid-column:2;grid-row:1;margin:0!important;text-align:left!important;white-space:nowrap!important;font-size:clamp(31px,8vw,39px)!important;letter-spacing:0!important}#arcadeWelcome .sudoku-start-label,#arcadeWelcome .sudoku-start-select,#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{grid-column:1/-1!important}#arcadeWelcome .sudoku-start-label{margin:10px 0 0!important}#arcadeWelcome .sudoku-start-select{min-height:46px!important;margin:0!important}#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:54px!important;margin-top:6px!important}@media(max-width:370px){#arcadeWelcome .arcade-welcome-card{grid-template-columns:100px minmax(0,1fr)!important}#arcadeWelcome h1{font-size:30px!important}#arcadeWelcome .arcade-welcome-mark{height:96px!important}}</style>
-<style id="sudoku-icon-above-title">#arcadeWelcome .arcade-welcome-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:0!important;text-align:center!important}#arcadeWelcome .arcade-welcome-mark{order:0!important;display:flex!important;align-self:center!important;width:clamp(190px,29vh,235px)!important;height:clamp(155px,24vh,195px)!important;margin:0 auto 14px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 13px 17px #0009)!important;flex:0 0 auto!important}#arcadeWelcome .arcade-welcome-mark svg{width:100%!important;height:100%!important}#arcadeWelcome h1{order:1!important;width:100%!important;text-align:center!important;white-space:normal!important;font-size:clamp(43px,8vh,58px)!important;line-height:1!important;margin:0 0 24px!important}#arcadeWelcome .sudoku-start-label{order:2!important;text-align:left!important}#arcadeWelcome .sudoku-start-select{order:3!important}#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{order:4!important}#arcadeWelcome .by{order:5!important}@media(max-height:700px){#arcadeWelcome .arcade-welcome-mark{width:clamp(150px,23vh,185px)!important;height:clamp(125px,19vh,160px)!important;margin-bottom:8px!important}#arcadeWelcome h1{font-size:clamp(38px,6.5vh,47px)!important;margin-bottom:14px!important}}</style>
-<style id="sudoku-large-hero-emblem">
-/* Enlarge the Sudoku illustration so it fills the open upper area. */
-#arcadeWelcome .arcade-welcome-mark{
- display:flex!important;align-items:center!important;justify-content:center!important;
- width:clamp(250px,46vh,370px)!important;height:clamp(180px,32vh,270px)!important;
- max-width:100%!important;margin:0 auto 8px!important;flex:0 0 auto!important;
- background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
-}
-#arcadeWelcome .arcade-welcome-mark svg{width:100%!important;height:100%!important;overflow:visible!important}
-#arcadeWelcome .arcade-welcome-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
-#arcadeWelcome h1{margin:4px 0 16px!important}
-@media(max-height:760px){#arcadeWelcome .arcade-welcome-mark{width:clamp(220px,40vh,310px)!important;height:clamp(155px,27vh,220px)!important}}
-</style>
-<style id="sudoku-emblem-size-final">
-/* Force the actual illustration (not just its wrapper) to use the available upper space. */
-body #arcadeWelcome .arcade-welcome-card>.arcade-welcome-mark.game-logo.sudoku{
- display:flex!important;width:min(86vw,440px)!important;height:clamp(250px,38vh,330px)!important;
- min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;
- margin:0 auto 6px!important;padding:0!important;overflow:visible!important;
- border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
-}
-body #arcadeWelcome .arcade-welcome-card>.arcade-welcome-mark.game-logo.sudoku>svg{
- display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
- transform:scale(1.28)!important;transform-origin:center!important;overflow:visible!important;
-}
-body #arcadeWelcome .arcade-welcome-card{gap:0!important}
-@media(max-height:760px){
- body #arcadeWelcome .arcade-welcome-card>.arcade-welcome-mark.game-logo.sudoku{height:clamp(220px,34vh,280px)!important}
-}
-</style>
-<style id="sudoku-quality-pass-2026">
-:root{--su-bg:#10151b;--su-panel:#1d2930;--su-edge:#536456;--su-gold:#e4c27a;--su-cream:#f4eddf}
-html,body{background:radial-gradient(ellipse at 50% -10%,#315744 0,transparent 48%),linear-gradient(155deg,#0b1714,#111c20 60%,#10151b)!important;color:var(--su-cream)!important}
-body{padding:max(10px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))!important}
-.app{width:min(100%,480px)!important;gap:10px!important}
-header h1{font:700 clamp(30px,7vw,40px) Georgia,serif!important;color:var(--su-cream)!important;letter-spacing:.02em!important}
-.topstats{gap:8px!important}
-.stat{background:linear-gradient(145deg,#29383b,#1a262c)!important;border:1px solid var(--su-edge)!important;border-radius:14px!important;box-shadow:0 7px 18px #0003!important;color:#c9c1b2!important}
-.stat>b{color:var(--su-gold)!important}
-.time-toggle{color:var(--su-cream)!important}
-.toolbar{background:linear-gradient(145deg,#29383b,#1a262c)!important;border:1px solid var(--su-edge)!important;border-radius:14px!important;padding:9px!important;gap:8px!important}
-.toolbar label{color:var(--su-gold)!important;font-weight:850!important;letter-spacing:.1em!important}
-.toolbar select{background:#101b1c!important;color:var(--su-cream)!important;border:1px solid #71816b!important;border-radius:10px!important;min-height:38px!important}
-.btn,button{border-radius:12px!important;font-weight:850!important}
-.btn:not(.light),#arcadeWelcome button{background:linear-gradient(180deg,#f0d99f,#c69d59)!important;color:#241d12!important;border:1px solid #9a8050!important;box-shadow:0 3px 0 #59452a,0 7px 15px #0003!important}
-.btn.light{background:linear-gradient(145deg,#34464a,#202f34)!important;color:#f4eddf!important;border:1px solid #788779!important;box-shadow:0 3px 0 #0a1112!important}
-.board-wrap{padding:8px!important;border-radius:18px!important;background:linear-gradient(145deg,#293b3a,#172626)!important;border:1px solid #65745e!important;box-shadow:0 12px 28px #0005!important}
-.board{border-radius:8px!important;overflow:hidden!important;box-shadow:0 2px 8px #0005!important}
-.numbers button,.numbers .number{border-radius:10px!important}
-.progress{background:#263538!important;border-radius:20px!important;overflow:hidden!important}
-.progress span{background:linear-gradient(90deg,#83ad7d,#e4c27a)!important}
-#arcadeWelcome{background:radial-gradient(ellipse at 50% 12%,#315f49b8,transparent 48%),linear-gradient(155deg,#07130f,#10251e 58%,#10151b)!important;backdrop-filter:blur(12px)}
-#arcadeWelcome .arcade-welcome-card{width:min(100%,480px)!important;max-width:480px!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;padding:clamp(20px,5vw,32px)!important;border:1px solid #c9a65f!important;border-radius:26px!important;background:linear-gradient(150deg,#263f34,#172923 70%,#152027)!important;box-shadow:inset 0 0 0 5px #f0d69a12,0 12px 0 #07120e,0 28px 65px #000b!important}
-#arcadeWelcome .arcade-welcome-mark{width:min(82vw,330px)!important;height:clamp(170px,28vh,240px)!important;align-self:center!important;filter:drop-shadow(0 13px 17px #0009)!important}
-#arcadeWelcome h1{font:700 clamp(42px,9vw,54px) Georgia,serif!important;color:#f4eddf!important;text-align:center!important;margin:0 0 8px!important}
-#arcadeWelcome .sudoku-start-label{color:var(--su-gold)!important;font:850 10px system-ui!important;letter-spacing:.18em!important}
-#arcadeWelcome .sudoku-start-select{width:100%!important;min-height:48px!important;background:#10251e!important;color:var(--su-cream)!important;border:1px solid #71816b!important;border-radius:12px!important;padding:0 13px!important}
-#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:52px!important;margin-top:5px!important}
-#arcadeWelcome .by{color:#dfc17d!important;font:700 11px Georgia,serif!important;letter-spacing:.24em!important}
-body:has(#arcadeWelcome[hidden]) footer{display:none!important}
-@media(max-height:740px){.app{gap:6px!important}.board-wrap{padding:5px!important}#arcadeWelcome .arcade-welcome-mark{height:clamp(135px,23vh,185px)!important}}
-</style>
+</script>
+<script src="../pwa-init.js" defer></script>
+</body>
+</html>
