@@ -370,3 +370,22 @@ body[data-theme=dark] .app-shell{
  .turn-pulse{animation:none}
  .disc.drop,.board-impact,.slot.winning .disc{animation:none!important}
 }
+
+
+/* Disabled columns block input only; never dim the visible board. */
+#gameBoard .column-button:disabled{
+ opacity:1!important;
+ filter:none!important;
+ cursor:default;
+}
+#gameBoard .column-button:disabled .slot{
+ opacity:1!important;
+ filter:none!important;
+}
+#gameBoard .column-button:disabled .disc{
+ opacity:1!important;
+ filter:none!important;
+}
+#gameBoard .column-button:disabled:active{
+ transform:none!important;
+}
