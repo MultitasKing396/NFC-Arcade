@@ -127,42 +127,63 @@ function setPlayerNames(){
   $("playerTwoCaption").textContent=config.stoneStyle==="ruby"?"EIS":config.stoneStyle==="gold"?"ELFENBEIN":config.stoneStyle==="jade"?"KORALLE":"BERNSTEIN";
 }
 function renderBoard(drop=null){
-  const root=$("gameBoard");root.innerHTML="";
-  const slotSize=Math.max(26,root.clientHeight/ROWS);
-  for(let c=0;c<COLS;c++){
-    const col=document.createElement("button");col.type="button";col.className="column-button";
-    col.setAttribute("aria-label","Stein in Spalte "+(c+1)+" einwerfen"+(board[0][c]!==0?", Spalte voll":""));
-    col.dataset.column=String(c);
-    col.disabled=gameOver||thinking||animating||(config.mode==="ai"&&turn===2)||board[0][c]!==0;
-    col.addEventListener("pointerenter",()=>{if(!col.disabled)col.classList.add("column-preview")});
-    col.addEventListener("pointerleave",()=>col.classList.remove("column-preview"));
-    col.addEventListener("focus",()=>{if(!col.disabled)col.classList.add("column-preview")});
-    col.addEventListener("blur",()=>col.classList.remove("column-preview"));
-    col.addEventListener("click",()=>playColumn(c,false));
-    for(let r=0;r<ROWS;r++){
-      const slot=document.createElement("span");slot.className="slot";
+  const root=$("gameBoard");
+  root.replaceChildren();
+  const blocked=gameOver||thinking||animating||(config.mode==="ai"&&turn===2);
+  const bounds=root.getBoundingClientRect();
+  const cellSize=Math.max(22,Math.min(bounds.width/COLS,bounds.height/ROWS));
+  root.setAttribute("aria-label","Spielfeld mit sechs Reihen und sieben Spalten");
+
+  // Visible holes and discs are a true 7 × 6 grid.
+  // Click targets are separate overlays, never grid containers.
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      const slot=document.createElement("span");
+      slot.className="slot";
+      slot.dataset.row=String(r);
+      slot.dataset.col=String(c);
       const value=board[r][c];
       if(value){
-        const disc=document.createElement("i");disc.className="disc"+(value===2?" player-two":"");
+        const disc=document.createElement("i");
+        disc.className="disc"+(value===2?" player-two":"");
         if(drop&&drop.row===r&&drop.col===c){
           disc.classList.add("drop");
-          disc.style.setProperty("--fall-distance",Math.max(28,(ROWS-r)*slotSize)+"px");
+          disc.style.setProperty("--fall-distance",Math.max(cellSize,(r+1)*cellSize)+"px");
           disc.addEventListener("animationend",()=>{
             const frame=$("boardFrame");
             frame.classList.remove("board-impact");
             void frame.offsetWidth;
             frame.classList.add("board-impact");
-            setTimeout(()=>frame.classList.remove("board-impact"),260);
+            setTimeout(()=>frame.classList.remove("board-impact"),300);
           },{once:true});
         }
         const winIndex=winningCells.findIndex(point=>point[0]===r&&point[1]===c);
-        if(winIndex>=0){slot.classList.add("winning");slot.style.setProperty("--win-index",String(winIndex))}
+        if(winIndex>=0){
+          slot.classList.add("winning");
+          slot.style.setProperty("--win-index",String(winIndex));
+        }
         if(lastMove&&lastMove[0]===r&&lastMove[1]===c)slot.classList.add("last-move");
         slot.append(disc);
       }
-      col.append(slot);
+      root.append(slot);
     }
-    root.append(col);
+  }
+
+  for(let c=0;c<COLS;c++){
+    const target=document.createElement("button");
+    target.type="button";
+    target.className="column-target";
+    target.dataset.column=String(c);
+    target.style.left=(c*100/COLS)+"%";
+    target.style.width=(100/COLS)+"%";
+    target.disabled=blocked||board[0][c]!==0;
+    target.setAttribute("aria-label","Stein in Spalte "+(c+1)+" einwerfen"+(board[0][c]!==0?", Spalte voll":""));
+    target.addEventListener("pointerenter",()=>{if(!target.disabled)target.classList.add("column-preview")});
+    target.addEventListener("pointerleave",()=>target.classList.remove("column-preview"));
+    target.addEventListener("focus",()=>{if(!target.disabled)target.classList.add("column-preview")});
+    target.addEventListener("blur",()=>target.classList.remove("column-preview"));
+    target.addEventListener("click",()=>playColumn(c,false));
+    root.append(target);
   }
 }
 function renderGameInfo(){
