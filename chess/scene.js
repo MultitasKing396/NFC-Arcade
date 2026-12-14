@@ -73,13 +73,16 @@ ChessScene.prototype.makePiece=function(type,color){
 };
 ChessScene.prototype.setBoard=function(matrix,opts={}){
  this.pieceGroup.children.forEach(o=>o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}}));this.pieceGroup.clear();this.pieces={};for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=matrix[r][f];if(!p)continue;const sq=String.fromCharCode(97+f)+(8-r),mesh=this.makePiece(p.type,p.color);const moving=opts.animateMove&&opts.last&&opts.last.to===sq?opts.last.from:null;mesh.position.set(moving?moving.charCodeAt(0)-97-3.5:f-3.5,.08,moving?8-Number(moving[1])-3.5:r-3.5);if(moving)mesh.userData.motion={from:mesh.position.clone(),to:new T.Vector3(f-3.5,.08,r-3.5),start:performance.now()};mesh.userData.square=sq;this.pieceGroup.add(mesh);this.pieces[sq]=mesh}
- this.last=opts.last||null;this.selected=opts.selected||null;this.targets=opts.targets||[];this.renderMarkers();
+ this.last=opts.last||null;this.selected=opts.selected||null;this.targets=opts.targets||[];this.checkKing=opts.checkKing||null;this.checkers=opts.checkers||[];this.renderMarkers();
 };
 ChessScene.prototype.renderMarkers=function(){
  this.markerGroup.children.forEach(o=>o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose()}));this.markerGroup.clear();const marker=(sq,color,radius)=>{if(!sq)return;const f=sq.charCodeAt(0)-97,r=8-Number(sq[1]);const m=new T.Mesh(new T.CircleGeometry(radius,32),new T.MeshBasicMaterial({color,transparent:true,opacity:.48,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(f-3.5,.079,r-3.5);this.markerGroup.add(m)};
  if(this.last){marker(this.last.from,0xd7a26f,.48);marker(this.last.to,0xd7a26f,.48)}
  if(this.selected)marker(this.selected,0x7db5e8,.47);
  this.targets.forEach(s=>marker(s,0x6bc49a,.14));
+ const redRing=sq=>{const f=sq.charCodeAt(0)-97,r=8-Number(sq[1]),ring=new T.Mesh(new T.RingGeometry(.39,.46,48),new T.MeshBasicMaterial({color:0xff3548,transparent:true,opacity:.96,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(f-3.5,.105,r-3.5);this.markerGroup.add(ring)};
+ this.checkers.forEach(redRing);
+ if(this.checkKing){redRing(this.checkKing);const f=this.checkKing.charCodeAt(0)-97,r=8-Number(this.checkKing[1]),dot=new T.Mesh(new T.CircleGeometry(.105,32),new T.MeshBasicMaterial({color:0xff263d,transparent:false,depthWrite:false}));dot.rotation.x=-Math.PI/2;dot.position.set(f-3.5,.115,r-3.5+.32);this.markerGroup.add(dot)}
 };
 ChessScene.prototype.pickSquare=function(e){const rect=this.renderer.domElement.getBoundingClientRect();this.pointer.x=((e.clientX-rect.left)/rect.width)*2-1;this.pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;this.ray.setFromCamera(this.pointer,this.camera);const hits=this.ray.intersectObjects(this.hitTargets,false);return hits.length?hits[0].object.userData.square:null};
 ChessScene.prototype.bind=function(){
