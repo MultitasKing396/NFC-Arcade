@@ -377,11 +377,14 @@ function closeSettings(){
   $("settingsModal").hidden=true;
   if($("gameView").classList.contains("active")&&config.mode==="ai"&&turn===2&&!gameOver&&!animating)scheduleAI();
 }
-function saveSettings(){
+function applySettingsChange(){
   config.theme=$("themeSelect").value==="dark"?"dark":"light";
   config.boardStyle=BOARD_STYLES.includes($("boardSelect").value)?$("boardSelect").value:"midnight";
   config.stoneStyle=STONE_STYLES.includes($("stoneSelect").value)?$("stoneSelect").value:"classic";
-  applyAppearance();setPlayerNames();renderGame();saveGame();closeSettings();
+  applyAppearance();
+  setPlayerNames();
+  renderGame();
+  saveGame();
 }
 function toggleTheme(){
   config.theme=config.theme==="dark"?"light":"dark";applyAppearance();
@@ -402,7 +405,7 @@ function bind(){
   $("gameSettings").addEventListener("click",openSettings);
   $("homeThemeToggle").addEventListener("click",toggleTheme);
   $("settingsClose").addEventListener("click",closeSettings);
-  $("settingsSave").addEventListener("click",saveSettings);
+  ["themeSelect","boardSelect","stoneSelect"].forEach(id=>$(id).addEventListener("change",applySettingsChange));
   $("settingsModal").addEventListener("click",event=>{if(event.target===$("settingsModal"))closeSettings()});
   $("gameMenu").addEventListener("click",goHome);
   $("undoMove").addEventListener("click",undoMove);
