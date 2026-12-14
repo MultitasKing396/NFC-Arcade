@@ -123,14 +123,16 @@ function renderPairs() {
   }
   ui.pairs.innerHTML = game.table.map((pair,index) => {
     const chosen = pairTarget() === index;
-    const fresh = !tableSeen.has(pair.attack.id) || (pair.defense && !tableSeen.has(pair.defense.id));
+    const attackFresh = !tableSeen.has(pair.attack.id);
+    const defenseFresh = !!pair.defense && !tableSeen.has(pair.defense.id);
+    const attackOrigin = pair.attackerIndex === 0 ? "from-human" : pair.attackerIndex === 1 ? "from-west" : pair.attackerIndex === 2 ? (game.players.length === 3 ? "from-east" : "from-north") : "from-east";
+    const defenseIndex = pair.defendedBy;
+    const defenseOrigin = defenseIndex === 0 ? "from-human" : defenseIndex === 1 ? "from-west" : defenseIndex === 2 ? (game.players.length === 3 ? "from-east" : "from-north") : "from-east";
     tableSeen.add(pair.attack.id);
     if (pair.defense) tableSeen.add(pair.defense.id);
-    const sourceIndex = pair.defendedBy !== undefined && pair.defense ? pair.defendedBy : pair.attackerIndex;
-    const origin = sourceIndex === 0 ? "from-human" : sourceIndex === 1 ? "from-west" : sourceIndex === 2 ? (game.players.length === 3 ? "from-east" : "from-north") : "from-east";
-    return '<button class="pair-slot ' + (fresh ? "land-in " : "") + origin + (chosen ? " chosen" : "") + (pair.defense ? " beaten" : " uncovered") + '" data-pair-index="' + index + '" type="button" aria-label="Angriff ' + (index+1) + (pair.defense ? " verteidigt" : " offen") + '">' +
-      '<span class="pair-attack">' + cardFace(pair.attack) + '</span>' +
-      (pair.defense ? '<span class="pair-defense">' + cardFace(pair.defense) + '</span>' : '') +
+    return '<button class="pair-slot ' + (chosen ? "chosen " : "") + (pair.defense ? "beaten" : "uncovered") + '" data-pair-index="' + index + '" type="button" aria-label="Angriff ' + (index+1) + (pair.defense ? " verteidigt" : " offen") + '">' +
+      '<span class="pair-attack ' + (attackFresh ? "card-flight " + attackOrigin : "") + '">' + cardFace(pair.attack) + '</span>' +
+      (pair.defense ? '<span class="pair-defense ' + (defenseFresh ? "card-flight " + defenseOrigin : "") + '">' + cardFace(pair.defense) + '</span>' : '') +
     '</button>';
   }).join("");
 }
