@@ -254,19 +254,40 @@ button:disabled{opacity:.36;cursor:not-allowed}
 @media(orientation:landscape) and (max-height:520px){#home{display:none}#home.active{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:30px 1fr 20px;column-gap:18px}#home .s-home-top,#home .s-home-footer{grid-column:1/3}#home .s-home-hero{grid-column:1;grid-row:2;grid-template-columns:1fr 1fr}#home .s-home-controls{grid-column:2;grid-row:2;align-self:center}#home .s-stage{height:44vh;min-height:0}#home .s-hero-copy h1{font-size:42px}#home .s-home-footer{grid-row:3}}
 @media(prefers-reduced-motion:reduce){.s-board-3d,.s-float-chip,.s-stage-glow,.s-orbit{animation:none!important}}
 </style>
+<style id="sudoku-polish-pass">
+#home .s-home-top{display:none}
+#home .s-hero-copy{transform:translateY(0);padding-left:4px}
+#home .s-hero-copy h1{margin:0;font-size:clamp(48px,12vw,66px)}
+#home .s-home-hero{grid-template-columns:.94fr 1.06fr;margin-top:0}
+#home .s-stage{height:min(40vh,315px);min-height:210px}
+#home .s-home-footer{height:24px;justify-content:center;align-items:center;padding:0;color:#9eb5b0;font-size:8px;letter-spacing:.28em}
+#home .s-home-footer span{display:block;text-align:center}
+.board-frame{width:min(100%,480px,calc(100dvh - 332px))}
+.cell.related{background:#d2ddce!important;color:#263a2d}
+.cell.same{background:#b8d0b1!important;color:#153a25;font-weight:900;box-shadow:inset 0 0 0 1px #72916d}
+.cell.selected{background:#f5d994!important;box-shadow:inset 0 0 0 2.5px #a9772e,0 0 0 1px #fff0c1;z-index:3}
+.cell:nth-child(3n){border-right:3px solid #66745f}
+.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:3px solid #66745f}
+.head-right{width:38px;min-width:38px}
+.dialog-grid{gap:9px}
+.dialog-option{min-height:70px;padding:12px 13px;border-color:#78907b;background:linear-gradient(145deg,#203a30,#142820);box-shadow:inset 0 1px #ffffff12,0 3px 0 #08130e,0 6px 12px #0003;transition:transform .15s ease,border-color .15s ease}
+.dialog-option:active{transform:translateY(2px);box-shadow:inset 0 1px #ffffff12,0 1px 0 #08130e}
+.dialog-option b{font-size:13px}
+.dialog-option span{font-size:10px;line-height:1.35}
+@media(max-height:740px){.board-frame{width:min(100%,440px,calc(100dvh - 304px))}}
+@media(max-height:660px){.board-frame{width:min(100%,calc(100dvh - 274px))}}
+@media(max-width:360px){.board-frame{width:min(100%,calc(100dvh - 286px))}}
+</style>
 </head>
 <body>
 <main class="app">
 <section class="view active" id="home" aria-label="Sudoku Startseite">
- <header class="s-home-top">
-  <div class="s-brand"><span class="s-brand-glyph">▦</span><span>STUDIO <i>·</i> LOGIK</span></div>
-  <div class="s-top-status"><span class="s-live-dot"></span> OFFLINE SPIELBAR</div>
- </header>
+ 
  <div class="s-home-hero">
   <div class="s-hero-copy">
-   <div class="s-eyebrow"><span></span> DIE KUNST DER KLAREN GEDANKEN</div>
+   
    <h1>Sudoku<span>.</span></h1>
-   <p>Finde die Ruhe im Muster.<br>Und den Weg zur Lösung.</p>
+   
   </div>
   <div class="s-stage" aria-hidden="true">
    <div class="s-stage-glow"></div>
@@ -286,8 +307,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
     </div>
     <div class="s-active-tile">5</div>
    </div>
-   <div class="s-float-chip s-chip-one">+1</div><div class="s-float-chip s-chip-two">9</div>
-   <div class="s-stage-caption"><span>01</span> EIN FELD. NEUN MÖGLICHKEITEN.</div>
+   
   </div>
  </div>
  <div class="s-home-controls">
@@ -308,7 +328,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
    <button id="homeSettings" type="button"><span>⚙</span> EINSTELLUNGEN</button>
   </div>
  </div>
- <footer class="s-home-footer"><span>LOGIK MIT STIL</span><span class="s-footer-mark">NFC <b>ARCADE</b></span><span>BY ALP</span></footer>
+ <footer class="s-home-footer"><span>BY ALP</span></footer>
 </section>
 
 <section class="view" id="game" aria-label="Sudoku Spiel">
@@ -317,7 +337,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <div class="head-center"><div class="game-title">Sudoku<span>.</span></div><span class="game-level" id="gameLevel">MITTEL · RÄTSEL 01</span></div>
-  <div class="head-right"><div class="head-mark" aria-hidden="true">S</div></div>
+  <div class="head-right" aria-hidden="true"></div>
  </header>
  <div class="metrics">
   <div class="metric"><span class="metric-label">Spielzeit</span><button class="metric-button" id="pauseTimer" aria-label="Timer pausieren"><span class="metric-value" id="timer">00:00</span></button></div>
