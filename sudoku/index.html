@@ -18,7 +18,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--cream)}
-body{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:pan-x pan-y}
+body{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:manipulation}
 button,select{font:inherit}
 button{color:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
@@ -686,6 +686,17 @@ function init(){
  const d=readJSON(SAVE_KEY,null);if(validSave(d))$("resumeGame").classList.add("visible");
 }
 init();
+})();
+</script>
+<script id="no-double-tap-zoom">
+(()=>{
+ let lastTouchEnd=0;
+ document.addEventListener("touchend",event=>{
+  const now=Date.now();
+  if(now-lastTouchEnd<=320)event.preventDefault();
+  lastTouchEnd=now;
+ },{passive:false});
+ document.addEventListener("dblclick",event=>event.preventDefault(),{passive:false});
 })();
 </script>
 <script src="../pwa-init.js" defer></script>
