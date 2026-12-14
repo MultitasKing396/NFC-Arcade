@@ -4,6 +4,7 @@ const ROWS=6,COLS=7;
 const SAVE_KEY="nfcArcadeVierGewinntSaveV1";
 const RESULT_KEY="nfcArcadeVierGewinntResultsV1";
 const SETTINGS_KEY="nfcArcadeVierGewinntSettingsV1";
+const SERIES_KEY="nfcArcadeVierGewinntSeriesV1";
 const $=id=>document.getElementById(id);
 const emptyBoard=()=>Array.from({length:ROWS},()=>Array(COLS).fill(0));
 const cloneBoard=b=>b.map(row=>row.slice());
@@ -15,12 +16,14 @@ const validBoard=b=>Array.isArray(b)&&b.length===ROWS&&b.every(row=>Array.isArra
 const BOARD_STYLES=["midnight","graphite","jade","walnut"];
 const STONE_STYLES=["classic","ruby","gold","jade"];
 const LEVELS=["Anfänger","Einfach","Ausgewogen","Anspruchsvoll","Meister"];
-let config={mode:"ai",level:3,theme:"light",boardStyle:"midnight",stoneStyle:"classic"};
+let config={mode:"ai",level:3,theme:"light",boardStyle:"midnight",stoneStyle:"classic",playerName:"Du",bestOf:1};
 const oldConfig=readJSON(SETTINGS_KEY,{});
 if(oldConfig&&typeof oldConfig==="object"){
   if(validMode(oldConfig.mode))config.mode=oldConfig.mode;
   if(Number.isInteger(+oldConfig.level)&&+oldConfig.level>=1&&+oldConfig.level<=5)config.level=+oldConfig.level;
   if(oldConfig.theme==="dark"||oldConfig.theme==="light")config.theme=oldConfig.theme;
+  if(typeof oldConfig.playerName==="string")config.playerName=oldConfig.playerName.trim().slice(0,18)||"Du";
+  if([1,3,5,7].includes(+oldConfig.bestOf))config.bestOf=+oldConfig.bestOf;
   const boardMap={emerald:"midnight",ocean:"graphite",royal:"jade",wood:"walnut"};
   const stoneMap={classic:"classic",ruby:"ruby",gold:"gold",jade:"jade"};
   config.boardStyle=BOARD_STYLES.includes(oldConfig.boardStyle)?oldConfig.boardStyle:(boardMap[oldConfig.boardStyle]||"midnight");
@@ -29,13 +32,23 @@ if(oldConfig&&typeof oldConfig==="object"){
 const oldResults=readJSON(RESULT_KEY,{});
 let results={
   ai:{wins:0,losses:0,draws:0,...((oldResults&&oldResults.ai)||{})},
-  local:{p1:0,p2:0,draws:0,...((oldResults&&oldResults.local)||{})}
+  local:{p1:0,p2:0,draws:0,...((oldResults&&oldResults.local)||{})},
+  matches:Array.isArray(oldResults.matches)?oldResults.matches:[],
+  bestStreak:Number(oldResults.bestStreak)||0,
+  currentStreak:Number(oldResults.currentStreak)||0,
+  tournamentWins:Number(oldResults.tournamentWins)||0
 };
+let series=readJSON(SERIES_KEY,{active:false,complete:false,bestOf:1,wins:[0,0],draws:0,round:0});
+if(!series||!Array.isArray(series.wins)||series.wins.length!==2)series={active:false,complete:false,bestOf:1,wins:[0,0],draws:0,round:0};
 let board=emptyBoard(),turn=1,gameOver=false,winner=0,thinking=false,animating=false;
 let history=[],lastMove=null,winningCells=[],recorded=false;
 let aiTimer=null,moveTimer=null,resultTimer=null,historyMode="ai";
 
 function persistConfig(){writeJSON(SETTINGS_KEY,config)}
+function persistSeries(){writeJSON(SERIES_KEY,series)}
+function seriesTarget(){return Math.ceil((series.bestOf||1)/2)}
+function seriesWinner(){return series.wins[0]>=seriesTarget()?1:series.wins[1]>=seriesTarget()?2:0}
+function updateSeriesUI(){const active=series.active||series.complete;$("seriesStrip").hidden=!active;$("seriesLabel").textContent="BEST OF "+series.bestOf;$("seriesScore").textContent=series.wins[0]+" : "+series.wins[1];$("seriesRound").textContent="RUNDE "+series.round+(series.complete?" · BEENDET":"")}
 function getLegalMoves(b){const moves=[];for(const c of [3,2,4,1,5,0,6])if(b[0][c]===0)moves.push(c);return moves}
 function landingRow(b,c){for(let r=ROWS-1;r>=0;r--)if(b[r][c]===0)return r;return -1}
 function lineFrom(b,row,col,player){
@@ -67,7 +80,8 @@ function readSave(){
   return{board:cloneBoard(data.board),turn:data.turn,mode:data.mode,level:Number.isInteger(+data.level)&&+data.level>=1&&+data.level<=5?+data.level:3,
     history:cleanHistory,lastMove:Array.isArray(data.lastMove)?data.lastMove.slice():null,
     boardStyle:BOARD_STYLES.includes(data.boardStyle)?data.boardStyle:({emerald:"midnight",ocean:"graphite",royal:"jade",wood:"walnut"}[data.boardStyle]||config.boardStyle),
-    stoneStyle:STONE_STYLES.includes(data.stoneStyle)?data.stoneStyle:"classic"};
+    stoneStyle:STONE_STYLES.includes(data.stoneStyle)?data.stoneStyle:"classic",
+    series:data.series&&Array.isArray(data.series.wins)?data.series:null};
 }
 function hasProgress(data){
   if(!data)return false;
@@ -76,7 +90,7 @@ function hasProgress(data){
 function saveGame(){
   if(gameOver){removeKey(SAVE_KEY);updateResumeButton();return}
   if(!board.flat().some(Boolean)){removeKey(SAVE_KEY);updateResumeButton();return}
-  writeJSON(SAVE_KEY,{version:3,board:cloneBoard(board),turn,mode:config.mode,level:config.level,history:history.map(s=>({board:cloneBoard(s.board),turn:s.turn,lastMove:s.lastMove?s.lastMove.slice():null})),lastMove:lastMove?lastMove.slice():null,boardStyle:config.boardStyle,stoneStyle:config.stoneStyle,updated:Date.now()});
+  writeJSON(SAVE_KEY,{version:4,board:cloneBoard(board),turn,mode:config.mode,level:config.level,history:history.map(s=>({board:cloneBoard(s.board),turn:s.turn,lastMove:s.lastMove?s.lastMove.slice():null})),lastMove:lastMove?lastMove.slice():null,boardStyle:config.boardStyle,stoneStyle:config.stoneStyle,series,updated:Date.now()});
   updateResumeButton();
 }
 function updateResumeButton(){const data=readSave();$("resumeGame").hidden=!hasProgress(data)}
@@ -129,8 +143,11 @@ function renderHero(){
   });
 }
 function setPlayerNames(){
-  $("playerOneName").textContent=config.mode==="ai"?"DU":"SPIELER 1";
+  const ownName=(config.playerName||"Du").trim().slice(0,18)||"Du";
+  $("playerOneName").textContent=ownName.toLocaleUpperCase("de-DE");
   $("playerTwoName").textContent=config.mode==="ai"?"COMPUTER":"SPIELER 2";
+  $("profileDisplayName").textContent=ownName;
+  $("profileSubtitle").textContent="Dein persönliches Spielerprofil";
   $("playerOneCaption").textContent=config.stoneStyle==="ruby"?"RUBIN":config.stoneStyle==="gold"?"GOLD":config.stoneStyle==="jade"?"JADE":"SAPHIR";
   $("playerTwoCaption").textContent=config.stoneStyle==="ruby"?"EIS":config.stoneStyle==="gold"?"ELFENBEIN":config.stoneStyle==="jade"?"KORALLE":"BERNSTEIN";
 }
@@ -195,10 +212,11 @@ function renderBoard(drop=null){
   }
 }
 function renderGameInfo(){
-  const currentName=turn===1?(config.mode==="ai"?"Du":"Spieler 1"):(config.mode==="ai"?"Computer":"Spieler 2");
+  const currentName=turn===1?(config.playerName||"Du"):(config.mode==="ai"?"Computer":"Spieler 2");
   $("turnDisc").classList.toggle("player-two",turn===2);
   $("turnEyebrow").textContent=gameOver?"PARTIE BEENDET":thinking?"GEGNERZUG": "AM ZUG";
-  $("turnTitle").textContent=gameOver?(winner===0?"Unentschieden":(winner===1?(config.mode==="ai"?"Du gewinnst!":"Spieler 1 gewinnt!"):(config.mode==="ai"?"Computer gewinnt!":"Spieler 2 gewinnt!"))):(thinking?"Der Computer denkt …":animating?"Stein fällt …":currentName+" ist am Zug");
+  $("turnTitle").textContent=gameOver?(winner===0?"Unentschieden":(winner===1?((config.playerName||"Du")+" gewinnt!"):(config.mode==="ai"?"Computer gewinnt!":"Spieler 2 gewinnt!"))):(thinking?"Der Computer denkt …":animating?"Stein fällt …":currentName+" ist am Zug");
+  updateSeriesUI();
   $("turnHint").textContent=gameOver?"FERTIG":thinking?"KI DENKT":animating?"EINWURF":"SPALTE WÄHLEN";
   $("playerOneCard").classList.toggle("active",!gameOver&&turn===1);
   $("playerTwoCard").classList.toggle("active",!gameOver&&turn===2);
@@ -210,6 +228,10 @@ function recordResult(player){
   if(recorded)return;recorded=true;
   if(config.mode==="ai"){if(player===1)results.ai.wins++;else if(player===2)results.ai.losses++;else results.ai.draws++}
   else{if(player===1)results.local.p1++;else if(player===2)results.local.p2++;else results.local.draws++}
+  if(player===1){results.currentStreak++;results.bestStreak=Math.max(results.bestStreak,results.currentStreak)}else results.currentStreak=0;
+  results.matches.unshift({at:Date.now(),mode:config.mode,winner:player,level:config.level,bestOf:series.active?series.bestOf:1,playerName:config.playerName||"Du"});
+  results.matches=results.matches.slice(0,50);
+  if(series.active){if(player===1)series.wins[0]++;else if(player===2)series.wins[1]++;else series.draws++;series.round++;if(seriesWinner()){series.active=false;series.complete=true;if(seriesWinner()===1)results.tournamentWins++}persistSeries()}
   writeJSON(RESULT_KEY,results);
 }
 function finishGame(player,line){
@@ -217,13 +239,25 @@ function finishGame(player,line){
   clearTimeout(resultTimer);resultTimer=setTimeout(showResult,player===0?300:850);
 }
 function showResult(){
-  const winText=winner===0?"Unentschieden. Das Brett ist voll.":winner===1?(config.mode==="ai"?"Du hast vier Steine verbunden. Stark gespielt!":"Spieler 1 hat vier Steine in einer Reihe."):(config.mode==="ai"?"Der Computer hat vier Steine verbunden. Zeit für eine Revanche.":"Spieler 2 hat vier Steine in einer Reihe.");
-  $("resultTitle").innerHTML=winner===0?"UNENTSCHIEDEN<span>.</span>":winner===1?(config.mode==="ai"?"DU GEWINNST<span>.</span>":"SPIELER 1 GEWINNT<span>.</span>"):(config.mode==="ai"?"COMPUTER GEWINNT<span>.</span>":"SPIELER 2 GEWINNT<span>.</span>");
+  const ownName=config.playerName||"Du";
+  const winText=winner===0?"Unentschieden. Das Brett ist voll.":winner===1?(ownName+" hat vier Steine verbunden. Stark gespielt!"):(config.mode==="ai"?"Der Computer hat vier Steine verbunden. Zeit für eine Revanche.":"Spieler 2 hat vier Steine in einer Reihe.");
+  $("resultTitle").innerHTML=winner===0?"UNENTSCHIEDEN<span>.</span>":winner===1?(ownName.toLocaleUpperCase("de-DE")+" GEWINNT<span>.</span>"):(config.mode==="ai"?"COMPUTER GEWINNT<span>.</span>":"SPIELER 2 GEWINNT<span>.</span>");
   $("resultText").textContent=winText;
   $("resultEyebrow").textContent=winner===0?"PARTIE BEENDET":"VIER IN EINER REIHE";
   $("resultMedal").classList.toggle("draw",winner===0);
-  $("resultModal").hidden=false;
-  $("resultAgain").focus();
+  $("resultSeriesScore").hidden=series.bestOf<=1;
+  $("resultSeriesScore").textContent=series.complete?(seriesWinner()===1?"TURNIERSIEG · ":"TURNIER VERLOREN · ")+series.wins[0]+" : "+series.wins[1]:"SERIENSTAND · "+series.wins[0]+" : "+series.wins[1];
+  $("resultAgain").querySelector("span").textContent=series.active?"NÄCHSTE RUNDE":"REVANCHE";
+  $("resultModal").hidden=false;$("resultAgain").focus();
+}
+function handleResultAction(){
+  if(series.active){startNextSeriesRound();return}
+  if(series.complete||config.bestOf>1){series={active:config.bestOf>1,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries()}
+  restartGame();
+}
+function startNextSeriesRound(){
+  clearTimers();board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
+  $("boardFrame").classList.remove("victory-board");$("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();persistSeries();
 }
 function clearTimers(){clearTimeout(aiTimer);clearTimeout(moveTimer);clearTimeout(resultTimer);aiTimer=moveTimer=resultTimer=null}
 function playColumn(col,fromAI){
@@ -233,12 +267,12 @@ function playColumn(col,fromAI){
   history.push(snapshot());
   const player=turn;board[row][col]=player;lastMove=[row,col];winningCells=[];animating=true;
   const line=lineFrom(board,row,col,player);
-  if(line){winner=player;gameOver=true;recordResult(player);removeKey(SAVE_KEY)}
+  if(line){winner=player;gameOver=true;winningCells=line;recordResult(player);removeKey(SAVE_KEY)}
   else if(isFull(board)){winner=0;gameOver=true;recordResult(0);removeKey(SAVE_KEY)}
   else turn=3-player;
   renderGame({row,col});
   if(gameOver){
-    moveTimer=setTimeout(()=>{animating=false;renderGame();showResult()},860);
+    moveTimer=setTimeout(()=>{animating=false;renderGame();if(winner!==0)$("boardFrame").classList.add("victory-board");showResult()},1250);
     return;
   }
   saveGame();
@@ -259,19 +293,21 @@ function scheduleAI(){
 function restoreGame(){
   const data=readSave();if(!hasProgress(data))return;
   clearTimers();board=cloneBoard(data.board);turn=data.turn;config.mode=data.mode;config.level=data.level;
-  config.boardStyle=data.boardStyle;config.stoneStyle=data.stoneStyle;history=data.history;lastMove=data.lastMove;
+  config.boardStyle=data.boardStyle;config.stoneStyle=data.stoneStyle;history=data.history;lastMove=data.lastMove;if(data.series){series=data.series;persistSeries()}
   gameOver=false;winner=0;thinking=false;animating=false;winningCells=[];recorded=false;
-  $("levelSelect").value=String(config.level);updateModeUI();applyAppearance();setPlayerNames();showScreen("game");renderGame();saveGame();
+  $("levelSelect").value=String(config.level);$("bestOfSelect").value=String(config.bestOf);updateModeUI();applyAppearance();setPlayerNames();showScreen("game");renderGame();saveGame();
   if(config.mode==="ai"&&turn===2)scheduleAI();
 }
 function startNewGame(){
-  clearTimers();config.level=Number($("levelSelect").value)||config.level;persistConfig();
+  clearTimers();config.level=Number($("levelSelect").value)||config.level;config.bestOf=Number($("bestOfSelect").value)||config.bestOf;persistConfig();
+  series={active:config.bestOf>1,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries();
   board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
-  $("resultModal").hidden=true;setPlayerNames();showScreen("game");renderGame();removeKey(SAVE_KEY);updateResumeButton();
+  $("boardFrame").classList.remove("victory-board");$("resultModal").hidden=true;setPlayerNames();showScreen("game");renderGame();removeKey(SAVE_KEY);updateResumeButton();
 }
 function restartGame(){
-  clearTimers();board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
-  $("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();
+  clearTimers();if(series.complete||(!series.active&&config.bestOf>1)){series={active:true,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries()}
+  board=emptyBoard();turn=1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
+  $("boardFrame").classList.remove("victory-board");$("resultModal").hidden=true;renderGame();removeKey(SAVE_KEY);updateResumeButton();
 }
 function undoMove(){
   if(!history.length||thinking||animating||gameOver)return;
@@ -348,6 +384,8 @@ function chooseAI(level){
 }
 function renderHistory(mode){
   historyMode=mode;
+  $("profileBestStreak").textContent=String(results.bestStreak);$("profileTournamentWins").textContent=String(results.tournamentWins);
+  $("profileDisplayName").textContent=config.playerName||"Du";$("profileSubtitle").textContent=results.matches.length+" gespeicherte Partien";
   $("historyTabAI").classList.toggle("active",mode==="ai");
   $("historyTabLocal").classList.toggle("active",mode==="local");
   $("historyTabAI").setAttribute("aria-selected",mode==="ai"?"true":"false");
@@ -367,11 +405,15 @@ function renderHistory(mode){
     const number=document.createElement("strong");number.textContent=String(value);
     row.append(name,number);list.append(row);
   });
+  const recent=$("recentMatches");recent.replaceChildren();const heading=document.createElement("div");heading.className="recent-heading";heading.textContent="LETZTE PARTIEN";recent.append(heading);
+  const recentRows=results.matches.filter(match=>match.mode===mode).slice(0,8);
+  if(!recentRows.length){const empty=document.createElement("div");empty.className="recent-empty";empty.textContent="Deine nächsten Partien erscheinen hier.";recent.append(empty)}
+  recentRows.forEach(match=>{const row=document.createElement("div");row.className="recent-match";const label=document.createElement("span");label.textContent=match.winner===0?"Unentschieden":match.winner===1?(match.playerName||config.playerName||"Du")+" · Sieg":(mode==="ai"?"Computer · Sieg":"Spieler 2 · Sieg");const detail=document.createElement("small");detail.textContent=new Date(match.at).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" · "+(match.bestOf>1?"Best of "+match.bestOf:"Einzelpartie");row.append(label,detail);recent.append(row)});
 }
 function openSettings(){
   clearTimeout(aiTimer);thinking=false;
-  $("themeSelect").value=config.theme;$("boardSelect").value=config.boardStyle;$("stoneSelect").value=config.stoneStyle;
-  $("settingsModal").hidden=false;
+  $("themeSelect").value=config.theme;$("boardSelect").value=config.boardStyle;$("stoneSelect").value=config.stoneStyle;$("playerNameInput").value=config.playerName||"Du";$("bestOfSelect").value=String(config.bestOf);
+  renderSettingsPreview();$("settingsModal").hidden=false;
 }
 function closeSettings(){
   $("settingsModal").hidden=true;
@@ -381,38 +423,46 @@ function applySettingsChange(){
   config.theme=$("themeSelect").value==="dark"?"dark":"light";
   config.boardStyle=BOARD_STYLES.includes($("boardSelect").value)?$("boardSelect").value:"midnight";
   config.stoneStyle=STONE_STYLES.includes($("stoneSelect").value)?$("stoneSelect").value:"classic";
-  applyAppearance();
-  setPlayerNames();
-  renderGame();
-  saveGame();
+  config.playerName=$("playerNameInput").value.trim().slice(0,18)||"Du";config.bestOf=Number($("bestOfSelect").value)||1;
+  applyAppearance();setPlayerNames();renderSettingsPreview();if($("historyView").classList.contains("active"))renderHistory(historyMode);renderGame();saveGame();
+}
+function renderSettingsPreview(){
+  const preview=$("settingsPreview");preview.dataset.board=config.boardStyle;preview.dataset.stones=config.stoneStyle;preview.dataset.theme=config.theme;
+  const root=$("previewBoard");root.replaceChildren();
+  [0,0,1,0,0,0,0,0,2,1,0,0,0,0,2,1,2,1,0,0,0,1,2,1,2,1,0,0].forEach(value=>{const slot=document.createElement("i");slot.className="preview-hole";if(value){const disc=document.createElement("b");disc.className="preview-disc"+(value===2?" second":"");slot.append(disc)}root.append(slot)});
+  const bn={midnight:"MITTERNACHT · SAPHIR",graphite:"GRAPHIT · STAHL",jade:"JADE · SMARAGD",walnut:"WALNUSS · HOLZ"},sn={classic:"SAPHIR & BERNSTEIN",ruby:"RUBIN & EIS",gold:"GOLD & ELFENBEIN",jade:"JADE & KORALLE"};
+  $("previewBoardName").textContent=bn[config.boardStyle];$("previewStoneName").textContent=sn[config.stoneStyle];
 }
 function toggleTheme(){
   config.theme=config.theme==="dark"?"light":"dark";applyAppearance();
 }
 function goHome(){
   if($("gameView").classList.contains("active")){clearTimers();thinking=false;animating=false;saveGame()}
-  $("resultModal").hidden=true;$("settingsModal").hidden=true;showScreen("home");
+  $("resultModal").hidden=true;$("settingsModal").hidden=true;$("boardFrame").classList.remove("victory-board");showScreen("home");
 }
 function bind(){
   document.querySelectorAll(".mode-card").forEach(button=>button.addEventListener("click",()=>{
     config.mode=validMode(button.dataset.mode)?button.dataset.mode:"ai";persistConfig();updateModeUI();
   }));
   $("levelSelect").addEventListener("change",()=>{config.level=Number($("levelSelect").value)||3;persistConfig()});
+  $("bestOfSelect").addEventListener("change",()=>{config.bestOf=Number($("bestOfSelect").value)||1;persistConfig()});
   $("startGame").addEventListener("click",startNewGame);
   $("resumeGame").addEventListener("click",restoreGame);
   $("homeSettings").addEventListener("click",openSettings);
   $("gameSettings").addEventListener("click",openSettings);
   $("homeThemeToggle").addEventListener("click",toggleTheme);
   $("settingsClose").addEventListener("click",closeSettings);
-  ["themeSelect","boardSelect","stoneSelect"].forEach(id=>$(id).addEventListener("change",applySettingsChange));
+  ["themeSelect","boardSelect","stoneSelect","bestOfSelect"].forEach(id=>$(id).addEventListener("change",applySettingsChange));
+  $("playerNameInput").addEventListener("input",applySettingsChange);
   $("settingsModal").addEventListener("click",event=>{if(event.target===$("settingsModal"))closeSettings()});
   $("gameMenu").addEventListener("click",goHome);
   $("undoMove").addEventListener("click",undoMove);
   $("newRound").addEventListener("click",restartGame);
-  $("resultAgain").addEventListener("click",restartGame);
+  $("resultAgain").addEventListener("click",handleResultAction);
   $("resultHome").addEventListener("click",goHome);
   $("openChronicle").addEventListener("click",()=>{renderHistory("ai");showScreen("history")});
   $("historyBack").addEventListener("click",()=>showScreen("home"));
+  $("profileDisplayName").addEventListener("click",openSettings);
   $("historyTabAI").addEventListener("click",()=>renderHistory("ai"));
   $("historyTabLocal").addEventListener("click",()=>renderHistory("local"));
   document.addEventListener("keydown",event=>{

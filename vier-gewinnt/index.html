@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="../manifest.webmanifest">
 <title>Vier gewinnt. — NFC Arcade</title>
-<link rel="stylesheet" href="./style.css?v=theme-system-20261214">
+<link rel="stylesheet" href="./style.css?v=premium-series-profile-20261214">
 </head>
 <body data-theme="light" data-board="midnight" data-stones="classic">
 <main class="app-shell" id="appShell">
@@ -67,6 +67,7 @@
           <span class="select-chevron" aria-hidden="true">⌄</span>
         </label>
       </div>
+      <label class="series-picker" id="seriesPicker"><span class="series-icon" aria-hidden="true">♛</span><span class="series-copy"><small>SERIE / TURNIER</small><select id="bestOfSelect"><option value="1">Einzelpartie</option><option value="3">Best of 3</option><option value="5">Best of 5</option><option value="7">Best of 7</option></select></span><span class="select-chevron" aria-hidden="true">⌄</span></label>
     </section>
 
     <section class="home-actions">
@@ -94,12 +95,13 @@
       <button type="button" class="active" id="historyTabAI" role="tab" aria-selected="true">GEGEN KI</button>
       <button type="button" id="historyTabLocal" role="tab" aria-selected="false">ZWEI SPIELER</button>
     </div>
+    <div class="profile-card"><div class="profile-avatar" aria-hidden="true">♟</div><div class="profile-main"><small>SPIELERPROFIL</small><strong id="profileDisplayName">Du</strong><span id="profileSubtitle">Deine persönliche Spielbilanz</span></div><div class="profile-metrics"><span><b id="profileBestStreak">0</b><small>BESTSERIE</small></span><span><b id="profileTournamentWins">0</b><small>TURNIERSIEGE</small></span></div></div>
     <div class="history-summary">
       <div><small>PARTIEN</small><strong id="statPlayed">0</strong></div>
       <div><small>SIEGE</small><strong id="statWins">0</strong></div>
       <div><small>QUOTE</small><strong id="statRate">—</strong></div>
     </div>
-    <div class="history-list" id="historyList"></div>
+    <div class="history-list" id="historyList"></div><div class="recent-matches" id="recentMatches"></div>
     <div class="history-note">Die Chronik bleibt lokal auf diesem Gerät gespeichert.</div>
   </section>
 
@@ -129,6 +131,7 @@
         <span class="player-turn" aria-hidden="true"></span>
       </div>
     </div>
+    <div class="series-strip" id="seriesStrip" hidden><span id="seriesLabel">BEST OF 3</span><strong id="seriesScore">0 : 0</strong><small id="seriesRound">RUNDE 1</small></div>
     <div class="board-stage">
       <div class="board-aura" aria-hidden="true"></div>
       <div class="board-frame" id="boardFrame" data-board="midnight">
@@ -149,10 +152,11 @@
     <div class="modal-top"><span class="modal-index">PERSÖNLICHES SETUP</span><button class="modal-close" id="settingsClose" type="button" aria-label="Schließen">×</button></div>
     <h2 id="settingsTitle">Gestaltung<span>.</span></h2>
     <p class="modal-description">Änderungen werden sofort übernommen und automatisch gespeichert.</p>
+    <label class="modal-field"><span>DEIN SPIELERNAME</span><input id="playerNameInput" type="text" maxlength="18" autocomplete="nickname" placeholder="Du"></label>
     <label class="modal-field"><span>OBERFLÄCHE</span><select id="themeSelect"><option value="light">Hell · Studio</option><option value="dark">Dunkel · Nacht</option></select></label>
     <label class="modal-field"><span>SPIELBRETT</span><select id="boardSelect"><option value="midnight">Mitternacht · Saphir</option><option value="graphite">Graphit · Stahl</option><option value="jade">Jade · Smaragd</option><option value="walnut">Walnuss · Holz</option></select></label>
     <label class="modal-field"><span>SPIELSTEINE</span><select id="stoneSelect"><option value="classic">Saphir & Bernstein</option><option value="ruby">Rubin & Eis</option><option value="gold">Gold & Elfenbein</option><option value="jade">Jade & Koralle</option></select></label>
-    
+    <div class="preview-wrap"><div class="preview-heading"><span>LIVE-VORSCHAU</span><small>Änderungen sofort sichtbar</small></div><div class="settings-preview" id="settingsPreview" data-board="midnight" data-stones="classic"><div class="preview-board" id="previewBoard"></div><div class="preview-caption"><span id="previewBoardName">MITTERNACHT · SAPHIR</span><span id="previewStoneName">SAPHIR & BERNSTEIN</span></div></div></div>
   </section>
 </div>
 
@@ -161,13 +165,13 @@
     <div class="result-medal" id="resultMedal" aria-hidden="true"><span>4</span></div>
     <div class="modal-index" id="resultEyebrow">PARTIE BEENDET</div>
     <h2 id="resultTitle">Du gewinnst<span>.</span></h2>
-    <p class="modal-description" id="resultText"></p>
+    <p class="modal-description" id="resultText"></p><div class="result-series-score" id="resultSeriesScore" hidden></div>
     <button class="primary-button" id="resultAgain" type="button"><span>REVANCHE</span><i aria-hidden="true">↻</i></button>
     <button class="secondary-button" id="resultHome" type="button">ZUM MENÜ</button>
   </section>
 </div>
 
-<script src="./game.js?v=instant-settings-20261214" defer></script>
+<script src="./game.js?v=premium-series-profile-20261214" defer></script>
 <script src="../pwa-init.js" defer></script>
 </body>
 </html>
