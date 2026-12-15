@@ -3,408 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#f4f4f4">
-<title>Tetris – By Alp</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
-body{background:#f4f4f4;color:#111;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:stretch;justify-content:center;padding:0 8px}
-.app{width:min(100%,440px);height:100dvh;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;gap:3px;padding:5px 0}
-h1{font-size:33px;line-height:1.05;letter-spacing:-1.5px;margin:0;font-weight:850}
-.sub{color:#777;margin:0 0 3px;font-size:13px;font-weight:650;letter-spacing:.04em}
-.stats{width:min(100%,380px);display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:2px 0 5px}
-.stat{background:#fff;border:1px solid #e7e7e7;border-radius:11px;padding:5px 3px;color:#888;font-size:10px}
-.stat b{display:block;color:#111;font-size:17px;font-variant-numeric:tabular-nums}
-.play-area{display:flex;align-items:flex-start;justify-content:center;gap:9px;width:100%}
-.board-wrap{position:relative;height:min(145vw,calc(100dvh - 245px),720px);width:auto;max-width:calc(100vw - 120px);aspect-ratio:1/2;flex:0 1 auto;min-height:0}
-canvas#board{width:100%;height:100%;display:block;background:#090b14;border:1px solid #25283a;border-radius:13px;box-shadow:0 8px 28px #00000018;touch-action:none}
-.side{width:82px;display:flex;flex-direction:column;gap:7px}
-.panel{background:#fff;border:1px solid #e7e7e7;border-radius:11px;padding:7px 4px;color:#888;font-size:10px}
-#next{width:72px;height:72px;display:block;margin:4px auto 0;background:#090b14;border-radius:7px}
-.level-val{display:block;color:#111;font-size:19px;font-weight:800;margin-top:2px}
-.actions{display:flex;gap:8px;width:min(100%,380px);margin-top:5px}
-.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:750;font-size:14px;background:#111;color:#fff;flex:1;touch-action:manipulation}
-.btn.secondary{background:#e8e8e8;color:#111}
-.gesture-hint{color:#999;font-size:10px;margin:8px auto 0;touch-action:none}
-footer{color:#999;font-size:11px;font-weight:650;letter-spacing:.04em;margin-top:2px}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#090b14d9;border-radius:13px;color:white;font-weight:800;font-size:24px;gap:5px}
-.overlay small{font-size:12px;color:#c5c9df;font-weight:600}
-.hidden{display:none!important}
-@media(max-height:740px){
-.app{gap:1px;padding:3px 0}
-h1{font-size:29px}
-.stats{margin:0 0 2px}
-.actions{margin-top:2px}
-.gesture-hint{margin-top:4px}
-.sub{margin-bottom:0}
-.board-wrap{height:min(145vw,calc(100dvh - 245px),720px)}
-.side{width:76px;gap:5px}
-.panel{padding:6px 3px;font-size:9px}
-#next{width:64px;height:64px}
-}
-@media(max-width:360px){
-.play-area{gap:6px}
-.side{width:70px}
-.board-wrap{height:min(calc(100vw - 100px),calc(100dvh - 245px),720px)}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* Einheitliches NFC-Arcade / Mastermind-Design – reine Darstellung */
-:root{--brand-bg:#171717;--brand-panel:#242424;--brand-edge:#555;--brand-cream:#f1eadb;--brand-muted:#aaa;--brand-gold:#d8b66a}
-html,body{background:radial-gradient(ellipse at 50% 0,#333 0,#171717 65%)!important;color:var(--brand-cream)!important}
-body{font-family:system-ui,-apple-system,Segoe UI,sans-serif!important}
-.app{color:var(--brand-cream)}
-h1{font-family:Georgia,serif!important;color:#e7d7b3!important;text-shadow:0 2px 0 #6b5836!important;letter-spacing:.12em!important}
-h2{font-family:Georgia,serif;color:#e8d8b5}
-.panel,.stat,.stat,.settings,.side .panel,.theme-preview-wrap{background:linear-gradient(145deg,#2b2b2b,#202020)!important;border:1px solid #555!important;color:#c4bba9!important;box-shadow:0 4px 0 #090909}
-button,.btn,.miniAction,.sound,.sprint{border:1px solid #8d7955!important;border-radius:10px!important;background:linear-gradient(#d7bd83,#a88a53)!important;color:#211b12!important;font-weight:800!important;box-shadow:0 3px 0 #100e0b!important}
-button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #100e0b!important}
-button:disabled{opacity:.4}
-select{border:1px solid #666!important;border-radius:9px!important;background:#171717!important;color:#f4ead6!important}
-footer,.byline,.sub.byline{display:block;text-align:center;color:#aaa!important;font-size:10px!important;font-weight:700!important;letter-spacing:.16em!important;text-transform:none!important;margin-top:auto!important;padding:8px 0 max(4px,env(safe-area-inset-bottom))!important}
-
-body{padding:8px 10px 4px!important}.app{justify-content:space-evenly!important}
-.stats .stat{background:#222!important;border-color:#4d4d4d!important;color:#aaa!important}.stat b,.level-val{color:#f3e8d2!important}
-canvas#board,#next{border:2px solid #626262!important;border-radius:12px!important;box-shadow:inset 0 2px 8px #0008,0 4px 0 #090909!important}
-.overlay{background:#171717df!important;color:#e8d8b5!important}
-.panel{background:linear-gradient(145deg,#2b2b2b,#202020)!important}
-.gesture-hint{color:#aaa!important}footer{margin-top:auto!important}
-
-
-/* NFC ARCADE — gemeinsames Finish: Typografie, Oberflächen, Dialoge und Bedienzustände */
-:root{
- --arc-bg:#171717;--arc-surface:#252525;--arc-surface-hi:#303030;--arc-border:#595959;
- --arc-gold:#d8b66a;--arc-gold-hi:#ead39c;--arc-text:#f1eadb;--arc-muted:#aaa397;
- --arc-shadow:0 4px 0 #0b0b0b,0 8px 18px #0003;
- color-scheme:dark;
-}
-html{scrollbar-color:#766344 #171717;scrollbar-width:thin}
-body{color:var(--arc-text)!important;accent-color:var(--arc-gold)}
-::selection{background:#d8b66a55;color:#fff}
-:focus-visible{outline:2px solid var(--arc-gold-hi)!important;outline-offset:3px}
-button,.btn,select,input,textarea{font:inherit}
-button,.btn{
- transition:transform .12s ease,filter .15s ease,box-shadow .15s ease;
-}
-button:hover:not(:disabled),.btn:hover:not(:disabled){filter:brightness(1.08)}
-button:active:not(:disabled),.btn:active:not(:disabled){filter:brightness(.96)}
-button:disabled,.btn:disabled{cursor:not-allowed;filter:saturate(.45);opacity:.48}
-input:not([type=checkbox]):not([type=radio]),select,textarea{
- background:#191919!important;color:var(--arc-text)!important;border:1px solid #68604f!important;
- border-radius:9px!important;box-shadow:inset 0 1px 3px #0008!important;
-}
-input::placeholder,textarea::placeholder{color:#827d73!important}
-.panel,.stat,.settings,.side .panel,.theme-preview-wrap,.result,.win-card,.dialog{
- background:linear-gradient(145deg,#303030,#202020)!important;
- border:1px solid var(--arc-border)!important;border-radius:13px!important;
- box-shadow:var(--arc-shadow)!important;color:#d8d0c2!important;
-}
-h1,h2,h3{ text-wrap:balance }
-h2,h3{color:#e8d8b5}
-.stat,.statsPanel,.note,.message,.help,.hint,.gesture-hint{color:var(--arc-muted)}
-hr{border:0;border-top:1px solid #5b4b30}
-a{color:var(--arc-gold-hi)}
-.overlay,.modal,.win{
- background:#101010df!important;backdrop-filter:blur(7px);
-}
-.overlay h2,.modal h2,.win h2,.result h2{color:#ead8ae!important;font-family:Georgia,serif!important}
-footer,.byline{color:#aaa!important}
-@media(hover:none){button:hover:not(:disabled),.btn:hover:not(:disabled){filter:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
-
-/* Tetris: Steine und Spielfeld behalten ihre individuellen Farben. */
-.overlay{border:1px solid #8d7955!important;border-radius:16px!important;box-shadow:var(--arc-shadow)!important}
-
-
-/* Durak-inspired visual language — landing surfaces only */
-body{background:radial-gradient(ellipse at 50% 8%,#285a4377,transparent 42%),linear-gradient(155deg,#06130f,#10251e 52%,#08131a)!important;color:#f5ecd8!important}
-h1,h2{font-family:Georgia,serif!important;color:#f5ecd8!important}
-button,.btn,.primary,.secondary{border-radius:15px!important}
-.arcade-welcome{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:max(22px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 18%,#2b654a99,transparent 45%),linear-gradient(155deg,#06130f,#10251e 55%,#08131a)}
-.arcade-welcome[hidden]{display:none!important}
-.arcade-welcome-card{width:min(100%,560px);padding:clamp(25px,6vw,46px);border:1px solid #d9b66a99;border-radius:30px;background:linear-gradient(145deg,#214536,#10251e 72%);box-shadow:inset 0 0 0 6px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 9px 0 #071711,0 25px 55px #000b;text-align:center;position:relative;overflow:hidden}
-.arcade-welcome-card:before{content:"";position:absolute;inset:10px;border:1px solid #f0d69a55;border-radius:21px;pointer-events:none}
-.arcade-welcome-mark{font-size:clamp(58px,15vw,90px);line-height:1.1;color:#e5c77b;text-shadow:0 8px 22px #0009;margin-bottom:12px}
-.arcade-welcome-kicker{font:800 10px system-ui;letter-spacing:.24em;color:#e5c77b;text-transform:uppercase}
-.arcade-welcome h1{font-size:clamp(42px,10vw,68px);margin:12px 0}
-.arcade-welcome p{color:#d6d1bd;line-height:1.6;margin:0 auto 24px;max-width:34ch}
-.arcade-welcome button{width:100%;min-height:66px;font-size:17px!important;border:1px solid #fff0c080!important;border-radius:16px!important;background:linear-gradient(180deg,#ffe4a0,#e2bb70 52%,#b98540)!important;color:#2b2114!important;font-weight:900!important;box-shadow:inset 0 2px #fff9,0 5px 0 #79542b,0 9px 0 #352719,0 15px 24px #0008!important}
-.arcade-welcome .by{display:block;margin-top:19px;color:#e2c17b;letter-spacing:.24em;font:700 11px Georgia,serif}
-@media(prefers-reduced-motion:no-preference){.arcade-welcome-mark{animation:arcade-float 4s ease-in-out infinite}@keyframes arcade-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
-.arcade-welcome-card .welcome-difficulty-label{display:block;margin:0 0 8px;color:#e5c77b;font:800 10px system-ui;letter-spacing:.18em}.arcade-welcome-card .welcome-difficulty{display:block;width:100%;min-height:52px;margin:0 0 18px;padding:0 15px;border:1px solid #d9b66a!important;border-radius:13px!important;background:linear-gradient(145deg,#10251e,#0b1a14)!important;color:#f5ecd8!important;font:700 15px system-ui!important;box-shadow:inset 0 2px 5px #0008!important;appearance:auto}.arcade-welcome-card .welcome-difficulty option{background:#17271f;color:#f5ecd8}
-
-.game-logo{display:flex;align-items:center;justify-content:center;margin:0 auto 12px;width:116px;height:104px;border:1px solid #d8b66a;border-radius:22px;background:linear-gradient(145deg,#315744,#10251e);box-shadow:inset 0 0 0 5px #f0d69a14,0 10px 24px #0008;color:#e5c77b;font:700 64px Georgia,serif;text-shadow:0 5px 12px #0008}.game-logo.mastermind{font:700 19px system-ui;letter-spacing:3px;color:#e5c77b}.game-logo.tictactoe{font-size:62px;gap:12px}.game-logo.tictactoe span{color:#e5c77b}.game-logo.higherlower{font-size:66px;gap:7px}.game-logo.higherlower span{font-size:48px;color:#e5c77b}.byline{margin:4px 0 18px;color:#e2c17b;font:700 12px Georgia,serif;letter-spacing:.24em;text-align:center}
-.game-logo svg{display:block;width:100%;height:100%;overflow:visible}
-
-/* Tetris: schwebende Tetriminos und großzügige Spielhallen-Titelkarte */
-#arcadeWelcome{padding:clamp(10px,3vh,24px) 14px}
-#arcadeWelcome .arcade-welcome-card{width:min(100%,650px);padding:clamp(18px,4vh,32px) clamp(16px,4vw,30px);border:1px solid #d9b66a;border-radius:28px;background:linear-gradient(145deg,#214536,#17382d 52%,#10251e);box-shadow:inset 0 0 0 5px #f0d69a12,inset 0 0 0 8px #e5c77b25,0 9px 0 #071711,0 25px 55px #000b}
-#arcadeWelcome .tetris-kicker{color:#e5c77b;font:900 9px system-ui;letter-spacing:.22em;margin:0 auto 6px}
-#arcadeWelcome .arcade-welcome-mark{width:clamp(155px,28vh,205px);height:clamp(140px,25vh,185px);margin:0 auto 4px;filter:drop-shadow(0 13px 20px #0009);animation:tetris-block-float 4.5s ease-in-out infinite}
-#arcadeWelcome .arcade-welcome-mark svg{width:100%;height:100%;overflow:visible}
-#arcadeWelcome h1{font:800 clamp(40px,9vw,58px)/1 Georgia,serif!important;letter-spacing:.07em!important;color:#f5ecd8!important;text-shadow:0 3px 0 #6b5836!important;margin:0 0 14px}
-#arcadeWelcome button,#arcadeWelcome select{min-height:50px;border-radius:13px}
-@keyframes tetris-block-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(1deg)}}
-@media(max-height:740px){#arcadeWelcome .arcade-welcome-card{padding:10px 14px}#arcadeWelcome .tetris-kicker{font-size:8px;margin-bottom:0}#arcadeWelcome .arcade-welcome-mark{width:clamp(105px,18vh,140px);height:clamp(95px,17vh,130px);margin-bottom:0}#arcadeWelcome h1{font-size:clamp(33px,7vw,45px)!important;margin-bottom:8px}#arcadeWelcome button,#arcadeWelcome select{min-height:42px}}
-@media(prefers-reduced-motion:reduce){#arcadeWelcome .arcade-welcome-mark{animation:none!important}}
-
-</style>
-<link rel="stylesheet" href="../arcade-design.css?v=20261201-quality10">
-
-<style id="arcade-menu-signature">
-
-/* Tetris start screen: preserve every control inside the shortened frame. */
-.arcade-welcome-card{
- box-sizing:border-box!important;flex:0 1 auto!important;
- padding:clamp(16px,3.8vh,34px) clamp(18px,5vw,38px)!important;
- overflow-y:auto!important;overscroll-behavior:contain;
-}
-.arcade-welcome-mark{
- width:clamp(82px,12vh,104px)!important;
- height:clamp(76px,11vh,94px)!important;
- margin:0 auto clamp(5px,1.4vh,11px)!important;
- flex:0 0 auto;
-}
-.arcade-welcome-mark svg{width:100%;height:100%}
-.arcade-welcome h1{
- font-size:clamp(35px,7vh,54px)!important;
- line-height:1.02!important;margin:clamp(5px,1.3vh,10px) 0!important;
-}
-.arcade-welcome-card .welcome-difficulty-label{margin:0 0 6px!important}
-.arcade-welcome-card .welcome-difficulty{
- min-height:clamp(42px,6.5vh,52px)!important;
- margin:0 0 clamp(8px,1.5vh,14px)!important;
-}
-.arcade-welcome button{
- min-height:clamp(48px,8vh,60px)!important;
- margin:0 0 clamp(7px,1.2vh,11px)!important;
- font-size:clamp(14px,2.2vh,17px)!important;
-}
-.arcade-welcome .by{margin-top:clamp(5px,1vh,10px)!important;flex:0 0 auto}
-@media(max-height:700px){
- .arcade-welcome{padding-top:max(12px,env(safe-area-inset-top))!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
- .arcade-welcome-card{padding:12px 18px!important}
- .arcade-welcome-mark{width:74px!important;height:68px!important;margin-bottom:4px!important}
- .arcade-welcome h1{font-size:34px!important;margin:4px 0 6px!important}
- .arcade-welcome-card .welcome-difficulty{min-height:40px!important;margin-bottom:7px!important}
- .arcade-welcome button{min-height:46px!important;margin-bottom:6px!important}
- .arcade-welcome .by{margin-top:3px!important}
-}
-
-/* Show the signature only while this game's start/menu screen is visible. */
-.arcade-welcome-card{min-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important;max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)) - 54px)!important}body:has(#arcadeWelcome:not([hidden])):after{content:"by Alp";position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:100000;display:block;margin:0;padding:0;color:#9aa49e!important;font:600 12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:.24em;text-align:center;text-transform:none;opacity:.88;pointer-events:none}
-</style>
+<meta name="theme-color" content="#101914">
+<title>Tetris. — by Alp</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style id="tetris-touch-upgrade">
-/* Tetris: echte Touch-Bedienung plus kompakter Haltebereich. */
-.hold-panel{padding:6px 3px!important;text-align:center}
-#hold{width:64px;height:64px;display:block;margin:4px auto 2px;background:#090b14;border:1px solid #65745e;border-radius:8px}
-#holdState{display:block;color:#d9c58f;font-size:8px;letter-spacing:.08em}
-.touch-controls{width:min(100%,380px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:none;margin-top:3px}
-.touch-controls button{min-width:0;min-height:42px;padding:5px 2px;font:900 12px system-ui;border-radius:11px!important;touch-action:manipulation;white-space:nowrap}
-.touch-controls button[data-tetris-action="drop"]{font-size:10px;background:linear-gradient(180deg,#f5d894,#c3924c)!important}
-.touch-controls button[data-tetris-action="hold"]{font-size:10px;background:linear-gradient(145deg,#344b43,#1b3028)!important;color:#f4eddf!important;border-color:#81917d!important}
-@media(max-height:740px){.board-wrap{height:min(123vw,calc(100dvh - 300px),620px)!important}.touch-controls button{min-height:38px}}
-@media(max-height:650px){.board-wrap{height:min(112vw,calc(100dvh - 280px),550px)!important}.gesture-hint{display:none!important}.touch-controls{gap:4px}.touch-controls button{min-height:35px;font-size:11px}}
-</style>
-<style id="premium-start-tetris">
-#arcadeWelcome{background:radial-gradient(ellipse at 50% 12%,#273c72 0,#10152d 47%,#080a16 100%)!important}
-#arcadeWelcome:before{content:"";position:absolute;inset:0;background:linear-gradient(#8bdcff0a 1px,transparent 1px),linear-gradient(90deg,#8bdcff0a 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(#000,transparent 88%);pointer-events:none}
-#arcadeWelcome .arcade-welcome-card{width:min(100%,520px)!important;padding:clamp(22px,5vh,38px)!important;border:1px solid #72caff88!important;border-radius:22px!important;background:linear-gradient(145deg,#1c2850ed,#11182f 70%,#0d1226)!important;box-shadow:inset 0 0 0 1px #ffffff12,0 0 0 4px #4ba9e414,0 0 38px #2678b533,0 12px 0 #080c19!important}
-#arcadeWelcome .arcade-welcome-card:after{content:"";position:absolute;inset:10px;border:1px solid #83d9ff30;border-radius:15px;pointer-events:none}
-#arcadeWelcome .premium-kicker{color:#8edfff;font-size:10px;font-weight:900;letter-spacing:.26em;margin-bottom:6px;text-shadow:0 0 12px #42c8ff55}
-#arcadeWelcome .premium-kicker span{color:#f4c76f}
-#arcadeWelcome .arcade-welcome-mark{width:clamp(155px,26vh,195px)!important;height:clamp(108px,18vh,140px)!important;margin:0 auto 4px!important;filter:drop-shadow(0 0 18px #4dcaff55)}
-#arcadeWelcome h1{font:900 clamp(48px,12vw,70px)/.95 system-ui,sans-serif!important;letter-spacing:.13em!important;color:#f4f8ff!important;text-shadow:0 0 9px #62d7ff88,0 5px 0 #293d72!important;margin:5px 0 9px!important}
-#arcadeWelcome .premium-tagline{margin:0 auto 21px;color:#e5f1ff;font-size:14px;line-height:1.6;font-weight:650}
-#arcadeWelcome .premium-tagline span{color:#a7badb;font-size:12px;font-weight:450}
-#arcadeWelcome .welcome-difficulty-label{color:#9edfff!important;font-size:10px!important;letter-spacing:.17em!important;font-weight:850!important}
-#arcadeWelcome .welcome-difficulty{min-height:48px!important;border:1px solid #456b9f!important;border-radius:11px!important;background:#0b1227!important;color:#eef6ff!important}
-#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:53px!important;border:1px solid #91e8ff!important;border-radius:12px!important;background:linear-gradient(180deg,#a4edff,#4fa8d4)!important;color:#07172c!important;box-shadow:0 4px 0 #28658f,0 0 22px #45c8ff35!important;font-size:12px!important;letter-spacing:.13em!important}
-#arcadeWelcome .by{color:#8ab9dd!important;letter-spacing:.3em!important}
-</style>
-<style id="start-footer-position">#arcadeWelcome{padding-bottom:max(58px,calc(env(safe-area-inset-bottom) + 48px))!important}#arcadeWelcome>.start-footer{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:block;text-align:center;color:#d8b66a;font:700 11px Georgia,serif;letter-spacing:.24em;z-index:2}</style>
-<style id="one-screen-start-tetris">
-#arcadeWelcome{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:8px 12px 48px!important;box-sizing:border-box!important}
-#arcadeWelcome .arcade-welcome-card{width:min(100%,480px)!important;max-height:calc(100dvh - 66px - env(safe-area-inset-top))!important;min-height:0!important;overflow:hidden!important;justify-content:center!important;gap:clamp(4px,1vh,9px)!important;padding:clamp(12px,2.2vh,22px)!important}
-#arcadeWelcome .arcade-welcome-mark{width:min(72vw,clamp(100px,18vh,160px))!important;height:clamp(88px,16vh,138px)!important;max-height:17vh!important;margin:0 auto!important;flex:0 1 auto!important}
-#arcadeWelcome h1{font-size:clamp(31px,6vh,46px)!important;line-height:1!important;margin:0 0 3px!important}
-#arcadeWelcome .welcome-difficulty-label{margin:2px 0 0!important;font-size:9px!important}
-#arcadeWelcome .welcome-difficulty{min-height:38px!important}
-#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:40px!important;margin-top:3px!important}
-#arcadeWelcome .by{margin-top:3px!important}
-#arcadeWelcome>.start-footer{bottom:max(5px,env(safe-area-inset-bottom))!important}
-@media(max-height:740px){#arcadeWelcome .arcade-welcome-card{gap:4px!important;padding:10px 14px!important}#arcadeWelcome .arcade-welcome-mark{width:min(64vw,clamp(82px,13vh,112px))!important;height:clamp(72px,12vh,100px)!important}#arcadeWelcome h1{font-size:clamp(28px,5vh,37px)!important}#arcadeWelcome .welcome-difficulty{min-height:34px!important}#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:36px!important}}
-</style>
-<style id="arcade-screen-state-fix">
-/* Screen state must always win over layout rules: never leave a hidden lobby above a running game. */
-#menu.hidden,#home.hidden,#homePage.hidden,#arcadeWelcome[hidden],#menuScreen.hidden,#setup.hidden,#game.hidden,#play.hidden,#settingsPage.hidden,#setupPage.hidden,#gamePage.hidden,#chronicle.hidden,#result.hidden{display:none!important}
-#menu[hidden],#home[hidden],#homePage[hidden],#menuScreen[hidden],#setup[hidden],#game[hidden],#play[hidden],#settingsPage[hidden],#setupPage[hidden],#gamePage[hidden],#chronicle[hidden],#result[hidden]{display:none!important}
+<style>
+:root{color-scheme:dark;--bg:#0d1512;--panel:#19241f;--panel2:#202e27;--line:#425447;--gold:#dfbd75;--cream:#f3ecdc;--muted:#a9b0a3;--mint:#76e3bd;--shadow:0 12px 30px #0006}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;background:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 50% -12%,#315744 0,transparent 48%),linear-gradient(155deg,#0b1712,#111c18 60%,#0d1512)}
+button,select{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:2px solid #f3d99e;outline-offset:3px}
+#app{width:min(100%,520px);height:100dvh;margin:auto;padding:max(8px,env(safe-area-inset-top)) 12px max(7px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.15vh,10px)}
+.topbar{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:34px}
+.wordmark{font:700 clamp(23px,6vw,30px)/1 Georgia,serif;letter-spacing:.04em;color:var(--cream)}
+.wordmark span{color:var(--gold)}
+.status{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:850}
+.stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stat{min-width:0;padding:7px 5px 6px;border:1px solid #435449;border-radius:12px;background:linear-gradient(145deg,#26362e,#18231e);box-shadow:0 5px 12px #0002;text-align:center}
+.stat label{display:block;color:#aab2a6;font-size:8px;letter-spacing:.15em;font-weight:850}
+.stat strong{display:block;color:var(--gold);font-size:clamp(16px,4.4vw,20px);line-height:1.25;font-variant-numeric:tabular-nums}
+.play-layout{width:100%;display:flex;align-items:stretch;justify-content:center;gap:9px;min-height:0;flex:0 1 auto}
+.board-frame{position:relative;flex:0 1 auto;width:auto;height:min(62dvh,calc(100dvh - 270px),680px);aspect-ratio:1/2;max-width:calc(100vw - 130px);min-height:0;border:1px solid #647767;border-radius:15px;padding:4px;background:linear-gradient(145deg,#293b30,#111b16);box-shadow:0 0 0 3px #d9b66a12,0 14px 32px #0008}
+#board{width:100%;height:100%;display:block;border-radius:10px;background:#0a100e;touch-action:none}
+.side{width:94px;flex:0 0 94px;display:flex;flex-direction:column;gap:7px;min-height:0}
+.panel{padding:7px 5px;border:1px solid #45594a;border-radius:12px;background:linear-gradient(145deg,#26362e,#19251f);box-shadow:0 5px 12px #0003;text-align:center;color:#bdc4b7;font-size:8px;letter-spacing:.12em;font-weight:850}
+.panel canvas{display:block;width:68px;height:68px;max-width:100%;margin:5px auto 0;background:#0c1410;border:1px solid #435748;border-radius:8px}
+.panel .value{display:block;color:var(--gold);font-size:21px;line-height:1.3;letter-spacing:0;font-weight:900}
+#difficulty{width:100%;margin-top:5px;min-height:35px;padding:0 3px;border:1px solid #687c67;border-radius:8px;background:#101b15;color:var(--cream);font-size:10px;font-weight:750}
+#pause{min-height:40px;width:100%;border:1px solid #a68c55;border-radius:10px;background:linear-gradient(180deg,#f0d99f,#c69d59);color:#241d12;font-size:11px;font-weight:950;letter-spacing:.08em;box-shadow:0 3px 0 #59452a}
+#pause:active,.control:active,.primary:active{transform:translateY(2px);filter:brightness(.96)}
+.controls{width:min(100%,380px);display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.control{min-height:48px;border:1px solid #8b7852;border-radius:12px;background:linear-gradient(180deg,#f0d99f,#c69d59);color:#251e14;font-size:12px;font-weight:950;letter-spacing:.13em;box-shadow:0 4px 0 #59452a,0 8px 14px #0003}
+.control.hold{border-color:#637b69;background:linear-gradient(180deg,#334b3d,#20352a);color:#f3ecdc;box-shadow:0 4px 0 #101b14,0 8px 14px #0003}
+.hint{font-size:9px;color:#87968a;letter-spacing:.04em;text-align:center;min-height:11px}
+footer{display:none}
+.overlay{position:absolute;inset:4px;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px;border-radius:11px;background:#07100de8;backdrop-filter:blur(7px)}
+.overlay[hidden]{display:none}
+.overlay h2{margin:0 0 7px;font:700 clamp(25px,7vw,34px) Georgia,serif;color:var(--gold);letter-spacing:.06em}
+.overlay p{margin:0;color:#d0d5c9;font-size:11px;line-height:1.5}
+.overlay .mini{margin-top:11px;color:#89988b;font-size:9px;letter-spacing:.12em}
+#startScreen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 16px max(42px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 12%,#315f49b8,transparent 48%),linear-gradient(155deg,#07130f,#10251e 58%,#10151b)}
+#startScreen[hidden]{display:none}
+.start-card{width:min(100%,470px);padding:clamp(18px,4vh,30px);border:1px solid #c9a65f;border-radius:26px;background:linear-gradient(150deg,#263f34,#172923 70%,#152027);box-shadow:inset 0 0 0 5px #f0d69a12,0 12px 0 #07120e,0 28px 65px #000b;text-align:center}
+.emblem{width:clamp(120px,22vh,168px);height:clamp(108px,19vh,148px);margin:0 auto 6px;filter:drop-shadow(0 13px 17px #0009);animation:float 4.5s ease-in-out infinite}
+.emblem svg{width:100%;height:100%}
+.start-card h1{margin:0 0 7px;font:700 clamp(42px,9vw,55px)/1 Georgia,serif;letter-spacing:.06em;color:var(--cream)}
+.start-card .eyebrow{margin-bottom:13px;color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.23em}
+.start-card label{display:block;margin:10px 0 6px;color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.16em}
+.start-card select{width:100%;min-height:45px;padding:0 12px;border:1px solid #71816b;border-radius:11px;background:#10251e;color:var(--cream);font-size:13px;font-weight:750}
+.primary{width:100%;min-height:50px;margin-top:10px;border:1px solid #e4c980;border-radius:12px;background:linear-gradient(180deg,#f3dfa9,#c79d58);color:#241d12;font-size:12px;font-weight:950;letter-spacing:.14em;box-shadow:0 4px 0 #59452a,0 9px 18px #0004}
+#resume{display:none}
+#resume.show{display:block}
+.start-footer{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));color:#9aa49e;font-size:11px;font-weight:700;letter-spacing:.24em;text-align:center}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(max-width:390px){#app{padding-left:8px;padding-right:8px;gap:5px}.side{width:82px;flex-basis:82px}.board-frame{max-width:calc(100vw - 112px)}.panel{padding:6px 3px}.panel canvas{width:61px;height:61px}.controls{gap:7px}.control{min-height:44px}}
+@media(max-height:740px){#app{gap:5px}.topbar{min-height:27px}.stats .stat{padding:5px 3px}.board-frame{height:min(57dvh,calc(100dvh - 244px),590px)}.side{gap:5px}.panel{padding:5px 3px;font-size:7px}.panel canvas{width:58px;height:58px}.panel .value{font-size:18px}#difficulty{min-height:31px}#pause{min-height:36px}.control{min-height:42px}.hint{display:none}.start-card{padding:13px 17px}.emblem{height:clamp(86px,14vh,108px);width:clamp(96px,17vh,126px)}.start-card h1{font-size:36px}.start-card .eyebrow{margin-bottom:7px}.start-card label{margin:6px 0 4px}.start-card select{min-height:39px}.primary{min-height:43px;margin-top:7px}}
+@media(max-height:620px){.board-frame{height:min(53dvh,calc(100dvh - 220px),500px)}.side{gap:4px}.panel canvas{width:49px;height:49px}.panel{padding:4px 2px}.controls .control{min-height:38px}.stats .stat{padding:4px 2px}.start-card{padding:9px 14px}.emblem{height:76px;width:90px}.start-card h1{font-size:31px}.start-card .eyebrow{display:none}.start-card label{margin:4px 0}.start-card select{min-height:34px}.primary{min-height:38px;margin-top:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main class="app">
-<section class="arcade-welcome" id="arcadeWelcome">
-<div class="arcade-welcome-card"><div class="arcade-welcome-mark game-logo tetris" aria-hidden="true"><svg viewBox="0 0 240 160" role="img" aria-label="Fallende Tetris-Steine aus leuchtenden Bausteinen"><defs><linearGradient id="tbGold" x2="0" y2="1"><stop stop-color="#fff0b0"/><stop offset="1" stop-color="#b57a38"/></linearGradient><linearGradient id="tbMint" x2="0" y2="1"><stop stop-color="#c5f0c7"/><stop offset="1" stop-color="#438e68"/></linearGradient><linearGradient id="tbRose" x2="0" y2="1"><stop stop-color="#ffc0a8"/><stop offset="1" stop-color="#a84f4d"/></linearGradient><filter id="tbShadow"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="117" cy="145" rx="90" ry="8" fill="#0008" filter="url(#tbShadow)"/><path d="M30 130h178" stroke="#d8b66a" stroke-width="3" stroke-linecap="round" opacity=".6"/><g stroke="#fff1c3" stroke-width="2.5"><g fill="url(#tbGold)"><rect x="42" y="91" width="34" height="34" rx="5"/><rect x="78" y="91" width="34" height="34" rx="5"/><rect x="114" y="91" width="34" height="34" rx="5"/><rect x="114" y="55" width="34" height="34" rx="5"/></g><g fill="url(#tbMint)"><rect x="151" y="91" width="34" height="34" rx="5"/><rect x="187" y="91" width="34" height="34" rx="5"/><rect x="187" y="55" width="34" height="34" rx="5"/></g><g fill="url(#tbRose)"><rect x="78" y="18" width="34" height="34" rx="5"/><rect x="114" y="18" width="34" height="34" rx="5"/><rect x="150" y="18" width="34" height="34" rx="5"/></g></g><path d="M130 4v11m-7-6 7-7 7 7" fill="none" stroke="#f4d88d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h1>Tetris.</h1><label class="welcome-difficulty-label" for="welcomeDifficulty">SCHWIERIGKEIT WÄHLEN</label><select id="welcomeDifficulty" class="welcome-difficulty"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="fast">Schnell</option><option value="expert">Sehr schnell</option><option value="insane">Extrem</option></select><button type="button" id="arcadeLaunch">NEUES SPIEL</button><button type="button" id="arcadeResume" hidden>SPIEL FORTSETZEN</button></div><footer class="start-footer">by Alp</footer></section>
-
-<h1>Tetris.</h1>
-<div class="stats">
- <div class="stat">PUNKTE<b id="score">0</b></div>
- <div class="stat">HIGHSCORE<b id="best">0</b></div>
- <div class="stat">LINIEN<b id="lines">0</b></div>
-</div>
-<div class="play-area">
- <div class="board-wrap"><canvas id="board" width="300" height="600"></canvas><div class="overlay" id="overlay"><span id="overlayTitle">TETRIS</span><small id="overlayText">Drücke Start zum Spielen</small></div></div>
- <aside class="side">
-  <div class="panel">NÄCHSTER STEIN<canvas id="next" width="120" height="120"></canvas></div>
-  <div class="panel hold-panel" id="holdPanel">GEHALTEN<canvas id="hold" width="120" height="120" aria-label="Gehaltenes Tetris-Teil"></canvas><small id="holdState">Bereit</small></div>
-  <div class="panel">LEVEL<span class="level-val" id="level">1</span></div>
-  <div class="panel">SCHWIERIGKEIT<select id="difficulty" aria-label="Schwierigkeit" style="display:block;width:100%;margin:6px auto 0;border:1px solid #ddd;border-radius:8px;background:#fff;padding:5px 3px;font:600 11px system-ui;color:#222"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="fast">Schnell</option><option value="expert">Sehr schnell</option><option value="insane">Extrem</option></select></div>
-  <button class="btn" id="start" type="button">Pause</button>
- </aside>
-</div>
-<div class="touch-controls" aria-label="Spielaktionen"><button type="button" data-tetris-action="drop" aria-label="Stein sofort ablegen">DROP</button><button type="button" data-tetris-action="hold" aria-label="Stein halten">HOLD</button></div>
-<div class="gesture-hint">Wischen: bewegen · Tippen: drehen</div>
-<footer>by Alp</footer>
-
+<main id="app">
+ <div class="topbar"><div class="wordmark">Tetris<span>.</span></div><div class="status" id="stateLabel">BEREIT ZUM SPIELEN</div></div>
+ <section class="stats" aria-label="Spielstatistik">
+  <div class="stat"><label>PUNKTE</label><strong id="score">0</strong></div>
+  <div class="stat"><label>HIGHSCORE</label><strong id="best">0</strong></div>
+  <div class="stat"><label>LINIEN</label><strong id="lines">0</strong></div>
+ </section>
+ <section class="play-layout">
+  <div class="board-frame">
+   <canvas id="board" width="300" height="600" aria-label="Tetris-Spielfeld"></canvas>
+   <div class="overlay" id="overlay"><h2 id="overlayTitle">TETRIS</h2><p id="overlayText">Starte eine neue Runde.</p><div class="mini">TIPPE AUF PAUSE ZUM FORTSETZEN</div></div>
+  </div>
+  <aside class="side">
+   <div class="panel">NÄCHSTER STEIN<canvas id="next" width="120" height="120"></canvas></div>
+   <div class="panel">GEHALTEN<canvas id="hold" width="120" height="120"></canvas><span id="holdState">BEREIT</span></div>
+   <div class="panel">LEVEL<span class="value" id="level">1</span></div>
+   <div class="panel">TEMPO<select id="difficulty" aria-label="Schwierigkeit"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="fast">Schnell</option><option value="expert">Sehr schnell</option><option value="insane">Extrem</option></select></div>
+   <button id="pause" type="button">PAUSE</button>
+  </aside>
+ </section>
+ <section class="controls" aria-label="Spielaktionen">
+  <button class="control" id="drop" type="button">DROP ↓</button>
+  <button class="control hold" id="holdButton" type="button">HOLD ◇</button>
+ </section>
+ <div class="hint">Wischen zum Bewegen · Tippen zum Drehen · ↓ schneller</div>
+ <footer>by Alp</footer>
 </main>
+<section id="startScreen">
+ <div class="start-card">
+  <div class="emblem" aria-hidden="true"><svg viewBox="0 0 240 160"><defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0b0"/><stop offset="1" stop-color="#b57a38"/></linearGradient><linearGradient id="mint" x2="0" y2="1"><stop stop-color="#c5f0c7"/><stop offset="1" stop-color="#438e68"/></linearGradient><linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffc0a8"/><stop offset="1" stop-color="#a84f4d"/></linearGradient></defs><ellipse cx="117" cy="145" rx="90" ry="8" fill="#0008"/><g stroke="#fff1c3" stroke-width="2.5"><g fill="url(#gold)"><rect x="42" y="91" width="34" height="34" rx="5"/><rect x="78" y="91" width="34" height="34" rx="5"/><rect x="114" y="91" width="34" height="34" rx="5"/><rect x="114" y="55" width="34" height="34" rx="5"/></g><g fill="url(#mint)"><rect x="151" y="91" width="34" height="34" rx="5"/><rect x="187" y="91" width="34" height="34" rx="5"/><rect x="187" y="55" width="34" height="34" rx="5"/></g><g fill="url(#rose)"><rect x="78" y="18" width="34" height="34" rx="5"/><rect x="114" y="18" width="34" height="34" rx="5"/><rect x="150" y="18" width="34" height="34" rx="5"/></g></g><path d="M130 4v11m-7-6 7-7 7 7" fill="none" stroke="#f4d88d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="eyebrow">DAS KLASSISCHE BLOCKPUZZLE</div>
+  <h1>Tetris.</h1>
+  <label for="startDifficulty">SCHWIERIGKEIT</label>
+  <select id="startDifficulty"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="fast">Schnell</option><option value="expert">Sehr schnell</option><option value="insane">Extrem</option></select>
+  <button class="primary" id="newGame" type="button">NEUES SPIEL</button>
+  <button class="primary" id="resume" type="button">SPIEL FORTSETZEN</button>
+ </div>
+ <div class="start-footer">by Alp</div>
+</section>
 <script>
-(()=>{
-const W=10,H=20,S=30,canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),nextCanvas=document.getElementById('next'),nctx=nextCanvas.getContext('2d'),holdCanvas=document.getElementById('hold'),hctx=holdCanvas.getContext('2d');
-const $=id=>document.getElementById(id),difficultyEl=$('difficulty');
-const shapes={
- I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]
-};
-const colors={I:'#36e7ff',O:'#ffe34d',T:'#c56bff',S:'#55f28c',Z:'#ff557c',J:'#5887ff',L:'#ff9b45'};
-let grid,piece,next,score,lines,level,best,active=false,paused=false,over=false,loop=null,last=0,dropCounter=0,mode=difficultyEl.value,startMode=difficultyEl.value,clearFx=null,saveClock=0,bag=[],heldType=null,canHold=true;
-const SAVE_KEY='nfcArcadeTetrisSavedV1';
-function saveState(){try{if(!grid||!piece||!next)return;localStorage.setItem(SAVE_KEY,JSON.stringify({version:2,grid,piece,next,score,lines,level,mode,startMode,over,dropCounter,bag,heldType,canHold}))}catch(e){}}
-function restoreState(){
- try{
-  const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
-  if(!s||![1,2].includes(s.version)||!Array.isArray(s.grid)||s.grid.length!==H||!s.grid.every(r=>Array.isArray(r)&&r.length===W)||!s.piece||!shapes[s.piece.type]||!s.next||!shapes[s.next.type]||!modes[s.mode])return false;
-  stop();grid=s.grid;piece=s.piece;next=s.next;bag=Array.isArray(s.bag)?s.bag.filter(t=>Object.prototype.hasOwnProperty.call(shapes,t)):[];heldType=shapes[s.heldType]?s.heldType:null;canHold=s.canHold!==false;score=Number(s.score)||0;lines=Number(s.lines)||0;level=Number(s.level)||1;mode=s.mode;startMode=modes[s.startMode]?s.startMode:s.mode;difficultyEl.value=mode;active=false;paused=true;over=!!s.over;dropCounter=Number(s.dropCounter)||0;loadBest();updateStats();draw();drawNext();drawHold();$('arcadeWelcome').hidden=true;
-  $('overlay').classList.remove('hidden');$('overlayTitle').textContent=over?'GAME OVER':'PAUSE';$('overlayText').textContent=over?'Punkte: '+score+' · Tippe auf Nochmal':'Gespeicherte Partie – tippe auf Weiter';$('start').textContent=over?'Nochmal':'Weiter';return true;
- }catch(e){return false}
-}
-const modes={easy:{label:'Einfach',base:850,step:65,min:120},normal:{label:'Normal',base:650,step:58,min:85},fast:{label:'Schnell',base:520,step:52,min:72},expert:{label:'Sehr schnell',base:420,step:46,min:62},insane:{label:'Extrem',base:330,step:40,min:52}};
-window.restoreTetrisState=restoreState;
+(()=>{'use strict';
+const W=10,H=20,UNIT=30,KEY='nfcArcadeTetrisPremiumV1';
+const $=id=>document.getElementById(id);
+const board=$('board'),ctx=board.getContext('2d'),nextCtx=$('next').getContext('2d'),holdCtx=$('hold').getContext('2d');
+const SHAPES={I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]};
+const COLORS={I:'#42d9e8',O:'#f4d15d',T:'#b28aff',S:'#68dfa0',Z:'#ff7186',J:'#76a5ff',L:'#ffad68'};
+const MODES={easy:{base:900,step:58,min:170},normal:{base:720,step:54,min:105},fast:{base:560,step:48,min:78},expert:{base:430,step:42,min:62},insane:{base:330,step:35,min:48}};
+let grid,piece,next,held=null,canHold=true,bag=[],score=0,lines=0,level=1,best=0,mode='normal',running=false,paused=true,over=false,raf=0,last=0,gravity=0,saveElapsed=0,particles=[],clearFlash=0,softDrop=false;
+const clone=m=>m.map(row=>row.slice());
+function randomType(){if(!bag.length){bag=Object.keys(SHAPES);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}
+function makePiece(type){const m=clone(SHAPES[type]);return{type,m,x:Math.floor((W-m[0].length)/2),y:0}}
 function bestKey(){return 'tetrisBest_'+mode}
-function freshPiece(type){return {type,m:shapes[type].map(r=>r.slice()),x:Math.floor((W-shapes[type][0].length)/2),y:0}}
-function randomType(){if(!bag.length){bag=Object.keys(shapes);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}
-function loadBest(){try{best=Number(localStorage.getItem(bestKey())||0)}catch(e){best=0}$('best').textContent=best}
-function updateStats(){$('score').textContent=score;$('lines').textContent=lines;$('level').textContent=level;if(score>best){best=score;try{localStorage.setItem(bestKey(),best)}catch(e){}$('best').textContent=best}}
-function reset(){stop();startMode=mode;clearFx=null;bag=[];heldType=null;canHold=true;grid=Array.from({length:H},()=>Array(W).fill(''));score=0;lines=0;level=1;piece=freshPiece(randomType());next=freshPiece(randomType());active=false;paused=false;over=false;dropCounter=0;$('start').textContent='Start';$('overlayTitle').textContent='TETRIS';$('overlayText').textContent='Drücke Start zum Spielen';$('overlay').classList.remove('hidden');updateStats();draw();drawNext();drawHold()}
-function stop(){if(loop!==null)cancelAnimationFrame(loop);loop=null}
-function start(){if(over)reset();if(active){paused=true;active=false;stop();$('start').textContent='Weiter';$('overlayTitle').textContent='PAUSE';$('overlayText').textContent='Tippe auf Weiter';$('overlay').classList.remove('hidden');saveState();return}paused=false;active=true;$('start').textContent='Pause';$('overlay').classList.add('hidden');last=0;loop=requestAnimationFrame(frame);saveState()}
-function frame(t){if(!active)return;if(!last)last=t;const delta=t-last;last=t;saveClock+=delta;if(saveClock>=1000){saveClock=0;saveState()}dropCounter+=delta;if(dropCounter>Math.max(modes[mode].min,modes[mode].base-(level-1)*modes[mode].step)){drop();dropCounter=0}draw();loop=requestAnimationFrame(frame)}
-function collide(p=piece,ox=0,oy=0,m=p.m){for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]){const nx=p.x+x+ox,ny=p.y+y+oy;if(nx<0||nx>=W||ny>=H||(ny>=0&&grid[ny][nx]))return true}return false}
-function move(dx){if(!active)return;if(!collide(piece,dx,0))piece.x+=dx;draw();saveState()}
-function rotate(){if(!active)return;const m=piece.m[0].map((_,i)=>piece.m.map(row=>row[i]).reverse());for(const kick of [0,-1,1,-2,2])if(!collide(piece,0,0,m)){piece.m=m;piece.x+=kick;break}draw();saveState()}
-function drop(){if(!active)return;if(!collide(piece,0,1)){piece.y++;return}lock()}
-function hardDrop(){if(!active)return;let distance=0;while(!collide(piece,0,1)){piece.y++;distance++}if(distance)score+=distance*2;updateStats();lock();draw();saveState()}
-function holdPiece(){if(!active||!canHold)return;const outgoing=piece.type;if(heldType){piece=freshPiece(heldType);heldType=outgoing}else{heldType=outgoing;piece=next;next=freshPiece(randomType());drawNext()}canHold=false;drawHold();if(collide(piece))gameOver();draw();saveState()}
-function lock(){piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&piece.y+y>=0)grid[piece.y+y][piece.x+x]=piece.type}));let cleared=0,clearedRows=[];for(let y=H-1;y>=0;y--)if(grid[y].every(Boolean)){clearedRows.push(y);grid.splice(y,1);grid.unshift(Array(W).fill(''));cleared++;y++}if(cleared){clearFx={rows:clearedRows.slice(),start:performance.now(),duration:240};const pts=[0,100,300,500,800][cleared]||800;score+=pts*level;lines+=cleared;level=Math.floor(lines/10)+1;updateStats()}canHold=true;drawHold();piece=next;piece.x=Math.floor((W-piece.m[0].length)/2);piece.y=0;next=freshPiece(randomType());drawNext();if(collide(piece)){gameOver()}else saveState()}
-function gameOver(){active=false;over=true;stop();$('start').textContent='Nochmal';$('overlayTitle').textContent='GAME OVER';$('overlayText').textContent='Punkte: '+score+' · Tippe auf Nochmal';$('overlay').classList.remove('hidden');saveState()}
-function drawBlock(c,x,y,size,glow=true){if(!c)return;c.fillStyle=colors[x.type]||'#fff';}
-function draw(){ctx.clearRect(0,0,300,600);ctx.fillStyle='#090b14';ctx.fillRect(0,0,300,600);ctx.strokeStyle='#171b2b';ctx.lineWidth=1;for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*S,0);ctx.lineTo(x*S,600);ctx.stroke()}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*S);ctx.lineTo(300,y*S);ctx.stroke()}for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x])block(ctx,x,y,colors[grid[y][x]]);if(piece){const ghost={...piece};while(!collide(ghost,0,1))ghost.y++;piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v){block(ctx,piece.x+x,piece.y+y,colors[piece.type]);}}));ghost.m.forEach((r,y)=>r.forEach((v,x)=>{if(v){const px=ghost.x+x,py=ghost.y+y;if(py>=0&&!grid[py][px]){ctx.strokeStyle=colors[ghost.type]+'88';ctx.lineWidth=1.5;ctx.strokeRect(px*S+4,py*S+4,S-8,S-8)}}}))}if(clearFx){const elapsed=performance.now()-clearFx.start;if(elapsed<clearFx.duration){const p=elapsed/clearFx.duration,alpha=Math.sin(p*Math.PI)*.72;clearFx.rows.forEach(row=>{ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor='#b9f7ff';ctx.shadowBlur=18;ctx.fillStyle='#d9fbff';ctx.fillRect(2,row*S+2,296,S-4);const sweepX=-90+p*390;const grad=ctx.createLinearGradient(sweepX-45,0,sweepX+45,0);grad.addColorStop(0,'rgba(255,255,255,0)');grad.addColorStop(.5,'rgba(255,255,255,.95)');grad.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=alpha;ctx.fillStyle=grad;ctx.fillRect(2,row*S+2,296,S-4);ctx.restore()})}else clearFx=null}}
-function block(c,x,y,color){c.save();c.shadowColor=color;c.shadowBlur=9;c.fillStyle=color;c.fillRect(x*S+2,y*S+2,S-4,S-4);c.shadowBlur=0;c.fillStyle='#ffffff55';c.fillRect(x*S+4,y*S+4,S-8,3);c.restore()}
-function drawNext(){nctx.clearRect(0,0,120,120);nctx.fillStyle='#090b14';nctx.fillRect(0,0,120,120);const m=next.m,sz=22,ox=(120-m[0].length*sz)/2,oy=(120-m.length*sz)/2;m.forEach((r,y)=>r.forEach((v,x)=>{if(v){nctx.save();nctx.shadowColor=colors[next.type];nctx.shadowBlur=9;nctx.fillStyle=colors[next.type];nctx.fillRect(ox+x*sz+2,oy+y*sz+2,sz-4,sz-4);nctx.restore()}}))}
-function drawHold(){hctx.clearRect(0,0,120,120);hctx.fillStyle='#090b14';hctx.fillRect(0,0,120,120);if(heldType){const m=shapes[heldType],sz=22,ox=(120-m[0].length*sz)/2,oy=(120-m.length*sz)/2;hctx.save();hctx.globalAlpha=canHold?1:.48;m.forEach((r,y)=>r.forEach((v,x)=>{if(v){hctx.shadowColor=colors[heldType];hctx.shadowBlur=9;hctx.fillStyle=colors[heldType];hctx.fillRect(ox+x*sz+2,oy+y*sz+2,sz-4,sz-4)}}));hctx.restore()}$('holdState').textContent=canHold?'Bereit':'Verwendet'}
-function action(d){if(d==='left')move(-1);if(d==='right')move(1);if(d==='up'||d==='rotate')rotate();if(d==='down'){if(!active)return;if(!collide(piece,0,1))piece.y++;else lock();draw();saveState()}if(d==='drop')hardDrop();if(d==='hold')holdPiece()}
-let gestureStart=null;
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();gestureStart={x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId)}catch(_){}},{passive:false});
-canvas.addEventListener('pointerup',e=>{if(!gestureStart)return;const dx=e.clientX-gestureStart.x,dy=e.clientY-gestureStart.y;gestureStart=null;const ax=Math.abs(dx),ay=Math.abs(dy);if(Math.max(ax,ay)<18){rotate();return}if(ax>ay){const steps=Math.max(1,Math.floor(ax/38));for(let i=0;i<steps;i++)move(dx<0?-1:1)}else if(dy>0){const steps=Math.max(2,Math.floor(dy/24));for(let i=0;i<steps;i++){if(!active)break;if(!collide(piece,0,1))piece.y++;else{lock();break}}draw()}},{passive:false});
-canvas.addEventListener('pointercancel',()=>{gestureStart=null});
-$('start').addEventListener('click',start);
-document.querySelectorAll('[data-tetris-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.tetrisAction)));
-difficultyEl.addEventListener('change',()=>{const requested=difficultyEl.value;const rank={easy:0,normal:1,fast:2,expert:3,insane:4};if((active||paused)&&rank[requested]<rank[startMode]){difficultyEl.value=mode;return}mode=requested;if(!active&&!paused)startMode=requested;loadBest();saveState()});
-document.addEventListener('keydown',e=>{const map={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',' ':'space',c:'hold',C:'hold'};const d=map[e.key];if(d){e.preventDefault();if(d==='space')hardDrop();else action(d)}if(e.key==='Enter'&&!active)start()});
-
-loadBest();reset();try{if(localStorage.getItem(SAVE_KEY))$('arcadeResume').hidden=false}catch(e){}
-window.addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState()});
+function loadBest(){try{best=Number(localStorage.getItem(bestKey()))||0}catch(_){best=0}$('best').textContent=best}
+function updateStats(){ $('score').textContent=score.toLocaleString('de-DE');$('lines').textContent=lines;$('level').textContent=level;if(score>best){best=score;$('best').textContent=best.toLocaleString('de-DE');try{localStorage.setItem(bestKey(),String(best))}catch(_){}}}
+function collision(p=piece,dx=0,dy=0,m=p.m){for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]){const xx=p.x+x+dx,yy=p.y+y+dy;if(xx<0||xx>=W||yy>=H||(yy>=0&&grid[yy][xx]))return true}return false}
+function setOverlay(title,copy,mini=''){ $('overlayTitle').textContent=title;$('overlayText').textContent=copy;$('overlay').querySelector('.mini').textContent=mini;$('overlay').hidden=false}
+function hideOverlay(){$('overlay').hidden=true}
+function drawCell(c,x,y,color,alpha=1,ghost=false){c.save();c.globalAlpha=alpha;const px=x*UNIT,py=y*UNIT;c.shadowColor=ghost?'transparent':color;c.shadowBlur=ghost?0:8;c.fillStyle=ghost?'transparent':color;c.fillRect(px+1.5,py+1.5,UNIT-3,UNIT-3);c.shadowBlur=0;if(ghost){c.strokeStyle=color+'aa';c.lineWidth=1.5;c.strokeRect(px+4,py+4,UNIT-8,UNIT-8)}else{c.fillStyle='#ffffff55';c.fillRect(px+4,py+4,UNIT-8,3);c.fillStyle='#00000020';c.fillRect(px+4,py+UNIT-7,UNIT-8,3);c.strokeStyle='#ffffff38';c.lineWidth=1;c.strokeRect(px+2,py+2,UNIT-4,UNIT-4)}c.restore()}
+function drawBoard(){ctx.clearRect(0,0,300,600);ctx.fillStyle='#09110e';ctx.fillRect(0,0,300,600);ctx.strokeStyle='#1a2a21';ctx.lineWidth=1;for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*UNIT,0);ctx.lineTo(x*UNIT,600);ctx.stroke()}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*UNIT);ctx.lineTo(300,y*UNIT);ctx.stroke()}for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x])drawCell(ctx,x,y,COLORS[grid[y][x]]);if(piece&&!over){const ghost={...piece};while(!collision(ghost,0,1))ghost.y++;ghost.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&ghost.y+y>=0)drawCell(ctx,ghost.x+x,ghost.y+y,COLORS[ghost.type],.85,true)}));piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&piece.y+y>=0)drawCell(ctx,piece.x+x,piece.y+y,COLORS[piece.type])}))}
+ if(clearFlash>0){ctx.save();ctx.globalAlpha=Math.min(.55,clearFlash/180);ctx.fillStyle='#e7fff3';ctx.fillRect(0,0,300,600);ctx.restore()}}
+function drawPreview(target,type,available=true){target.clearRect(0,0,120,120);target.fillStyle='#0b1510';target.fillRect(0,0,120,120);if(!type)return;const m=SHAPES[type],sz=22,ox=(120-m[0].length*sz)/2,oy=(120-m.length*sz)/2;target.save();target.globalAlpha=available?1:.4;m.forEach((r,y)=>r.forEach((v,x)=>{if(v){const px=ox+x*sz,py=oy+y*sz,color=COLORS[type];target.shadowColor=color;target.shadowBlur=9;target.fillStyle=color;target.fillRect(px+1,py+1,sz-2,sz-2);target.shadowBlur=0;target.fillStyle='#ffffff55';target.fillRect(px+3,py+3,sz-6,3)}}));target.restore()}
+function refreshPreviews(){drawPreview(nextCtx,next.type);drawPreview(holdCtx,held,canHold);$('holdState').textContent=canHold?'BEREIT':'VERWENDET'}
+function render(){drawBoard();refreshPreviews()}
+function reset(){cancelAnimationFrame(raf);raf=0;grid=Array.from({length:H},()=>Array(W).fill(''));bag=[];held=null;canHold=true;score=0;lines=0;level=1;gravity=0;particles=[];clearFlash=0;piece=makePiece(randomType());next=makePiece(randomType());over=false;paused=true;running=false;$('pause').textContent='START';$('stateLabel').textContent='BEREIT ZUM SPIELEN';loadBest();updateStats();render();setOverlay('BEREIT?','Deine Runde wartet.','TIPPE AUF START');save()}
+function start(){if(over){reset()}if(running){pause();return}running=true;paused=false;$('pause').textContent='PAUSE';$('stateLabel').textContent='IM SPIEL';hideOverlay();last=0;raf=requestAnimationFrame(frame);save()}
+function pause(){if(!running)return;running=false;paused=true;cancelAnimationFrame(raf);raf=0;$('pause').textContent='WEITER';$('stateLabel').textContent='PAUSIERT';setOverlay('PAUSE','Dein Spielstand bleibt erhalten.','TIPPE AUF WEITER');save()}
+function frame(t){if(!running)return;if(!last)last=t;const dt=Math.min(50,t-last);last=t;gravity+=dt;saveElapsed+=dt;clearFlash=Math.max(0,clearFlash-dt*1.6);if(gravity>=Math.max(MODES[mode].min,MODES[mode].base-(level-1)*MODES[mode].step)){gravity=0;stepDown(false)}updateParticles(dt);drawBoard();if(saveElapsed>1200){saveElapsed=0;save()}raf=requestAnimationFrame(frame)}
+function stepDown(manual){if(!running)return;if(!collision(piece,0,1)){piece.y++;if(manual){score++;updateStats()}}else lockPiece();if(manual)save()}
+function move(dx){if(!running)return;if(!collision(piece,dx,0)){piece.x+=dx;drawBoard()}}
+function rotate(){if(!running)return;const rotated=piece.m[0].map((_,i)=>piece.m.map(row=>row[i]).reverse());for(const kick of [0,-1,1,-2,2])if(!collision(piece,kick,0,rotated)){piece.m=rotated;piece.x+=kick;break}drawBoard();save()}
+function hardDrop(){if(!running)return;let distance=0;while(!collision(piece,0,1)){piece.y++;distance++}score+=distance*2;updateStats();lockPiece();save()}
+function holdPiece(){if(!running||!canHold)return;const current=piece.type;if(held){piece=makePiece(held);held=current}else{held=current;piece=next;next=makePiece(randomType())}canHold=false;if(collision(piece))finish();render();save()}
+function addParticles(row){for(let i=0;i<18;i++)particles.push({x:Math.random()*300,y:row*UNIT+15,vx:(Math.random()-.5)*2.8,vy:-Math.random()*3-1,life:500+Math.random()*300,size:2+Math.random()*3})}
+function updateParticles(dt){particles=particles.filter(p=>{p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=.07*dt/16;p.life-=dt;return p.life>0})}
+function lockPiece(){piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&piece.y+y>=0)grid[piece.y+y][piece.x+x]=piece.type}));let cleared=0;for(let y=H-1;y>=0;y--)if(grid[y].every(Boolean)){addParticles(y);grid.splice(y,1);grid.unshift(Array(W).fill(''));cleared++;y++}if(cleared){const points=[0,100,300,500,800][cleared]||800;score+=points*level;lines+=cleared;level=Math.floor(lines/10)+1;clearFlash=180;updateStats()}canHold=true;piece=next;piece.x=Math.floor((W-piece.m[0].length)/2);piece.y=0;next=makePiece(randomType());refreshPreviews();if(collision(piece))finish();else save()}
+function finish(){running=false;paused=false;over=true;cancelAnimationFrame(raf);raf=0;$('pause').textContent='NOCHMAL';$('stateLabel').textContent='RUNDE BEENDET';setOverlay('GAME OVER',score.toLocaleString('de-DE')+' Punkte · '+lines+' Linien','TIPPE AUF NOCHMAL');save()}
+function changeMode(value){mode=value;loadBest();if(score>best){best=score;try{localStorage.setItem(bestKey(),String(best))}catch(_){}}$('best').textContent=best.toLocaleString('de-DE');save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,grid,piece,next,held,canHold,bag,score,lines,level,mode,over}))}catch(_){}}
+function restore(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s||s.v!==1||!Array.isArray(s.grid)||s.grid.length!==H||!s.grid.every(r=>Array.isArray(r)&&r.length===W)||!s.piece||!SHAPES[s.piece.type]||!s.next||!SHAPES[s.next.type])return false;grid=s.grid;piece=s.piece;next=s.next;held=SHAPES[s.held]?s.held:null;canHold=s.canHold!==false;bag=Array.isArray(s.bag)?s.bag.filter(t=>SHAPES[t]):[];score=Number(s.score)||0;lines=Number(s.lines)||0;level=Number(s.level)||1;mode=MODES[s.mode]?s.mode:'normal';over=!!s.over;running=false;paused=true;$('difficulty').value=mode;$('startDifficulty').value=mode;loadBest();updateStats();render();$('startScreen').hidden=true;if(over){$('pause').textContent='NOCHMAL';setOverlay('GAME OVER',score.toLocaleString('de-DE')+' Punkte · '+lines+' Linien','TIPPE AUF NOCHMAL')}else{$('pause').textContent='WEITER';$('stateLabel').textContent='SPIEL GESPEICHERT';setOverlay('WEITER SPIELEN','Deine letzte Runde ist gespeichert.','TIPPE AUF WEITER')}return true}catch(_){return false}}
+function beginNew(){mode=$('startDifficulty').value;$('difficulty').value=mode;reset();$('startScreen').hidden=true;start()}
+$('newGame').addEventListener('click',beginNew);
+$('resume').addEventListener('click',()=>{if(!restore()){beginNew()}});
+$('pause').addEventListener('click',()=>{if(over){beginNew();return}if(running)pause();else start()});
+$('drop').addEventListener('click',hardDrop);$('holdButton').addEventListener('click',holdPiece);
+$('difficulty').addEventListener('change',e=>changeMode(e.target.value));
+$('startDifficulty').addEventListener('change',e=>{$('difficulty').value=e.target.value;changeMode(e.target.value)});
+document.addEventListener('keydown',e=>{const key=e.key;if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','c','C'].includes(key))e.preventDefault();if(key==='ArrowLeft')move(-1);else if(key==='ArrowRight')move(1);else if(key==='ArrowDown')stepDown(true);else if(key==='ArrowUp'||key==='x'||key==='X')rotate();else if(key===' ')hardDrop();else if(key==='c'||key==='C')holdPiece();else if(key==='Escape'&&running)pause();else if(key==='Enter'&&!running){if(over)beginNew();else start()}});
+let gesture=null;board.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();gesture={x:e.clientX,y:e.clientY,id:e.pointerId};try{board.setPointerCapture(e.pointerId)}catch(_){}},{passive:false});
+board.addEventListener('pointerup',e=>{if(!gesture)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;const ax=Math.abs(dx),ay=Math.abs(dy);if(Math.max(ax,ay)<14){rotate();return}if(ax>ay){const n=Math.min(5,Math.max(1,Math.round(ax/34)));for(let i=0;i<n;i++)move(dx<0?-1:1)}else if(dy>0){if(dy>100)hardDrop();else{const n=Math.max(1,Math.floor(dy/28));for(let i=0;i<n;i++)stepDown(true)}}},{passive:false});
+board.addEventListener('pointercancel',()=>gesture=null);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause();save()});window.addEventListener('pagehide',save);
+reset();$('startScreen').hidden=false;try{if(localStorage.getItem(KEY))$('resume').classList.add('show')}catch(_){}
 })();
-document.getElementById('arcadeLaunch').addEventListener('click',()=>{try{localStorage.removeItem('nfcArcadeTetrisSavedV1')}catch(e){}document.getElementById('arcadeResume').hidden=true;const selected=document.getElementById('welcomeDifficulty').value;const gameDifficulty=document.getElementById('difficulty');gameDifficulty.value=selected;gameDifficulty.dispatchEvent(new Event('change'));document.getElementById('arcadeWelcome').hidden=true;document.getElementById('start').click();});
-document.getElementById('arcadeResume').addEventListener('click',()=>{if(!window.restoreTetrisState()){try{localStorage.removeItem('nfcArcadeTetrisSavedV1')}catch(e){}document.getElementById('arcadeResume').hidden=true;}});
-
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 </script>
-<script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
-
-<style id="individual-emblem-layout">
-/* Individuelles Emblem- und Titelverhältnis: nicht vom globalen Kompakt-Override verkleinern. */
-#arcadeWelcome .arcade-welcome-card{gap:0!important;padding:clamp(18px,4vh,30px)!important}
-#arcadeWelcome .arcade-welcome-mark{display:flex!important;width:clamp(132px,19vh,158px)!important;height:clamp(120px,17vh,145px)!important;margin:0 auto 8px!important;border-radius:24px!important;flex:0 0 auto!important}
-#arcadeWelcome .arcade-welcome-mark svg{display:block!important;width:100%!important;height:100%!important}
-#arcadeWelcome h1{font-size:clamp(39px,6.5vh,52px)!important;line-height:1.04!important;margin:4px 0 14px!important}
-#arcadeWelcome button,#arcadeWelcome select{min-height:48px!important;margin-top:6px!important}
-@media(max-height:700px){#arcadeWelcome .arcade-welcome-mark{width:112px!important;height:104px!important;margin-bottom:5px!important}#arcadeWelcome h1{font-size:36px!important;margin:3px 0 8px!important}#arcadeWelcome button,#arcadeWelcome select{min-height:42px!important}}
-</style>
-<style id="tetris-menu-finish">#arcadeWelcome .arcade-welcome-card{max-width:550px!important;padding:22px 26px!important}#arcadeWelcome .arcade-welcome-mark{width:160px!important;height:140px!important;background:radial-gradient(circle,#3a3420,#10251e 72%)!important;border-color:#e3c36f!important;box-shadow:0 0 0 5px #e3c36f18,0 14px 28px #0008!important}#arcadeWelcome h1{margin:4px 0 12px!important}@media(max-height:700px){#arcadeWelcome .arcade-welcome-mark{width:120px!important;height:106px!important}}</style><script src="../pwa-init.js" defer></script>
-</body></html>
-<style id="tetris-integrated-title">#arcadeWelcome .arcade-welcome-card{display:grid!important;grid-template-columns:150px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-items:center!important;column-gap:10px!important;row-gap:4px!important;padding:20px!important}#arcadeWelcome .arcade-welcome-mark{grid-column:1;grid-row:1/3;width:100%!important;height:130px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 12px 16px #0008)}#arcadeWelcome h1{grid-column:2;grid-row:1/3;text-align:left!important;font-size:clamp(38px,8vw,54px)!important;margin:0!important}#arcadeWelcome .arcade-welcome-card>label,#arcadeWelcome .arcade-welcome-card>select,#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{grid-column:1/-1}@media(max-width:390px){#arcadeWelcome .arcade-welcome-card{grid-template-columns:120px minmax(0,1fr)!important}#arcadeWelcome .arcade-welcome-mark{height:110px!important}#arcadeWelcome h1{font-size:36px!important}}@media(max-height:680px){#arcadeWelcome .arcade-welcome-card{padding:12px!important}#arcadeWelcome .arcade-welcome-mark{height:95px!important}}</style>
-
-<style id="tetris-final-welcome">#arcadeWelcome .arcade-welcome-card{display:grid!important;grid-template-columns:125px minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;align-content:center!important;align-items:center!important;gap:8px 14px!important;padding:clamp(20px,4vh,32px)!important}#arcadeWelcome .arcade-welcome-mark{grid-column:1;grid-row:1;width:100%!important;height:110px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 10px 12px #0008)!important}#arcadeWelcome h1{grid-column:2;grid-row:1;margin:0!important;text-align:left!important;white-space:nowrap!important;font-size:clamp(32px,8.5vw,42px)!important;letter-spacing:.01em!important}#arcadeWelcome .welcome-difficulty-label,#arcadeWelcome .welcome-difficulty,#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{grid-column:1/-1!important}#arcadeWelcome .welcome-difficulty-label{margin:12px 0 0!important}#arcadeWelcome .welcome-difficulty{min-height:46px!important;margin:0!important}#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:54px!important;margin-top:5px!important}@media(max-width:370px){#arcadeWelcome .arcade-welcome-card{grid-template-columns:105px minmax(0,1fr)!important}#arcadeWelcome h1{font-size:31px!important}#arcadeWelcome .arcade-welcome-mark{height:95px!important}}</style>
-<style id="tetris-quality-pass-2026">
-:root{--te-bg:#10151b;--te-panel:#1d2930;--te-edge:#536456;--te-gold:#e4c27a;--te-cream:#f4eddf}
-html,body{background:radial-gradient(ellipse at 50% -10%,#315744 0,transparent 48%),linear-gradient(155deg,#0b1714,#111c20 60%,#10151b)!important;color:var(--te-cream)!important}
-body{padding:max(10px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))!important}
-.app{width:min(100%,470px)!important;gap:9px!important;justify-content:center!important}
-.app>h1{font:700 clamp(30px,7vw,40px) Georgia,serif!important;color:var(--te-cream)!important;letter-spacing:.02em!important}
-.stats{gap:8px!important}
-.stat,.panel{background:linear-gradient(145deg,#29383b,#1a262c)!important;border:1px solid var(--te-edge)!important;border-radius:13px!important;box-shadow:0 7px 18px #0003!important;color:#c9c1b2!important}
-.stat b,.level-val{color:var(--te-gold)!important}
-.play-area{align-items:stretch!important;gap:9px!important}
-.board-wrap{border-radius:17px!important;overflow:hidden!important;box-shadow:0 12px 28px #0006!important}
-canvas#board,#next{border:2px solid #65745e!important;border-radius:12px!important;box-shadow:inset 0 2px 8px #0008,0 4px 0 #090f10!important}
-.panel{padding:9px 6px!important}
-.panel select{background:#101b1c!important;color:var(--te-cream)!important;border:1px solid #71816b!important;border-radius:9px!important}
-.btn,button{border-radius:12px!important;font-weight:850!important}
-.btn:not(.secondary),#arcadeWelcome button{background:linear-gradient(180deg,#f0d99f,#c69d59)!important;color:#241d12!important;border:1px solid #9a8050!important;box-shadow:0 3px 0 #59452a,0 7px 15px #0003!important}
-.btn.secondary{background:linear-gradient(145deg,#34464a,#202f34)!important;color:#f4eddf!important;border:1px solid #788779!important}
-.overlay{border:1px solid #9a8050!important;background:#091510e8!important;backdrop-filter:blur(5px)!important;color:var(--te-cream)!important}
-.overlay small,.gesture-hint{color:#c9c1b2!important}
-#arcadeWelcome{background:radial-gradient(ellipse at 50% 12%,#315f49b8,transparent 48%),linear-gradient(155deg,#07130f,#10251e 58%,#10151b)!important;backdrop-filter:blur(12px)}
-#arcadeWelcome .arcade-welcome-card{width:min(100%,480px)!important;max-width:480px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;padding:clamp(20px,5vw,32px)!important;border:1px solid #c9a65f!important;border-radius:26px!important;background:linear-gradient(150deg,#263f34,#172923 70%,#152027)!important;box-shadow:inset 0 0 0 5px #f0d69a12,0 12px 0 #07120e,0 28px 65px #000b!important}
-#arcadeWelcome .arcade-welcome-mark{width:min(80vw,310px)!important;height:clamp(145px,24vh,210px)!important;align-self:center!important;filter:drop-shadow(0 13px 17px #0009)!important}
-#arcadeWelcome h1{font:700 clamp(42px,9vw,54px) Georgia,serif!important;color:#f4eddf!important;text-align:center!important;margin:0 0 6px!important}
-#arcadeWelcome .welcome-difficulty-label{color:var(--te-gold)!important;font:850 10px system-ui!important;letter-spacing:.18em!important}
-#arcadeWelcome .welcome-difficulty{width:100%!important;min-height:48px!important;background:#10251e!important;color:var(--te-cream)!important;border:1px solid #71816b!important;border-radius:12px!important;padding:0 13px!important}
-#arcadeWelcome #arcadeLaunch,#arcadeWelcome #arcadeResume{min-height:52px!important;margin-top:5px!important}
-#arcadeWelcome .by{color:#dfc17d!important;font:700 11px Georgia,serif!important;letter-spacing:.24em!important}
-body:has(#arcadeWelcome[hidden]) footer{display:none!important}
-@media(max-height:700px){.app{gap:5px!important}.board-wrap{height:min(145vw,calc(100dvh - 220px),650px)!important}#arcadeWelcome .arcade-welcome-mark{height:clamp(115px,19vh,155px)!important}}
-</style>
-
-<style id="tetris-controls-rework-20261212">
-/* Steuerung: Pause in der rechten Info-Spalte, unten nur Drop und Hold. */
-.play-area{align-items:stretch!important;gap:9px!important}
-.side{width:88px!important;flex:0 0 88px!important;gap:7px!important}
-.side #start{width:100%;min-height:42px;padding:8px 4px!important;font-size:12px!important;white-space:nowrap}
-.touch-controls{
- width:min(100%,380px)!important;
- display:grid!important;
- grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:9px!important;
- margin:4px auto 0!important;
-}
-.touch-controls button{
- min-width:0!important;min-height:48px!important;padding:8px 12px!important;
- font-size:13px!important;letter-spacing:.08em!important;
-}
-.touch-controls button[data-tetris-action="drop"]{font-size:13px!important}
-.touch-controls button[data-tetris-action="hold"]{font-size:13px!important}
-.actions{display:none!important}
-@media(max-height:740px){
- .side{width:80px!important;flex-basis:80px!important;gap:5px!important}
- .side #start{min-height:38px!important}
- .touch-controls{gap:7px!important;margin-top:2px!important}
- .touch-controls button{min-height:42px!important}
-}
-@media(max-width:360px){
- .side{width:74px!important;flex-basis:74px!important}
- .play-area{gap:6px!important}
- .touch-controls{gap:6px!important}
-}
-</style>
+<script src="../pwa-init.js" defer></script>
+</body>
+</html>
