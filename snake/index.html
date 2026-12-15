@@ -28,7 +28,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .leaf-left{left:-36px;top:-18px;transform:rotate(-12deg)}
 .leaf-right{right:-48px;top:5px;transform:scaleX(-1) rotate(-16deg)}
 .home-hero{position:relative;z-index:1;width:min(100%,440px);height:clamp(205px,29vh,270px);flex:none;display:grid;place-items:center;margin-top:-3px}
-.serpent-scene{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 22px #000a);animation:sceneFloat 6s ease-in-out infinite}
+.serpent-scene{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;border-radius:22px;filter:drop-shadow(0 18px 22px #000a);animation:sceneFloat 6s ease-in-out infinite}
 .home-title{position:relative;z-index:2;margin-top:clamp(-25px,-3vh,-14px);font:900 clamp(48px,12vw,67px)/.92 Georgia,serif;letter-spacing:-.06em;color:#f8e4a5;text-shadow:0 2px 0 #6c4319,0 4px 0 #382617,0 8px 18px #000d,0 0 22px #d9a64a44}
 .home-title span{color:#e7c56e}
 
@@ -50,7 +50,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .home-resume{display:none}.home-resume.visible{display:flex}
 .home-record{margin-top:14px;text-align:center;color:#e4cc8b;font-size:9px;font-weight:950;letter-spacing:.14em;text-shadow:0 1px 5px #000}
 .home-record span{margin-right:5px;color:#e8c46b;font-size:13px}
-.home-utilities{position:relative;z-index:2;width:min(100%,430px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 0}
+.home-utilities{position:relative;z-index:2;width:min(100%,430px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 0}
 .utility-btn{min-width:0;min-height:62px;padding:7px 3px;border:1px solid #9b824b;border-radius:13px;background:linear-gradient(145deg,#173827,#071810);box-shadow:inset 0 1px #fff2,0 4px 0 #06110b,0 8px 15px #0006;color:#e7d29a;font-size:8px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .utility-btn span{width:23px;height:23px;display:grid;place-items:center;color:#e8c66f;filter:drop-shadow(0 0 8px #d9b25c55)}.utility-btn svg{width:22px;height:22px}
 .home-foot{position:relative;z-index:2;flex:none;margin-top:13px;color:#d6bd7e;font-size:9px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
@@ -110,48 +110,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
   <svg class="leaf leaf-right" viewBox="0 0 180 260"><path d="M8 250C18 154 42 57 157 8C149 107 112 202 8 250Z" fill="#183c28" stroke="#71924c" stroke-width="2"/><path d="M9 248Q76 125 153 13M44 195L37 100M75 151L116 72M101 114L60 57" fill="none" stroke="#9cbd68" stroke-opacity=".48" stroke-width="3"/></svg>
  </div>
  <div class="home-hero">
-  <svg class="serpent-scene" viewBox="0 0 420 340" role="img" aria-label="Smaragdgrüne Schlange vor einem alten Tempelbogen mit rotem Apfel">
-   <defs>
-    <radialGradient id="sceneGlow"><stop stop-color="#f6d78b" stop-opacity=".7"/><stop offset="1" stop-color="#f6d78b" stop-opacity="0"/></radialGradient>
-    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b99b62"/><stop offset=".45" stop-color="#4b5038"/><stop offset="1" stop-color="#172a1c"/></linearGradient>
-    <linearGradient id="snakeSkin" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#e4f6a0"/><stop offset=".18" stop-color="#91c95b"/><stop offset=".46" stop-color="#277548"/><stop offset=".72" stop-color="#0e3e2d"/><stop offset="1" stop-color="#061f19"/></linearGradient>
-    <radialGradient id="snakeHead" cx=".28" cy=".2"><stop stop-color="#d8f59a"/><stop offset=".35" stop-color="#67a94d"/><stop offset=".78" stop-color="#15533a"/><stop offset="1" stop-color="#09291f"/></radialGradient>
-    <radialGradient id="apple" cx=".3" cy=".2"><stop stop-color="#ffe4a1"/><stop offset=".25" stop-color="#f15e37"/><stop offset=".7" stop-color="#b51f24"/><stop offset="1" stop-color="#4c171c"/></radialGradient>
-    <pattern id="scales" width="12" height="10" patternUnits="userSpaceOnUse"><path d="M1 5Q6 -1 11 5Q6 11 1 5Z" fill="none" stroke="#d8f49b" stroke-opacity=".27" stroke-width="1"/></pattern>
-    <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
-    <filter id="goldGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
-   </defs>
-   <ellipse cx="210" cy="303" rx="170" ry="25" fill="#000" opacity=".55" filter="url(#softShadow)"/>
-   <circle cx="222" cy="145" r="155" fill="url(#sceneGlow)"/>
-   <path d="M77 286V153A133 133 0 0 1 343 153V286" fill="none" stroke="#101f17" stroke-width="45" opacity=".85"/>
-   <path d="M77 286V153A133 133 0 0 1 343 153V286" fill="none" stroke="url(#stone)" stroke-width="31"/>
-   <path d="M87 283V154A123 123 0 0 1 333 154V283" fill="none" stroke="#d8bd7c" stroke-opacity=".48" stroke-width="2" stroke-dasharray="3 7"/>
-   <g fill="#c6a66a" opacity=".75"><path d="M185 29h50l-5 16h-40zM123 54l30-18 8 15-27 19zM267 51l28 19-9 13-27-18zM91 100l27-9 5 15-28 9zM303 96l28 10-6 15-28-10z"/></g>
-   <path d="M20 276C13 234 49 204 91 206C133 208 145 252 185 252C224 252 237 207 286 213C339 220 355 269 320 294C280 322 220 293 184 297C119 305 51 324 20 276Z" fill="#061a13" opacity=".9" filter="url(#softShadow)"/>
-   <path d="M30 256C32 204 83 178 122 210C158 240 151 279 197 278C241 277 241 217 287 220C329 222 346 270 313 290C281 310 234 284 197 291C139 302 57 311 30 256Z" fill="none" stroke="#061d17" stroke-width="47" stroke-linecap="round"/>
-   <path d="M30 256C32 204 83 178 122 210C158 240 151 279 197 278C241 277 241 217 287 220C329 222 346 270 313 290C281 310 234 284 197 291C139 302 57 311 30 256Z" fill="none" stroke="url(#snakeSkin)" stroke-width="39" stroke-linecap="round"/>
-   <path d="M30 256C32 204 83 178 122 210C158 240 151 279 197 278C241 277 241 217 287 220C329 222 346 270 313 290C281 310 234 284 197 291C139 302 57 311 30 256Z" fill="none" stroke="url(#scales)" stroke-width="37" stroke-linecap="round"/>
-   <path d="M39 239C48 208 79 192 104 202" fill="none" stroke="#efffc0" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
-   <path d="M83 253C112 271 143 270 159 263" fill="none" stroke="#d4f39a" stroke-opacity=".3" stroke-width="3"/>
-   <g transform="translate(255 148) rotate(-12)">
-    <path d="M-23 23C-43 0-30-35 0-38C31-41 47-8 29 20C14 42-7 43-23 23Z" fill="#061d15" stroke="#0a2b1d" stroke-width="9"/>
-    <path d="M-24 19C-41-4-25-37 2-38C31-38 43-10 28 17C15 39-8 39-24 19Z" fill="url(#snakeHead)" stroke="#bce77b" stroke-width="2"/>
-    <path d="M-16-23Q-1-35 13-25" fill="none" stroke="#edffb9" stroke-width="5" stroke-linecap="round" opacity=".6"/>
-    <ellipse cx="-8" cy="-2" rx="5.5" ry="9" fill="#071d17"/><ellipse cx="14" cy="-5" rx="5.5" ry="9" fill="#071d17"/>
-    <ellipse cx="-7" cy="-5" rx="2.2" ry="3.3" fill="#f3ffd5"/><ellipse cx="15" cy="-8" rx="2.2" ry="3.3" fill="#f3ffd5"/>
-    <circle cx="-24" cy="12" r="2" fill="#0b2a1c"/><circle cx="29" cy="10" r="2" fill="#0b2a1c"/>
-    <path d="M-5 22Q7 30 22 17" fill="none" stroke="#082a1d" stroke-width="2"/>
-    <path d="M18 28Q33 40 37 53" fill="none" stroke="#e97863" stroke-width="4" stroke-linecap="round"/>
-   </g>
-   <g transform="translate(335 248)">
-    <path d="M0-27Q-4-43 7-51" fill="none" stroke="#5d7435" stroke-width="5" stroke-linecap="round"/>
-    <path d="M4-44Q24-57 32-42Q15-29 4-44Z" fill="#8bb95c" stroke="#d3ed9b" stroke-width="2"/>
-    <path d="M0-27C-28-44-44-17-35 10C-26 39 20 42 34 10C45-16 24-44 0-27Z" fill="url(#apple)" stroke="#f8d69b" stroke-width="3"/>
-    <ellipse cx="-15" cy="-8" rx="5" ry="12" transform="rotate(-25 -15 -8)" fill="#fff1d2" opacity=".7"/>
-   </g>
-   <path d="M45 320Q210 300 380 320" fill="none" stroke="#c9a96b" stroke-opacity=".55" stroke-width="2"/>
-   <g fill="#d8f4a1" opacity=".65"><circle cx="42" cy="95" r="2"/><circle cx="365" cy="75" r="2"/><circle cx="58" cy="156" r="1.5"/><circle cx="374" cy="183" r="1.5"/></g>
-  </svg>
+  <img class="serpent-scene" src="assets/snake-jungle-hero.webp" alt="Smaragdgrüne Schlange in einem alten Dschungeltempel mit rotem Apfel">
  </div>
  <div class="home-title">Snake<span>.</span></div>
  <div class="home-panel">
@@ -167,7 +126,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
  </div>
  <div class="home-utilities">
   <button type="button" class="utility-btn" id="statsBtn"><span><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span>Statistik</button>
-  <button type="button" class="utility-btn" id="leaderBtn"><span><svg viewBox="0 0 24 24"><path d="M5 5h14l-2 8H7L5 5Zm0 0L3 3m16 2 2-2M9 13v4m6-4v4M7 21h10M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Bestenliste</button>
+  
   <button type="button" class="utility-btn" id="settingsBtn"><span><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6v2m0 15v2m10-9h-2m-16 0H2m17.07-7.07-1.42 1.42M6.35 17.65l-1.42 1.42m14.14 0-1.42-1.42M6.35 6.35 4.93 4.93" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Einstellungen</button>
   <button type="button" class="utility-btn" id="infoBtn"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Spielinfo</button>
  </div>
@@ -421,13 +380,9 @@ function openUtility(type){
   title.textContent='Deine Statistik';
   const scores=['easy','normal','hard'].map(k=>{let value=0;try{value=Number(localStorage.getItem(bestKey(k)))||0}catch(e){}return {name:names[k],value}});
   html='<div class="utility-list">'+scores.map(s=>'<div class="utility-row"><span>'+s.name+'</span><strong>'+s.value+'</strong></div>').join('')+'</div><p>Deine persönlichen Rekorde werden lokal auf diesem Gerät gespeichert.</p>';
- }else if(type==='leader'){
-  title.textContent='Bestenliste';
-  const scores=['easy','normal','hard'].map(k=>{let value=0;try{value=Number(localStorage.getItem(bestKey(k)))||0}catch(e){}return {name:names[k],value}}).sort((a,b)=>b.value-a.value);
-  html='<div class="utility-list">'+scores.map((s,i)=>'<div class="utility-row"><span>'+(i+1)+'. '+s.name+'</span><strong>'+s.value+' Pkt.</strong></div>').join('')+'</div><p>Die Bestenliste zeigt deine drei lokalen Bestwerte nach Schwierigkeitsgrad.</p>';
  }else if(type==='settings'){
   title.textContent='Einstellungen';
-  html='<p>Steuerung: Wische direkt über das Spielfeld in die gewünschte Richtung. Du kannst zusätzlich die Pfeiltasten oder WASD verwenden.</p><p>Spielstände und Rekorde werden lokal auf deinem Gerät gespeichert. Bei reduzierter Bewegung respektiert das Spiel die iOS-Systemeinstellung.</p>';
+  html='<p>Steuerung: Wische direkt über das Spielfeld in die gewünschte Richtung. </p><p>Spielstände und Rekorde werden lokal auf deinem Gerät gespeichert. Bei reduzierter Bewegung respektiert das Spiel die iOS-Systemeinstellung.</p>';
  }else{
   title.textContent='Spielinfo';
   html='<p>Iss Früchte, wachse und sammle Punkte. Goldene Früchte bringen 3 Punkte, Frostfrüchte 2 Punkte und normale Früchte 1 Punkt.</p><p>Im klassischen Modus beenden die Wände den Lauf. Im Wurmloch-Modus kommst du auf der gegenüberliegenden Seite wieder heraus.</p><p>Steuere mit Wischbewegungen. Über das Pausenmenü kannst du fortsetzen, neu starten oder ins Hauptmenü wechseln.</p>';
