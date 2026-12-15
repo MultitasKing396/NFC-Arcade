@@ -451,8 +451,8 @@ function loadSaved(){
  const s=readSave();if(!s)return;
  difficulty=s.difficulty||'normal';wallMode=s.wallMode||'classic';$('difficulty').value=difficulty;$('wallMode').value=wallMode;
  snake=s.snake;food=s.food;score=Number(s.score)||0;best=record();direction=s.direction||{x:1,y:0};queued=s.queued||direction;
- previousSnake=snake.map(p=>({...p}));running=false;paused=false;over=false;started=true;stepMs=Math.max(66,speeds[difficulty]-Math.floor(score/5)*3);acc=0;
- $('modeLabel').textContent=names[difficulty]+' · '+(wallMode==='classic'?'KLASSISCH':'WURMLOCH');updateMetrics();setView('game');draw(0);
+ previousSnake=snake.map(p=>({...p}));running=true;paused=false;over=false;started=true;countdown=0;acc=0;moveProgress=0;stepMs=Math.max(66,speeds[difficulty]-Math.floor(score/5)*3);lastFrame=performance.now();
+ $('pauseBtn').textContent='Ⅱ';$('modeLabel').textContent=names[difficulty]+' · '+(wallMode==='classic'?'KLASSISCH':'WURMLOCH');updateMetrics();hideOverlay();setView('game');draw(0);save();
 }
 function openUtility(type){
  const title=$('utilityTitle'),content=$('utilityContent');let html='';
