@@ -17,7 +17,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#29245c 0,transparent 54%),r
 button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}[hidden]{display:none!important}
 #app{position:relative;width:min(100%,560px);height:100dvh;height:100svh;min-height:0;margin:auto;padding:calc(var(--safeT) + 10px) 15px calc(var(--safeB) + 9px);display:flex;flex-direction:column;gap:10px;overflow:hidden}
 #app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.34;background-image:radial-gradient(#9bafff 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
-.top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;min-height:43px}
+.app-header{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;min-height:43px}
 .brand{display:flex;align-items:center;gap:10px}.brand-icon{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#9d82ff,#4c54ce);box-shadow:0 5px 16px #7865ff55,inset 0 1px #ffffff80;display:grid;place-items:center;font-size:19px;font-weight:1000}.brand-name{font-size:17px;font-weight:950;letter-spacing:.11em}.brand-name span{color:var(--cyan)}
 .top-right{display:flex;align-items:center;gap:9px}.level-pill{padding:7px 11px;border:1px solid #6875aa66;border-radius:99px;background:#1a2044a8;color:#b9c5ed;font-size:10px;font-weight:850;letter-spacing:.12em}.icon-btn{width:39px;height:39px;border-radius:13px;border:1px solid #6574ad66;background:linear-gradient(145deg,#252d58,#151a37);box-shadow:0 5px 14px #0005,inset 0 1px #ffffff18;display:grid;place-items:center;font-size:17px}
 .scorebar{position:relative;z-index:1;display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
@@ -53,7 +53,7 @@ button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:mani
 .logo-cube{position:relative;width:158px;height:158px;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-34deg);animation:cubeFloat 6s ease-in-out infinite;filter:drop-shadow(0 22px 24px #0009)}
 .logo-cube .face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;padding:5px;border:1px solid #ffffff66;border-radius:15px;background:linear-gradient(145deg,#788dff,#4c4fc3 55%,#282c76);box-shadow:inset 0 2px 3px #ffffff88,inset 0 -8px 15px #101747}
 .logo-cube .face span{border-radius:6px;background:linear-gradient(145deg,#b8fff5,#55d9e7 52%,#3e8ecb);box-shadow:inset 0 2px #ffffffaa,0 4px 8px #101a55aa}
-.logo-cube .front{transform:translateZ(79px)}.logo-cube .back{transform:rotateY(180deg) translateZ(79px);filter:brightness(.58)}.logo-cube .right{transform:rotateY(90deg) translateZ(79px);filter:hue-rotate(35deg) brightness(.8)}.logo-cube .left{transform:rotateY(-90deg) translateZ(79px);filter:brightness(.72)}.logo-cube .top{transform:rotateX(90deg) translateZ(79px);filter:brightness(1.25)}.logo-cube .bottom{transform:rotateX(-90deg) translateZ(79px);filter:brightness(.45)}
+.logo-cube .front{transform:translateZ(79px)}.logo-cube .back{transform:rotateY(180deg) translateZ(79px);filter:brightness(.58)}.logo-cube .right{transform:rotateY(90deg) translateZ(79px);filter:hue-rotate(35deg) brightness(.8)}.logo-cube .left{transform:rotateY(-90deg) translateZ(79px);filter:brightness(.72)}.logo-cube .cube-top{transform:rotateX(90deg) translateZ(79px);filter:brightness(1.25)}.logo-cube .bottom{transform:rotateX(-90deg) translateZ(79px);filter:brightness(.45)}
 .home-title{font-size:clamp(48px,13vw,68px);font-weight:1000;line-height:.95;letter-spacing:-.07em;text-shadow:0 5px 0 #37356d,0 12px 25px #0008}
 .home-title span{color:var(--cyan);text-shadow:0 0 25px #69f5ee77}
 .home-sub{margin-top:9px;color:#b8c2e9;font-size:10px;font-weight:800;letter-spacing:.29em}
@@ -66,14 +66,14 @@ button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:mani
 .home-foot{margin-top:22px;color:#7482b2;font-size:9px;font-weight:800;letter-spacing:.28em}
 #home.out{animation:homeOut .35s ease forwards}
 @keyframes homeIn{from{opacity:0}to{opacity:1}}@keyframes homeOut{to{opacity:0;transform:scale(1.035);visibility:hidden}}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes rise{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.55;transform:scale(1.2)}}@keyframes cubeFloat{0%,100%{transform:translateY(0) rotateX(-24deg) rotateY(-34deg)}50%{transform:translateY(-12px) rotateX(-17deg) rotateY(8deg)}} 
-@media(max-height:700px){#app{gap:7px;padding-top:calc(var(--safeT) + 5px);padding-bottom:calc(var(--safeB) + 5px)}.top{min-height:35px}.metric{padding:6px 8px}.board-shell{width:min(65vw,300px,calc((100svh - 225px)*.56))}.rail-card{padding:6px}.rail-card canvas{height:55px}.action{height:44px}.logo-scene{height:145px}.logo-cube{transform:scale(.82) rotateX(-24deg) rotateY(-34deg)}.home-panel{margin-top:14px;padding:13px}.home-foot{margin-top:12px}}
+@media(max-height:700px){#app{gap:7px;padding-top:calc(var(--safeT) + 5px);padding-bottom:calc(var(--safeB) + 5px)}.app-header{min-height:35px}.metric{padding:6px 8px}.board-shell{width:min(65vw,300px,calc((100svh - 225px)*.56))}.rail-card{padding:6px}.rail-card canvas{height:55px}.action{height:44px}.logo-scene{height:145px}.logo-cube{transform:scale(.82) rotateX(-24deg) rotateY(-34deg)}.home-panel{margin-top:14px;padding:13px}.home-foot{margin-top:12px}}
 @media(max-width:360px){#app{padding-left:10px;padding-right:10px}.board-shell{width:min(68vw,calc((100svh - 255px)*.56))}.rail{width:70px;flex-basis:70px}.metric{padding:7px 6px}.rail-card canvas{height:58px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div id="app">
- <header class="top">
+ <header class="app-header">
   <div class="brand"><div class="brand-icon">T</div><div class="brand-name">TETRIS<span>.</span></div></div>
   <div class="top-right"><div class="level-pill" id="levelPill">LEVEL 01</div><button class="icon-btn" id="pause" aria-label="Pause">Ⅱ</button></div>
  </header>
@@ -99,7 +99,7 @@ button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:mani
   <div class="home-kicker">ARCADE CLASSICS · REIMAGINED</div>
   <div class="logo-scene"><div class="logo-glow"></div><div class="logo-cube">
    <div class="face front"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-   <div class="face back"></div><div class="face right"></div><div class="face left"></div><div class="face top"></div><div class="face bottom"></div>
+   <div class="face back"></div><div class="face right"></div><div class="face left"></div><div class="face cube-top"></div><div class="face bottom"></div>
   </div></div>
   <div class="home-title">TETRIS<span>.</span></div><div class="home-sub">STACK · CLEAR · DOMINATE</div>
   <div class="home-panel">
