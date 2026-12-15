@@ -31,11 +31,11 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .serpent-scene{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 22px #000a);animation:sceneFloat 6s ease-in-out infinite}
 .home-title{position:relative;z-index:2;margin-top:clamp(-25px,-3vh,-14px);font:900 clamp(48px,12vw,67px)/.92 Georgia,serif;letter-spacing:-.06em;color:#f8e4a5;text-shadow:0 2px 0 #6c4319,0 4px 0 #382617,0 8px 18px #000d,0 0 22px #d9a64a44}
 .home-title span{color:#e7c56e}
-.home-subtitle{position:relative;z-index:2;margin:5px 0 13px;color:#c9b57d;font-size:8px;font-weight:950;letter-spacing:.34em;text-shadow:0 2px 5px #000}
+
 .home-panel{position:relative;z-index:2;width:min(100%,430px);padding:clamp(13px,2.1vh,19px);border:1px solid #d5b66c;border-radius:23px;background:linear-gradient(145deg,#10251bea,#07150ff5 75%);box-shadow:inset 0 1px #fff3,inset 0 0 0 4px #d2ae4b12,0 0 0 1px #5d8a4c55,0 18px 36px #000a;text-align:left;backdrop-filter:blur(16px)}
 .home-panel:before{content:"";position:absolute;inset:5px;border:1px solid #d9c17b38;border-radius:17px;pointer-events:none}
 .home-field{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;margin-bottom:9px;padding:8px 11px;border:1px solid #9a8b586b;border-radius:14px;background:linear-gradient(145deg,#1c3829,#0b1b13);box-shadow:inset 0 1px #fff1,0 4px 12px #0005}
-.field-icon{width:30px;flex:none;color:#e5c16c;font-size:25px;text-align:center;text-shadow:0 0 12px #d7a74766}
+.field-icon{width:30px;height:30px;flex:none;color:#e5c16c;display:grid;place-items:center;filter:drop-shadow(0 0 8px #d7a74766)}.field-icon svg{width:25px;height:25px}
 .field-control{display:block;flex:1;min-width:0}
 .field-label{display:block;margin:0 0 3px;color:#d9bd79;font-size:9px;font-weight:950;letter-spacing:.2em;text-transform:uppercase}
 .home-select{width:100%;height:25px;padding:0 20px 0 0;border:0;background:transparent;color:#f4efdf;font-size:13px;font-weight:750;outline:none}
@@ -52,7 +52,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .home-record span{margin-right:5px;color:#e8c46b;font-size:13px}
 .home-utilities{position:relative;z-index:2;width:min(100%,430px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 0}
 .utility-btn{min-width:0;min-height:62px;padding:7px 3px;border:1px solid #9b824b;border-radius:13px;background:linear-gradient(145deg,#173827,#071810);box-shadow:inset 0 1px #fff2,0 4px 0 #06110b,0 8px 15px #0006;color:#e7d29a;font-size:8px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.utility-btn span{font-size:21px;line-height:1;text-shadow:0 0 12px #d9b25c55}
+.utility-btn span{width:23px;height:23px;display:grid;place-items:center;color:#e8c66f;filter:drop-shadow(0 0 8px #d9b25c55)}.utility-btn svg{width:22px;height:22px}
 .home-foot{position:relative;z-index:2;flex:none;margin-top:13px;color:#d6bd7e;font-size:9px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
 .home-foot span{font-size:9px;color:#e8c56d}
 @keyframes sceneFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -154,23 +154,22 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
   </svg>
  </div>
  <div class="home-title">Snake<span>.</span></div>
- <div class="home-subtitle">THE EMERALD SERPENT</div>
  <div class="home-panel">
   <div class="home-field">
-   <span class="field-icon">▥</span><label class="field-control"><span class="field-label">Schwierigkeit</span><select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select></label>
+   <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><label class="field-control"><span class="field-label">Schwierigkeit</span><select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select></label>
   </div>
   <div class="home-field">
-   <span class="field-icon">∞</span><label class="field-control"><span class="field-label">Spielmodus</span><select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select></label>
+   <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c-3.5-5.8-8-5.5-8 0s4.5 5.8 8 0 8-5.5 8 0-4.5 5.8-8 0Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><label class="field-control"><span class="field-label">Spielmodus</span><select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select></label>
   </div>
   <button id="launch" type="button" class="primary"><span class="play-symbol">▶</span> SPIEL STARTEN</button>
   <button id="resume" type="button" class="secondary home-resume">↻ SPIEL FORTSETZEN</button>
   <div class="home-record" id="homeRecord"><span>♛</span> PERSÖNLICHER REKORD · 0</div>
  </div>
  <div class="home-utilities">
-  <button type="button" class="utility-btn" id="statsBtn"><span>▥</span>Statistik</button>
-  <button type="button" class="utility-btn" id="leaderBtn"><span>♜</span>Bestenliste</button>
-  <button type="button" class="utility-btn" id="settingsBtn"><span>⚙</span>Einstellungen</button>
-  <button type="button" class="utility-btn" id="infoBtn"><span>ⓘ</span>Spielinfo</button>
+  <button type="button" class="utility-btn" id="statsBtn"><span><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span>Statistik</button>
+  <button type="button" class="utility-btn" id="leaderBtn"><span><svg viewBox="0 0 24 24"><path d="M5 5h14l-2 8H7L5 5Zm0 0L3 3m16 2 2-2M9 13v4m6-4v4M7 21h10M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Bestenliste</button>
+  <button type="button" class="utility-btn" id="settingsBtn"><span><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6v2m0 15v2m10-9h-2m-16 0H2m17.07-7.07-1.42 1.42M6.35 17.65l-1.42 1.42m14.14 0-1.42-1.42M6.35 6.35 4.93 4.93" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Einstellungen</button>
+  <button type="button" class="utility-btn" id="infoBtn"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Spielinfo</button>
  </div>
  <div class="home-foot"><span>✦</span> BY ALP <span>✦</span></div>
 </section>
