@@ -48,7 +48,7 @@ button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:mani
 #home:after{width:110vw;height:110vw;max-width:620px;max-height:620px;animation-direction:reverse;opacity:.55}
 .home-inner{position:relative;z-index:1;width:min(100%,390px);display:flex;flex-direction:column;align-items:center;text-align:center}
 .home-kicker{display:none}
-.logo-scene{position:relative;width:min(82vw,320px);height:clamp(180px,23vh,210px);margin:0 0 8px;display:grid;place-items:center;flex:0 0 auto;perspective:900px}.preview-cube{position:relative;width:190px;height:198px;transform-style:preserve-3d;transform:rotateX(-17deg) rotateY(-25deg);animation:previewWobble 7s ease-in-out infinite;filter:drop-shadow(0 22px 23px #0009)}.preview-cube:before{content:"";position:absolute;inset:5px;border-radius:19px;background:linear-gradient(145deg,#5968c7,#242c70 55%,#111943);transform:translateZ(-13px);box-shadow:0 0 0 1px #a6b6ff55,inset 0 2px #ffffff45}.preview-cube-face{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;border:1px solid #a4b4ff99;border-radius:18px;background:linear-gradient(145deg,#38468e,#18204c 52%,#0b1230);box-shadow:inset 0 2px 3px #ffffff70,inset 0 -8px 18px #050a24,0 0 22px #8278ff44;transform:translateZ(14px)}.preview-cube-face:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#ffffff22,transparent 34%,transparent 72%,#8d9dff12);border-radius:inherit}#homePreview{display:block;width:180px;height:190px;max-width:100%;border-radius:12px;background:linear-gradient(180deg,#0b1027,#080d20);box-shadow:inset 0 0 18px #0008}@keyframes previewWobble{0%,100%{transform:rotateX(-17deg) rotateY(-25deg) translateY(-28px)}25%{transform:rotateX(-12deg) rotateY(-8deg) translateY(-33px)}50%{transform:rotateX(-20deg) rotateY(17deg) translateY(-29px)}75%{transform:rotateX(-12deg) rotateY(-8deg) translateY(-34px)}}
+.logo-scene{position:relative;width:min(82vw,320px);height:clamp(180px,23vh,210px);margin:0 0 8px;display:grid;place-items:center;flex:0 0 auto;perspective:900px}.preview-cube{position:relative;width:190px;height:198px;transform-style:preserve-3d;transform:rotateX(-17deg) rotateY(-25deg);animation:previewWobble 7s ease-in-out infinite;filter:drop-shadow(0 22px 23px #0009)}.preview-cube:before{content:"";position:absolute;inset:5px;border-radius:19px;background:linear-gradient(145deg,#5968c7,#242c70 55%,#111943);transform:translateZ(-13px);box-shadow:0 0 0 1px #a6b6ff55,inset 0 2px #ffffff45}.preview-cube-face{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;border:1px solid #a4b4ff99;border-radius:18px;background:linear-gradient(145deg,#38468e,#18204c 52%,#0b1230);box-shadow:inset 0 2px 3px #ffffff70,inset 0 -8px 18px #050a24,0 0 22px #8278ff44;transform:translateZ(14px)}.preview-cube-face:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#ffffff22,transparent 34%,transparent 72%,#8d9dff12);border-radius:inherit}#homePreview{display:block;width:180px;height:190px;max-width:100%;border-radius:12px;background:linear-gradient(180deg,#0b1027,#080d20);box-shadow:inset 0 0 18px #0008}@keyframes previewWobble{0%,100%{transform:rotateX(5deg) rotateY(-10deg) rotateZ(-6deg) translateY(-29px)}25%{transform:rotateX(7deg) rotateY(-6deg) rotateZ(-5deg) translateY(-33px)}50%{transform:rotateX(4deg) rotateY(-13deg) rotateZ(-7deg) translateY(-30px)}75%{transform:rotateX(6deg) rotateY(-8deg) rotateZ(-5deg) translateY(-34px)}}
 .logo-glow{position:absolute;width:70%;height:40%;bottom:16%;border-radius:50%;background:#7d65ff77;filter:blur(35px);animation:pulse 3.2s ease-in-out infinite}
 .logo-cube{position:relative;width:158px;height:158px;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-34deg);animation:cubeFloat 6s ease-in-out infinite;filter:drop-shadow(0 22px 24px #0009)}
 .logo-cube .face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;padding:5px;border:1px solid #ffffff66;border-radius:15px;background:linear-gradient(145deg,#788dff,#4c4fc3 55%,#282c76);box-shadow:inset 0 2px 3px #ffffff88,inset 0 -8px 15px #101747}
@@ -127,32 +127,40 @@ function collides(p,dx=0,dy=0,m=p.m){for(let y=0;y<m.length;y++)for(let x=0;x<m[
 function spawn(){active=makePiece(nextType||pick());nextType=pick();canHold=true;if(collides(active)){finish()}drawMini(nctx,nextType);update()}
 function reset(){grid=empty();bag=[];score=0;lines=0;level=1;held=null;particles=[];clearRows=[];clearUntil=0;over=false;paused=false;acc=0;spawn();update()}
 function drawHomePreview(){
- const cv=$("homePreview"),g=cv.getContext("2d"),cw=12,ch=9.2,left=30,top=3;
+ const cv=$("homePreview"),g=cv.getContext("2d"),cw=11.6,ch=9.15,left=32,top=3;
  g.clearRect(0,0,cv.width,cv.height);
- g.save();g.shadowColor="#8178ff55";g.shadowBlur=18;g.fillStyle="#0a1028e8";g.beginPath();g.roundRect(22,0,136,188,13);g.fill();g.restore();
- g.strokeStyle="#8294dc24";g.lineWidth=1;
- for(let x=1;x<W;x++){g.beginPath();g.moveTo(left+x*cw,top);g.lineTo(left+x*cw,top+H*ch);g.stroke()}
- for(let y=1;y<H;y++){g.beginPath();g.moveTo(left,top+y*ch);g.lineTo(left+W*cw,top+y*ch);g.stroke()}
+ // Deep inset glass display and fine perspective grid.
+ const bg=g.createLinearGradient(0,0,cv.width,cv.height);bg.addColorStop(0,"#0b1434");bg.addColorStop(.55,"#080f29");bg.addColorStop(1,"#111039");
+ g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);
+ g.strokeStyle="#8294dc30";g.lineWidth=.8;
+ for(let x=0;x<=W;x++){g.beginPath();g.moveTo(left+x*cw,top);g.lineTo(left+x*cw,top+H*ch);g.stroke()}
+ for(let y=0;y<=H;y++){g.beginPath();g.moveTo(left,top+y*ch);g.lineTo(left+W*cw,top+y*ch);g.stroke()}
  let hasStarted=false,s=null;
  try{hasStarted=localStorage.getItem("nfcArcadeTetrisHasStartedV2")==="1";s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
  const hasSavedGame=hasStarted&&s&&s.v===2&&Array.isArray(s.grid)&&s.grid.length===H;
- const drawBlock=(type,x,y,glow=7)=>{
-  const [a,b]=COLORS[type]||COLORS.T;const px=left+x*cw+1,py=top+y*ch+1;
-  const grad=g.createLinearGradient(px,py,px+cw-2,py+ch-2);grad.addColorStop(0,a);grad.addColorStop(1,b);
-  g.fillStyle=grad;g.shadowColor=a;g.shadowBlur=glow;g.beginPath();g.roundRect(px,py,cw-2,ch-2,2);g.fill();g.shadowBlur=0;
-  g.strokeStyle="#ffffff55";g.lineWidth=.6;g.stroke();
+ const drawBlock=(type,x,y,glow=8)=>{
+  const [a,b]=COLORS[type]||COLORS.T,px=left+x*cw+.5,py=top+y*ch+.5,bw=cw-1.1,bh=ch-1.1;
+  const grad=g.createLinearGradient(px,py,px+bw,py+bh);grad.addColorStop(0,"#ffffff55");grad.addColorStop(.18,a);grad.addColorStop(1,b);
+  g.save();g.shadowColor=a;g.shadowBlur=glow;g.fillStyle=grad;g.beginPath();g.roundRect(px,py,bw,bh,2.1);g.fill();
+  g.shadowBlur=0;g.strokeStyle="#ffffff8a";g.lineWidth=.55;g.stroke();
+  g.fillStyle="#ffffff30";g.beginPath();g.roundRect(px+1,py+1,bw-2,Math.max(1,bh*.17),1);g.fill();g.restore();
  };
  if(hasSavedGame){
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(s.grid[y][x])drawBlock(s.grid[y][x],x,y,5);
-  if(s.active&&SHAPES[s.active.type])for(let y=0;y<s.active.m.length;y++)for(let x=0;x<s.active.m[y].length;x++)if(s.active.m[y][x]&&s.active.y+y>=0)drawBlock(s.active.type,s.active.x+x,s.active.y+y,9);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(s.grid[y][x])drawBlock(s.grid[y][x],x,y,6);
+  if(s.active&&SHAPES[s.active.type])for(let y=0;y<s.active.m.length;y++)for(let x=0;x<s.active.m[y].length;x++)if(s.active.m[y][x]&&s.active.y+y>=0)drawBlock(s.active.type,s.active.x+x,s.active.y+y,10);
  }else{
-  // Static Tetris silhouette: a recognizable stacked arrangement, never a falling/next piece.
-  const layout=[
-   ["I",0,18],["I",1,18],["I",2,18],["O",3,18],["O",4,18],["T",5,18],["T",6,18],
-   ["J",0,17],["J",0,16],["L",7,17],["L",8,17],["S",3,17],["S",4,17],
-   ["Z",5,16],["Z",6,16],["T",2,16],["T",3,16],["T",4,16]
+  // Static hero composition: a floating T tetromino above a colorful, stacked base.
+  const pieces=[
+   ["T",4,3],                 // floating magenta T
+   ["I",0,13],["I",0,14],["I",0,15],["J",0,16],["J",1,16],
+   ["O",2,16],["O",2,17],["O",3,16],["O",3,17],
+   ["S",4,14],["S",3,15],["S",4,15],["S",4,16],
+   ["Z",6,15],["Z",5,16],["Z",6,16],
+   ["L",8,15],["L",7,16],["L",8,16],["L",8,17]
   ];
-  for(const [type,x,y] of layout){const m=SHAPES[type];for(let yy=0;yy<m.length;yy++)for(let xx=0;xx<m[yy].length;xx++)if(m[yy][xx]&&y+yy<H)drawBlock(type,x+xx,y+yy,7)}
+  for(const [type,ox,oy] of pieces){
+   const m=SHAPES[type];for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]&&oy+y<H)drawBlock(type,ox+x,oy+y,11);
+  }
  }
 }
 function bestVal(){try{return +(JSON.parse(localStorage.getItem(BEST)||"{}")[mode]||0)}catch(_){return 0}}
