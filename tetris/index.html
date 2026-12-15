@@ -128,12 +128,32 @@ function spawn(){active=makePiece(nextType||pick());nextType=pick();canHold=true
 function reset(){grid=empty();bag=[];score=0;lines=0;level=1;held=null;particles=[];clearRows=[];clearUntil=0;over=false;paused=false;acc=0;spawn();update()}
 function drawHomePreview(){
  const cv=$("homePreview"),g=cv.getContext("2d"),cw=12,ch=9.2,left=30,top=3;
- g.clearRect(0,0,cv.width,cv.height);g.save();g.shadowColor="#8178ff55";g.shadowBlur=18;g.fillStyle="#0a1028e8";g.beginPath();g.roundRect(22,0,136,188,13);g.fill();g.restore();
- g.strokeStyle="#8294dc24";g.lineWidth=1;for(let x=1;x<W;x++){g.beginPath();g.moveTo(left+x*cw,top);g.lineTo(left+x*cw,top+H*ch);g.stroke()}for(let y=1;y<H;y++){g.beginPath();g.moveTo(left,top+y*ch);g.lineTo(left+W*cw,top+y*ch);g.stroke()}
- let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
- if(s&&Array.isArray(s.grid)&&s.grid.length===H){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(s.grid[y][x]){const type=s.grid[y][x],[a]=COLORS[type]||COLORS.T;g.fillStyle=a;g.shadowColor=a;g.shadowBlur=5;g.beginPath();g.roundRect(left+x*cw+1,top+y*ch+1,cw-2,ch-2,2);g.fill();g.shadowBlur=0}
- if(s.active&&SHAPES[s.active.type])for(let y=0;y<s.active.m.length;y++)for(let x=0;x<s.active.m[y].length;x++)if(s.active.m[y][x]){const [a]=COLORS[s.active.type];g.fillStyle=a;g.shadowColor=a;g.shadowBlur=9;g.beginPath();g.roundRect(left+(s.active.x+x)*cw+1,top+(s.active.y+y)*ch+1,cw-2,ch-2,2);g.fill();g.shadowBlur=0}}
- else{const blocks=[["T",3,14],["L",6,16],["I",1,17],["O",4,17],["J",7,18],["S",0,18]];for(const [type,x,y] of blocks){const m=SHAPES[type];for(let yy=0;yy<m.length;yy++)for(let xx=0;xx<m[yy].length;xx++)if(m[yy][xx]){const [a]=COLORS[type];g.fillStyle=a;g.shadowColor=a;g.shadowBlur=8;g.beginPath();g.roundRect(left+(x+xx)*cw+1,top+(y+yy)*ch+1,cw-2,ch-2,2);g.fill();g.shadowBlur=0}}}
+ g.clearRect(0,0,cv.width,cv.height);
+ g.save();g.shadowColor="#8178ff55";g.shadowBlur=18;g.fillStyle="#0a1028e8";g.beginPath();g.roundRect(22,0,136,188,13);g.fill();g.restore();
+ g.strokeStyle="#8294dc24";g.lineWidth=1;
+ for(let x=1;x<W;x++){g.beginPath();g.moveTo(left+x*cw,top);g.lineTo(left+x*cw,top+H*ch);g.stroke()}
+ for(let y=1;y<H;y++){g.beginPath();g.moveTo(left,top+y*ch);g.lineTo(left+W*cw,top+y*ch);g.stroke()}
+ let hasStarted=false,s=null;
+ try{hasStarted=localStorage.getItem("nfcArcadeTetrisHasStartedV2")==="1";s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
+ const hasSavedGame=hasStarted&&s&&s.v===2&&Array.isArray(s.grid)&&s.grid.length===H;
+ const drawBlock=(type,x,y,glow=7)=>{
+  const [a,b]=COLORS[type]||COLORS.T;const px=left+x*cw+1,py=top+y*ch+1;
+  const grad=g.createLinearGradient(px,py,px+cw-2,py+ch-2);grad.addColorStop(0,a);grad.addColorStop(1,b);
+  g.fillStyle=grad;g.shadowColor=a;g.shadowBlur=glow;g.beginPath();g.roundRect(px,py,cw-2,ch-2,2);g.fill();g.shadowBlur=0;
+  g.strokeStyle="#ffffff55";g.lineWidth=.6;g.stroke();
+ };
+ if(hasSavedGame){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(s.grid[y][x])drawBlock(s.grid[y][x],x,y,5);
+  if(s.active&&SHAPES[s.active.type])for(let y=0;y<s.active.m.length;y++)for(let x=0;x<s.active.m[y].length;x++)if(s.active.m[y][x]&&s.active.y+y>=0)drawBlock(s.active.type,s.active.x+x,s.active.y+y,9);
+ }else{
+  // Static Tetris silhouette: a recognizable stacked arrangement, never a falling/next piece.
+  const layout=[
+   ["I",0,18],["I",1,18],["I",2,18],["O",3,18],["O",4,18],["T",5,18],["T",6,18],
+   ["J",0,17],["J",0,16],["L",7,17],["L",8,17],["S",3,17],["S",4,17],
+   ["Z",5,16],["Z",6,16],["T",2,16],["T",3,16],["T",4,16]
+  ];
+  for(const [type,x,y] of layout){const m=SHAPES[type];for(let yy=0;yy<m.length;yy++)for(let xx=0;xx<m[yy].length;xx++)if(m[yy][xx]&&y+yy<H)drawBlock(type,x+xx,y+yy,7)}
+ }
 }
 function bestVal(){try{return +(JSON.parse(localStorage.getItem(BEST)||"{}")[mode]||0)}catch(_){return 0}}
 function update(){ $("score").textContent=String(score).padStart(6,"0");$("best").textContent=String(Math.max(score,bestVal())).padStart(6,"0");$("lines").textContent=String(lines).padStart(2,"0");$("level").textContent=level;$("levelPill").textContent="LEVEL "+String(level).padStart(2,"0");$("speed").textContent=String(speedMultiplier).replace(/\.0$/,"")+"×";drawMini(hctx,held); }
@@ -163,12 +183,12 @@ function loop(t){if(!running||paused)return;const dt=Math.min(60,t-last);last=t;
 function start(){running=true;paused=false;over=false;$("overlay").hidden=true;$("continue").hidden=false;last=performance.now();acc=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);save()}
 function pause(){if(!running||paused)return;paused=true;cancelAnimationFrame(raf);save();drawHomePreview();$("dialogTitle").textContent="PAUSE";$("dialogText").textContent="Dein Spiel bleibt genau hier."; $("continue").hidden=false;$("overlay").hidden=false;save()}
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),850)}
-function newGame(){mode=$("startDifficulty").value;speedMultiplier=1;reset();$("home").classList.add("out");setTimeout(()=>$("home").hidden=true,360);start()}
+function newGame(){try{localStorage.setItem("nfcArcadeTetrisHasStartedV2","1")}catch(_){}mode=$("startDifficulty").value;speedMultiplier=1;reset();$("home").classList.add("out");setTimeout(()=>$("home").hidden=true,360);start()}
 $("newGame").addEventListener("click",newGame);
 $("resume").addEventListener("click",()=>{if(restore()){$("home").classList.add("out");setTimeout(()=>$("home").hidden=true,360);start()}else newGame()});
 $("pause").addEventListener("click",pause);$("continue").addEventListener("click",()=>{if(over){newGame();$("overlay").hidden=true;return}$("overlay").hidden=true;start()});
 $("restart").addEventListener("click",()=>{mode=$("startDifficulty").value;reset();$("overlay").hidden=true;start()});
-$("toMenu").addEventListener("click",()=>{running=false;paused=false;cancelAnimationFrame(raf);save();drawHomePreview();$("overlay").hidden=true;$("home").hidden=false;$("home").classList.remove("out");try{$("resume").classList.toggle("show",!!localStorage.getItem(KEY))}catch(_){}});
+$("toMenu").addEventListener("click",()=>{running=false;paused=false;cancelAnimationFrame(raf);save();drawHomePreview();$("overlay").hidden=true;$("home").hidden=false;$("home").classList.remove("out");try{$("resume").classList.toggle("show",localStorage.getItem("nfcArcadeTetrisHasStartedV2")==="1"&&!!localStorage.getItem(KEY))}catch(_){}});
 $("drop").addEventListener("click",hardDrop);$("holdBtn").addEventListener("click",hold);$("speed").addEventListener("click",()=>{speedMultiplier=speedMultiplier===1?1.5:speedMultiplier===1.5?2:1;update();save();toast("SPEED "+speedMultiplier+"×")});
 let repeat=null;for(const [id,fn] of [["left",()=>move(-1)],["right",()=>move(1)]]){$(id)?.addEventListener("pointerdown",e=>{e.preventDefault();fn();repeat=setInterval(fn,100)});$(id)?.addEventListener("pointerup",()=>clearInterval(repeat));$(id)?.addEventListener("pointercancel",()=>clearInterval(repeat))}
 board.addEventListener("pointerdown",e=>{if(!running||paused)return;e.preventDefault();gesture={x:e.clientX,y:e.clientY};try{board.setPointerCapture(e.pointerId)}catch(_){}});
@@ -176,7 +196,7 @@ board.addEventListener("pointerup",e=>{if(!gesture)return;const dx=e.clientX-ges
 board.addEventListener("pointercancel",()=>gesture=null);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(running)pause();return}if(!running||paused)return;if(e.key==="ArrowLeft"){e.preventDefault();move(-1)}if(e.key==="ArrowRight"){e.preventDefault();move(1)}if(e.key==="ArrowDown"){e.preventDefault();down(true)}if(e.key==="ArrowUp"||e.key==="x")turn();if(e.key===" "){e.preventDefault();hardDrop()}if(e.key.toLowerCase()==="c")hold()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(running)pause();save()}});window.addEventListener("pagehide",save);
-reset();$("home").hidden=false;try{if(localStorage.getItem(KEY))$("resume").classList.add("show")}catch(_){}drawHomePreview();render();
+reset();$("home").hidden=false;try{if(localStorage.getItem("nfcArcadeTetrisHasStartedV2")==="1"&&localStorage.getItem(KEY))$("resume").classList.add("show")}catch(_){}drawHomePreview();render();
 })();
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 for(const t of ["gesturestart","gesturechange","gestureend"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
