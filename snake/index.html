@@ -89,26 +89,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 <section id="home" class="view active" aria-label="Snake Startmenü">
   <div class="home-kicker">NFC ARCADE · PREMIUM EDITION</div>
   <div class="hero">
-    <div class="hero-glow"></div>
-    <svg viewBox="0 0 300 190" role="img" aria-label="Eine glänzende grüne Schlange windet sich um eine goldene Frucht">
-      <defs>
-        <linearGradient id="heroBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0f6a8"/><stop offset=".35" stop-color="#9bd875"/><stop offset=".72" stop-color="#4f9b55"/><stop offset="1" stop-color="#1d5b39"/></linearGradient>
-        <linearGradient id="heroHead" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#e8f8b5"/><stop offset=".42" stop-color="#9edb78"/><stop offset="1" stop-color="#397c47"/></linearGradient>
-        <radialGradient id="heroFruit" cx=".32" cy=".2"><stop stop-color="#fff3ba"/><stop offset=".35" stop-color="#f7cf65"/><stop offset="1" stop-color="#ad702a"/></radialGradient>
-        <filter id="heroShadow"><feGaussianBlur stdDeviation="6"/></filter>
-      </defs>
-      <ellipse cx="145" cy="166" rx="105" ry="12" fill="#0009" filter="url(#heroShadow)"/>
-      <path d="M37 139C8 103 34 48 81 47c31-1 48 21 41 43-6 20-30 27-44 13-13-13-4-33 13-34 20-2 29 18 18 35-12 18-34 26-55 18 10 29 47 39 75 20 24-17 26-48 5-64" fill="none" stroke="#092a19" stroke-width="31" stroke-linecap="round"/>
-      <path d="M37 136C8 100 34 45 81 44c31-1 48 21 41 43-6 20-30 27-44 13-13-13-4-33 13-34 20-2 29 18 18 35-12 18-34 26-55 18 10 29 47 39 75 20 24-17 26-48 5-64" fill="none" stroke="url(#heroBody)" stroke-width="23" stroke-linecap="round"/>
-      <path d="M118 70c10-13 29-17 43-7 12 9 14 26 5 38-9 12-27 14-39 4-11-9-14-23-9-35z" fill="url(#heroHead)" stroke="#d8f1a4" stroke-width="2"/>
-      <path d="M128 76q12-9 25-2" fill="none" stroke="#f4ffd8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-      <ellipse cx="151" cy="87" rx="3" ry="4" fill="#17341e"/><ellipse cx="165" cy="84" rx="3" ry="4" fill="#17341e"/>
-      <circle cx="152" cy="86" r="1" fill="#fff"/><circle cx="166" cy="83" r="1" fill="#fff"/>
-      <path d="M178 116c-2-19 10-32 27-32 18 0 30 14 28 32-2 17-13 26-28 26-16 0-25-10-27-26z" fill="url(#heroFruit)" stroke="#ffedb2" stroke-width="2"/>
-      <path d="M204 85q-3-15 13-22" fill="none" stroke="#9cbd68" stroke-width="6" stroke-linecap="round"/>
-      <path d="M214 66q17-13 27 1-13 13-27-1z" fill="#83b86c" stroke="#c7e69a" stroke-width="1.5"/>
-      <path d="M190 99q-5 9-2 17" fill="none" stroke="#fff4c9" stroke-width="4" stroke-linecap="round" opacity=".8"/>
-    </svg>
+    <canvas id="heroSnake" width="660" height="430" aria-label="Räumlich animierte, glänzende Schlange"></canvas>
   </div>
   <div class="home-title">Snake<span>.</span></div>
   <div class="home-sub">Ein zeitloser Klassiker. Neu zum Leben erweckt.</div>
@@ -117,8 +98,8 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
     <select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select>
     <label class="field-label" for="wallMode">Spielmodus</label>
     <select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select>
-    <button id="launch" class="primary">▶ &nbsp; NEUES SPIEL STARTEN</button>
-    <button id="resume" class="secondary home-resume">↻ &nbsp; SPIEL FORTSETZEN</button>
+    <button id="launch" type="button" class="primary">▶ &nbsp; NEUES SPIEL STARTEN</button>
+    <button id="resume" type="button" class="secondary home-resume">↻ &nbsp; SPIEL FORTSETZEN</button>
     <div class="home-record" id="homeRecord">PERSÖNLICHER REKORD · 0</div>
   </div>
   <div class="home-foot"><b>by Alp</b></div>
@@ -173,7 +154,7 @@ const bestKey=d=>'nfc-snake-premium-best-'+d;
 let snake=[],food=null,particles=[],score=0,best=0,difficulty='normal',wallMode='classic';
 let direction={x:1,y:0},queued={x:1,y:0},running=false,paused=false,over=false,started=false;
 let lastFrame=0,acc=0,stepMs=speeds.normal,moveProgress=0,previousSnake=[],toastUntil=0,foodPulse=0,countdown=0,countdownAt=0;
-let raf=0,saveClock=0,countdown=0,countdownUntil=0;
+let raf=0;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -332,6 +313,50 @@ function draw(dt=0,now=performance.now()){
  if(countdown>0){ctx.fillStyle='#07130dcc';ctx.fillRect(0,0,SIZE,SIZE);ctx.fillStyle='#eff8d9';ctx.font='900 100px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#9bdb6b';ctx.shadowBlur=25;ctx.fillText(String(countdown),SIZE/2,SIZE/2);ctx.shadowBlur=0;ctx.textBaseline='alphabetic'}
 }
 let lastSave=0;
+function drawHero(now){
+ const el=$('heroSnake');if(!el)return;
+ const h=el.getContext('2d');const W=330,H=215;
+ h.setTransform(2,0,0,2,0,0);h.clearRect(0,0,W,H);
+ const t=now/1000;
+ const curves=[
+  [[55,165],[20,145],[34,88],[105,76]],
+  [[105,76],[178,62],[220,108],[177,128]],
+  [[177,128],[144,146],[100,127],[116,105]],
+  [[116,105],[132,83],[181,84],[220,109]],
+  [[220,109],[260,132],[239,165],[190,168]],
+  [[190,168],[165,171],[147,164],[149,145]]
+ ];
+ const wob=i=>Math.sin(t*1.35+i*.83)*2.1;
+ const path=new Path2D(),pts=[];
+ curves.forEach((s,i)=>{
+  const q=s.map((p,j)=>[p[0]+Math.sin(t*.7+i+j*.4)*.7,p[1]+wob(i+j*.18)]);
+  if(i===0)path.moveTo(q[0][0],q[0][1]);path.bezierCurveTo(q[1][0],q[1][1],q[2][0],q[2][1],q[3][0],q[3][1]);
+  for(let k=0;k<=24;k++){if(i&&k===0)continue;const u=k/24,v=1-u;const x=v*v*v*q[0][0]+3*v*v*u*q[1][0]+3*v*u*u*q[2][0]+u*u*u*q[3][0];const y=v*v*v*q[0][1]+3*v*v*u*q[1][1]+3*v*u*u*q[2][1]+u*u*u*q[3][1];pts.push({x,y})}
+ });
+ h.save();h.lineCap='round';h.lineJoin='round';
+ h.beginPath();h.moveTo(pts[0].x+3,pts[0].y+9);pts.slice(1).forEach(p=>h.lineTo(p.x+3,p.y+9));h.strokeStyle='#020b06b8';h.lineWidth=47;h.shadowColor='#000';h.shadowBlur=18;h.stroke();h.shadowBlur=0;
+ h.stroke(path);h.strokeStyle='#0a301d';h.lineWidth=43;h.stroke();
+ const body=h.createLinearGradient(46,45,230,184);body.addColorStop(0,'#eaffb9');body.addColorStop(.2,'#b9e981');body.addColorStop(.48,'#83cb65');body.addColorStop(.78,'#3f914e');body.addColorStop(1,'#174a32');
+ h.strokeStyle=body;h.lineWidth=37;h.shadowColor='#79c65b88';h.shadowBlur=17;h.stroke(path);h.shadowBlur=0;
+ const inner=h.createLinearGradient(65,65,215,168);inner.addColorStop(0,'#d9f6a0');inner.addColorStop(.5,'#77c45e');inner.addColorStop(1,'#276d40');h.strokeStyle=inner;h.lineWidth=29;h.stroke(path);
+ h.globalAlpha=.48;h.strokeStyle='#f3ffd1';h.lineWidth=5;h.beginPath();h.moveTo(pts[1].x-2,pts[1].y-8);pts.slice(2,pts.length-13).forEach(p=>h.lineTo(p.x-2,p.y-8));h.stroke();h.globalAlpha=1;
+ for(let i=7;i<pts.length-12;i+=5){const p=pts[i],p2=pts[Math.min(i+1,pts.length-1)],a=Math.atan2(p2.y-p.y,p2.x-p.x);h.save();h.translate(p.x,p.y);h.rotate(a);h.beginPath();h.ellipse(0,0,5.6,2.1,0,0,Math.PI*2);h.fillStyle='#e6ffba55';h.fill();h.beginPath();h.ellipse(-1,-1.2,3.8,.85,0,Math.PI,Math.PI*2);h.strokeStyle='#f0ffd28a';h.lineWidth=.8;h.stroke();h.restore()}
+ const head=pts[pts.length-1],prev=pts[pts.length-4],ang=Math.atan2(head.y-prev.y,head.x-prev.x);
+ h.save();h.translate(head.x,head.y);h.rotate(ang);
+ const hg=h.createRadialGradient(-7,-10,2,2,0,27);hg.addColorStop(0,'#f1ffd0');hg.addColorStop(.22,'#c7ef93');hg.addColorStop(.58,'#80c963');hg.addColorStop(1,'#286b40');
+ h.beginPath();h.ellipse(0,0,27,22,0,0,Math.PI*2);h.fillStyle='#092b19';h.shadowColor='#020b06';h.shadowBlur=9;h.shadowOffsetY=5;h.fill();h.shadowBlur=0;h.shadowOffsetY=0;
+ h.beginPath();h.ellipse(0,-2,25,20,0,0,Math.PI*2);h.fillStyle=hg;h.fill();h.strokeStyle='#e5ffbd';h.lineWidth=1.6;h.stroke();
+ h.beginPath();h.ellipse(-5,-12,13,3.5,-.12,0,Math.PI*2);h.fillStyle='#ffffff66';h.fill();
+ for(const ey of [-9,9]){h.beginPath();h.ellipse(8,ey,4,5.4,0,0,Math.PI*2);h.fillStyle='#102c1c';h.fill();h.beginPath();h.arc(9,ey-1.6,1.55,0,Math.PI*2);h.fillStyle='#fff';h.fill();h.beginPath();h.arc(6.6,ey+1,1,0,Math.PI*2);h.fillStyle='#244b2c';h.fill()}
+ h.beginPath();h.moveTo(18,-2);h.quadraticCurveTo(22,0,19,3);h.strokeStyle='#244d2e';h.lineWidth=1.5;h.stroke();
+ h.beginPath();h.moveTo(4,17);h.quadraticCurveTo(13,21,21,15);h.strokeStyle='#17462c';h.lineWidth=1.5;h.stroke();
+ if(Math.sin(t*5)>.96){h.beginPath();h.moveTo(24,5);h.quadraticCurveTo(34,8,35,3);h.moveTo(33,3);h.lineTo(37,0);h.moveTo(33,3);h.lineTo(37,6);h.strokeStyle='#ed8b88';h.lineWidth=2;h.stroke()}
+ h.restore();
+ // subtle floating motes make the hero feel alive, without distracting from the snake
+ for(let i=0;i<8;i++){const x=28+(i*41)%270+Math.sin(t*.8+i)*5,y=28+(i*29)%155+Math.cos(t+i)*4;h.globalAlpha=.22+.22*(.5+.5*Math.sin(t*2+i));h.fillStyle='#d9f6ad';h.beginPath();h.arc(x,y,1.1+(i%3)*.35,0,Math.PI*2);h.fill()}
+ h.globalAlpha=1;h.restore();
+}
+function heroLoop(now){drawHero(now);requestAnimationFrame(heroLoop)}
 function frame(now){
  const dt=Math.min(.05,(now-(lastFrame||now))/1000);lastFrame=now;
  if(countdown>0&&now>=countdownAt){countdown--;countdownAt=now+650;if(countdown===0){running=true;lastFrame=now;$('playBtn').textContent='Ⅱ  PAUSE'}}
@@ -376,7 +401,7 @@ canvas.addEventListener('pointerup',e=>{if(!touchStart)return;const dx=e.clientX
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause();if(document.hidden)save()});
 window.addEventListener('pagehide',save);
-best=record();reset();refreshResume();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+best=record();reset();refreshResume();drawHero(performance.now());requestAnimationFrame(heroLoop);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
 })();
 </script>
 <script src="../pwa-init.js" defer></script>
