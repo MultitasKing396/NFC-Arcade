@@ -20,8 +20,9 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .view{position:relative;z-index:1;display:none;width:100%;height:100%;min-height:0}
 .view.active{display:flex}
 #home{flex-direction:column;align-items:center;justify-content:center;gap:clamp(7px,1.8vh,15px);text-align:center;animation:rise .55s both}
-.hero{position:relative;width:min(76vw,310px);height:clamp(140px,23vh,205px);display:grid;place-items:center;flex:none;filter:drop-shadow(0 22px 24px #0009)}
-.hero svg{width:100%;height:100%;overflow:visible}
+.hero{position:relative;width:min(82vw,330px);height:clamp(125px,20vh,175px);display:grid;place-items:center;flex:none;filter:drop-shadow(0 22px 24px #0009);overflow:hidden}
+#heroSnake{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.hero:after{content:"";position:absolute;inset:8% 10%;border-radius:50%;background:radial-gradient(ellipse,#80c95b25,transparent 70%);filter:blur(20px);pointer-events:none;z-index:-1}
 .hero-glow{position:absolute;width:60%;height:35%;bottom:8%;border-radius:50%;background:#83ce6a55;filter:blur(34px);animation:breathe 3.8s ease-in-out infinite}
 .home-title{font:800 clamp(48px,12vw,68px)/.94 Georgia,serif;letter-spacing:-.055em;color:#f1f0dc;text-shadow:0 3px 0 #27432e,0 12px 30px #0008}
 .home-title span{color:var(--lime)}
@@ -56,7 +57,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .board-shell:before{content:"";position:absolute;inset:3px;border:1px solid #ffffff26;border-radius:18px;pointer-events:none;z-index:2}
 #board{display:block;width:100%;height:100%;border-radius:15px;background:#102719;touch-action:none}
 .board-glint{position:absolute;inset:7px;border-radius:15px;pointer-events:none;z-index:1;background:linear-gradient(135deg,#ffffff13,transparent 24%,transparent 78%,#c9e6a00a)}
-.game-bottom{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:12px;align-items:center;flex:none}
+.game-bottom{display:none}
 .action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .action{min-height:47px;border:1px solid #6c885f;border-radius:13px;background:linear-gradient(145deg,#294832,#162c1e);box-shadow:0 4px 0 #07140c,0 8px 14px #0004,inset 0 1px #ffffff16;color:#e6ead8;font-size:10px;font-weight:900;letter-spacing:.09em}
 .action.primary-action{color:#1b2b18;background:linear-gradient(180deg,#e7edb4,#b4d487);border-color:#e8f2bf;box-shadow:0 4px 0 #577744,0 8px 15px #0005,inset 0 1px #fff}
@@ -113,18 +114,8 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
   </div>
   <div class="arena">
     <div class="board-shell" id="boardShell"><canvas id="board" width="660" height="660"></canvas><div class="board-glint"></div></div>
-    <div id="toast"></div>
-  </div>
-  <div class="game-bottom">
-    <div class="action-row">
-      <button class="action primary-action" id="playBtn">▶ &nbsp; START</button>
-      <button class="action" id="restartBtn">↻ &nbsp; NEU</button>
     </div>
-    <div class="pad" aria-label="Steuerkreuz">
-      <span class="empty"></span><button data-dir="up" aria-label="Nach oben">↑</button><span class="empty"></span>
-      <button data-dir="left" aria-label="Nach links">←</button><button data-dir="down" aria-label="Nach unten">↓</button><button data-dir="right" aria-label="Nach rechts">→</button>
-    </div>
-  </div>
+  
 </section>
 </main>
 <div class="overlay" id="overlay" hidden>
@@ -135,6 +126,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
     <div class="dialog-score" id="dialogScore" hidden>RUNDE<strong id="finalScore">0</strong></div>
     <button class="primary" id="dialogPrimary">WEITERSPIELEN</button>
     <button class="secondary" id="dialogSecondary">NEUES SPIEL</button>
+    <button class="quiet" id="dialogTertiary">ZUM HAUPTMENÜ</button>
   </div>
 </div>
 <script>
@@ -161,7 +153,7 @@ function updateMetrics(){
  $('score').textContent=score;$('best').textContent=best;$('length').textContent=snake.length;
  $('homeRecord').textContent='PERSÖNLICHER REKORD · '+record();
 }
-function showToast(t){$('toast').textContent=t;$('toast').classList.add('show');toastUntil=performance.now()+1050}
+function showToast(t){}
 function setView(which){$('home').classList.toggle('active',which==='home');$('game').classList.toggle('active',which==='game')}
 function randomFood(){
  let p;do{p={x:rand(N),y:rand(N),type:'normal'}}while(snake.some(s=>s.x===p.x&&s.y===p.y));
@@ -174,7 +166,7 @@ function reset(){
  snake=[{x:8,y:11},{x:7,y:11},{x:6,y:11}];previousSnake=snake.map(s=>({...s}));
  direction={x:1,y:0};queued={x:1,y:0};score=0;food=randomFood();particles=[];
  running=false;paused=false;over=false;started=false;countdown=0;acc=0;moveProgress=0;stepMs=speeds[difficulty];
- best=record();updateMetrics();$('playBtn').textContent='▶  START';$('pauseBtn').textContent='Ⅱ';hideOverlay();draw(0);save();
+ best=record();updateMetrics();$('pauseBtn').textContent='Ⅱ';hideOverlay();draw(0);save();
 }
 function save(){
  if(!started||over)return;
@@ -207,19 +199,19 @@ function move(){
 function finish(){
  running=false;paused=false;over=true;started=false;
  try{localStorage.removeItem(SAVE)}catch(e){}
- $('playBtn').textContent='↻  NOCHMAL';$('pauseBtn').textContent='Ⅱ';
+ $('pauseBtn').textContent='Ⅱ';
  spawnParticles(snake[0].x,snake[0].y,'#e58e78',24);
  showOverlay('over');
 }
 function begin(){
  if(over){reset()}
- started=true;running=false;paused=false;over=false;acc=0;countdown=3;countdownAt=performance.now()+650;lastFrame=performance.now();$('playBtn').textContent='3';$('pauseBtn').textContent='Ⅱ';hideOverlay();save();
+ started=true;running=false;paused=false;over=false;acc=0;countdown=3;countdownAt=performance.now()+650;lastFrame=performance.now();$('pauseBtn').textContent='Ⅱ';hideOverlay();save();
 }
 function pause(){
  if(!started||over)return;
- running=false;paused=true;$('playBtn').textContent='▶  WEITER';showOverlay('pause');save();
+ running=false;paused=true;showOverlay('pause');save();
 }
-function resume(){if(!started)return;running=true;paused=false;lastFrame=performance.now();hideOverlay();$('playBtn').textContent='Ⅱ  PAUSE'}
+function resume(){if(!started)return;running=true;paused=false;lastFrame=performance.now();hideOverlay()}
 function showOverlay(type){
  const overNow=type==='over';
  $('overlay').hidden=false;
@@ -228,9 +220,11 @@ function showOverlay(type){
  $('dialogText').textContent=overNow?'Ein guter Lauf. Der nächste Rekord wartet schon.':'Kurz durchatmen. Deine Runde ist sicher pausiert.';
  $('dialogScore').hidden=!overNow;$('finalScore').textContent=score;
  $('dialogPrimary').textContent=overNow?'NOCH EINMAL SPIELEN':'WEITERSPIELEN';
- $('dialogSecondary').textContent='ZUM HAUPTMENÜ';
+ $('dialogSecondary').textContent=overNow?'ZUM HAUPTMENÜ':'NEU STARTEN';
+ $('dialogTertiary').hidden=overNow;
  $('dialogPrimary').onclick=()=>{if(overNow){reset();begin()}else resume()};
- $('dialogSecondary').onclick=()=>{hideOverlay();running=false;paused=false;started=false;setView('home');refreshResume()};
+ $('dialogSecondary').onclick=()=>{if(overNow){hideOverlay();running=false;paused=false;started=false;setView('home');refreshResume()}else{reset();begin()}};
+ $('dialogTertiary').onclick=()=>{hideOverlay();running=false;paused=false;started=false;countdown=0;setView('home');refreshResume()};
 }
 function hideOverlay(){$('overlay').hidden=true}
 function turn(d){
@@ -355,7 +349,7 @@ function drawHero(now){
 function heroLoop(now){drawHero(now);requestAnimationFrame(heroLoop)}
 function frame(now){
  const dt=Math.min(.05,(now-(lastFrame||now))/1000);lastFrame=now;
- if(countdown>0&&now>=countdownAt){countdown--;countdownAt=now+650;if(countdown===0){running=true;lastFrame=now;$('playBtn').textContent='Ⅱ  PAUSE'}}
+ if(countdown>0&&now>=countdownAt){countdown--;countdownAt=now+650;if(countdown===0){running=true;lastFrame=now}}
  if(food&&food.type!=='normal'&&food.expiresAt&&Date.now()>=food.expiresAt){food.type='normal';food.expiresAt=0;showToast('SONDERFRUCHT VERFALLEN')}
  if(running){
   acc+=dt*1000;
@@ -363,7 +357,7 @@ function frame(now){
   moveProgress=clamp(acc/stepMs,0,1);
  }
  if(now-lastSave>1800){if(started)save();lastSave=now}
- if(toastUntil&&now>toastUntil){$('toast').classList.remove('show');toastUntil=0}
+ 
  draw(dt,now);raf=requestAnimationFrame(frame);
 }
 function startNew(){
@@ -375,20 +369,17 @@ function loadSaved(){
  difficulty=s.difficulty||'normal';wallMode=s.wallMode||'classic';$('difficulty').value=difficulty;$('wallMode').value=wallMode;
  snake=s.snake;food=s.food;score=Number(s.score)||0;best=record();direction=s.direction||{x:1,y:0};queued=s.queued||direction;
  previousSnake=snake.map(p=>({...p}));running=false;paused=false;over=false;started=true;stepMs=Math.max(66,speeds[difficulty]-Math.floor(score/5)*3);acc=0;
- $('modeLabel').textContent=names[difficulty]+' · '+(wallMode==='classic'?'KLASSISCH':'WURMLOCH');updateMetrics();setView('game');$('playBtn').textContent='▶  WEITER';draw(0);
+ $('modeLabel').textContent=names[difficulty]+' · '+(wallMode==='classic'?'KLASSISCH':'WURMLOCH');updateMetrics();setView('game');draw(0);
 }
 $('launch').addEventListener('click',startNew);
 $('resume').addEventListener('click',loadSaved);
-$('playBtn').addEventListener('click',()=>{if(over){startNew();return}if(running)pause();else if(paused)resume();else begin()});
 $('pauseBtn').addEventListener('click',()=>{if(running)pause();else if(paused)resume()});
-$('restartBtn').addEventListener('click',()=>{reset();begin()});
 $('menuBtn').addEventListener('click',()=>{if(started)save();running=false;paused=false;started=false;countdown=0;setView('home');refreshResume()});
 $('dialogPrimary').addEventListener('click',()=>{});
-document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();turn(dirs[b.dataset.dir])}));
 document.addEventListener('keydown',e=>{
  const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};
  if(map[e.key]){e.preventDefault();turn(dirs[map[e.key]])}
- else if(e.key===' '){e.preventDefault();if(running)pause();else if(paused)resume();else begin()}
+ else if(e.key===' '){e.preventDefault();if(running)pause();else if(paused)resume()}
  else if(e.key==='Escape'&&running)pause();
 });
 let touchStart=null;
