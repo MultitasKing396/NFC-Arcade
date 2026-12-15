@@ -196,7 +196,7 @@ function randomFood(){
 function reset(){
  snake=[{x:8,y:11},{x:7,y:11},{x:6,y:11}];previousSnake=snake.map(s=>({...s}));
  direction={x:1,y:0};queued={x:1,y:0};score=0;food=randomFood();particles=[];
- running=false;paused=false;over=false;started=false;acc=0;moveProgress=0;stepMs=speeds[difficulty];
+ running=false;paused=false;over=false;started=false;countdown=0;acc=0;moveProgress=0;stepMs=speeds[difficulty];
  best=record();updateMetrics();$('playBtn').textContent='▶  START';$('pauseBtn').textContent='Ⅱ';hideOverlay();draw(0);save();
 }
 function save(){
@@ -361,7 +361,7 @@ $('resume').addEventListener('click',loadSaved);
 $('playBtn').addEventListener('click',()=>{if(over){startNew();return}if(running)pause();else if(paused)resume();else begin()});
 $('pauseBtn').addEventListener('click',()=>{if(running)pause();else if(paused)resume()});
 $('restartBtn').addEventListener('click',()=>{reset();begin()});
-$('menuBtn').addEventListener('click',()=>{if(started)save();running=false;paused=false;started=false;setView('home');refreshResume()});
+$('menuBtn').addEventListener('click',()=>{if(started)save();running=false;paused=false;started=false;countdown=0;setView('home');refreshResume()});
 $('dialogPrimary').addEventListener('click',()=>{});
 document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();turn(dirs[b.dataset.dir])}));
 document.addEventListener('keydown',e=>{
