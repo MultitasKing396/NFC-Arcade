@@ -190,7 +190,7 @@ function randomFood(){
  let p;do{p={x:rand(N),y:rand(N),type:'normal'}}while(snake.some(s=>s.x===p.x&&s.y===p.y));
  if(score>0&&score%7===0&&Math.random()<.58)p.type='gold';
  else if(score>0&&score%5===0&&Math.random()<.4)p.type='frost';
- if(p.type!=='normal')p.expiresAt=performance.now()+7000;
+ if(p.type!=='normal')p.expiresAt=Date.now()+7000;
  return p;
 }
 function reset(){
@@ -335,7 +335,7 @@ let lastSave=0;
 function frame(now){
  const dt=Math.min(.05,(now-(lastFrame||now))/1000);lastFrame=now;
  if(countdown>0&&now>=countdownAt){countdown--;countdownAt=now+650;if(countdown===0){running=true;lastFrame=now;$('playBtn').textContent='Ⅱ  PAUSE'}}
- if(food&&food.type!=='normal'&&food.expiresAt&&now>=food.expiresAt){food.type='normal';food.expiresAt=0;showToast('SONDERFRUCHT VERFALLEN')}
+ if(food&&food.type!=='normal'&&food.expiresAt&&Date.now()>=food.expiresAt){food.type='normal';food.expiresAt=0;showToast('SONDERFRUCHT VERFALLEN')}
  if(running){
   acc+=dt*1000;
   if(acc>=stepMs){acc-=stepMs;move();if(!running){draw(dt,now);raf=requestAnimationFrame(frame);return}}
