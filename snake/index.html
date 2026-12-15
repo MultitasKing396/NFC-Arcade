@@ -70,6 +70,12 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .metric-value{display:block;margin-top:3px;color:#e9d39a;font-size:clamp(17px,4.7vw,22px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 .metric:first-child .metric-value{color:#c7eb9b;text-shadow:0 0 17px #9fda7455}
 .arena{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;min-height:0;overflow:hidden}
+.board-shell.death-shake{animation:deathShake .62s cubic-bezier(.36,.07,.19,.97) both;transform-origin:center}
+@keyframes deathShake{0%,100%{transform:translateX(0) scale(1)}14%{transform:translateX(-5px) rotate(-.6deg)}28%{transform:translateX(5px) rotate(.6deg)}42%{transform:translateX(-4px)}56%{transform:translateX(3px)}72%{transform:translateX(-1px)}}
+.death-overlay{background:radial-gradient(ellipse at center,#24100fd9,#030907f2 78%);animation:deathFade .55s ease both}
+.death-overlay .dialog{border-color:#d6a36c;box-shadow:inset 0 1px #ffffff25,0 0 0 1px #d6a36c44,0 0 38px #b85b3c33,0 25px 70px #000b}
+.death-overlay .dialog-mark{color:#f1bd78;text-shadow:0 0 22px #e58e78aa}
+@keyframes deathFade{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(13px)}}
 .board-shell{position:relative;width:min(100%,calc(100dvh - 315px),460px);max-height:100%;aspect-ratio:1;flex:none;padding:7px;border:1px solid #9dbb78;border-radius:22px;background:linear-gradient(145deg,#6e8e59,#304d36 25%,#152b1d 68%,#5a7549);box-shadow:inset 0 1px 2px #ffffffa6,inset 0 -7px 12px #07150b,0 0 0 1px #d4e5a522,0 14px 30px #0008,0 25px 55px #0005;transform:translateZ(0)}
 .board-shell:before{content:"";position:absolute;inset:3px;border:1px solid #ffffff26;border-radius:18px;pointer-events:none;z-index:2}
 #board{display:block;width:100%;height:100%;border-radius:15px;background:#102719;touch-action:none}
