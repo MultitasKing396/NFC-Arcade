@@ -19,58 +19,66 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 #app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background-image:radial-gradient(#d5e9ba 0.7px,transparent .7px);background-size:27px 27px;mask-image:linear-gradient(#000,transparent 85%)}
 .view{position:relative;z-index:1;display:none;width:100%;height:100%;min-height:0}
 .view.active{display:flex}
-#home{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;text-align:center;padding:clamp(10px,2vh,18px) 0 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:radial-gradient(ellipse at 50% 12%,#1d4a31 0,transparent 45%),linear-gradient(180deg,#07140e,#0b1c13 58%,#07140e)}
+
+/* HOME — complete standalone visual system */
+#home{position:relative;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;text-align:center;padding:clamp(12px,2.4vh,24px) 0 calc(16px + var(--safeB));background:radial-gradient(ellipse at 50% 8%,#244b32 0,transparent 42%),radial-gradient(ellipse at 50% 56%,#122c1d 0,transparent 65%),linear-gradient(180deg,#07130d,#0a1a11 60%,#07120c)}
 #home::-webkit-scrollbar{display:none}
-.home-inner{position:relative;z-index:1;width:min(100%,440px);display:flex;flex-direction:column;align-items:center;margin:auto}
-.snake-emblem{position:relative;width:min(96vw,410px);height:clamp(210px,29vh,250px);margin:0 auto 2px;display:grid;place-items:center;isolation:isolate}
-.snake-emblem:before{content:"";position:absolute;inset:12% 16%;background:radial-gradient(ellipse,#79bd6940,transparent 68%);filter:blur(30px);animation:emblemPulse 5s ease-in-out infinite}
-.snake-emblem svg{width:100%;height:100%;overflow:visible;position:relative;filter:drop-shadow(0 21px 24px #000b)}
-.snake-emblem .board-top{fill:url(#isoBoard);stroke:#9dbb7a;stroke-width:2}
-.snake-emblem .board-side{fill:url(#isoSide);stroke:#526f4a;stroke-width:1.5}
-.snake-emblem .board-edge{fill:none;stroke:#d9efb2;stroke-opacity:.45;stroke-width:1.4}
-.snake-emblem .iso-grid{fill:none;stroke:#c3dfa2;stroke-opacity:.17;stroke-width:1}
-.snake-emblem .snake-under{fill:none;stroke:#020a05;stroke-width:31;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-.snake-emblem .snake-base{fill:none;stroke:#16452b;stroke-width:28;stroke-linecap:round;stroke-linejoin:round}
-.snake-emblem .snake-core{fill:none;stroke:url(#isoSnake);stroke-width:23;stroke-linecap:round;stroke-linejoin:round}
-.snake-emblem .snake-gloss{fill:none;stroke:url(#isoGloss);stroke-width:4;stroke-linecap:round;opacity:.85}
-.snake-emblem .scale-dots{fill:#e9f8b5;opacity:.38}
-.snake-emblem .orb{fill:url(#orbGrad);stroke:#dff5a9;stroke-width:1.3;filter:url(#isoShadow)}
-.snake-emblem .orb-shine{fill:none;stroke:#f6ffd6;stroke-opacity:.7;stroke-width:2;stroke-linecap:round}
-.snake-emblem .eye-white{fill:#fffde8}.snake-emblem .eye-pupil{fill:#122719}
-.snake-emblem .apple{fill:url(#isoApple);stroke:#ffe0aa;stroke-width:1.4;filter:url(#isoShadow)}
-.snake-emblem .apple-leaf{fill:#a8d875;stroke:#e6f4b0;stroke-width:1}
-.snake-emblem .ambient{fill:#d7efa2;filter:url(#isoGlow);opacity:.75}
-@media(max-height:700px){.snake-emblem{height:clamp(174px,24vh,205px)}}
-@media(max-height:610px){.snake-emblem{height:clamp(145px,21vh,170px)}}
-.home-title{position:relative;z-index:2;margin:0 0 17px;font:800 clamp(42px,10vw,56px)/.95 Georgia,serif;letter-spacing:-.055em;color:#f0e7c9;text-shadow:0 3px 0 #31452e,0 8px 24px #0009}
-.home-title span{color:#c4e48f}
-.home-panel{position:relative;z-index:2;width:100%;padding:16px;border:1px solid #6c8c62;border-radius:22px;background:linear-gradient(145deg,#193625f5,#0b1b12f8 78%);box-shadow:inset 0 1px #ffffff20,inset 0 0 0 4px #a5ca7610,0 18px 38px #0008;text-align:left}
-.home-panel:before{content:"";position:absolute;inset:5px;border:1px solid #b5d18a20;border-radius:17px;pointer-events:none}
-.home-field{position:relative;display:flex;align-items:center;gap:12px;min-height:61px;margin-bottom:10px;padding:8px 12px;border:1px solid #54734f;border-radius:14px;background:linear-gradient(145deg,#1c3827,#102318);box-shadow:inset 0 1px #ffffff12,0 5px 13px #0004}
-.field-icon{width:30px;height:30px;flex:none;color:#c5df8e;display:grid;place-items:center}.field-icon svg{width:25px;height:25px}
+#home.active{display:flex}
+.home-inner{width:min(100%,444px);min-height:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px}
+.snake-scene{position:relative;width:100%;height:clamp(220px,32vh,290px);margin:0 auto 2px;isolation:isolate}
+.snake-scene:before{content:"";position:absolute;inset:12% 9%;border-radius:50%;background:radial-gradient(ellipse,#83c76a30,transparent 68%);filter:blur(30px);animation:sceneBreath 6s ease-in-out infinite}
+.snake-scene svg{position:relative;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 22px 24px #0009)}
+.snake-scene .arena-shadow{fill:#000;opacity:.5;filter:url(#arenaBlur)}
+.snake-scene .arena-base{fill:url(#arenaBase);stroke:#728b5c;stroke-width:2}
+.snake-scene .arena-rim{fill:none;stroke:#d4e9a5;stroke-opacity:.56;stroke-width:1.6}
+.snake-scene .arena-inner{fill:url(#arenaFloor);stroke:#9bb77a;stroke-opacity:.36;stroke-width:1.2}
+.snake-scene .arena-grid{fill:none;stroke:#c6dfa7;stroke-opacity:.13;stroke-width:1}
+.snake-scene .arena-light{fill:url(#arenaLight);opacity:.8}
+.snake-scene .snake-ground{fill:none;stroke:#020a05;stroke-width:31;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.snake-scene .snake-spine{fill:none;stroke:#17462b;stroke-width:27;stroke-linecap:round;stroke-linejoin:round}
+.snake-scene .snake-core{fill:none;stroke:url(#snakeJade);stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
+.snake-scene .snake-glaze{fill:none;stroke:url(#snakeSpecular);stroke-width:3.5;stroke-linecap:round;opacity:.82}
+.snake-scene .snake-scale{fill:#e9f8c3;opacity:.28}
+.snake-scene .segment{fill:url(#segmentJade);stroke:#285d39;stroke-width:1.1;filter:url(#segmentShadow)}
+.snake-scene .segment-shine{fill:none;stroke:#f0ffd0;stroke-opacity:.5;stroke-width:1.8;stroke-linecap:round}
+.snake-scene .head-shell{fill:url(#headJade);stroke:#d8f1a4;stroke-width:1.5;filter:url(#segmentShadow)}
+.snake-scene .head-plate{fill:none;stroke:#e8f7b8;stroke-opacity:.24;stroke-width:1}
+.snake-scene .eye{fill:#f4f4d7}.snake-scene .pupil{fill:#0a1b11}
+.snake-scene .fruit-body{fill:url(#fruitRed);stroke:#ffd7a0;stroke-width:1.6;filter:url(#segmentShadow)}
+.snake-scene .fruit-leaf{fill:url(#fruitLeaf);stroke:#e5f2ae;stroke-width:1}
+.snake-scene .fruit-shine{fill:none;stroke:#fff0d4;stroke-width:3;stroke-linecap:round;opacity:.8}
+.snake-scene .ambient-speck{fill:#d8efa9;opacity:.72;filter:url(#arenaGlow)}
+.snake-scene .moss{fill:#547d47;opacity:.65}
+.home-title{position:relative;margin:0 0 clamp(16px,2.3vh,22px);font:800 clamp(43px,10vw,58px)/.98 Georgia,serif;letter-spacing:-.055em;color:#f1e8ca;text-shadow:0 5px 20px #0008}
+.home-title span{color:#c3df8c}
+.home-panel{width:100%;padding:clamp(14px,2.2vh,19px);border:1px solid #58764d;border-radius:25px;background:linear-gradient(150deg,#193625ed,#102419f5 54%,#0b1b12f7);box-shadow:inset 0 1px #ffffff18,0 18px 42px #0007;text-align:left}
+.home-fields{display:grid;gap:10px}
+.home-field{display:flex;align-items:center;gap:13px;min-height:67px;padding:10px 15px;border:1px solid #58764f;border-radius:16px;background:linear-gradient(110deg,#203d2a,#13291c 72%);box-shadow:inset 0 1px #ffffff12}
+.field-icon{width:28px;height:28px;flex:none;display:grid;place-items:center;color:#c5df91}
+.field-icon svg{width:25px;height:25px}
 .field-control{display:block;flex:1;min-width:0}
-.field-label{display:block;margin:0 0 3px;color:#c4d99d;font-size:9px;font-weight:950;letter-spacing:.2em;text-transform:uppercase}
-.home-select{width:100%;height:25px;padding:0 20px 0 0;border:0;background:transparent;color:#f1efdf;font-size:13px;font-weight:750;outline:none}
+.field-label{display:block;margin-bottom:4px;color:#b9cf91;font-size:9px;font-weight:950;letter-spacing:.2em;text-transform:uppercase}
+.home-select{width:100%;height:27px;padding:0 22px 0 0;border:0;outline:0;background:transparent;color:#f2efdf;font-size:13px;font-weight:750}
 .home-select option{background:#10251a;color:#f4efdf}
-.primary,.secondary,.quiet{display:flex;align-items:center;justify-content:center;gap:12px;min-height:53px;padding:0 16px;border:1px solid transparent;border-radius:14px;font-size:12px;font-weight:950;letter-spacing:.15em;transition:transform .15s,filter .15s,box-shadow .15s}
-.primary{position:relative;width:100%;margin-top:12px;color:#102017;background:linear-gradient(180deg,#d9efaa,#a6d276 55%,#7daf58);border:1px solid #e8f4c8;box-shadow:inset 0 1px #fff9,inset 0 -3px 0 #5e8b42,0 5px 0 #304c2c,0 10px 22px #0007;text-shadow:0 1px #fff5}
-.primary:before{content:"";position:absolute;inset:4px;border:1px solid #ffffff70;border-radius:10px;pointer-events:none}
+.primary,.secondary,.quiet{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 16px;border:1px solid transparent;border-radius:15px;font-size:12px;font-weight:950;letter-spacing:.15em;transition:transform .15s,filter .15s,box-shadow .15s}
+.primary{position:relative;width:100%;margin-top:14px;color:#102017;background:linear-gradient(180deg,#d9efa9,#a6d276 58%,#83b85e);border:1px solid #e8f4c8;box-shadow:inset 0 1px #fff9,inset 0 -3px 0 #5e8b42,0 5px 0 #304c2c,0 10px 22px #0006}
+.primary:before{content:"";position:absolute;inset:4px;border:1px solid #ffffff65;border-radius:10px;pointer-events:none}
 .play-symbol{font-size:16px;color:#183522}
 .secondary{width:100%;margin-top:9px;color:#e5edcf;background:linear-gradient(145deg,#294a35,#10281b);border-color:#66835d;box-shadow:inset 0 1px #ffffff18,0 3px 0 #07120b}
 .quiet{min-height:40px;color:#d9e3ce;background:#ffffff09;border-color:#58705a}
 .primary:active,.secondary:active,.quiet:active,.icon-btn:active,.utility-btn:active{transform:translateY(2px);filter:brightness(.96)}
 .home-resume{display:none}.home-resume.visible{display:flex}
-.home-record{margin-top:13px;text-align:center;color:#c7d9a8;font-size:9px;font-weight:950;letter-spacing:.14em}
+.home-record{margin-top:15px;text-align:center;color:#c7d9a8;font-size:9px;font-weight:950;letter-spacing:.16em}
 .home-record span{margin-right:5px;color:#e3cf91;font-size:13px}
-.home-utilities{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
-.utility-btn{min-width:0;min-height:65px;padding:7px 3px;border:1px solid #54734f;border-radius:13px;background:linear-gradient(145deg,#1c3928,#0b1a12);box-shadow:inset 0 1px #fff2,0 4px 0 #06110b,0 8px 15px #0005;color:#dce8c5;font-size:8px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.utility-btn span{width:23px;height:23px;display:grid;place-items:center;color:#c6df92}.utility-btn svg{width:22px;height:22px}
-.home-foot{position:relative;z-index:2;flex:none;margin-top:15px;color:#b9cf96;font-size:9px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.home-utilities{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 0}
+.utility-btn{min-width:0;min-height:67px;padding:8px 3px;border:1px solid #54734f;border-radius:15px;background:linear-gradient(145deg,#1c3928,#0b1a12);box-shadow:inset 0 1px #fff2,0 5px 13px #0005;color:#dce8c5;font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.utility-btn span{width:24px;height:24px;display:grid;place-items:center;color:#c6df92}.utility-btn svg{width:23px;height:23px}
+.home-foot{flex:none;margin-top:16px;color:#b9cf96;font-size:9px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
 .home-foot span{font-size:9px;color:#e4cf91}
-@keyframes emblemPulse{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
-@keyframes sparkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.9;transform:scale(1.2)}}
-@media(max-height:700px){.snake-emblem{height:clamp(138px,22vh,175px)}.home-title{font-size:43px;margin-bottom:12px}.home-panel{padding:12px}.home-field{min-height:53px}.home-utilities{margin-top:9px}.utility-btn{min-height:56px}.home-foot{margin-top:10px}}
-@media(max-height:610px){.snake-emblem{height:clamp(112px,20vh,140px)}.home-title{font-size:37px;margin-bottom:9px}.home-panel{padding:9px}.home-field{min-height:45px;margin-bottom:6px}.home-select{height:23px}.primary,.secondary{min-height:43px}.home-utilities{margin-top:7px}.utility-btn{min-height:47px}.home-foot{margin-top:8px}}
+@keyframes sceneBreath{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.05)}}
+@media(max-height:740px){.snake-scene{height:clamp(174px,25vh,220px)}.home-title{font-size:46px;margin-bottom:13px}.home-panel{padding:12px}.home-field{min-height:55px}.home-utilities{margin-top:10px}.utility-btn{min-height:57px}.home-foot{margin-top:10px}}
+@media(max-height:630px){.snake-scene{height:clamp(138px,21vh,165px)}.home-title{font-size:39px;margin-bottom:9px}.home-panel{padding:9px}.home-field{min-height:46px;padding:7px 10px}.home-select{height:23px}.primary,.secondary{min-height:44px}.home-utilities{margin-top:7px}.utility-btn{min-height:47px}.home-foot{margin-top:8px}}
+@media(max-width:390px){.home-inner{width:100%}.snake-scene{width:calc(100% + 10px);margin-left:-5px}.home-panel{border-radius:21px}.home-field{gap:10px;padding-left:11px;padding-right:11px}}
 #game{flex-direction:column;gap:clamp(5px,1vh,9px);animation:fade .3s both}
 .game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:39px;flex:none}
 .icon-btn{width:39px;height:39px;border:1px solid #607c5c;border-radius:13px;background:linear-gradient(145deg,#294532,#14281c);box-shadow:0 4px 0 #07120c,0 8px 18px #0004,inset 0 1px #ffffff18;display:grid;place-items:center;font-size:17px}
@@ -110,8 +118,8 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 @keyframes breathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @media(max-width:390px){#app{padding-left:12px;padding-right:12px}.game-bottom{grid-template-columns:minmax(0,1fr) 126px;gap:8px}.pad{width:126px;grid-template-rows:repeat(2,36px)}.board-shell{width:min(100%,calc(100dvh - 300px),420px)}}
-@media(max-height:700px){#app{padding-top:calc(var(--safeT) + 5px);padding-bottom:calc(var(--safeB) + 4px)}#game{gap:4px}.board-shell{width:min(100%,calc(100dvh - 270px),420px)}.home-hero{height:clamp(150px,24vh,205px)}.home-panel{padding:11px}.home-field{min-height:53px}.home-utilities{margin-top:8px}.utility-btn{min-height:54px}.home-foot{margin-top:8px}}
-@media(max-height:610px){.home-hero{height:clamp(125px,22vh,155px)}.home-title{font-size:43px}.home-panel{padding:9px}.home-field{min-height:44px;margin-bottom:6px}.home-select{height:24px}.primary,.secondary{min-height:43px}.home-utilities{margin-top:7px}.utility-btn{min-height:46px}.home-foot{margin-top:8px}.board-shell{width:min(100%,calc(100dvh - 235px),390px)}.metric{padding:5px}}
+@media(max-height:700px){#app{padding-top:calc(var(--safeT) + 5px);padding-bottom:calc(var(--safeB) + 4px)}#game{gap:4px}.board-shell{width:min(100%,calc(100dvh - 270px),420px)}.utility-btn{min-height:54px}}
+@media(max-height:610px){.primary,.secondary{min-height:43px}.utility-btn{min-height:46px}.board-shell{width:min(100%,calc(100dvh - 235px),390px)}.metric{padding:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 #utilityOverlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#020905c9;backdrop-filter:blur(10px)}
@@ -120,75 +128,93 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .utility-dialog p,.utility-dialog li{color:#d4dec9;font-size:12px;line-height:1.6}
 .utility-dialog .quiet{width:100%;margin-top:15px}
 .utility-list{display:grid;gap:8px;margin:12px 0}.utility-row{display:flex;justify-content:space-between;padding:9px 11px;border:1px solid #65794d;border-radius:11px;background:#ffffff08;color:#e7e1ca;font-size:12px}
-</style>
+
 </head>
 <body>
 <main id="app">
 <section id="home" class="view active" aria-label="Snake Startmenü">
  <div class="home-inner">
-  <div class="snake-emblem" aria-hidden="true">
+  <div class="snake-scene" aria-hidden="true">
    <svg viewBox="0 0 420 270" role="presentation">
     <defs>
-     <linearGradient id="isoBoard" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#274c34"/><stop offset=".48" stop-color="#143522"/><stop offset="1" stop-color="#091a11"/></linearGradient>
-     <linearGradient id="isoSide" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#526c43"/><stop offset="1" stop-color="#14291a"/></linearGradient>
-     <linearGradient id="isoSnake" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#f0ffb8"/><stop offset=".2" stop-color="#c5eb83"/><stop offset=".55" stop-color="#70b95f"/><stop offset=".82" stop-color="#38834b"/><stop offset="1" stop-color="#1b4e31"/></linearGradient>
-     <linearGradient id="isoGloss" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#efffc7" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-     <radialGradient id="orbGrad" cx=".28" cy=".2" r=".9"><stop stop-color="#f6ffc5"/><stop offset=".35" stop-color="#aee47a"/><stop offset=".76" stop-color="#55a456"/><stop offset="1" stop-color="#225735"/></radialGradient>
-     <linearGradient id="isoApple" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffe4a9"/><stop offset=".3" stop-color="#ff9b67"/><stop offset=".72" stop-color="#d94f48"/><stop offset="1" stop-color="#792d32"/></linearGradient>
-     <filter id="isoShadow" x="-60%" y="-60%" width="220%" height="230%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="4"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-     <filter id="isoGlow"><feGaussianBlur stdDeviation="4"/></filter>
-     <pattern id="isoTexture" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".8" fill="#d8efb5" opacity=".14"/><circle cx="13" cy="12" r=".7" fill="#d8efb5" opacity=".1"/></pattern>
+     <linearGradient id="arenaBase" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6b8754"/><stop offset=".18" stop-color="#2b4932"/><stop offset="1" stop-color="#0b1b11"/></linearGradient>
+     <linearGradient id="arenaFloor" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#183c28"/><stop offset=".52" stop-color="#102c1c"/><stop offset="1" stop-color="#091a11"/></linearGradient>
+     <radialGradient id="arenaLight" cx=".48" cy=".4" r=".7"><stop stop-color="#8ecb6b" stop-opacity=".2"/><stop offset="1" stop-color="#0c2517" stop-opacity="0"/></radialGradient>
+     <linearGradient id="snakeJade" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#edffb4"/><stop offset=".17" stop-color="#b9e77d"/><stop offset=".48" stop-color="#70b95f"/><stop offset=".78" stop-color="#39854c"/><stop offset="1" stop-color="#174b30"/></linearGradient>
+     <linearGradient id="snakeSpecular" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".7" stop-color="#efffc7" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+     <radialGradient id="segmentJade" cx=".28" cy=".18" r=".9"><stop stop-color="#f0ffb8"/><stop offset=".28" stop-color="#b9e77c"/><stop offset=".72" stop-color="#5ca75a"/><stop offset="1" stop-color="#205333"/></radialGradient>
+     <radialGradient id="headJade" cx=".3" cy=".18" r=".9"><stop stop-color="#efffb2"/><stop offset=".28" stop-color="#b5e478"/><stop offset=".72" stop-color="#579d53"/><stop offset="1" stop-color="#19472d"/></radialGradient>
+     <radialGradient id="fruitRed" cx=".28" cy=".18" r=".9"><stop stop-color="#ffe8b5"/><stop offset=".24" stop-color="#ffb37b"/><stop offset=".58" stop-color="#e96b52"/><stop offset="1" stop-color="#812f35"/></radialGradient>
+     <linearGradient id="fruitLeaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8f19a"/><stop offset="1" stop-color="#548d49"/></linearGradient>
+     <filter id="arenaBlur"><feGaussianBlur stdDeviation="9"/></filter>
+     <filter id="arenaGlow"><feGaussianBlur stdDeviation="4"/></filter>
+     <filter id="segmentShadow" x="-60%" y="-60%" width="220%" height="230%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.8"/><feOffset dy="4"/><feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+     <pattern id="arenaGrain" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r=".7" fill="#d9efb6" opacity=".13"/><circle cx="14" cy="13" r=".6" fill="#d9efb6" opacity=".1"/></pattern>
+     <clipPath id="arenaClip"><rect x="43" y="23" width="334" height="222" rx="26"/></clipPath>
     </defs>
-    <!-- Ambient stage and floating game-world particles -->
-    <ellipse cx="212" cy="226" rx="162" ry="22" fill="#000" opacity=".42" filter="url(#isoGlow)"/>
-    <circle class="ambient" cx="76" cy="53" r="3"/><circle class="ambient" cx="344" cy="47" r="2.5"/><circle class="ambient" cx="365" cy="188" r="2"/><circle class="ambient" cx="52" cy="184" r="2.5"/>
-    <!-- A real perspective game board, not a flat app-card -->
-    <path class="board-side" d="M43 85 329 35 390 70 390 217 104 263 43 226Z"/>
-    <path class="board-top" d="M43 85 329 35 390 70 104 119Z"/>
-    <path class="board-top" d="M43 85 329 35 390 70 390 217 104 263 43 226Z"/>
-    <path class="board-edge" d="M50 91 329 43 382 73 382 211 105 254 50 223Z"/>
-    <path d="M43 85 329 35 390 70 104 119Z" fill="#d7e9a2" opacity=".07"/>
-    <path d="M43 85 329 35 390 70 390 217 104 263 43 226Z" fill="url(#isoTexture)" opacity=".8"/>
-    <g class="iso-grid">
-     <path d="M78 79 78 232M114 73 114 238M150 67 150 244M186 61 186 250M222 55 222 256M258 49 258 262M294 43 294 268M330 37 330 262"/>
-     <path d="M48 116 383 61M48 151 383 96M48 186 383 131M48 221 383 166M83 245 389 195"/>
+    <ellipse cx="210" cy="234" rx="164" ry="20" class="arena-shadow"/>
+    <rect class="arena-base" x="35" y="15" width="350" height="238" rx="31"/>
+    <rect class="arena-inner" x="43" y="23" width="334" height="222" rx="26"/>
+    <g clip-path="url(#arenaClip)">
+     <rect x="43" y="23" width="334" height="222" fill="url(#arenaGrain)"/>
+     <rect class="arena-light" x="43" y="23" width="334" height="222"/>
+     <g class="arena-grid">
+      <path d="M75 23v222M107 23v222M139 23v222M171 23v222M203 23v222M235 23v222M267 23v222M299 23v222M331 23v222M363 23v222"/>
+      <path d="M43 55h334M43 87h334M43 119h334M43 151h334M43 183h334M43 215h334"/>
+     </g>
+     <path d="M55 42q19-15 35 0M328 225q18-17 35-2" fill="none" stroke="#9fc67b" stroke-opacity=".2" stroke-width="3"/>
+     <path d="M82 187C73 161 83 126 109 111 134 96 156 112 173 132 190 151 206 165 228 158 252 150 263 126 259 102 256 84 243 75 225 76" class="snake-ground" transform="translate(0 8)"/>
+     <path d="M82 187C73 161 83 126 109 111 134 96 156 112 173 132 190 151 206 165 228 158 252 150 263 126 259 102 256 84 243 75 225 76" class="snake-spine"/>
+     <path d="M82 187C73 161 83 126 109 111 134 96 156 112 173 132 190 151 206 165 228 158 252 150 263 126 259 102 256 84 243 75 225 76" class="snake-core"/>
+     <path d="M81 177C77 151 91 122 111 120 135 117 155 139 174 151 194 164 214 172 234 162 258 149 270 119 267 99" class="snake-glaze"/>
+     <g class="snake-scale">
+      <circle cx="87" cy="162" r="2"/><circle cx="95" cy="135" r="2"/><circle cx="111" cy="119" r="2"/><circle cx="130" cy="118" r="2"/><circle cx="149" cy="129" r="2"/><circle cx="166" cy="146" r="2"/><circle cx="184" cy="161" r="2"/><circle cx="205" cy="169" r="2"/><circle cx="226" cy="165" r="2"/><circle cx="245" cy="149" r="2"/><circle cx="259" cy="125" r="2"/>
+     </g>
+     <!-- Individual raised body segments follow one smooth top-down curve -->
+     <g>
+      <circle class="segment" cx="91" cy="157" r="10.8"/><path class="segment-shine" d="M84 153q3-5 8-4"/>
+      <circle class="segment" cx="99" cy="133" r="11.1"/><path class="segment-shine" d="M92 129q3-5 8-4"/>
+      <circle class="segment" cx="115" cy="119" r="11.4"/><path class="segment-shine" d="M108 115q3-5 8-4"/>
+      <circle class="segment" cx="137" cy="122" r="11.5"/><path class="segment-shine" d="M130 118q3-5 8-4"/>
+      <circle class="segment" cx="157" cy="139" r="11.6"/><path class="segment-shine" d="M150 135q3-5 8-4"/>
+      <circle class="segment" cx="177" cy="155" r="11.6"/><path class="segment-shine" d="M170 151q3-5 8-4"/>
+      <circle class="segment" cx="199" cy="166" r="11.6"/><path class="segment-shine" d="M192 162q3-5 8-4"/>
+      <circle class="segment" cx="222" cy="163" r="11.5"/><path class="segment-shine" d="M215 159q3-5 8-4"/>
+      <circle class="segment" cx="243" cy="148" r="11.4"/><path class="segment-shine" d="M236 144q3-5 8-4"/>
+      <circle class="segment" cx="258" cy="124" r="11.2"/><path class="segment-shine" d="M251 120q3-5 8-4"/>
+      <circle class="segment" cx="261" cy="101" r="10.8"/><path class="segment-shine" d="M254 97q3-5 8-4"/>
+     </g>
+     <g transform="translate(225 75) rotate(-23)" filter="url(#segmentShadow)">
+      <ellipse class="head-shell" cx="0" cy="0" rx="19" ry="16"/>
+      <path class="head-plate" d="M-12-5q10-11 21-4"/>
+      <ellipse class="eye" cx="-7" cy="-2" rx="3.3" ry="4.3"/><ellipse class="eye" cx="7" cy="-2" rx="3.3" ry="4.3"/>
+      <ellipse class="pupil" cx="-6" cy="-1" rx="1.3" ry="2.6"/><ellipse class="pupil" cx="8" cy="-1" rx="1.3" ry="2.6"/>
+      <path d="M-3 7q4 2 8-1" fill="none" stroke="#285b38" stroke-width="1.3" stroke-linecap="round"/>
+     </g>
+     <g transform="translate(315 170)">
+      <ellipse cx="0" cy="19" rx="21" ry="7" fill="#000" opacity=".45" filter="url(#arenaGlow)"/>
+      <circle cx="0" cy="0" r="30" fill="#f28a62" opacity=".1" filter="url(#arenaGlow)"/>
+      <path class="fruit-body" d="M0-13C-15-23-25-5-18 12-10 30 12 27 20 9 26-8 12-24 0-13Z"/>
+      <path d="M0-13q-2-10 5-17" fill="none" stroke="#8ebd65" stroke-width="3.5" stroke-linecap="round"/>
+      <path class="fruit-leaf" d="M5-27q14-11 27-2-12 12-27 2Z"/>
+      <path class="fruit-shine" d="M-11-6q-5 8 0 15"/>
+     </g>
+     <circle class="ambient-speck" cx="65" cy="71" r="2.5"/><circle class="ambient-speck" cx="351" cy="83" r="2"/><circle class="ambient-speck" cx="340" cy="215" r="2.5"/><circle class="ambient-speck" cx="70" cy="220" r="1.8"/>
     </g>
-    <!-- Snake as a raised, continuous 3D body with individual scale glints -->
-    <path d="M95 199C81 169 99 133 129 131 161 129 174 171 207 174 243 177 260 139 258 112 257 90 242 83 224 87" class="snake-under" transform="translate(0 8)"/>
-    <path d="M95 199C81 169 99 133 129 131 161 129 174 171 207 174 243 177 260 139 258 112 257 90 242 83 224 87" class="snake-base"/>
-    <path d="M95 199C81 169 99 133 129 131 161 129 174 171 207 174 243 177 260 139 258 112 257 90 242 83 224 87" class="snake-core"/>
-    <path d="M94 190C88 162 104 139 130 140 161 141 179 181 208 183 246 186 267 143 265 112" class="snake-gloss"/>
-    <g class="scale-dots">
-     <circle cx="104" cy="166" r="2"/><circle cx="115" cy="145" r="2"/><circle cx="135" cy="140" r="2"/><circle cx="154" cy="151" r="2"/><circle cx="171" cy="170" r="2"/><circle cx="192" cy="183" r="2"/><circle cx="216" cy="183" r="2"/><circle cx="239" cy="169" r="2"/><circle cx="254" cy="145" r="2"/><circle cx="264" cy="119" r="2"/>
-    </g>
-    <!-- Rounded head with layered highlights and eyes -->
-    <g transform="translate(224 83) rotate(-17)" filter="url(#isoShadow)">
-     <ellipse class="orb" cx="0" cy="0" rx="23" ry="20"/>
-     <path class="orb-shine" d="M-15-8q10-12 22-7"/>
-     <ellipse class="eye-white" cx="-8" cy="-2" rx="4" ry="5.5"/><ellipse class="eye-white" cx="8" cy="-2" rx="4" ry="5.5"/>
-     <ellipse class="eye-pupil" cx="-7" cy="-1" rx="1.8" ry="3.1"/><ellipse class="eye-pupil" cx="9" cy="-1" rx="1.8" ry="3.1"/>
-     <circle cx="-8" cy="-4" r="1.2" fill="#fff"/><circle cx="8" cy="-4" r="1.2" fill="#fff"/>
-     <path d="M-5 9q5 3 10-1" fill="none" stroke="#285b38" stroke-width="1.7" stroke-linecap="round"/>
-    </g>
-    <!-- Apple rests on the board with a contact shadow -->
-    <g transform="translate(315 171)">
-     <ellipse cx="0" cy="19" rx="20" ry="6" fill="#000" opacity=".5" filter="url(#isoGlow)"/>
-     <path class="apple" d="M0-12C-15-22-23-4-17 10-10 27 12 27 19 9 25-7 12-22 0-12Z"/>
-     <path d="M0-12q-2-10 5-16" fill="none" stroke="#8eb75d" stroke-width="3.5" stroke-linecap="round"/>
-     <path class="apple-leaf" d="M5-26q12-10 24-2-11 11-24 2Z"/>
-     <path d="M-10-6q-5 7 0 14" fill="none" stroke="#fff1d3" stroke-width="3.2" stroke-linecap="round" opacity=".8"/>
-    </g>
+    <rect class="arena-rim" x="39" y="19" width="342" height="230" rx="28"/>
    </svg>
   </div>
-  <div class="home-title">Snake<span>.</span></div>
+  <h1 class="home-title">Snake<span>.</span></h1>
   <div class="home-panel">
-   <div class="home-field">
-    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
-    <label class="field-control"><span class="field-label">Schwierigkeit</span><select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select></label>
-   </div>
-   <div class="home-field">
-    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c-3.5-5.8-8-5.5-8 0s4.5 5.8 8 0 8-5.5 8 0-4.5 5.8-8 0Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-    <label class="field-control"><span class="field-label">Spielmodus</span><select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select></label>
+   <div class="home-fields">
+    <div class="home-field">
+     <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+     <label class="field-control"><span class="field-label">Schwierigkeit</span><select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select></label>
+    </div>
+    <div class="home-field">
+     <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c-3.5-5.8-8-5.5-8 0s4.5 5.8 8 0 8-5.5 8 0-4.5 5.8-8 0Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+     <label class="field-control"><span class="field-label">Spielmodus</span><select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select></label>
+    </div>
    </div>
    <button id="launch" type="button" class="primary"><span class="play-symbol">▶</span> SPIEL STARTEN</button>
    <button id="resume" type="button" class="secondary home-resume">↻ SPIEL FORTSETZEN</button>
