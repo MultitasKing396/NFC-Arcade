@@ -19,27 +19,43 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 #app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background-image:radial-gradient(#d5e9ba 0.7px,transparent .7px);background-size:27px 27px;mask-image:linear-gradient(#000,transparent 85%)}
 .view{position:relative;z-index:1;display:none;width:100%;height:100%;min-height:0}
 .view.active{display:flex}
-#home{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(5px,1.1vh,10px);text-align:center;animation:rise .55s both;padding:clamp(8px,2vh,18px) 0 30px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#home{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;text-align:center;padding:0 0 14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:radial-gradient(ellipse at 50% 16%,#74502b45,transparent 42%),linear-gradient(180deg,#07150f 0%,#0a1a12 48%,#07140e 100%)}
 #home::-webkit-scrollbar{display:none}
-.hero{position:relative;width:min(94vw,410px);height:clamp(180px,29vh,255px);display:grid;place-items:center;flex:none;filter:drop-shadow(0 18px 26px #0009);overflow:visible}
-#heroSnake{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
-.hero:before{content:"";position:absolute;inset:10% 12%;border-radius:50%;background:radial-gradient(ellipse,#79c85a38,transparent 68%);filter:blur(24px);pointer-events:none;z-index:-1}
-.home-title{margin-top:-10px;font:800 clamp(43px,11vw,62px)/.95 Georgia,serif;letter-spacing:-.055em;color:#f1f0dc;text-shadow:0 3px 0 #27432e,0 12px 30px #0008}
-.home-title span{color:var(--lime)}
-.home-panel{width:min(100%,430px);padding:clamp(15px,2.5vh,22px);border:1px solid #a1bc786e;border-radius:25px;background:linear-gradient(145deg,#1d3929f5,#0b1c13f7 76%);box-shadow:inset 0 1px #ffffff20,0 18px 44px #0008;text-align:left;backdrop-filter:blur(16px);position:relative}
-.home-panel:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff0c;border-radius:19px;pointer-events:none}
-.field-label{display:block;margin:0 0 7px;color:#d9c58f;font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
-.home-select{width:100%;height:48px;padding:0 14px;border:1px solid #66815d;border-radius:13px;background:linear-gradient(145deg,#0b1c13,#173323);color:#f2f0df;font-size:13px;font-weight:750;outline:none;box-shadow:inset 0 1px #ffffff0b}
-.home-select+.field-label{margin-top:13px}
-.primary,.secondary,.quiet{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:51px;padding:0 16px;border:1px solid transparent;border-radius:14px;font-size:11px;font-weight:950;letter-spacing:.13em;transition:transform .15s,filter .15s,box-shadow .15s}
-.primary{width:100%;margin-top:15px;color:#142315;background:linear-gradient(180deg,#eff5c8,#c9e69b 58%,#8fbd68);border-color:#f3f8d5;box-shadow:inset 0 1px #fff,0 4px 0 #4f7543,0 12px 25px #0007}
-.secondary{width:100%;margin-top:9px;color:#edf1df;background:linear-gradient(145deg,#294a35,#173021);border-color:#66835d;box-shadow:inset 0 1px #ffffff18,0 3px 0 #07120b}
+.home-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.jungle-glow{position:absolute;inset:-10% 0 35%;background:radial-gradient(ellipse at 50% 35%,#d1a85b32,transparent 58%),radial-gradient(ellipse at 0 10%,#47734540,transparent 36%),radial-gradient(ellipse at 100% 20%,#496b3b38,transparent 35%)}
+.jungle-vignette{position:absolute;inset:0;background:linear-gradient(180deg,#020a0680,transparent 18%,transparent 66%,#020a0677)}
+.leaf{position:absolute;width:clamp(110px,34vw,180px);height:auto;opacity:.72;filter:drop-shadow(0 10px 14px #0009)}
+.leaf-left{left:-36px;top:-18px;transform:rotate(-12deg)}
+.leaf-right{right:-48px;top:5px;transform:scaleX(-1) rotate(-16deg)}
+.home-hero{position:relative;z-index:1;width:min(100%,440px);height:clamp(205px,29vh,270px);flex:none;display:grid;place-items:center;margin-top:-3px}
+.serpent-scene{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 22px #000a);animation:sceneFloat 6s ease-in-out infinite}
+.home-title{position:relative;z-index:2;margin-top:clamp(-25px,-3vh,-14px);font:900 clamp(48px,12vw,67px)/.92 Georgia,serif;letter-spacing:-.06em;color:#f8e4a5;text-shadow:0 2px 0 #6c4319,0 4px 0 #382617,0 8px 18px #000d,0 0 22px #d9a64a44}
+.home-title span{color:#e7c56e}
+.home-subtitle{position:relative;z-index:2;margin:5px 0 13px;color:#c9b57d;font-size:8px;font-weight:950;letter-spacing:.34em;text-shadow:0 2px 5px #000}
+.home-panel{position:relative;z-index:2;width:min(100%,430px);padding:clamp(13px,2.1vh,19px);border:1px solid #d5b66c;border-radius:23px;background:linear-gradient(145deg,#10251bea,#07150ff5 75%);box-shadow:inset 0 1px #fff3,inset 0 0 0 4px #d2ae4b12,0 0 0 1px #5d8a4c55,0 18px 36px #000a;text-align:left;backdrop-filter:blur(16px)}
+.home-panel:before{content:"";position:absolute;inset:5px;border:1px solid #d9c17b38;border-radius:17px;pointer-events:none}
+.home-field{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;margin-bottom:9px;padding:8px 11px;border:1px solid #9a8b586b;border-radius:14px;background:linear-gradient(145deg,#1c3829,#0b1b13);box-shadow:inset 0 1px #fff1,0 4px 12px #0005}
+.field-icon{width:30px;flex:none;color:#e5c16c;font-size:25px;text-align:center;text-shadow:0 0 12px #d7a74766}
+.field-control{display:block;flex:1;min-width:0}
+.field-label{display:block;margin:0 0 3px;color:#d9bd79;font-size:9px;font-weight:950;letter-spacing:.2em;text-transform:uppercase}
+.home-select{width:100%;height:25px;padding:0 20px 0 0;border:0;background:transparent;color:#f4efdf;font-size:13px;font-weight:750;outline:none}
+.home-select option{background:#10251a;color:#f4efdf}
+.primary,.secondary,.quiet{display:flex;align-items:center;justify-content:center;gap:12px;min-height:53px;padding:0 16px;border:1px solid transparent;border-radius:15px;font-size:12px;font-weight:950;letter-spacing:.15em;transition:transform .15s,filter .15s,box-shadow .15s}
+.primary{position:relative;width:100%;margin-top:13px;color:#f8e9b7;background:radial-gradient(ellipse at 50% 0,#4d8c3d,#0c4b29 58%,#062518);border:2px solid #e8c86e;box-shadow:inset 0 1px #fff8,inset 0 0 0 3px #f4d78122,0 0 0 2px #4e391d,0 5px 0 #49341c,0 10px 22px #0008,0 0 22px #b58b3d33;text-shadow:0 1px 3px #000}
+.primary:before{content:"";position:absolute;inset:4px;border:1px solid #d9ef9a66;border-radius:10px;pointer-events:none}
+.play-symbol{font-size:17px;color:#ffe08b;text-shadow:0 0 12px #ffe08b88}
+.secondary{width:100%;margin-top:9px;color:#f1e5c4;background:linear-gradient(145deg,#294a35,#10281b);border-color:#b9a366;box-shadow:inset 0 1px #ffffff18,0 3px 0 #07120b}
 .quiet{min-height:40px;color:#d9e3ce;background:#ffffff09;border-color:#58705a}
-.primary:active,.secondary:active,.quiet:active,.icon-btn:active{transform:translateY(2px);filter:brightness(.96)}
+.primary:active,.secondary:active,.quiet:active,.icon-btn:active,.utility-btn:active{transform:translateY(2px);filter:brightness(.96)}
 .home-resume{display:none}.home-resume.visible{display:flex}
-.home-record{margin-top:13px;text-align:center;color:#c0cbaa;font-size:9px;font-weight:850;letter-spacing:.16em}
-.home-foot{position:relative;flex:none;margin-top:8px;color:#a3b398;font-size:10px;font-weight:750;letter-spacing:.28em;text-transform:uppercase}
-.home-foot b{color:var(--gold);font:700 12px Georgia,serif;letter-spacing:.3em}
+.home-record{margin-top:14px;text-align:center;color:#e4cc8b;font-size:9px;font-weight:950;letter-spacing:.14em;text-shadow:0 1px 5px #000}
+.home-record span{margin-right:5px;color:#e8c46b;font-size:13px}
+.home-utilities{position:relative;z-index:2;width:min(100%,430px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 0}
+.utility-btn{min-width:0;min-height:62px;padding:7px 3px;border:1px solid #9b824b;border-radius:13px;background:linear-gradient(145deg,#173827,#071810);box-shadow:inset 0 1px #fff2,0 4px 0 #06110b,0 8px 15px #0006;color:#e7d29a;font-size:8px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.utility-btn span{font-size:21px;line-height:1;text-shadow:0 0 12px #d9b25c55}
+.home-foot{position:relative;z-index:2;flex:none;margin-top:13px;color:#d6bd7e;font-size:9px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.home-foot span{font-size:9px;color:#e8c56d}
+@keyframes sceneFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 #game{flex-direction:column;gap:clamp(5px,1vh,9px);animation:fade .3s both}
 .game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:39px;flex:none}
 .icon-btn{width:39px;height:39px;border:1px solid #607c5c;border-radius:13px;background:linear-gradient(145deg,#294532,#14281c);box-shadow:0 4px 0 #07120c,0 8px 18px #0004,inset 0 1px #ffffff18;display:grid;place-items:center;font-size:17px}
@@ -73,28 +89,90 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 @keyframes breathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @media(max-width:390px){#app{padding-left:12px;padding-right:12px}.game-bottom{grid-template-columns:minmax(0,1fr) 126px;gap:8px}.pad{width:126px;grid-template-rows:repeat(2,36px)}.board-shell{width:min(100%,calc(100dvh - 300px),420px)}}
-@media(max-height:700px){#app{padding-top:calc(var(--safeT) + 5px);padding-bottom:calc(var(--safeB) + 4px)}#game{gap:4px}.board-shell{width:min(100%,calc(100dvh - 270px),420px)}.game-bottom{gap:8px}.pad{grid-template-rows:repeat(2,34px)}.action{min-height:41px}.home-panel{padding:12px}.hero{height:clamp(105px,18vh,140px)}#home{gap:6px}}
+@media(max-height:700px){#app{padding-top:calc(var(--safeT) + 5px);padding-bottom:calc(var(--safeB) + 4px)}#game{gap:4px}.board-shell{width:min(100%,calc(100dvh - 270px),420px)}.home-hero{height:clamp(150px,24vh,205px)}.home-panel{padding:11px}.home-field{min-height:53px}.home-utilities{margin-top:8px}.utility-btn{min-height:54px}.home-foot{margin-top:8px}}
 @media(max-height:610px){.hero{height:95px}.home-title{font-size:42px}.home-panel{padding:9px}.home-select{height:38px}.home-select+.field-label{margin-top:8px}.primary,.secondary{min-height:42px}.board-shell{width:min(100%,calc(100dvh - 235px),390px)}.metric{padding:5px}.pad{grid-template-rows:repeat(2,31px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+#utilityOverlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:#020905c9;backdrop-filter:blur(10px)}
+.utility-dialog{width:min(100%,370px);padding:22px;border:1px solid #c9a85d;border-radius:22px;background:linear-gradient(145deg,#1b3928,#08170f);box-shadow:inset 0 1px #fff3,0 25px 70px #000d}
+.utility-dialog h2{margin:0 0 12px;color:#f3dda0;font:700 27px Georgia,serif}
+.utility-dialog p,.utility-dialog li{color:#d4dec9;font-size:12px;line-height:1.6}
+.utility-dialog .quiet{width:100%;margin-top:15px}
+.utility-list{display:grid;gap:8px;margin:12px 0}.utility-row{display:flex;justify-content:space-between;padding:9px 11px;border:1px solid #65794d;border-radius:11px;background:#ffffff08;color:#e7e1ca;font-size:12px}
 </style>
 </head>
 <body>
 <main id="app">
 <section id="home" class="view active" aria-label="Snake Startmenü">
-  <div class="hero">
-    <canvas id="heroSnake" width="660" height="430" aria-label="Räumlich animierte, glänzende Schlange"></canvas>
+ <div class="home-backdrop" aria-hidden="true">
+  <div class="jungle-glow"></div><div class="jungle-vignette"></div>
+  <svg class="leaf leaf-left" viewBox="0 0 180 260"><path d="M8 250C18 154 42 57 157 8C149 107 112 202 8 250Z" fill="#183c28" stroke="#71924c" stroke-width="2"/><path d="M9 248Q76 125 153 13M44 195L37 100M75 151L116 72M101 114L60 57" fill="none" stroke="#9cbd68" stroke-opacity=".48" stroke-width="3"/></svg>
+  <svg class="leaf leaf-right" viewBox="0 0 180 260"><path d="M8 250C18 154 42 57 157 8C149 107 112 202 8 250Z" fill="#183c28" stroke="#71924c" stroke-width="2"/><path d="M9 248Q76 125 153 13M44 195L37 100M75 151L116 72M101 114L60 57" fill="none" stroke="#9cbd68" stroke-opacity=".48" stroke-width="3"/></svg>
+ </div>
+ <div class="home-hero">
+  <svg class="serpent-scene" viewBox="0 0 420 340" role="img" aria-label="Smaragdgrüne Schlange vor einem alten Tempelbogen mit rotem Apfel">
+   <defs>
+    <radialGradient id="sceneGlow"><stop stop-color="#f6d78b" stop-opacity=".7"/><stop offset="1" stop-color="#f6d78b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b99b62"/><stop offset=".45" stop-color="#4b5038"/><stop offset="1" stop-color="#172a1c"/></linearGradient>
+    <linearGradient id="snakeSkin" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#e4f6a0"/><stop offset=".18" stop-color="#91c95b"/><stop offset=".46" stop-color="#277548"/><stop offset=".72" stop-color="#0e3e2d"/><stop offset="1" stop-color="#061f19"/></linearGradient>
+    <radialGradient id="snakeHead" cx=".28" cy=".2"><stop stop-color="#d8f59a"/><stop offset=".35" stop-color="#67a94d"/><stop offset=".78" stop-color="#15533a"/><stop offset="1" stop-color="#09291f"/></radialGradient>
+    <radialGradient id="apple" cx=".3" cy=".2"><stop stop-color="#ffe4a1"/><stop offset=".25" stop-color="#f15e37"/><stop offset=".7" stop-color="#b51f24"/><stop offset="1" stop-color="#4c171c"/></radialGradient>
+    <pattern id="scales" width="12" height="10" patternUnits="userSpaceOnUse"><path d="M1 5Q6 -1 11 5Q6 11 1 5Z" fill="none" stroke="#d8f49b" stroke-opacity=".27" stroke-width="1"/></pattern>
+    <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="goldGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+   </defs>
+   <ellipse cx="210" cy="303" rx="170" ry="25" fill="#000" opacity=".55" filter="url(#softShadow)"/>
+   <circle cx="222" cy="145" r="155" fill="url(#sceneGlow)"/>
+   <path d="M77 286V153A133 133 0 0 1 343 153V286" fill="none" stroke="#101f17" stroke-width="45" opacity=".85"/>
+   <path d="M77 286V153A133 133 0 0 1 343 153V286" fill="none" stroke="url(#stone)" stroke-width="31"/>
+   <path d="M87 283V154A123 123 0 0 1 333 154V283" fill="none" stroke="#d8bd7c" stroke-opacity=".48" stroke-width="2" stroke-dasharray="3 7"/>
+   <g fill="#c6a66a" opacity=".75"><path d="M185 29h50l-5 16h-40zM123 54l30-18 8 15-27 19zM267 51l28 19-9 13-27-18zM91 100l27-9 5 15-28 9zM303 96l28 10-6 15-28-10z"/></g>
+   <path d="M20 276C13 234 49 204 91 206C133 208 145 252 185 252C224 252 237 207 286 213C339 220 355 269 320 294C280 322 220 293 184 297C119 305 51 324 20 276Z" fill="#061a13" opacity=".9" filter="url(#softShadow)"/>
+   <path d="M30 256C32 204 83 178 122 210C158 240 151 279 197 278C241 277 241 217 287 220C329 222 346 270 313 290C281 310 234 284 197 291C139 302 57 311 30 256Z" fill="none" stroke="#061d17" stroke-width="47" stroke-linecap="round"/>
+   <path d="M30 256C32 204 83 178 122 210C158 240 151 279 197 278C241 277 241 217 287 220C329 222 346 270 313 290C281 310 234 284 197 291C139 302 57 311 30 256Z" fill="none" stroke="url(#snakeSkin)" stroke-width="39" stroke-linecap="round"/>
+   <path d="M30 256C32 204 83 178 122 210C158 240 151 279 197 278C241 277 241 217 287 220C329 222 346 270 313 290C281 310 234 284 197 291C139 302 57 311 30 256Z" fill="none" stroke="url(#scales)" stroke-width="37" stroke-linecap="round"/>
+   <path d="M39 239C48 208 79 192 104 202" fill="none" stroke="#efffc0" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
+   <path d="M83 253C112 271 143 270 159 263" fill="none" stroke="#d4f39a" stroke-opacity=".3" stroke-width="3"/>
+   <g transform="translate(255 148) rotate(-12)">
+    <path d="M-23 23C-43 0-30-35 0-38C31-41 47-8 29 20C14 42-7 43-23 23Z" fill="#061d15" stroke="#0a2b1d" stroke-width="9"/>
+    <path d="M-24 19C-41-4-25-37 2-38C31-38 43-10 28 17C15 39-8 39-24 19Z" fill="url(#snakeHead)" stroke="#bce77b" stroke-width="2"/>
+    <path d="M-16-23Q-1-35 13-25" fill="none" stroke="#edffb9" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="-8" cy="-2" rx="5.5" ry="9" fill="#071d17"/><ellipse cx="14" cy="-5" rx="5.5" ry="9" fill="#071d17"/>
+    <ellipse cx="-7" cy="-5" rx="2.2" ry="3.3" fill="#f3ffd5"/><ellipse cx="15" cy="-8" rx="2.2" ry="3.3" fill="#f3ffd5"/>
+    <circle cx="-24" cy="12" r="2" fill="#0b2a1c"/><circle cx="29" cy="10" r="2" fill="#0b2a1c"/>
+    <path d="M-5 22Q7 30 22 17" fill="none" stroke="#082a1d" stroke-width="2"/>
+    <path d="M18 28Q33 40 37 53" fill="none" stroke="#e97863" stroke-width="4" stroke-linecap="round"/>
+   </g>
+   <g transform="translate(335 248)">
+    <path d="M0-27Q-4-43 7-51" fill="none" stroke="#5d7435" stroke-width="5" stroke-linecap="round"/>
+    <path d="M4-44Q24-57 32-42Q15-29 4-44Z" fill="#8bb95c" stroke="#d3ed9b" stroke-width="2"/>
+    <path d="M0-27C-28-44-44-17-35 10C-26 39 20 42 34 10C45-16 24-44 0-27Z" fill="url(#apple)" stroke="#f8d69b" stroke-width="3"/>
+    <ellipse cx="-15" cy="-8" rx="5" ry="12" transform="rotate(-25 -15 -8)" fill="#fff1d2" opacity=".7"/>
+   </g>
+   <path d="M45 320Q210 300 380 320" fill="none" stroke="#c9a96b" stroke-opacity=".55" stroke-width="2"/>
+   <g fill="#d8f4a1" opacity=".65"><circle cx="42" cy="95" r="2"/><circle cx="365" cy="75" r="2"/><circle cx="58" cy="156" r="1.5"/><circle cx="374" cy="183" r="1.5"/></g>
+  </svg>
+ </div>
+ <div class="home-title">Snake<span>.</span></div>
+ <div class="home-subtitle">THE EMERALD SERPENT</div>
+ <div class="home-panel">
+  <div class="home-field">
+   <span class="field-icon">▥</span><label class="field-control"><span class="field-label">Schwierigkeit</span><select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select></label>
   </div>
-  <div class="home-title">Snake<span>.</span></div>
-  <div class="home-panel">
-    <label class="field-label" for="difficulty">Schwierigkeit</label>
-    <select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select>
-    <label class="field-label" for="wallMode">Spielmodus</label>
-    <select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select>
-    <button id="launch" type="button" class="primary">▶ &nbsp; NEUES SPIEL STARTEN</button>
-    <button id="resume" type="button" class="secondary home-resume">↻ &nbsp; SPIEL FORTSETZEN</button>
-    <div class="home-record" id="homeRecord">PERSÖNLICHER REKORD · 0</div>
+  <div class="home-field">
+   <span class="field-icon">∞</span><label class="field-control"><span class="field-label">Spielmodus</span><select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select></label>
   </div>
-  <div class="home-foot"><b>by Alp</b></div>
+  <button id="launch" type="button" class="primary"><span class="play-symbol">▶</span> SPIEL STARTEN</button>
+  <button id="resume" type="button" class="secondary home-resume">↻ SPIEL FORTSETZEN</button>
+  <div class="home-record" id="homeRecord"><span>♛</span> PERSÖNLICHER REKORD · 0</div>
+ </div>
+ <div class="home-utilities">
+  <button type="button" class="utility-btn" id="statsBtn"><span>▥</span>Statistik</button>
+  <button type="button" class="utility-btn" id="leaderBtn"><span>♜</span>Bestenliste</button>
+  <button type="button" class="utility-btn" id="settingsBtn"><span>⚙</span>Einstellungen</button>
+  <button type="button" class="utility-btn" id="infoBtn"><span>ⓘ</span>Spielinfo</button>
+ </div>
+ <div class="home-foot"><span>✦</span> BY ALP <span>✦</span></div>
 </section>
 <section id="game" class="view" aria-label="Snake Spielfeld">
   <header class="game-head">
@@ -313,47 +391,6 @@ function draw(dt=0,now=performance.now()){
  if(countdown>0){ctx.fillStyle='#07130dcc';ctx.fillRect(0,0,SIZE,SIZE);ctx.fillStyle='#eff8d9';ctx.font='900 100px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#9bdb6b';ctx.shadowBlur=25;ctx.fillText(String(countdown),SIZE/2,SIZE/2);ctx.shadowBlur=0;ctx.textBaseline='alphabetic'}
 }
 let lastSave=0;
-function drawHero(now){
- const el=$('heroSnake');if(!el)return;const h=el.getContext('2d'),W=330,H=215,t=now/1000;
- h.setTransform(2,0,0,2,0,0);h.clearRect(0,0,W,H);
- const cx=165,cy=112,breath=Math.sin(t*1.2)*2;
- // Deep soft stage shadow and atmospheric halo.
- let glow=h.createRadialGradient(cx,cy+18,12,cx,cy+18,150);glow.addColorStop(0,'#83cf6655');glow.addColorStop(1,'#83cf6600');h.fillStyle=glow;h.fillRect(0,0,W,H);
- // Coiled serpent body, layered like a polished sculpted 3D figure.
- const coils=[
-  {x:116,y:112,w:83,h:67,a:-.22},
-  {x:188,y:103,w:78,h:66,a:.28},
-  {x:154,y:145,w:82,h:38,a:.02}
- ];
- function coil(q,idx){
-  h.save();h.translate(q.x,q.y+Math.sin(t*1.3+idx)*1.7);h.rotate(q.a);
-  h.beginPath();h.ellipse(0,0,q.w,q.h,0,0,Math.PI*2);h.strokeStyle='#082817';h.lineWidth=42;h.shadowColor='#000b';h.shadowBlur=15;h.shadowOffsetY=10;h.stroke();h.shadowBlur=0;h.shadowOffsetY=0;
-  const g=h.createLinearGradient(-q.w,-q.h,q.w,q.h);g.addColorStop(0,'#e8ffb0');g.addColorStop(.18,'#a9e77a');g.addColorStop(.48,'#62b85c');g.addColorStop(.76,'#287b48');g.addColorStop(1,'#103b29');
-  h.strokeStyle=g;h.lineWidth=35;h.stroke();
-  h.beginPath();h.ellipse(0,0,q.w-18,q.h-18,0,Math.PI*.08,Math.PI*1.92);h.strokeStyle='#e0f9a577';h.lineWidth=2.4;h.stroke();
-  // Scale glints following the upper arc.
-  for(let k=0;k<15;k++){const a=Math.PI*1.08+k*.058;const x=Math.cos(a)*(q.w-5),y=Math.sin(a)*(q.h-5);h.beginPath();h.ellipse(x,y,5,2.2,a,0,Math.PI*2);h.fillStyle='#efffd477';h.fill()}
-  h.restore();
- }
- coil(coils[0],0);coil(coils[1],1);coil(coils[2],2);
- // Raised neck and expressive head, angled toward the apple.
- h.save();h.translate(242,75+breath);h.rotate(-.25);
- h.beginPath();h.moveTo(-26,22);h.bezierCurveTo(-40,-4,-27,-29,0,-28);h.bezierCurveTo(25,-27,38,-8,28,12);h.bezierCurveTo(17,35,-10,36,-26,22);h.closePath();
- const hg=h.createLinearGradient(-22,-30,25,30);hg.addColorStop(0,'#edffb8');hg.addColorStop(.2,'#b8ee83');hg.addColorStop(.53,'#64b85a');hg.addColorStop(1,'#1b5836');h.fillStyle=hg;h.shadowColor='#000a';h.shadowBlur=14;h.shadowOffsetY=8;h.fill();h.shadowBlur=0;h.shadowOffsetY=0;h.strokeStyle='#e6ffbd';h.lineWidth=1.7;h.stroke();
- // brow ridge, eyes and nostrils
- for(const x of [-10,12]){h.beginPath();h.ellipse(x,-4,5.4,7,0,0,Math.PI*2);h.fillStyle='#102c1c';h.fill();h.beginPath();h.arc(x+1,-6,2.1,0,Math.PI*2);h.fillStyle='#fff';h.fill();h.beginPath();h.arc(x-1,0,1.2,0,Math.PI*2);h.fillStyle='#8fdc69';h.fill()}
- h.beginPath();h.moveTo(-20,-17);h.quadraticCurveTo(-10,-25,0,-17);h.strokeStyle='#f2ffd1';h.lineWidth=4;h.stroke();
- h.beginPath();h.arc(21,8,1.8,0,Math.PI*2);h.fillStyle='#17452c';h.fill();h.beginPath();h.arc(14,11,1.4,0,Math.PI*2);h.fill();
- h.beginPath();h.moveTo(-7,23);h.quadraticCurveTo(9,30,22,18);h.strokeStyle='#16462d';h.lineWidth=2;h.stroke();
- h.restore();
- // Small sculpted apple accent.
- h.save();h.translate(75,150+Math.sin(t*1.7)*2);h.scale(1+Math.sin(t*2)*.025,1+Math.sin(t*2)*.025);
- h.beginPath();h.ellipse(0,4,19,21,0,0,Math.PI*2);const fg=h.createRadialGradient(-7,-9,2,0,4,28);fg.addColorStop(0,'#ffe7a0');fg.addColorStop(.28,'#ed7e55');fg.addColorStop(.7,'#c43e35');fg.addColorStop(1,'#67252b');h.fillStyle=fg;h.shadowColor='#e45b44aa';h.shadowBlur=17;h.fill();h.shadowBlur=0;h.strokeStyle='#ffd79a';h.lineWidth=1.5;h.stroke();
- h.beginPath();h.moveTo(0,-16);h.quadraticCurveTo(-2,-27,5,-29);h.strokeStyle='#6b9b48';h.lineWidth=3;h.stroke();h.beginPath();h.ellipse(11,-25,8,4,-.45,0,Math.PI*2);h.fillStyle='#9dc96a';h.fill();h.beginPath();h.ellipse(-7,-4,3.5,8,-.4,0,Math.PI*2);h.fillStyle='#fff4d288';h.fill();h.restore();
- for(let i=0;i<12;i++){const x=18+(i*59)%292+Math.sin(t+i)*4,y=20+(i*37)%175+Math.cos(t*.8+i)*4;h.globalAlpha=.16+.18*(.5+.5*Math.sin(t*2+i));h.fillStyle='#dfffb4';h.beginPath();h.arc(x,y,1+(i%3)*.4,0,Math.PI*2);h.fill()}
- h.globalAlpha=1;
-}
-function heroLoop(now){drawHero(now);requestAnimationFrame(heroLoop)}
 function frame(now){
  const dt=Math.min(.05,(now-(lastFrame||now))/1000);lastFrame=now;
  if(countdown>0&&now>=countdownAt){countdown--;countdownAt=now+650;if(countdown===0){running=true;lastFrame=now}}
@@ -378,6 +415,32 @@ function loadSaved(){
  previousSnake=snake.map(p=>({...p}));running=false;paused=false;over=false;started=true;stepMs=Math.max(66,speeds[difficulty]-Math.floor(score/5)*3);acc=0;
  $('modeLabel').textContent=names[difficulty]+' · '+(wallMode==='classic'?'KLASSISCH':'WURMLOCH');updateMetrics();setView('game');draw(0);
 }
+function openUtility(type){
+ const title=$('utilityTitle'),content=$('utilityContent');let html='';
+ if(type==='stats'){
+  title.textContent='Deine Statistik';
+  const scores=['easy','normal','hard'].map(k=>({name:names[k],value:Number(localStorage.getItem(bestKey(k)))||0}));
+  html='<div class="utility-list">'+scores.map(s=>'<div class="utility-row"><span>'+s.name+'</span><strong>'+s.value+'</strong></div>').join('')+'</div><p>Deine persönlichen Rekorde werden lokal auf diesem Gerät gespeichert.</p>';
+ }else if(type==='leader'){
+  title.textContent='Bestenliste';
+  const scores=['easy','normal','hard'].map(k=>({name:names[k],value:Number(localStorage.getItem(bestKey(k)))||0})).sort((a,b)=>b.value-a.value);
+  html='<div class="utility-list">'+scores.map((s,i)=>'<div class="utility-row"><span>'+(i+1)+'. '+s.name+'</span><strong>'+s.value+' Pkt.</strong></div>').join('')+'</div><p>Die Bestenliste zeigt deine drei lokalen Bestwerte nach Schwierigkeitsgrad.</p>';
+ }else if(type==='settings'){
+  title.textContent='Einstellungen';
+  html='<p>Steuerung: Wische direkt über das Spielfeld in die gewünschte Richtung. Du kannst zusätzlich die Pfeiltasten oder WASD verwenden.</p><p>Spielstände und Rekorde werden lokal auf deinem Gerät gespeichert. Bei reduzierter Bewegung respektiert das Spiel die iOS-Systemeinstellung.</p>';
+ }else{
+  title.textContent='Spielinfo';
+  html='<p>Iss Früchte, wachse und sammle Punkte. Goldene Früchte bringen 3 Punkte, Frostfrüchte 2 Punkte und normale Früchte 1 Punkt.</p><p>Im klassischen Modus beenden die Wände den Lauf. Im Wurmloch-Modus kommst du auf der gegenüberliegenden Seite wieder heraus.</p><p>Steuere mit Wischbewegungen. Über das Pausenmenü kannst du fortsetzen, neu starten oder ins Hauptmenü wechseln.</p>';
+ }
+ content.innerHTML=html;$('utilityOverlay').hidden=false;
+}
+$('statsBtn').addEventListener('click',()=>openUtility('stats'));
+$('leaderBtn').addEventListener('click',()=>openUtility('leader'));
+$('settingsBtn').addEventListener('click',()=>openUtility('settings'));
+$('infoBtn').addEventListener('click',()=>openUtility('info'));
+$('utilityClose').addEventListener('click',()=>$('utilityOverlay').hidden=true);
+$('utilityOverlay').addEventListener('click',e=>{if(e.target===$('utilityOverlay'))$('utilityOverlay').hidden=true});
+
 $('launch').addEventListener('click',startNew);
 $('resume').addEventListener('click',loadSaved);
 $('pauseBtn').addEventListener('click',()=>{if(running)pause();else if(paused)resume()});
@@ -395,7 +458,7 @@ canvas.addEventListener('pointerup',e=>{if(!touchStart)return;const dx=e.clientX
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause();if(document.hidden)save()});
 window.addEventListener('pagehide',save);
-best=record();reset();refreshResume();drawHero(performance.now());requestAnimationFrame(heroLoop);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+best=record();reset();refreshResume();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
 })();
 </script>
 <script src="../pwa-init.js" defer></script>
