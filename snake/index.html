@@ -19,43 +19,52 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 #app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background-image:radial-gradient(#d5e9ba 0.7px,transparent .7px);background-size:27px 27px;mask-image:linear-gradient(#000,transparent 85%)}
 .view{position:relative;z-index:1;display:none;width:100%;height:100%;min-height:0}
 .view.active{display:flex}
-#home{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;text-align:center;padding:0 0 14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:radial-gradient(ellipse at 50% 16%,#74502b45,transparent 42%),linear-gradient(180deg,#07150f 0%,#0a1a12 48%,#07140e 100%)}
+#home{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;text-align:center;padding:clamp(10px,2vh,18px) 0 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:radial-gradient(ellipse at 50% 12%,#1d4a31 0,transparent 45%),linear-gradient(180deg,#07140e,#0b1c13 58%,#07140e)}
 #home::-webkit-scrollbar{display:none}
-.home-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.jungle-glow{position:absolute;inset:-10% 0 35%;background:radial-gradient(ellipse at 50% 35%,#d1a85b32,transparent 58%),radial-gradient(ellipse at 0 10%,#47734540,transparent 36%),radial-gradient(ellipse at 100% 20%,#496b3b38,transparent 35%)}
-.jungle-vignette{position:absolute;inset:0;background:linear-gradient(180deg,#020a0680,transparent 18%,transparent 66%,#020a0677)}
-.leaf{position:absolute;width:clamp(110px,34vw,180px);height:auto;opacity:.72;filter:drop-shadow(0 10px 14px #0009)}
-.leaf-left{left:-36px;top:-18px;transform:rotate(-12deg)}
-.leaf-right{right:-48px;top:5px;transform:scaleX(-1) rotate(-16deg)}
-.home-hero{position:relative;z-index:1;width:min(100%,440px);height:clamp(205px,29vh,270px);flex:none;display:grid;place-items:center;margin-top:-3px}
-.serpent-scene{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;border-radius:22px;filter:drop-shadow(0 18px 22px #000a);animation:sceneFloat 6s ease-in-out infinite}
-.home-title{position:relative;z-index:2;margin-top:clamp(-25px,-3vh,-14px);font:900 clamp(48px,12vw,67px)/.92 Georgia,serif;letter-spacing:-.06em;color:#f8e4a5;text-shadow:0 2px 0 #6c4319,0 4px 0 #382617,0 8px 18px #000d,0 0 22px #d9a64a44}
-.home-title span{color:#e7c56e}
-
-.home-panel{position:relative;z-index:2;width:min(100%,430px);padding:clamp(13px,2.1vh,19px);border:1px solid #d5b66c;border-radius:23px;background:linear-gradient(145deg,#10251bea,#07150ff5 75%);box-shadow:inset 0 1px #fff3,inset 0 0 0 4px #d2ae4b12,0 0 0 1px #5d8a4c55,0 18px 36px #000a;text-align:left;backdrop-filter:blur(16px)}
-.home-panel:before{content:"";position:absolute;inset:5px;border:1px solid #d9c17b38;border-radius:17px;pointer-events:none}
-.home-field{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;margin-bottom:9px;padding:8px 11px;border:1px solid #9a8b586b;border-radius:14px;background:linear-gradient(145deg,#1c3829,#0b1b13);box-shadow:inset 0 1px #fff1,0 4px 12px #0005}
-.field-icon{width:30px;height:30px;flex:none;color:#e5c16c;display:grid;place-items:center;filter:drop-shadow(0 0 8px #d7a74766)}.field-icon svg{width:25px;height:25px}
+.home-inner{position:relative;z-index:1;width:min(100%,440px);display:flex;flex-direction:column;align-items:center;margin:auto}
+.snake-emblem{position:relative;width:min(78vw,310px);height:clamp(174px,25vh,220px);display:grid;place-items:center;margin:0 auto 2px;isolation:isolate}
+.snake-emblem:before{content:"";position:absolute;inset:13% 10%;border-radius:50%;background:radial-gradient(ellipse,#a6df6b22,transparent 68%);filter:blur(15px);animation:emblemPulse 4.5s ease-in-out infinite}
+.snake-emblem svg{position:relative;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 15px 20px #0009)}
+.snake-emblem .orbit{fill:none;stroke:#9bc779;stroke-opacity:.18;stroke-width:1.2;stroke-dasharray:3 8}
+.snake-emblem .grid-frame{fill:url(#snakeBoardBg);stroke:#7b9f69;stroke-width:1.5}
+.snake-emblem .grid-lines{stroke:#b9d69b;stroke-opacity:.12;stroke-width:1}
+.snake-emblem .snake-shadow{fill:none;stroke:#020a05;stroke-width:25;stroke-linecap:round;stroke-linejoin:round;opacity:.72}
+.snake-emblem .snake-body{fill:none;stroke:url(#snakeBody);stroke-width:20;stroke-linecap:round;stroke-linejoin:round}
+.snake-emblem .snake-highlight{fill:none;stroke:#e5f7b0;stroke-opacity:.52;stroke-width:3;stroke-linecap:round}
+.snake-emblem .snake-scale{fill:#e5f8b8;opacity:.4}
+.snake-emblem .fruit-glow{fill:#ed8c69;opacity:.22;filter:blur(8px)}
+.snake-emblem .fruit{fill:url(#appleGrad);stroke:#ffd5a1;stroke-width:1.4}
+.snake-emblem .fruit-leaf{fill:#a8d47d;stroke:#e0f0a8;stroke-width:1}
+.snake-emblem .spark{fill:#d7f0a4;opacity:.7;animation:sparkle 3s ease-in-out infinite}
+.home-title{position:relative;z-index:2;margin:0 0 17px;font:800 clamp(42px,10vw,56px)/.95 Georgia,serif;letter-spacing:-.055em;color:#f0e7c9;text-shadow:0 3px 0 #31452e,0 8px 24px #0009}
+.home-title span{color:#c4e48f}
+.home-panel{position:relative;z-index:2;width:100%;padding:16px;border:1px solid #6c8c62;border-radius:22px;background:linear-gradient(145deg,#193625f5,#0b1b12f8 78%);box-shadow:inset 0 1px #ffffff20,inset 0 0 0 4px #a5ca7610,0 18px 38px #0008;text-align:left}
+.home-panel:before{content:"";position:absolute;inset:5px;border:1px solid #b5d18a20;border-radius:17px;pointer-events:none}
+.home-field{position:relative;display:flex;align-items:center;gap:12px;min-height:61px;margin-bottom:10px;padding:8px 12px;border:1px solid #54734f;border-radius:14px;background:linear-gradient(145deg,#1c3827,#102318);box-shadow:inset 0 1px #ffffff12,0 5px 13px #0004}
+.field-icon{width:30px;height:30px;flex:none;color:#c5df8e;display:grid;place-items:center}.field-icon svg{width:25px;height:25px}
 .field-control{display:block;flex:1;min-width:0}
-.field-label{display:block;margin:0 0 3px;color:#d9bd79;font-size:9px;font-weight:950;letter-spacing:.2em;text-transform:uppercase}
-.home-select{width:100%;height:25px;padding:0 20px 0 0;border:0;background:transparent;color:#f4efdf;font-size:13px;font-weight:750;outline:none}
+.field-label{display:block;margin:0 0 3px;color:#c4d99d;font-size:9px;font-weight:950;letter-spacing:.2em;text-transform:uppercase}
+.home-select{width:100%;height:25px;padding:0 20px 0 0;border:0;background:transparent;color:#f1efdf;font-size:13px;font-weight:750;outline:none}
 .home-select option{background:#10251a;color:#f4efdf}
-.primary,.secondary,.quiet{display:flex;align-items:center;justify-content:center;gap:12px;min-height:53px;padding:0 16px;border:1px solid transparent;border-radius:15px;font-size:12px;font-weight:950;letter-spacing:.15em;transition:transform .15s,filter .15s,box-shadow .15s}
-.primary{position:relative;width:100%;margin-top:13px;color:#f8e9b7;background:radial-gradient(ellipse at 50% 0,#4d8c3d,#0c4b29 58%,#062518);border:2px solid #e8c86e;box-shadow:inset 0 1px #fff8,inset 0 0 0 3px #f4d78122,0 0 0 2px #4e391d,0 5px 0 #49341c,0 10px 22px #0008,0 0 22px #b58b3d33;text-shadow:0 1px 3px #000}
-.primary:before{content:"";position:absolute;inset:4px;border:1px solid #d9ef9a66;border-radius:10px;pointer-events:none}
-.play-symbol{font-size:17px;color:#ffe08b;text-shadow:0 0 12px #ffe08b88}
-.secondary{width:100%;margin-top:9px;color:#f1e5c4;background:linear-gradient(145deg,#294a35,#10281b);border-color:#b9a366;box-shadow:inset 0 1px #ffffff18,0 3px 0 #07120b}
+.primary,.secondary,.quiet{display:flex;align-items:center;justify-content:center;gap:12px;min-height:53px;padding:0 16px;border:1px solid transparent;border-radius:14px;font-size:12px;font-weight:950;letter-spacing:.15em;transition:transform .15s,filter .15s,box-shadow .15s}
+.primary{position:relative;width:100%;margin-top:12px;color:#102017;background:linear-gradient(180deg,#d9efaa,#a6d276 55%,#7daf58);border:1px solid #e8f4c8;box-shadow:inset 0 1px #fff9,inset 0 -3px 0 #5e8b42,0 5px 0 #304c2c,0 10px 22px #0007;text-shadow:0 1px #fff5}
+.primary:before{content:"";position:absolute;inset:4px;border:1px solid #ffffff70;border-radius:10px;pointer-events:none}
+.play-symbol{font-size:16px;color:#183522}
+.secondary{width:100%;margin-top:9px;color:#e5edcf;background:linear-gradient(145deg,#294a35,#10281b);border-color:#66835d;box-shadow:inset 0 1px #ffffff18,0 3px 0 #07120b}
 .quiet{min-height:40px;color:#d9e3ce;background:#ffffff09;border-color:#58705a}
 .primary:active,.secondary:active,.quiet:active,.icon-btn:active,.utility-btn:active{transform:translateY(2px);filter:brightness(.96)}
 .home-resume{display:none}.home-resume.visible{display:flex}
-.home-record{margin-top:14px;text-align:center;color:#e4cc8b;font-size:9px;font-weight:950;letter-spacing:.14em;text-shadow:0 1px 5px #000}
-.home-record span{margin-right:5px;color:#e8c46b;font-size:13px}
-.home-utilities{position:relative;z-index:2;width:min(100%,430px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 0}
-.utility-btn{min-width:0;min-height:62px;padding:7px 3px;border:1px solid #9b824b;border-radius:13px;background:linear-gradient(145deg,#173827,#071810);box-shadow:inset 0 1px #fff2,0 4px 0 #06110b,0 8px 15px #0006;color:#e7d29a;font-size:8px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.utility-btn span{width:23px;height:23px;display:grid;place-items:center;color:#e8c66f;filter:drop-shadow(0 0 8px #d9b25c55)}.utility-btn svg{width:22px;height:22px}
-.home-foot{position:relative;z-index:2;flex:none;margin-top:13px;color:#d6bd7e;font-size:9px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
-.home-foot span{font-size:9px;color:#e8c56d}
-@keyframes sceneFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.home-record{margin-top:13px;text-align:center;color:#c7d9a8;font-size:9px;font-weight:950;letter-spacing:.14em}
+.home-record span{margin-right:5px;color:#e3cf91;font-size:13px}
+.home-utilities{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.utility-btn{min-width:0;min-height:65px;padding:7px 3px;border:1px solid #54734f;border-radius:13px;background:linear-gradient(145deg,#1c3928,#0b1a12);box-shadow:inset 0 1px #fff2,0 4px 0 #06110b,0 8px 15px #0005;color:#dce8c5;font-size:8px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.utility-btn span{width:23px;height:23px;display:grid;place-items:center;color:#c6df92}.utility-btn svg{width:22px;height:22px}
+.home-foot{position:relative;z-index:2;flex:none;margin-top:15px;color:#b9cf96;font-size:9px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.home-foot span{font-size:9px;color:#e4cf91}
+@keyframes emblemPulse{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes sparkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.9;transform:scale(1.2)}}
+@media(max-height:700px){.snake-emblem{height:clamp(138px,22vh,175px)}.home-title{font-size:43px;margin-bottom:12px}.home-panel{padding:12px}.home-field{min-height:53px}.home-utilities{margin-top:9px}.utility-btn{min-height:56px}.home-foot{margin-top:10px}}
+@media(max-height:610px){.snake-emblem{height:clamp(112px,20vh,140px)}.home-title{font-size:37px;margin-bottom:9px}.home-panel{padding:9px}.home-field{min-height:45px;margin-bottom:6px}.home-select{height:23px}.primary,.secondary{min-height:43px}.home-utilities{margin-top:7px}.utility-btn{min-height:47px}.home-foot{margin-top:8px}}
 #game{flex-direction:column;gap:clamp(5px,1vh,9px);animation:fade .3s both}
 .game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:39px;flex:none}
 .icon-btn{width:39px;height:39px;border:1px solid #607c5c;border-radius:13px;background:linear-gradient(145deg,#294532,#14281c);box-shadow:0 4px 0 #07120c,0 8px 18px #0004,inset 0 1px #ffffff18;display:grid;place-items:center;font-size:17px}
@@ -110,33 +119,62 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 <body>
 <main id="app">
 <section id="home" class="view active" aria-label="Snake Startmenü">
- <div class="home-backdrop" aria-hidden="true">
-  <div class="jungle-glow"></div><div class="jungle-vignette"></div>
-  <svg class="leaf leaf-left" viewBox="0 0 180 260"><path d="M8 250C18 154 42 57 157 8C149 107 112 202 8 250Z" fill="#183c28" stroke="#71924c" stroke-width="2"/><path d="M9 248Q76 125 153 13M44 195L37 100M75 151L116 72M101 114L60 57" fill="none" stroke="#9cbd68" stroke-opacity=".48" stroke-width="3"/></svg>
-  <svg class="leaf leaf-right" viewBox="0 0 180 260"><path d="M8 250C18 154 42 57 157 8C149 107 112 202 8 250Z" fill="#183c28" stroke="#71924c" stroke-width="2"/><path d="M9 248Q76 125 153 13M44 195L37 100M75 151L116 72M101 114L60 57" fill="none" stroke="#9cbd68" stroke-opacity=".48" stroke-width="3"/></svg>
- </div>
- <div class="home-hero">
-  <img class="serpent-scene" src="assets/snake-jungle-hero.webp" alt="Smaragdgrüne Schlange in einem alten Dschungeltempel mit rotem Apfel">
- </div>
- <div class="home-title">Snake<span>.</span></div>
- <div class="home-panel">
-  <div class="home-field">
-   <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><label class="field-control"><span class="field-label">Schwierigkeit</span><select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select></label>
+ <div class="home-inner">
+  <div class="snake-emblem" aria-hidden="true">
+   <svg viewBox="0 0 340 220" role="presentation">
+    <defs>
+     <linearGradient id="snakeBoardBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#23442d"/><stop offset="1" stop-color="#0b1d13"/></linearGradient>
+     <linearGradient id="snakeBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0f7a7"/><stop offset=".32" stop-color="#a8d979"/><stop offset=".68" stop-color="#4f9b59"/><stop offset="1" stop-color="#24603e"/></linearGradient>
+     <radialGradient id="appleGrad" cx=".28" cy=".2" r=".9"><stop stop-color="#ffcf9b"/><stop offset=".35" stop-color="#ef8c68"/><stop offset="1" stop-color="#9f3f3d"/></radialGradient>
+     <filter id="snakeGlow"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <circle class="orbit" cx="170" cy="112" r="96"/>
+    <circle class="orbit" cx="170" cy="112" r="108"/>
+    <rect class="grid-frame" x="48" y="23" width="244" height="174" rx="22"/>
+    <g class="grid-lines">
+     <path d="M78 24v172M108 24v172M138 24v172M168 24v172M198 24v172M228 24v172M258 24v172M49 53h242M49 83h242M49 113h242M49 143h242M49 173h242"/>
+    </g>
+    <path d="M80 149C76 103 110 68 151 85S207 154 244 122 259 65 224 61" class="snake-shadow" transform="translate(0 5)"/>
+    <path d="M80 149C76 103 110 68 151 85S207 154 244 122 259 65 224 61" class="snake-body"/>
+    <path d="M82 143C81 107 112 77 149 92S207 151 240 119 252 73 225 68" class="snake-highlight"/>
+    <g class="snake-scale"><circle cx="105" cy="102" r="3"/><circle cx="128" cy="88" r="3"/><circle cx="151" cy="97" r="3"/><circle cx="174" cy="118" r="3"/><circle cx="196" cy="139" r="3"/><circle cx="222" cy="139" r="3"/></g>
+    <g transform="translate(221 45) rotate(18)">
+     <ellipse cx="0" cy="0" rx="25" ry="18" fill="url(#snakeBody)" stroke="#dff4ad" stroke-width="1.5"/>
+     <ellipse cx="-8" cy="-6" rx="3.3" ry="5" fill="#183c28"/><ellipse cx="9" cy="-6" rx="3.3" ry="5" fill="#183c28"/>
+     <circle cx="-9" cy="-8" r="1.3" fill="#fff"/><circle cx="8" cy="-8" r="1.3" fill="#fff"/>
+     <path d="M-5 8q5 4 11 0" fill="none" stroke="#285b39" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(273 153)">
+     <circle class="fruit-glow" r="25"/>
+     <path class="fruit" d="M0-12C-18-22-23-1-12 12 0 25 18 10 13-5 10-15 4-16 0-12Z"/>
+     <path d="M0-13q-2-9 5-13" fill="none" stroke="#a5ce75" stroke-width="3" stroke-linecap="round"/>
+     <path class="fruit-leaf" d="M3-22q12-9 20-1-9 8-20 1Z"/>
+     <path d="M-9-5q-3 6 1 11" fill="none" stroke="#fff0d4" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    </g>
+    <circle class="spark" cx="69" cy="49" r="3"/><circle class="spark" cx="286" cy="70" r="2.5"/><circle class="spark" cx="97" cy="184" r="2"/>
+   </svg>
   </div>
-  <div class="home-field">
-   <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c-3.5-5.8-8-5.5-8 0s4.5 5.8 8 0 8-5.5 8 0-4.5 5.8-8 0Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><label class="field-control"><span class="field-label">Spielmodus</span><select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select></label>
+  <div class="home-title">Snake<span>.</span></div>
+  <div class="home-panel">
+   <div class="home-field">
+    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+    <label class="field-control"><span class="field-label">Schwierigkeit</span><select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select></label>
+   </div>
+   <div class="home-field">
+    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c-3.5-5.8-8-5.5-8 0s4.5 5.8 8 0 8-5.5 8 0-4.5 5.8-8 0Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+    <label class="field-control"><span class="field-label">Spielmodus</span><select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select></label>
+   </div>
+   <button id="launch" type="button" class="primary"><span class="play-symbol">▶</span> SPIEL STARTEN</button>
+   <button id="resume" type="button" class="secondary home-resume">↻ SPIEL FORTSETZEN</button>
+   <div class="home-record" id="homeRecord"><span>♛</span> PERSÖNLICHER REKORD · 0</div>
   </div>
-  <button id="launch" type="button" class="primary"><span class="play-symbol">▶</span> SPIEL STARTEN</button>
-  <button id="resume" type="button" class="secondary home-resume">↻ SPIEL FORTSETZEN</button>
-  <div class="home-record" id="homeRecord"><span>♛</span> PERSÖNLICHER REKORD · 0</div>
+  <div class="home-utilities">
+   <button type="button" class="utility-btn" id="statsBtn"><span><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span>Statistik</button>
+   <button type="button" class="utility-btn" id="settingsBtn"><span><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6v2m0 15v2m10-9h-2m-16 0H2m17.07-7.07-1.42 1.42M6.35 17.65l-1.42 1.42m14.14 0-1.42-1.42M6.35 6.35 4.93 4.93" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Einstellungen</button>
+   <button type="button" class="utility-btn" id="infoBtn"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Spielinfo</button>
+  </div>
+  <div class="home-foot"><span>✦</span> BY ALP <span>✦</span></div>
  </div>
- <div class="home-utilities">
-  <button type="button" class="utility-btn" id="statsBtn"><span><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span>Statistik</button>
-  
-  <button type="button" class="utility-btn" id="settingsBtn"><span><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6v2m0 15v2m10-9h-2m-16 0H2m17.07-7.07-1.42 1.42M6.35 17.65l-1.42 1.42m14.14 0-1.42-1.42M6.35 6.35 4.93 4.93" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Einstellungen</button>
-  <button type="button" class="utility-btn" id="infoBtn"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Spielinfo</button>
- </div>
- <div class="home-foot"><span>✦</span> BY ALP <span>✦</span></div>
 </section>
 <section id="game" class="view" aria-label="Snake Spielfeld">
   <header class="game-head">
