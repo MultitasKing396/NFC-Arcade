@@ -58,12 +58,6 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 #board{display:block;width:100%;height:100%;border-radius:15px;background:#102719;touch-action:none}
 .board-glint{position:absolute;inset:7px;border-radius:15px;pointer-events:none;z-index:1;background:linear-gradient(135deg,#ffffff13,transparent 24%,transparent 78%,#c9e6a00a)}
 .game-bottom{display:none}
-.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.action{min-height:47px;border:1px solid #6c885f;border-radius:13px;background:linear-gradient(145deg,#294832,#162c1e);box-shadow:0 4px 0 #07140c,0 8px 14px #0004,inset 0 1px #ffffff16;color:#e6ead8;font-size:10px;font-weight:900;letter-spacing:.09em}
-.action.primary-action{color:#1b2b18;background:linear-gradient(180deg,#e7edb4,#b4d487);border-color:#e8f2bf;box-shadow:0 4px 0 #577744,0 8px 15px #0005,inset 0 1px #fff}
-.pad{width:148px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,39px);gap:5px}
-.pad button{border:1px solid #66815d;border-radius:11px;background:linear-gradient(145deg,#294832,#152b1d);box-shadow:0 3px 0 #07140c,0 6px 12px #0004,inset 0 1px #ffffff17;color:#dfead2;font-size:20px;font-weight:900;line-height:1}
-.pad .empty{visibility:hidden}
 #toast{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%) scale(.88);padding:11px 17px;border:1px solid #c9e39a;border-radius:13px;background:#13291ceF;box-shadow:0 0 30px #9edb6655,0 12px 28px #0008;color:#eff8d9;font-size:11px;font-weight:950;letter-spacing:.16em;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(var(--safeT) + 18px) 18px calc(var(--safeB) + 18px);background:#06110ce8;backdrop-filter:blur(13px);animation:fade .2s both}
@@ -191,7 +185,6 @@ function move(){
   if(score>best){best=score;setRecord()}
   spawnParticles(eaten.x,eaten.y,eaten.type==='gold'?'#f7d77c':eaten.type==='frost'?'#9eeaff':'#c8ed91',eaten.type==='gold'?26:18);
   food=randomFood();foodPulse=0;stepMs=Math.max(66,speeds[difficulty]-Math.floor(score/5)*3);
-  if(eaten.type==='gold')showToast('+3 · GOLDENE FRUCHT');else if(eaten.type==='frost')showToast('+2 · FROSTFRUCHT');else showToast('+1');
   save();
  }else snake.pop();
  updateMetrics();
@@ -350,7 +343,7 @@ function heroLoop(now){drawHero(now);requestAnimationFrame(heroLoop)}
 function frame(now){
  const dt=Math.min(.05,(now-(lastFrame||now))/1000);lastFrame=now;
  if(countdown>0&&now>=countdownAt){countdown--;countdownAt=now+650;if(countdown===0){running=true;lastFrame=now}}
- if(food&&food.type!=='normal'&&food.expiresAt&&Date.now()>=food.expiresAt){food.type='normal';food.expiresAt=0;showToast('SONDERFRUCHT VERFALLEN')}
+ if(food&&food.type!=='normal'&&food.expiresAt&&Date.now()>=food.expiresAt){food.type='normal';food.expiresAt=0}
  if(running){
   acc+=dt*1000;
   if(acc>=stepMs){acc-=stepMs;move();if(!running){draw(dt,now);raf=requestAnimationFrame(frame);return}}
