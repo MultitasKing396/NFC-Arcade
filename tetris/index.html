@@ -24,7 +24,7 @@ button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:mani
 .metric{min-width:0;padding:9px 11px;border:1px solid #7480b044;border-radius:15px;background:linear-gradient(145deg,#20274bdf,#11162ee8);box-shadow:0 8px 18px #0003,inset 0 1px #ffffff12;backdrop-filter:blur(12px)}
 .metric small{display:block;color:#a8b4dc;font-size:8px;font-weight:900;letter-spacing:.18em}.metric strong{display:block;margin-top:3px;color:#fff;font-size:clamp(18px,5vw,23px);font-weight:950;line-height:1.05;font-variant-numeric:tabular-nums}.metric:first-child strong{color:var(--cyan);text-shadow:0 0 18px #69f5ee55}
 .arena{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:10px;flex:1 1 0;min-height:0;overflow:hidden}
-.board-shell{position:relative;align-self:center;flex:0 1 auto;height:100%;width:auto;aspect-ratio:1/1.82;max-height:100%;max-width:calc(100% - 84px);padding:7px;border-radius:21px;background:linear-gradient(145deg,#7383d8,#303c7e 22%,#161d49 55%,#5e4d9f);box-shadow:0 0 0 1px #a4b7ff55,0 0 28px #5f70ff3d,0 17px 36px #0009,inset 0 2px 2px #ffffff80,inset 0 -4px 8px #0009;transform:translateZ(0)}
+.board-shell{position:relative;align-self:center;flex:0 1 auto;height:100%;min-height:0;width:auto;aspect-ratio:1/1.82;max-height:100%;max-width:calc(100% - 84px);padding:7px;border-radius:21px;background:linear-gradient(145deg,#7383d8,#303c7e 22%,#161d49 55%,#5e4d9f);box-shadow:0 0 0 1px #a4b7ff55,0 0 28px #5f70ff3d,0 17px 36px #0009,inset 0 2px 2px #ffffff80,inset 0 -4px 8px #0009;transform:translateZ(0)}
 .board-shell:before{content:"";position:absolute;inset:2px;border-radius:19px;border:1px solid #ffffff20;pointer-events:none}
 #board{display:block;width:100%;height:100%;border-radius:15px;background:linear-gradient(180deg,#0b1027,#080d20);touch-action:none}
 .rail{width:clamp(76px,22vw,105px);flex:0 0 clamp(76px,22vw,105px);display:flex;flex-direction:column;justify-content:center;gap:9px;min-height:0;align-self:center}
@@ -63,7 +63,7 @@ button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:mani
 .start-button{width:100%;height:55px;margin-top:12px;border:1px solid #a5fff4;border-radius:15px;background:linear-gradient(120deg,#a5fff1,#5cd9e9 52%,#8d8aff);box-shadow:0 6px 0 #235e78,0 12px 25px #4cd9ed3c,inset 0 1px #ffffffc9;color:#081b2a;font-size:12px;font-weight:1000;letter-spacing:.17em;transition:transform .12s,filter .12s}
 #resume{display:none;width:100%;height:45px;margin-top:13px;border:1px solid #8794d4;border-radius:13px;background:#242d58;color:#e5eaff;font-size:10px;font-weight:900;letter-spacing:.14em}
 #resume.show{display:block}
-.home-foot{position:absolute;left:0;right:0;bottom:calc(var(--safeB) + 10px);margin:0;color:#8290bd;font-size:10px;font-weight:850;letter-spacing:.28em;text-align:center}
+.home-foot{position:fixed;left:0;right:0;bottom:calc(var(--safeB) + 10px);margin:0;color:#8290bd;font-size:10px;font-weight:850;letter-spacing:.28em;text-align:center}
 #home.out{animation:homeOut .35s ease forwards}
 @keyframes homeIn{from{opacity:0}to{opacity:1}}@keyframes homeOut{to{opacity:0;transform:scale(1.035);visibility:hidden}}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes rise{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.55;transform:scale(1.2)}}@keyframes cubeFloat{0%,100%{transform:translateY(0) rotateX(-24deg) rotateY(-34deg)}50%{transform:translateY(-12px) rotateX(-17deg) rotateY(8deg)}} 
 @media(max-height:700px){#app{gap:7px;padding-top:calc(var(--safeT) + 5px);padding-bottom:calc(var(--safeB) + 5px)}.app-header{min-height:35px}.metric{padding:6px 8px}.board-shell{height:100%;width:auto}.rail-card{padding:6px}.rail-card canvas{height:55px}.action{height:44px}.logo-scene{height:145px}.logo-cube{transform:scale(.82) rotateX(-24deg) rotateY(-34deg)}.home-panel{margin-top:14px;padding:13px}.home-foot{margin-top:12px}}
@@ -125,7 +125,7 @@ function makePiece(type){return {type,m:clone(SHAPES[type]),x:Math.floor((W-SHAP
 function rotate(m){return m[0].map((_,i)=>m.map(r=>r[i]).reverse())}
 function collides(p,dx=0,dy=0,m=p.m){for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]){const xx=p.x+x+dx,yy=p.y+y+dy;if(xx<0||xx>=W||yy>=H||(yy>=0&&grid[yy][xx]))return true}return false}
 function spawn(){active=makePiece(nextType||pick());nextType=pick();canHold=true;if(collides(active)){finish()}drawMini(nctx,nextType);update()}
-function reset(){grid=empty();bag=[];score=0;lines=0;level=1;held=null;particles=[];clearRows=[];clearUntil=0;over=false;paused=false;acc=0;spawn();update();save()}
+function reset(){grid=empty();bag=[];score=0;lines=0;level=1;held=null;particles=[];clearRows=[];clearUntil=0;over=false;paused=false;acc=0;spawn();update()}
 function drawHomePreview(){
  const cv=$("homePreview"),g=cv.getContext("2d"),cw=cv.width/W,ch=cv.height/H;
  g.clearRect(0,0,cv.width,cv.height);g.fillStyle="#0a1028aa";g.beginPath();g.roundRect(25,4,200,182,17);g.fill();
@@ -163,7 +163,7 @@ function loop(t){if(!running||paused)return;const dt=Math.min(60,t-last);last=t;
 function start(){running=true;paused=false;over=false;$("overlay").hidden=true;$("continue").hidden=false;last=performance.now();acc=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);save()}
 function pause(){if(!running||paused)return;paused=true;cancelAnimationFrame(raf);save();drawHomePreview();$("dialogTitle").textContent="PAUSE";$("dialogText").textContent="Dein Spiel bleibt genau hier."; $("continue").hidden=false;$("overlay").hidden=false;save()}
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),850)}
-function newGame(){mode=$("startDifficulty").value;speedMultiplier=1;reset();drawHomePreview();$("home").classList.add("out");setTimeout(()=>$("home").hidden=true,360);start()}
+function newGame(){mode=$("startDifficulty").value;speedMultiplier=1;reset();$("home").classList.add("out");setTimeout(()=>$("home").hidden=true,360);start()}
 $("newGame").addEventListener("click",newGame);
 $("resume").addEventListener("click",()=>{if(restore()){$("home").classList.add("out");setTimeout(()=>$("home").hidden=true,360);start()}else newGame()});
 $("pause").addEventListener("click",pause);$("continue").addEventListener("click",()=>{if(over){newGame();$("overlay").hidden=true;return}$("overlay").hidden=true;start()});
