@@ -137,7 +137,7 @@ function drawHomePreview(){
  for(let y=0;y<=H;y++){g.beginPath();g.moveTo(left,top+y*ch);g.lineTo(left+W*cw,top+y*ch);g.stroke()}
  let hasStarted=false,s=null;
  try{hasStarted=localStorage.getItem("nfcArcadeTetrisHasStartedV2")==="1";s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
- const hasSavedGame=hasStarted&&s&&s.v===2&&Array.isArray(s.grid)&&s.grid.length===H;
+ const hasSavedGame=hasStarted&&s&&s.v===2&&Array.isArray(s.grid)&&s.grid.length===H&&(s.score>0||s.lines>0||s.grid.some(row=>Array.isArray(row)&&row.some(Boolean)));
  const drawBlock=(type,x,y,glow=8)=>{
   const [a,b]=COLORS[type]||COLORS.T,px=left+x*cw+.5,py=top+y*ch+.5,bw=cw-1.1,bh=ch-1.1;
   const grad=g.createLinearGradient(px,py,px+bw,py+bh);grad.addColorStop(0,"#ffffff55");grad.addColorStop(.18,a);grad.addColorStop(1,b);
