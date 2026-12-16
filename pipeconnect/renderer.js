@@ -200,9 +200,9 @@ class Board{
   },{passive:false});
   c.addEventListener('pointerup',e=>{
    if(!this.pointerDown)return;
-   const start=this.pointerDown;this.pointerDown=null;
+   const start=this.pointerDown;
    const distance=Math.hypot(e.clientX-start.x,e.clientY-start.y),end=this.pick(e.clientX,e.clientY);
-   resetDrag();
+   resetDrag();this.pointerDown=null;
    if(start.cell>=0){
     if(start.dragging||distance>10){if(end>=0&&end!==start.cell&&this.onDrag)this.onDrag(start.cell,end)}
     else if(this.onTap)this.onTap(start.cell);
