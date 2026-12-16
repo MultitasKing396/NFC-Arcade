@@ -4,7 +4,7 @@
 const THREE=window.THREE;
 class Petverse3D{
  constructor(canvas,species,accessory){
-  this.canvas=canvas;this.motion='idle';this.motionUntil=0;this.disposed=false;this.parts={};this.room='home';this.failed=false;this.reduceMotion=false;
+  this.canvas=canvas;this.motion='idle';this.motionUntil=0;this.disposed=false;this.parts={};this.room='home';this.failed=false;this.reduceMotion=false;this.currentAccessory=null;this.speciesBaseScale=1;
   try{
    if(!THREE)throw new Error('Three.js nicht verfügbar');
    this.renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'low-power'});
@@ -82,7 +82,7 @@ class Petverse3D{
   if(species==='cat'){const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.08,.2,-.18),new THREE.Vector3(.22,.38,-.22),new THREE.Vector3(.26,.58,-.12)]);this.mesh(new THREE.TubeGeometry(curve,16,.075,8,false),bodyMat,this.tail,0,0,0)}
   else this.sphere(this.tail,bodyMat,0,.15,-.15,species==='rabbit'?.17:.16,species==='rabbit'?.17:.18,species==='rabbit'?.17:.19);
   this.accessoryGroup=new THREE.Group();this.bodyPivot.add(this.accessoryGroup);this.setAccessory(accessory||'none');
-  this.petRoot.scale.setScalar(species==='hamster'?.9:1);
+  this.speciesBaseScale=species==='hamster' ? .9 : 1;this.petRoot.scale.setScalar(this.speciesBaseScale);
  }
  makeEar(side,mat,pointed){
   const ear=new THREE.Group();ear.position.set(side*.34,.34,.08);this.headPivot.add(ear);
@@ -95,7 +95,8 @@ class Petverse3D{
   this.sphere(ear,mat,0,.36,0,.14,.45,.11);this.sphere(ear,pink,0,.36,.095,.075,.34,.025);this.parts['ear'+side]=ear;
  }
  setAccessory(id){
-  if(!this.accessoryGroup)return;
+  if(!this.accessoryGroup||this.currentAccessory===id)return;
+  this.currentAccessory=id;
   while(this.accessoryGroup.children.length){const child=this.accessoryGroup.children[0];this.accessoryGroup.remove(child);if(child.geometry)child.geometry.dispose();if(child.material)child.material.dispose()}
   if(id==='none')return;
   const colors={bandana:0xd98269,bow:0xd68ca2,crown:0xd7ae5d},mat=this.material(colors[id]||0xd98269);
@@ -105,7 +106,7 @@ class Petverse3D{
  }
  setRoom(room){this.room=room;Object.keys(this.envGroups).forEach(k=>this.envGroups[k].visible=k===room);if(this.petRoot)this.petRoot.position.z=room==='garden' ? .12 : 0}
  setReducedMotion(enabled){this.reduceMotion=!!enabled;this.motion='idle';this.motionUntil=0}
- setGrowth(xp){if(this.petRoot){const scale=xp>=350?1.08:xp>=105?1:0.91;this.petRoot.scale.setScalar(scale)}}
+ setGrowth(xp){if(this.petRoot){const growth=xp>=350?1.08:xp>=105?1:0.91;this.petRoot.scale.setScalar(this.speciesBaseScale*growth)}}
  play(action){this.motion=action;this.motionUntil=performance.now()+({eat:1800,drink:1600,sleep:3000,wake:1800,bath:2200,brush:1700,happy:1700}[action]||1200);if(this.petRoot)this.petRoot.rotation.z=0}
  resize(){if(!this.renderer||this.failed)return;const w=Math.max(1,this.canvas.clientWidth),h=Math.max(1,this.canvas.clientHeight);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix()}
  animate(){
@@ -116,6 +117,7 @@ class Petverse3D{
   this.tail.rotation.x=Math.sin(t*4.2)*(motion==='happy'?.7:.24);this.tail.rotation.y=Math.sin(t*2.8)*.16;
   this.headPivot.rotation.z=motion==='happy'?Math.sin(t*9)*.12:Math.sin(t*1.6)*.025;
   this.headPivot.rotation.x=motion==='eat'?.18:motion==='sleep'?.18:Math.sin(t*1.1)*.025;
+  const blink=Math.sin(t*.73)>0.997?.12:1;this.parts.eyes.forEach(eye=>{eye.scale.y=.062*blink});
   this.legs.forEach((leg,i)=>{leg.rotation.x=(motion==='walk'||motion==='happy'?Math.sin(t*8+i*Math.PI)*.34:motion==='sleep'?.5:0)});
   if(this.parts['ear1'])this.parts['ear1'].rotation.z=Math.sin(t*2)*.04;
   if(this.parts['ear-1'])this.parts['ear-1'].rotation.z=Math.sin(t*2+.4)*.04;

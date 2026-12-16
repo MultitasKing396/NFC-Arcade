@@ -1,7 +1,7 @@
 {
   "name": "NFC Arcade Box – by Alp",
   "short_name": "NFC Arcade",
-  "description": "Deine NFC Arcade Gamebox – 14 Spiele, direkt und offline spielbar.",
+  "description": "Deine NFC Arcade Gamebox – 15 Spiele, direkt und offline spielbar.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
