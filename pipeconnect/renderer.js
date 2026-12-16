@@ -1,9 +1,9 @@
 (function(global){
 'use strict';
 const THREE=global.THREE;
-const COLORS={aqua:{body:0x08c9f2,deep:0x045c83,shine:0x9ceeff,metal:0xe0faff},coral:{body:0xf45c49,deep:0x8f241f,shine:0xffb5a2,metal:0xffe6dc},violet:{body:0xb34be8,deep:0x542078,shine:0xe0aaff,metal:0xf3ddff},lime:{body:0x8edb32,deep:0x3b681b,shine:0xd3f58c,metal:0xedffd4}};
+const COLORS={aqua:{body:0x00dfff,deep:0x034b70,shine:0xb7f7ff,metal:0xf0ffff},coral:{body:0xff4b32,deep:0x76170f,shine:0xffc0ad,metal:0xfff0e9},violet:{body:0xc52cff,deep:0x48105f,shine:0xf0baff,metal:0xffedff},lime:{body:0x9dff16,deep:0x315b08,shine:0xe3ff9e,metal:0xf5ffdf}};
 const WORLDS=[
- {bg:0x071421,plate:0x11283a,cell:0x1d3b50,selected:0x315e77,edge:0x263e50,accent:0x43c9ed},
+ {bg:0x06121e,plate:0x0b2132,cell:0x315a73,selected:0x4d8eaa,edge:0x19364b,accent:0x39dfff},
  {bg:0x1a110c,plate:0x35251a,cell:0x4c3626,selected:0x765034,edge:0x67452b,accent:0xe7a55c},
  {bg:0x100d22,plate:0x252044,cell:0x373062,selected:0x5b4c91,edge:0x39315b,accent:0xb39af1},
  {bg:0x100f16,plate:0x2d2521,cell:0x49352c,selected:0x76503d,edge:0x704c3c,accent:0xf18b76},
@@ -85,7 +85,7 @@ class Board{
   try{this.renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(error){console.warn('PipeConnect WebGL fallback',error);return new FallbackBoard(canvas,this.options)}
   this.renderer.setPixelRatio(Math.min(global.devicePixelRatio||1,1.6));this.renderer.setClearColor(0x000000,0);
   if(THREE.SRGBColorSpace!==undefined&&'outputColorSpace' in this.renderer)this.renderer.outputColorSpace=THREE.SRGBColorSpace;else if(THREE.sRGBEncoding!==undefined)this.renderer.outputEncoding=THREE.sRGBEncoding;
-  this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;
+  this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.32;
   this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   this.camera=new THREE.OrthographicCamera(-6,6,6,-6,.1,120);
   this.scene.add(new THREE.AmbientLight(0xb9d8ec,.72));
@@ -119,7 +119,7 @@ class Board{
    const dist=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(dist<6&&!p.dragging)return;p.dragging=true;
    const target=this.pick(e.clientX,e.clientY);
    if(target>=0){const pos=this.position(target),occupant=this.state.board[target];p.root.position.set(pos.x,.92,pos.z);this.dragPreview=target;
-    this.cellMaterials.forEach((m,i)=>{if(!m)return;if(i===target)m.emissive.setHex(occupant===null?0x0d493c:0x551d2a);else if(i===this.selected)m.emissive.setHex(0x0a3040);else m.emissive.setHex(0x020914)});
+    this.cellMaterials.forEach((m,i)=>{if(!m)return;if(i===target){m.emissive.setHex(occupant===null?0x16b879:0xb52d42);m.emissiveIntensity=.9;m.color.setHex(occupant===null?0x69d7ad:0xd87882)}else if(i===this.selected){m.emissive.setHex(0x08718d);m.emissiveIntensity=.48}else{m.emissive.setHex(0x071522);m.emissiveIntensity=.075;m.color.setHex(this.theme.cell)}});
    }else{this.dragPreview=-1}
    e.preventDefault();
   },{passive:false});
@@ -153,11 +153,11 @@ class Board{
  addCell(i){
   const p=this.position(i),selected=i===this.selected,mat=makeMaterial(selected?this.theme.selected:this.theme.cell,.55,.35,{emissive:selected?0x0d3848:0x020914,emissiveIntensity:selected?.22:.035});
   const tile=new THREE.Mesh(new THREE.BoxGeometry(1.04,.12,1.04),mat);tile.position.set(p.x,-.14,p.z);tile.castShadow=true;tile.receiveShadow=true;this.boardGroup.add(tile);this.cellMaterials[i]=mat;
-  const hit=new THREE.Mesh(new THREE.BoxGeometry(1.08,.32,1.08),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide}));hit.position.set(p.x,.12,p.z);hit.userData.cell=i;this.boardGroup.add(hit);this.hitTargets.push(hit);
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(1.12,.42,1.12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide}));hit.position.set(p.x,.12,p.z);hit.userData.cell=i;this.boardGroup.add(hit);this.hitTargets.push(hit);
  }
  makePipe(tile,index,oldTransform){
   const p=this.position(index),root=new THREE.Group(),pal=COLORS[tile.finish||tile.color]||COLORS.aqua;
-  const shell=makeMaterial(pal.deep,.32,.28),body=makeMaterial(pal.body,.2,.06,{emissive:pal.body,emissiveIntensity:.38}),shine=makeMaterial(pal.shine,.2,.04,{emissive:pal.shine,emissiveIntensity:.07}),metal=makeMaterial(pal.metal,.24,.38);
+  const shell=makeMaterial(pal.deep,.27,.22),body=makeMaterial(pal.body,.16,.035,{emissive:pal.body,emissiveIntensity:.56}),shine=makeMaterial(pal.shine,.16,.025,{emissive:pal.shine,emissiveIntensity:.12}),metal=makeMaterial(pal.metal,.2,.32);
   const foot=new THREE.Mesh(new THREE.CylinderGeometry(.39,.42,.13,40),makeMaterial(0x172b38,.34,.55));foot.position.y=-.045;foot.castShadow=true;root.add(foot);
   const mask=tile.baseMask||0;
   for(let d=0;d<4;d++)if(mask&[1,2,4,8][d]){
@@ -221,7 +221,7 @@ class Board{
   const w=Math.max(1,this.canvas.clientWidth||this.canvas.parentElement?.clientWidth||360),h=Math.max(1,this.canvas.clientHeight||this.canvas.parentElement?.clientHeight||420);
   this.renderer.setSize(w,h,false);const span=this.size*this.spacing+.6,aspect=w/h,vertical=Math.max(span*1.52,span*1.28/aspect);
   this.camera.left=-vertical*aspect/2;this.camera.right=vertical*aspect/2;this.camera.top=vertical/2;this.camera.bottom=-vertical/2;
-  this.camera.position.set(this.size*.92,this.size*1.5,this.size*1.62);this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();
+  this.camera.position.set(this.size*.72,this.size*2.05,this.size*1.28);this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();
  }
  setSelected(index){
   this.selected=index;this.cellMaterials.forEach((mat,i)=>{if(!mat)return;const active=i===index;mat.color.setHex(active?this.theme.selected:this.theme.cell);mat.emissive.setHex(active?0x16394a:0x020914);mat.emissiveIntensity=active?.28:.035});
