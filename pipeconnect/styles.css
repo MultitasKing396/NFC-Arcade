@@ -133,3 +133,110 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 @media(max-width:760px){.home-screen{padding:calc(var(--safe-top) + 12px) 18px calc(var(--safe-bottom) + 10px)}.pc-header{height:43px;padding-bottom:10px}.pc-header-meta{font-size:7px;letter-spacing:.12em}.pc-home-main{gap:11px;padding:12px 0 9px;justify-content:center}.pc-intro h1{font-size:clamp(38px,10.4vw,52px);margin:8px 0;line-height:.93}.pc-intro p{font-size:11px;line-height:1.48;max-width:500px}.pc-spec-line{margin-top:9px;font-size:6.5px;gap:7px}.pc-stage{height:clamp(230px,31svh,290px);min-height:220px;max-height:300px}.pc-stage-top,.pc-stage-bottom{padding:9px 12px;font-size:6px}.pc-entry-heading{font-size:7px;margin-bottom:6px}.pc-continue{min-height:59px}.pc-quick-links{gap:6px;margin-top:6px}.pc-quick-link{min-height:45px;padding:7px 8px;gap:5px}.pc-quick-link b{font-size:8px}.pc-quick-link span{font-size:6px}.pc-footer{padding-top:8px;font-size:5.5px}}
 @media(max-width:390px){.home-screen{padding-left:15px;padding-right:15px}.pc-header-meta{font-size:6px;letter-spacing:.08em}.pc-stage{height:225px;min-height:215px}.pc-intro h1{font-size:39px}.pc-quick-link{grid-template-columns:1fr;justify-items:start;gap:3px}.pc-quick-link i{display:none}.pc-quick-link span{font-size:6px}.pc-quick-link b{font-size:8px}}
 @media(max-height:740px) and (max-width:760px){.pc-home-main{gap:8px;padding:8px 0 6px}.pc-intro h1{font-size:37px;margin:6px 0}.pc-intro p{font-size:10px}.pc-stage{height:190px;min-height:185px}.pc-continue{min-height:52px}.pc-quick-link{min-height:39px}.pc-footer{padding-top:6px}}
+
+
+/* Mobile game viewport and board containment fixes. */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+#app{width:100%;max-width:100%;overflow-x:clip}
+.game-screen,.pc-game-screen{
+ width:100%;max-width:100%;min-width:0;
+ height:100dvh;min-height:0;max-height:100dvh;
+ overflow:hidden;
+}
+.pc-game-screen{
+ display:flex;flex-direction:column;
+ gap:clamp(4px,1dvh,8px);
+ padding-top:calc(var(--safe-top) + 6px);
+ padding-bottom:calc(var(--safe-bottom) + 6px);
+ padding-left:clamp(8px,2.4vw,16px);
+ padding-right:clamp(8px,2.4vw,16px);
+}
+.pc-game-screen>*{min-width:0;max-width:100%}
+.pc-game-screen .game-topbar,
+.pc-game-screen .game-hud,
+.pc-game-screen .game-instruction,
+.pc-game-screen .game-status,
+.pc-game-screen .game-controls,
+.pc-game-screen .game-footnote{width:100%;flex-shrink:0}
+.pc-game-screen .game-topbar{gap:6px;min-height:40px}
+.pc-game-screen .game-top-left{min-width:0;flex:1 1 0;gap:7px}
+.pc-game-screen .game-brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pc-game-screen .game-level-title{flex:0 1 auto;min-width:66px;max-width:36%;white-space:nowrap}
+.pc-game-screen .game-top-actions{flex:0 0 auto}
+.pc-game-screen .game-hud{grid-template-columns:minmax(0,1fr) minmax(58px,.9fr) minmax(0,1fr);min-width:0}
+.pc-game-screen .hud-block{min-width:0}
+.pc-game-screen .hud-block.center{min-width:0}
+.pc-game-screen .hud-progress{width:100%;max-width:100%}
+.pc-game-screen .pc-board-frame,
+.pc-game-screen .board-frame{
+ position:relative;display:block;
+ width:100%;max-width:100%;min-width:0;
+ flex:1 1 0;min-height:0;max-height:none;
+ overflow:hidden;contain:layout paint;
+}
+.pc-game-screen #game-canvas{
+ position:absolute;inset:0;
+ display:block;width:100%;height:100%;
+ min-width:0;max-width:100%;min-height:0;
+ flex:none;touch-action:none;
+}
+.pc-game-screen .board-caption{left:15px;right:15px;max-width:calc(100% - 30px)}
+.pc-game-screen .board-legend{right:15px;max-width:calc(100% - 30px);flex-wrap:wrap;justify-content:flex-end}
+.pc-game-screen .pc-board-stamp{
+ position:absolute!important;left:15px;bottom:15px;
+ z-index:4;display:block;width:auto;max-width:calc(100% - 30px);
+ margin:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ color:#7892a2;font-size:6px;line-height:1.2;letter-spacing:.18em;
+ pointer-events:none;
+}
+.pc-game-screen .game-instruction{
+ min-height:24px;padding:2px 6px;line-height:1.35;
+ overflow-wrap:anywhere;white-space:normal;
+}
+.pc-game-screen .game-status{
+ min-height:32px;line-height:1.3;overflow-wrap:anywhere;
+}
+.pc-game-screen .game-controls{
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:clamp(3px,1.1vw,7px);
+}
+.pc-game-screen .game-controls.has-pump{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pc-game-screen .control-button{
+ min-width:0;width:100%;max-width:100%;
+ padding:6px 2px;gap:clamp(2px,.7vw,5px);
+ font-size:clamp(6px,1.9vw,9px);
+ letter-spacing:0;white-space:nowrap;
+}
+.pc-game-screen .control-button span{flex:0 0 auto;font-size:clamp(11px,3vw,15px)}
+.pc-game-screen .game-footnote{
+ min-width:0;overflow:hidden;align-items:center;
+ font-size:clamp(5px,1.55vw,7px);line-height:1.3;
+}
+.pc-game-screen .game-footnote span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-game-screen .game-footnote span:last-child{text-align:right}
+@media(max-width:390px){
+ .pc-game-screen .game-topbar{gap:4px}
+ .pc-game-screen .game-top-left{gap:5px}
+ .pc-game-screen .game-topbar .back-button,.pc-game-screen .game-topbar .icon-button{width:33px;height:33px;flex-basis:33px}
+ .pc-game-screen .game-brand{font-size:7px;letter-spacing:.12em}
+ .pc-game-screen .game-level-title{min-width:59px}
+ .pc-game-screen .game-level-title strong{font-size:12px}
+ .pc-game-screen .game-level-title small{font-size:6px;letter-spacing:.08em}
+ .pc-game-screen .game-hud{gap:4px;padding:5px 6px}
+ .pc-game-screen .hud-icon{width:23px;height:23px;flex-basis:23px}
+ .pc-game-screen .hud-text small{font-size:6px;letter-spacing:.07em}
+ .pc-game-screen .hud-text b{font-size:12px}
+ .pc-game-screen .game-instruction{font-size:8px;min-height:22px}
+ .pc-game-screen .game-status{font-size:8px;min-height:29px}
+ .pc-game-screen .control-button{font-size:6px;padding:5px 1px}
+ .pc-game-screen .control-button span{font-size:11px}
+ .pc-game-screen .game-footnote span:last-child{max-width:36%}
+}
+@media(max-height:760px) and (max-width:760px){
+ .pc-game-screen{gap:4px;padding-top:calc(var(--safe-top) + 4px);padding-bottom:calc(var(--safe-bottom) + 4px)}
+ .pc-game-screen .game-topbar{min-height:36px}
+ .pc-game-screen .game-hud{padding-top:5px;padding-bottom:5px}
+ .pc-game-screen .game-instruction{min-height:19px}
+ .pc-game-screen .game-status{min-height:27px}
+ .pc-game-screen .control-button{min-height:39px}
+}
