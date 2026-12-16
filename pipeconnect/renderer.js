@@ -164,15 +164,52 @@ class Board{
   this.floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:this.theme.floor,roughness:.93,metalness:.08}));this.floor.rotation.x=-Math.PI/2;this.floor.position.y=-.48;this.floor.receiveShadow=true;this.scene.add(this.floor);
   this.boardGroup=new THREE.Group();this.scene.add(this.boardGroup);
   this.hitTargets=[];this.cellMaterials=[];this.tileMap=new Map();this.flowObjects=[];this.flowPromise=null;this.size=4;this.spacing=1.12;
-  this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.pointerDown=null;this.onTap=null;this.onDrag=null;this.selected=-1;
+  this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.pointerDown=null;this.onTap=null;this.onDrag=null;this.selected=-1;this.state=null;this.dragPreview=-1;
   this.bindPointer();this.resize();this.paused=false;this.frame=this.frame.bind(this);this.raf=requestAnimationFrame(this.frame);
   this.resizeObserver=global.ResizeObserver?new ResizeObserver(()=>this.resize()):null;if(this.resizeObserver)this.resizeObserver.observe(canvas.parentElement||canvas);
  }
  bindPointer(){
   const c=this.canvas;
-  c.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;const cell=this.pick(e.clientX,e.clientY);this.pointerDown={x:e.clientX,y:e.clientY,cell:cell,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault()},{passive:false});
-  c.addEventListener('pointerup',e=>{if(!this.pointerDown)return;const start=this.pointerDown;this.pointerDown=null;const distance=Math.hypot(e.clientX-start.x,e.clientY-start.y);if(start.cell<0)return;const end=this.pick(e.clientX,e.clientY);if(distance>10){if(end>=0&&this.onDrag)this.onDrag(start.cell,end)}else if(this.onTap)this.onTap(start.cell);e.preventDefault()},{passive:false});
-  c.addEventListener('pointercancel',()=>{this.pointerDown=null});
+  const resetDrag=()=>{
+   if(this.dragPreview>=0&&this.cellMaterials[this.dragPreview])this.cellMaterials[this.dragPreview].emissive.setHex(0x06100e);
+   this.dragPreview=-1;
+   if(this.pointerDown&&this.pointerDown.root){this.pointerDown.root.position.set(this.pointerDown.original.x,.05,this.pointerDown.original.z)}
+  };
+  c.addEventListener('pointerdown',e=>{
+   if(e.button!==undefined&&e.button!==0)return;
+   const cell=this.pick(e.clientX,e.clientY),tile=this.state&&this.state.board[cell];
+   const entry=tile&&this.tileMap.get(tile.uid);
+   this.pointerDown={x:e.clientX,y:e.clientY,cell:cell,id:e.pointerId,root:entry&&tile.movable&&!tile.fixed?entry.root:null,original:entry?{x:entry.root.position.x,z:entry.root.position.z}:null,dragging:false};
+   try{c.setPointerCapture(e.pointerId)}catch(err){}
+   e.preventDefault();
+  },{passive:false});
+  c.addEventListener('pointermove',e=>{
+   const start=this.pointerDown;if(!start||start.cell<0||!start.root)return;
+   const distance=Math.hypot(e.clientX-start.x,e.clientY-start.y);if(distance<7&&!start.dragging)return;
+   start.dragging=true;
+   const target=this.pick(e.clientX,e.clientY);
+   if(target>=0){
+    const p=this.position(target,this.size);start.root.position.set(p.x,.78,p.z);
+    if(this.dragPreview!==target){
+     if(this.dragPreview>=0&&this.cellMaterials[this.dragPreview])this.cellMaterials[this.dragPreview].emissive.setHex(0x06100e);
+     this.dragPreview=target;
+     if(this.cellMaterials[target])this.cellMaterials[target].emissive.setHex(0x176b85);
+    }
+   }
+   e.preventDefault();
+  },{passive:false});
+  c.addEventListener('pointerup',e=>{
+   if(!this.pointerDown)return;
+   const start=this.pointerDown;this.pointerDown=null;
+   const distance=Math.hypot(e.clientX-start.x,e.clientY-start.y),end=this.pick(e.clientX,e.clientY);
+   resetDrag();
+   if(start.cell>=0){
+    if(start.dragging||distance>10){if(end>=0&&end!==start.cell&&this.onDrag)this.onDrag(start.cell,end)}
+    else if(this.onTap)this.onTap(start.cell);
+   }
+   e.preventDefault();
+  },{passive:false});
+  c.addEventListener('pointercancel',()=>{resetDrag();this.pointerDown=null});
   c.addEventListener('contextmenu',e=>e.preventDefault());
  }
  position(index,size){
@@ -268,6 +305,7 @@ class Board{
   this.boardGroup.add(g);
  }
  renderBoard(state){
+  this.state=state;
   const old=this.tileMap,oldPositions=new Map();
   old.forEach((entry,uid)=>oldPositions.set(uid,{x:entry.root.position.x,z:entry.root.position.z,rotation:-entry.root.rotation.y*2/Math.PI}));
   this.scene.remove(this.boardGroup);disposeTree(this.boardGroup);this.boardGroup=new THREE.Group();this.scene.add(this.boardGroup);
