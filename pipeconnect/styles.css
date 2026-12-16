@@ -135,3 +135,12 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
  .pc-intro p{font-size:10px}.pc-spec-line{margin-top:7px}
  .pc-stage{height:185px;min-height:185px}.pc-continue{min-height:54px}.pc-quick-link{min-height:42px}
 }
+
+
+/* Chunky, saturated pipe pieces: stronger contrast against the puzzle board. */
+.board-frame{background:radial-gradient(ellipse at 50% 42%,#153238 0,#0a1c22 60%,#061116 100%)}
+.board-frame[data-world="1"]{background:radial-gradient(ellipse at 50% 40%,#143c36 0,#0a211f 58%,#061513 100%)}
+.board-frame[data-world="2"]{background:radial-gradient(ellipse at 50% 40%,#49301a 0,#24180e 58%,#100a06 100%)}
+.board-frame[data-world="3"]{background:radial-gradient(ellipse at 50% 40%,#302b5c 0,#19172f 58%,#0b0918 100%)}
+.board-frame[data-world="4"]{background:radial-gradient(ellipse at 50% 40%,#54291f 0,#281512 58%,#100806 100%)}
+.board-frame[data-world="5"]{background:radial-gradient(ellipse at 50% 40%,#103d4a 0,#08232d 58%,#041219 100%)}

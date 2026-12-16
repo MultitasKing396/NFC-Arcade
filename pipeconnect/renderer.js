@@ -1,7 +1,7 @@
 (function(global){
 'use strict';
 const THREE=global.THREE;
-const COLORS={aqua:{hex:0x65e5df,outer:0x557f7d},amber:{hex:0xffc46a,outer:0x8c7049},violet:{hex:0xa99aff,outer:0x655b8f},neutral:{hex:0x9ca8a3,outer:0x59645f}};
+const COLORS={aqua:{hex:0x12b9f4,outer:0x075c91,highlight:0x9cecff},amber:{hex:0xff5b22,outer:0x9d240b,highlight:0xffc18c},violet:{hex:0xb52cff,outer:0x58108f,highlight:0xf0a5ff},neutral:{hex:0x67d52b,outer:0x286d12,highlight:0xc5ff8b}};
 const WORLD_THEMES=[
  {floor:0x071411,cell:0x152b27,selected:0x28594d,slab:0x0b1c19,rim:0xb08e58,gold:0xc4a36a,block:0x4b5c55},
  {floor:0x19130c,cell:0x35291b,selected:0x694b2c,slab:0x20170d,rim:0xb98546,gold:0xd3a35b,block:0x63513d},
@@ -11,7 +11,7 @@ const WORLD_THEMES=[
 ];
 const ease=t=>1-Math.pow(1-t,3);
 function vecFor(dir,length){const v=[new THREE.Vector3(0,0,-1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0)][dir];return v.multiplyScalar(length)}
-function makeTube(points,radius,material){const curve=new THREE.CatmullRomCurve3(points);return new THREE.Mesh(new THREE.TubeGeometry(curve,12,radius,10,false),material)}
+function makeTube(points,radius,material){const curve=new THREE.CatmullRomCurve3(points);return new THREE.Mesh(new THREE.TubeGeometry(curve,28,radius,16,false),material)}
 function makeRing(position,direction,radius,material){
  const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.025,8,22),material);
  mesh.position.copy(position);
@@ -124,7 +124,7 @@ class FallbackBoard{
   const bw=cell*size,bh=cell*size,x=(w-bw)/2,y=top+Math.max(0,(h-top-bottom-bh)/2);this.layout={x,y,cell};
   c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=22;c.fillStyle='#0a1c1b';roundRect(c,x-8,y-8,bw+16,bh+16,18);c.fill();
   c.shadowBlur=0;c.strokeStyle='rgba(120,224,208,.3)';c.lineWidth=1;c.stroke();
-  const colors={aqua:'#69e2d5',amber:'#f1bf75',violet:'#b0a0ff',neutral:'#bacbc5'},dirs=[{bit:1,dx:0,dy:-1},{bit:2,dx:1,dy:0},{bit:4,dx:0,dy:1},{bit:8,dx:-1,dy:0}];
+  const colors={aqua:'#12b9f4',amber:'#ff5b22',violet:'#b52cff',neutral:'#67d52b'},dark={aqua:'#075c91',amber:'#9d240b',violet:'#58108f',neutral:'#286d12'},light={aqua:'#9cecff',amber:'#ffc18c',violet:'#f0a5ff',neutral:'#c5ff8b'},dirs=[{bit:1,dx:0,dy:-1},{bit:2,dx:1,dy:0},{bit:4,dx:0,dy:1},{bit:8,dx:-1,dy:0}];
   for(let i=0;i<size*size;i++){
    const row=Math.floor(i/size),col=i%size,cx=x+(col+.5)*cell,cy=y+(row+.5)*cell,tile=this.state&&this.state.board[i],sx=x+col*cell+3,sy=y+row*cell+3,sw=cell-6;
    c.fillStyle=i===this.selected?'#24584f':'#142b2b';roundRect(c,sx,sy,sw,sw,Math.max(5,cell*.13));c.fill();
@@ -133,9 +133,22 @@ class FallbackBoard{
    if(tile.kind==='block'){c.fillStyle='#66716d';roundRect(c,cx-cell*.2,cy-cell*.2,cell*.4,cell*.4,6);c.fill();continue}
    const accent=colors[tile.color]||colors.neutral;let mask=tile.baseMask||0;
    for(let r=0;r<(tile.rotation||0);r++)mask=((mask<<1)&15)|(mask>>3);
-   const arm=cell*.34;
-   dirs.forEach(d=>{if(!(mask&d.bit))return;c.lineCap='round';c.lineWidth=cell*.23;c.strokeStyle='#40524f';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+d.dx*arm,cy+d.dy*arm);c.stroke();c.lineWidth=cell*.105;c.strokeStyle=accent;c.shadowColor=accent;c.shadowBlur=cell*.12;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+d.dx*arm,cy+d.dy*arm);c.stroke();c.shadowBlur=0;c.fillStyle='#d5e8df';c.beginPath();c.arc(cx+d.dx*arm,cy+d.dy*arm,Math.max(2,cell*.045),0,Math.PI*2);c.fill()});
-   c.fillStyle='#263f3d';c.beginPath();c.arc(cx,cy,cell*.17,0,Math.PI*2);c.fill();c.fillStyle=accent;c.shadowColor=accent;c.shadowBlur=cell*.13;c.beginPath();c.arc(cx,cy,cell*.075,0,Math.PI*2);c.fill();c.shadowBlur=0;
+   const arm=cell*.43;
+   dirs.forEach(d=>{if(!(mask&d.bit))return;
+    const ex=cx+d.dx*arm,ey=cy+d.dy*arm;
+    c.lineCap='round';c.lineJoin='round';
+    c.shadowColor=dark[tile.color]||'#123';c.shadowBlur=cell*.09;
+    c.lineWidth=cell*.34;c.strokeStyle=dark[tile.color]||'#123';c.beginPath();c.moveTo(cx,cy);c.lineTo(ex,ey);c.stroke();
+    c.shadowBlur=cell*.13;c.lineWidth=cell*.27;c.strokeStyle=accent;c.beginPath();c.moveTo(cx,cy);c.lineTo(ex,ey);c.stroke();c.shadowBlur=0;
+    c.lineWidth=cell*.055;c.strokeStyle=light[tile.color]||'#fff';c.globalAlpha=.75;c.beginPath();c.moveTo(cx-cell*.025,cy-cell*.025);c.lineTo(ex-d.dx*cell*.025,ey-d.dy*cell*.025);c.stroke();c.globalAlpha=1;
+    c.fillStyle=dark[tile.color]||'#123';c.beginPath();c.arc(ex,ey,cell*.17,0,Math.PI*2);c.fill();
+    c.fillStyle=accent;c.beginPath();c.arc(ex,ey,cell*.13,0,Math.PI*2);c.fill();
+    c.fillStyle='#102126';c.beginPath();c.arc(ex,ey,cell*.075,0,Math.PI*2);c.fill();
+    c.strokeStyle=light[tile.color]||'#fff';c.lineWidth=Math.max(2,cell*.025);c.beginPath();c.arc(ex,ey,cell*.13,0,Math.PI*2);c.stroke();
+   });
+   c.fillStyle=dark[tile.color]||'#123';c.beginPath();c.arc(cx,cy,cell*.2,0,Math.PI*2);c.fill();
+   c.fillStyle=accent;c.beginPath();c.arc(cx,cy,cell*.16,0,Math.PI*2);c.fill();
+   c.fillStyle=light[tile.color]||'#fff';c.globalAlpha=.72;c.beginPath();c.arc(cx-cell*.045,cy-cell*.055,cell*.065,0,Math.PI*2);c.fill();c.globalAlpha=1;
    if(tile.kind==='source'||tile.kind==='goal'){c.strokeStyle=tile.kind==='source'?'#81ead8':'#f1cb85';c.lineWidth=Math.max(2,cell*.035);c.beginPath();c.arc(cx,cy,cell*.27,0,Math.PI*2);c.stroke()}
    if(tile.kind==='pump'){c.fillStyle=tile.active?'#8ae8d9':'#e79b80';c.font='bold '+Math.max(8,cell*.17)+'px system-ui';c.textAlign='center';c.fillText(tile.active?'P':'!',cx,cy+cell*.39)}
   }
@@ -197,43 +210,62 @@ class Board{
  }
  makePipe(tile,index,oldTransform){
   const p=this.position(index,this.size),root=new THREE.Group();this.boardGroup.add(root);
-  const color=COLORS[tile.color]||COLORS.neutral,outer=new THREE.MeshStandardMaterial({color:color.outer,metalness:.76,roughness:.25}),inner=new THREE.MeshStandardMaterial({color:color.hex,metalness:.22,roughness:.24,emissive:color.hex,emissiveIntensity:.78}),gold=new THREE.MeshStandardMaterial({color:this.theme.gold,metalness:.82,roughness:.21});
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(.33,.36,.12,28),new THREE.MeshStandardMaterial({color:tile.kind==='source'?0x183f38:tile.kind==='goal'?0x29443b:0x1c342f,metalness:.62,roughness:.3}));base.position.y=.1;root.add(base);
+  const color=COLORS[tile.color]||COLORS.neutral;
+  const shell=new THREE.MeshStandardMaterial({color:color.outer,metalness:.34,roughness:.27});
+  const body=new THREE.MeshStandardMaterial({color:color.hex,metalness:.18,roughness:.23,emissive:color.hex,emissiveIntensity:.12});
+  const highlight=new THREE.MeshStandardMaterial({color:color.highlight,metalness:.08,roughness:.2,emissive:color.highlight,emissiveIntensity:.08});
+  const collar=new THREE.MeshStandardMaterial({color:color.outer,metalness:.48,roughness:.24});
+  const bore=new THREE.MeshStandardMaterial({color:0x102126,metalness:.16,roughness:.52});
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.36,.39,.13,32),new THREE.MeshStandardMaterial({color:0x18312f,metalness:.52,roughness:.32}));
+  base.position.y=.08;base.castShadow=true;root.add(base);
   const mask=tile.baseMask||0;
   const dirs=[new THREE.Vector3(0,0,-1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0)];
   for(let d=0;d<4;d++)if(mask&[1,2,4,8][d]){
-   const v=dirs[d],points=[new THREE.Vector3(0,.28,0),v.clone().multiplyScalar(.19).add(new THREE.Vector3(0,.32,0)),v.clone().multiplyScalar(.36).add(new THREE.Vector3(0,.26,0)),v.clone().multiplyScalar(.49).add(new THREE.Vector3(0,.23,0))];
-   root.add(makeTube(points,.155,outer));root.add(makeTube(points,.078,inner));
-   root.add(makeRing(points[3],v,.166,gold));
+   const v=dirs[d],end=v.clone().multiplyScalar(.52),points=[
+    new THREE.Vector3(0,.27,0),
+    v.clone().multiplyScalar(.18).add(new THREE.Vector3(0,.31,0)),
+    v.clone().multiplyScalar(.36).add(new THREE.Vector3(0,.27,0)),
+    v.clone().multiplyScalar(.52).add(new THREE.Vector3(0,.24,0))
+   ];
+   root.add(makeTube(points,.245,shell));
+   root.add(makeTube(points,.215,body));
+   const shinePoints=points.map(q=>new THREE.Vector3(q.x,q.y+.075,q.z));
+   root.add(makeTube(shinePoints,.052,highlight));
+   const ring=makeRing(end.clone().add(new THREE.Vector3(0,.24,0)),v,.225,collar);
+   ring.material=collar;ring.scale.set(1,1,1);root.add(ring);
+   const inner=new THREE.Mesh(new THREE.CircleGeometry(.17,28),bore);
+   inner.position.copy(end).add(new THREE.Vector3(0,.24,0));
+   inner.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v.clone().normalize());
+   root.add(inner);
+   const lip=makeRing(end.clone().add(new THREE.Vector3(0,.24,0)),v,.17,highlight);lip.scale.set(.78,.78,.78);root.add(lip);
   }
-  const hub=new THREE.Mesh(new THREE.SphereGeometry(.2,20,14),outer);hub.position.y=.27;root.add(hub);
-  const core=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),inner);core.position.y=.32;root.add(core);
+  const hub=new THREE.Mesh(new THREE.SphereGeometry(.245,24,18),body);hub.position.y=.28;hub.castShadow=true;root.add(hub);
+  const hubShine=new THREE.Mesh(new THREE.SphereGeometry(.105,18,14),highlight);hubShine.position.set(-.055,.405,-.055);root.add(hubShine);
   if(tile.kind==='source'||tile.kind==='goal'){
-   const ring=new THREE.Mesh(new THREE.TorusGeometry(.31,.045,10,40),new THREE.MeshStandardMaterial({color:tile.kind==='source'?0x75ead2:0xe9c87d,metalness:.55,roughness:.2,emissive:tile.kind==='source'?0x1c8b7b:0x8d682c,emissiveIntensity:.65}));
-   ring.rotation.x=Math.PI/2;ring.position.y=.36;root.add(ring);
-   const marker=new THREE.Mesh(new THREE.ConeGeometry(.11,.22,6),new THREE.MeshStandardMaterial({color:tile.kind==='source'?0x7ff5e3:0xffdc9a,emissive:tile.kind==='source'?0x1a8b7f:0x825c23,emissiveIntensity:.55}));
-   marker.position.y=.52;marker.rotation.x=tile.kind==='source'?-Math.PI/2:Math.PI/2;root.add(marker);
+   const endpointColor=tile.kind==='source'?0x74f4ff:0xffd36e;
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.055,12,44),new THREE.MeshStandardMaterial({color:endpointColor,metalness:.28,roughness:.2,emissive:endpointColor,emissiveIntensity:.28}));
+   ring.rotation.x=Math.PI/2;ring.position.y=.39;root.add(ring);
+   const marker=new THREE.Mesh(new THREE.ConeGeometry(.12,.22,8),new THREE.MeshStandardMaterial({color:endpointColor,emissive:endpointColor,emissiveIntensity:.24}));
+   marker.position.y=.57;marker.rotation.x=tile.kind==='source'?-Math.PI/2:Math.PI/2;root.add(marker);
   }
   if(tile.kind==='cap'){
-   const capShell=new THREE.Mesh(new THREE.SphereGeometry(.19,20,14),new THREE.MeshStandardMaterial({color:0xc2a36e,metalness:.78,roughness:.2,emissive:0x48351b,emissiveIntensity:.3}));
-   capShell.position.y=.36;capShell.scale.set(1,.68,1);root.add(capShell);
-   const capRing=new THREE.Mesh(new THREE.TorusGeometry(.18,.025,8,24),gold);capRing.rotation.x=Math.PI/2;capRing.position.y=.31;root.add(capRing);
+   const capShell=new THREE.Mesh(new THREE.SphereGeometry(.21,24,18),new THREE.MeshStandardMaterial({color:0xe5bd73,metalness:.52,roughness:.22,emissive:0x8c541e,emissiveIntensity:.16}));
+   capShell.position.y=.38;capShell.scale.set(1,.68,1);root.add(capShell);
+   const capRing=new THREE.Mesh(new THREE.TorusGeometry(.2,.035,10,28),collar);capRing.rotation.x=Math.PI/2;capRing.position.y=.32;root.add(capRing);
   }
   if(tile.kind==='junction'){
-   const collar=new THREE.Mesh(new THREE.TorusGeometry(.205,.028,8,28),gold);collar.rotation.x=Math.PI/2;collar.position.y=.39;root.add(collar);
+   const join=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,10,32),collar);join.rotation.x=Math.PI/2;join.position.y=.42;root.add(join);
   }
   if(tile.kind==='valve'){
-   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.28,8),gold);shaft.position.y=.48;root.add(shaft);
-   const arrow=new THREE.Mesh(new THREE.ConeGeometry(.09,.2,6),new THREE.MeshStandardMaterial({color:0xffd18a,metalness:.5,emissive:0x8b5520,emissiveIntensity:.6}));
-   arrow.position.y=.65;
-   const out=tile.outDir||0,angle=[0,Math.PI/2,Math.PI,-Math.PI/2][out];arrow.rotation.set(Math.PI/2,angle,0);root.add(arrow);
+   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.3,10),collar);shaft.position.y=.5;root.add(shaft);
+   const arrow=new THREE.Mesh(new THREE.ConeGeometry(.11,.22,8),new THREE.MeshStandardMaterial({color:0xffd18a,metalness:.35,emissive:0x8b5520,emissiveIntensity:.28}));
+   arrow.position.y=.69;const out=tile.outDir||0,angle=[0,Math.PI/2,Math.PI,-Math.PI/2][out];arrow.rotation.set(Math.PI/2,angle,0);root.add(arrow);
   }
   if(tile.kind==='pump'){
-   const ring=new THREE.Mesh(new THREE.TorusGeometry(.26,.055,10,32),new THREE.MeshStandardMaterial({color:tile.active?0x73e2d5:0x9c6e5d,metalness:.7,roughness:.22,emissive:tile.active?0x16786e:0x4c2016,emissiveIntensity:.65}));
-   ring.rotation.x=Math.PI/2;ring.position.y=.48;root.add(ring);
-   const blade=new THREE.Mesh(new THREE.BoxGeometry(.37,.055,.075),gold);blade.position.y=.51;root.add(blade);
-   const blade2=blade.clone();blade2.rotation.y=Math.PI/2;root.add(blade2);
-   root.userData.spinners=tile.active?[blade,blade2]:[];
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(.29,.06,12,36),new THREE.MeshStandardMaterial({color:tile.active?0x73e2d5:0x9c6e5d,metalness:.48,roughness:.24,emissive:tile.active?0x16786e:0x4c2016,emissiveIntensity:.25}));
+   ring.rotation.x=Math.PI/2;ring.position.y=.49;root.add(ring);
+   const blade=new THREE.Mesh(new THREE.BoxGeometry(.4,.065,.09),collar);blade.position.y=.53;root.add(blade);
+   const blade2=blade.clone();blade2.rotation.y=Math.PI/2;root.add(blade2);root.userData.spinners=tile.active?[blade,blade2]:[];
   }
   root.position.set(p.x,.05,p.z);
   const old=oldTransform||{x:p.x,z:p.z,rotation:tile.rotation||0};
