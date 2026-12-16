@@ -62,7 +62,7 @@ class FallbackBoard{
    c.fillStyle=i===this.selected?'#2d6177':'#1b384d';roundRect(c,x+col*cell+2,y+row*cell+2,cell-4,cell-4,Math.max(4,cell*.1));c.fill();
    c.strokeStyle='rgba(146,194,214,.18)';c.lineWidth=1;c.stroke();
    if(!t)continue;if(t.kind==='block'){c.fillStyle='#607080';roundRect(c,cx-cell*.2,cy-cell*.2,cell*.4,cell*.4,4);c.fill();continue}
-   const pal=COLORS[t.color]||COLORS.aqua;let mask=t.baseMask||0;for(let n=0;n<(t.rotation||0);n++)mask=((mask<<1)&15)|(mask>>3);
+   const pal=COLORS[t.finish||t.color]||COLORS.aqua;let mask=t.baseMask||0;for(let n=0;n<(t.rotation||0);n++)mask=((mask<<1)&15)|(mask>>3);
    const dirs=[{bit:1,x:0,y:-1},{bit:2,x:1,y:0},{bit:4,x:0,y:1},{bit:8,x:-1,y:0}],arm=cell*.37;
    dirs.forEach(d=>{if(!(mask&d.bit))return;const ex=cx+d.x*arm,ey=cy+d.y*arm;
     c.lineCap='round';c.lineWidth=cell*.29;c.strokeStyle='#071a2a';c.beginPath();c.moveTo(cx,cy);c.lineTo(ex,ey);c.stroke();
@@ -156,8 +156,8 @@ class Board{
   const hit=new THREE.Mesh(new THREE.BoxGeometry(1.08,.32,1.08),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide}));hit.position.set(p.x,.12,p.z);hit.userData.cell=i;this.boardGroup.add(hit);this.hitTargets.push(hit);
  }
  makePipe(tile,index,oldTransform){
-  const p=this.position(index),root=new THREE.Group(),pal=COLORS[tile.color]||COLORS.aqua;
-  const shell=makeMaterial(pal.deep,.25,.32),body=makeMaterial(pal.body,.2,.08,{emissive:pal.body,emissiveIntensity:.13}),shine=makeMaterial(pal.shine,.16,.05,{emissive:pal.shine,emissiveIntensity:.08}),metal=makeMaterial(pal.metal,.18,.38);
+  const p=this.position(index),root=new THREE.Group(),pal=COLORS[tile.finish||tile.color]||COLORS.aqua;
+  const shell=makeMaterial(pal.deep,.28,.34),body=makeMaterial(pal.body,.24,.1,{emissive:pal.body,emissiveIntensity:.2}),shine=makeMaterial(pal.shine,.14,.08,{emissive:pal.shine,emissiveIntensity:.12}),metal=makeMaterial(pal.metal,.2,.48);
   const foot=new THREE.Mesh(new THREE.CylinderGeometry(.39,.42,.13,40),makeMaterial(0x172b38,.34,.55));foot.position.y=-.045;foot.castShadow=true;root.add(foot);
   const mask=tile.baseMask||0;
   for(let d=0;d<4;d++)if(mask&[1,2,4,8][d]){
@@ -253,7 +253,7 @@ class Hero{
    streamInfo.push({index:s,color:color.id,name:color.name,hex:color.hex,css:color.css,sourceIndex:source,goalIndex:goal});
    for(let col=0;col<size;col++){
     const index=row*size+col,mask=col===0?2:col===size-1?8:10,kind=col===0?'source':col===size-1?'goal':'pipe';
-    board[index]={uid:'HERO-'+s+'-'+col,kind,color:color.id,baseMask:mask,rotation:0,homeIndex:index,homeRotation:0,fixed:true,movable:false,active:true,stream:s,routeOrder:col};
+    board[index]={uid:'HERO-'+s+'-'+col,kind,color:color.id,finish:color.id,baseMask:mask,rotation:0,homeIndex:index,homeRotation:0,fixed:true,movable:false,active:true,stream:s,routeOrder:col};
    }
   });
   const state={size:size,world:1,board:board};

@@ -16,37 +16,41 @@
 </head>
 <body>
 <div id="app">
-<section id="home" class="screen home-screen">
- <header class="home-header">
-  <div class="brand-lockup"><span class="brand-symbol"><i></i><i></i></span><span>PIPE<span>CONNECT</span></span></div>
-  <div class="header-mark"><i></i><span>PIPEWORKS / 01—100</span></div>
+<section id="home" class="screen home-screen plant-home">
+ <header class="plant-header">
+  <div class="plant-brand"><span class="plant-mark"><i></i><i></i><i></i></span><strong>PIPECONNECT</strong></div>
+  <div class="plant-status"><i></i><span>WASSERWERK</span><b id="home-progress">00 / 100</b></div>
  </header>
- <main class="home-main">
-  <section class="home-intro">
-   <div class="eyebrow"><span></span> DAS 3D-ROHRPUZZLE</div>
-   <h1>Finde den<br><em>Fluss.</em></h1>
-   <p>Drehen. Verschieben. Verbinden.</p>
+ <main class="plant-main">
+  <section class="plant-title">
+   <div class="plant-kicker"><span>01</span><i></i> ROHRNETZ-KONTROLLE</div>
+   <h1>PIPE<span>CONNECT</span></h1>
+   <div class="plant-subtitle"><span>100 INSTALLATIONEN</span><i></i><span>5 WELTEN</span></div>
   </section>
-  <section class="hero-scene" aria-label="Lebendiges 3D-Rohrnetz">
-   <div class="scene-caption"><span>LIVE SYSTEM</span><span>FOUR FLOW LINES</span></div>
-   <canvas id="hero-canvas" aria-label="Vier farbige, dreidimensionale Rohrleitungen mit animiertem Wasserfluss"></canvas>
-   <div class="scene-corners"><i></i><i></i><i></i><i></i></div>
+  <section class="hero-scene plant-hero" aria-label="Vier farbige 3D-Rohrleitungen in einer Wasserwerksanlage">
+   <div class="scene-caption"><span>INSTALLATION / LIVE</span><span>4 LEITUNGEN</span></div>
+   <canvas id="hero-canvas" aria-label="Animiertes 3D-Rohrsystem mit vier verschiedenfarbigen Leitungen"></canvas>
+   <div class="plant-hero-foot"><span><i></i> SYSTEM UNTER DRUCK</span><span>3D · 360°</span></div>
   </section>
-  <section class="home-actions">
-   <div class="start-meta"><span>DEIN NÄCHSTES LEVEL</span><strong id="home-progress">00 / 100</strong></div>
-   <button id="continue-button" class="start-button">
-    <span class="start-glyph"><i></i></span>
-    <span class="start-copy"><strong id="continue-title">Spiel starten</strong><small id="continue-subtitle">Level 01 wartet</small></span>
-    <span class="start-arrow">↗</span>
+  <section class="plant-console">
+   <div class="plant-mission">
+    <span class="plant-mission-label">NÄCHSTE INSTALLATION</span>
+    <strong id="continue-title">Spiel starten</strong>
+    <small id="continue-subtitle">Level 01 wartet</small>
+   </div>
+   <button id="continue-button" class="plant-start">
+    <span class="plant-start-valve"><i></i></span>
+    <span>ANLAGE STARTEN</span>
+    <b>↗</b>
    </button>
-   <nav class="home-nav" aria-label="Spielmenü">
-    <button id="campaign-button"><span class="nav-icon">◫</span><span>Welten</span><i>↗</i></button>
-    <button id="stats-button"><span class="nav-icon">⌁</span><span>Fortschritt</span><i>↗</i></button>
-    <button id="settings-button"><span class="nav-icon">◉</span><span>Darstellung</span><i>↗</i></button>
-   </nav>
   </section>
+  <nav class="plant-tools" aria-label="Anlagensteuerung">
+   <button id="campaign-button"><span class="plant-tool-icon">▦</span><span>WELTEN</span><i>↗</i></button>
+   <button id="stats-button"><span class="plant-tool-icon">◷</span><span>STATISTIK</span><i>↗</i></button>
+   <button id="settings-button"><span class="plant-tool-icon">⚙</span><span>OPTIONEN</span><i>↗</i></button>
+  </nav>
  </main>
- <footer class="home-footer"><span>PIPECONNECT</span><span>BUILT TO FLOW</span></footer>
+ <footer class="plant-footer"><span>PC / CONTROL DECK</span><span><i></i> READY FOR FLOW</span></footer>
 </section>
 <section id="worlds" class="screen worlds-screen hidden">
  <header class="sub-header"><button id="worlds-back" class="back-button" aria-label="Zurück">←</button><div><span class="eyebrow">PIPEWORKS CAMPAIGN</span><h2>Die Welten</h2></div></header>

@@ -69,7 +69,8 @@ function buildLevel(id){
    if(p<path.length-1)ports|=BITS[dirBetween(cell,path[p+1],meta.size)];
    const kind=p===0?'source':p===path.length-1?'goal':'pipe';
    const fixed=kind!=='pipe';
-   board[cell]=makeTile('L'+id+'-S'+s+'-P'+p,kind,color.id,ports,cell,{fixed,movable:!fixed,stream:s,routeOrder:p});
+   const finish=COLORS[(p+s+meta.world-1)%COLORS.length].id;
+   board[cell]=makeTile('L'+id+'-S'+s+'-P'+p,kind,color.id,ports,cell,{fixed,movable:!fixed,stream:s,routeOrder:p,finish});
   }
  }
  const branchCells=[];
@@ -88,8 +89,8 @@ function buildLevel(id){
     const cc=coords(meta.size,branchIndex),capIndex=idx(meta.size,cc.row+DIRS[side].dr,cc.col+DIRS[side].dc);
     if(capIndex<0||board[capIndex])continue;
     const color=parent.color;parent.baseMask|=BITS[side];parent.kind='junction';
-    board[branchIndex]=makeTile('L'+id+'-BR'+b+'-P', 'pipe',color,BITS[OPP[side]]|BITS[side],branchIndex,{stream,routeOrder:parent.routeOrder+.5});
-    board[capIndex]=makeTile('L'+id+'-BR'+b+'-CAP','cap',color,BITS[OPP[side]],capIndex,{stream,routeOrder:parent.routeOrder+.75});
+    board[branchIndex]=makeTile('L'+id+'-BR'+b+'-P', 'pipe',color,BITS[OPP[side]]|BITS[side],branchIndex,{stream,routeOrder:parent.routeOrder+.5,finish:COLORS[(parent.routeOrder+b+2)%COLORS.length].id});
+    board[capIndex]=makeTile('L'+id+'-BR'+b+'-CAP','cap',color,BITS[OPP[side]],capIndex,{stream,routeOrder:parent.routeOrder+.75,finish:COLORS[(parent.routeOrder+b+3)%COLORS.length].id});
     branchCells.push(branchIndex,capIndex);placed=true;break;
    }
   }
