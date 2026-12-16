@@ -179,14 +179,14 @@ class Board{
   if(tile.kind==='cap'){const cap=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),metal);cap.position.y=.36;cap.scale.set(1,.72,1);root.add(cap)}
   if(tile.kind==='junction'){const trim=new THREE.Mesh(new THREE.TorusGeometry(.24,.028,8,28),metal);trim.rotation.x=Math.PI/2;trim.position.y=.47;root.add(trim)}
   root.position.set(p.x,.02,p.z);
-  const old=oldTransform||{x:p.x,z:p.z,rotation:0};root.position.x=old.x;root.position.z=old.z;root.rotation.y=(old.rotation||0)*Math.PI/2;
-  root.userData.motion={sx:old.x,sz:old.z,sr:(old.rotation||0)*Math.PI/2,tx:p.x,tz:p.z,tr:(tile.rotation||0)*Math.PI/2,start:performance.now(),duration:330};
+  const old=oldTransform||{x:p.x,z:p.z,rotation:0};root.position.x=old.x;root.position.z=old.z;root.rotation.y=-(old.rotation||0)*Math.PI/2;
+  root.userData.motion={sx:old.x,sz:old.z,sr:-(old.rotation||0)*Math.PI/2,tx:p.x,tz:p.z,tr:-(tile.rotation||0)*Math.PI/2,start:performance.now(),duration:330};
   return root;
  }
  addBlock(tile,index){const p=this.position(index),g=new THREE.Group();g.position.set(p.x,.08,p.z);const body=new THREE.Mesh(new THREE.DodecahedronGeometry(.34,1),makeMaterial(0x657584,.3,.62));body.scale.y=.74;body.castShadow=true;g.add(body);const band=new THREE.Mesh(new THREE.TorusGeometry(.3,.03,10,30),makeMaterial(this.theme.accent,.22,.65));band.rotation.x=Math.PI/2;band.position.y=.04;g.add(band);this.boardGroup.add(g)}
  renderBoard(state,analysis){
   this.state=state;this.analysis=analysis||this.analysis;const previous=new Map();
-  this.tileMap.forEach((entry,id)=>previous.set(id,{x:entry.root.position.x,z:entry.root.position.z,rotation:entry.root.rotation.y*2/Math.PI}));
+  this.tileMap.forEach((entry,id)=>previous.set(id,{x:entry.root.position.x,z:entry.root.position.z,rotation:-entry.root.rotation.y*2/Math.PI}));
   if(this.boardGroup){this.scene.remove(this.boardGroup);disposeTree(this.boardGroup)}
   this.boardGroup=new THREE.Group();this.scene.add(this.boardGroup);this.hitTargets=[];this.cellMaterials=[];this.tileMap=new Map();this.size=state.size||Math.sqrt(state.board.length)|0;this.world=clamp(state.world||1,1,5);this.theme=WORLDS[this.world-1];
   this.addBoardBase();for(let i=0;i<state.board.length;i++)this.addCell(i);
