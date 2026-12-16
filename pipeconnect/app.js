@@ -128,7 +128,7 @@ function updateGameUI(){
  $('pump-button').classList.toggle('hidden',!(tile&&tile.kind==='pump'&&!tile.active));
  $('game-controls').classList.toggle('has-pump',!!(tile&&tile.kind==='pump'&&!tile.active));
  $('undo-button').disabled=!session.history.length;$('hint-button').disabled=busy;$('check-button').disabled=busy;
- $('restart-button').disabled=busy;$('pump-button').disabled=busy;$('pause-button').disabled=busy;
+ $('restart-button').disabled=busy;$('pump-button').disabled=busy;$('pause-button').disabled=busy;$('game-back').disabled=busy;
  $('instruction-text').textContent=tile&&tile.kind==='pump'&&!tile.active?'Pumpe ausgewählt · Aktiviere sie für den Durchfluss.':'Tippe ein Rohr zum Drehen. Ziehe es auf ein freies Nachbarfeld.';
  if(boardRenderer)boardRenderer.setSelected(selectedIndex);
 }
@@ -199,7 +199,7 @@ function checkFlow(){
  if(!result.solved){
   setStatus(result.message,'warning');playSound(180,.13,'sawtooth');persist();return;
  }
- busy=true;$('check-button').disabled=true;$('pause-button').disabled=true;setStatus('Perfekt. Das Wasser nimmt jetzt seinen Weg.','success');playSound(680,.18,'sine');
+ busy=true;$('check-button').disabled=true;$('undo-button').disabled=true;$('hint-button').disabled=true;$('restart-button').disabled=true;$('pump-button').disabled=true;$('pause-button').disabled=true;$('game-back').disabled=true;setStatus('Perfekt. Das Wasser nimmt jetzt seinen Weg.','success');playSound(680,.18,'sine');
  boardRenderer.playFlow(result.routes).then(()=>{busy=false;completeLevel(result)}).catch(()=>{busy=false;completeLevel(result)});
 }
 function completeLevel(result){
