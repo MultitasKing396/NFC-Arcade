@@ -3,11 +3,11 @@
 const THREE=global.THREE;
 const COLORS={aqua:{hex:0x12b9f4,outer:0x075c91,highlight:0x9cecff},amber:{hex:0xff5b22,outer:0x9d240b,highlight:0xffc18c},violet:{hex:0xb52cff,outer:0x58108f,highlight:0xf0a5ff},neutral:{hex:0x67d52b,outer:0x286d12,highlight:0xc5ff8b}};
 const WORLD_THEMES=[
- {floor:0x071411,cell:0x152b27,selected:0x28594d,slab:0x0b1c19,rim:0xb08e58,gold:0xc4a36a,block:0x4b5c55},
- {floor:0x19130c,cell:0x35291b,selected:0x694b2c,slab:0x20170d,rim:0xb98546,gold:0xd3a35b,block:0x63513d},
- {floor:0x14102a,cell:0x242046,selected:0x51498d,slab:0x15122b,rim:0x8e88ce,gold:0xc5b4f2,block:0x4e4c78},
- {floor:0x28120e,cell:0x48251e,selected:0x804332,slab:0x24110c,rim:0xc17b59,gold:0xe4ac70,block:0x775044},
- {floor:0x071a20,cell:0x12313a,selected:0x235b65,slab:0x082129,rim:0x66c2c0,gold:0x8edbd7,block:0x34565d}
+ {floor:0x0a1420,cell:0x243545,selected:0x385b70,slab:0x101e2b,rim:0xc18a4d,gold:0xe0b66f,block:0x3e5363},
+ {floor:0x1b130e,cell:0x443020,selected:0x77502c,slab:0x24180f,rim:0xd18c43,gold:0xf0bd6a,block:0x69513b},
+ {floor:0x100e20,cell:0x332b50,selected:0x584d8c,slab:0x19152d,rim:0x9b83d4,gold:0xc8b6f2,block:0x514b72},
+ {floor:0x21100f,cell:0x4b2925,selected:0x804439,slab:0x261512,rim:0xc27a56,gold:0xe6b078,block:0x70483f},
+ {floor:0x071a27,cell:0x183a4a,selected:0x28627a,slab:0x0a2432,rim:0x55b9cf,gold:0x9bdce8,block:0x315866}
 ];
 const ease=t=>1-Math.pow(1-t,3);
 function vecFor(dir,length){const v=[new THREE.Vector3(0,0,-1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0)][dir];return v.multiplyScalar(length)}
@@ -169,10 +169,10 @@ class Board{
   this.renderer.outputEncoding=THREE.sRGBEncoding;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.12;
   this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   this.camera=new THREE.OrthographicCamera(-6,6,6,-6,.1,100);this.camera.position.set(7,10,12);this.camera.lookAt(0,0,0);
-  this.scene.add(new THREE.HemisphereLight(0xbde9dd,0x10201e,1.25));
-  const key=new THREE.DirectionalLight(0xffe4bd,2.25);key.position.set(7,12,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;this.scene.add(key);
-  const fill=new THREE.PointLight(0x41c7b9,1.35,24);fill.position.set(-7,4,-6);this.scene.add(fill);
-  const rim=new THREE.PointLight(0x8a80ec,.75,20);rim.position.set(4,3,7);this.scene.add(rim);
+  this.scene.add(new THREE.HemisphereLight(0xb7c9dc,0x101721,.82));
+  const key=new THREE.DirectionalLight(0xffe0b4,1.85);key.position.set(7,12,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;this.scene.add(key);
+  const fill=new THREE.PointLight(0x2b9bcf,.9,24);fill.position.set(-7,4,-6);this.scene.add(fill);
+  const rim=new THREE.PointLight(0x9276d5,.42,20);rim.position.set(4,3,7);this.scene.add(rim);
   this.world=1;this.theme=WORLD_THEMES[0];
   this.floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:this.theme.floor,roughness:.93,metalness:.08}));this.floor.rotation.x=-Math.PI/2;this.floor.position.y=-.48;this.floor.receiveShadow=true;this.scene.add(this.floor);
   this.boardGroup=new THREE.Group();this.scene.add(this.boardGroup);

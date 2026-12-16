@@ -61,23 +61,27 @@
   <div id="level-grid" class="level-grid"></div>
  </div>
 </section>
-<section id="game" class="screen game-screen hidden">
- <div class="game-topbar">
-  <div class="game-top-left"><button id="game-back" class="back-button" aria-label="Zurück zum Menü">←</button><div class="game-brand">PIPE<span>CONNECT.</span></div></div>
+<section id="game" class="screen game-screen pc-game-screen hidden">
+ <header class="game-topbar">
+  <div class="game-top-left">
+   <button id="game-back" class="back-button" aria-label="Zurück zum Menü">←</button>
+   <div class="game-brand"><span class="pc-brand-mark">╱</span><span class="pc-brand-name">PIPE<span>CONNECT</span></span></div>
+  </div>
   <div class="game-level-title"><strong id="level-title">Level 01</strong><small id="world-title">SPRING GARDENS</small></div>
   <div class="game-top-actions"><button id="pause-button" class="icon-button" aria-label="Spiel pausieren">Ⅱ</button></div>
- </div>
- <div class="game-hud">
-  <div class="hud-block"><span class="hud-icon">⌁</span><span class="hud-text"><small>Züge</small><b id="move-count">00</b></span></div>
-  <div class="hud-block center"><span class="hud-text"><small>Weltfortschritt</small><div class="hud-progress"><i id="progress-bar"></i></div></span></div>
-  <div class="hud-block right"><span class="hud-text"><small>Par</small><b id="par-count">00</b></span><span class="hud-icon">✦</span></div>
- </div>
- <div id="board-frame" class="board-frame">
-  <div class="board-caption"><span id="board-size-label">4 × 4 NETZWERK</span><strong id="special-label">WASSERWEG</strong></div>
+ </header>
+ <section class="game-hud" aria-label="Spielstand">
+  <div class="hud-block"><span class="hud-icon">↻</span><span class="hud-text"><small>Züge</small><b id="move-count">00</b></span></div>
+  <div class="hud-block center"><span class="hud-text"><small>ROHRSTRECKE</small><div class="hud-progress"><i id="progress-bar"></i></div></span></div>
+  <div class="hud-block right"><span class="hud-text"><small>PAR-ZÜGE</small><b id="par-count">00</b></span><span class="hud-icon">◎</span></div>
+ </section>
+ <div id="board-frame" class="board-frame pc-board-frame">
+  <div class="board-caption"><span id="board-size-label">4 × 4 ROHRNETZ</span><strong id="special-label">GRUNDLAGEN</strong></div>
   <canvas id="game-canvas" aria-label="Interaktives dreidimensionales Rohrpuzzle"></canvas>
-  <div class="board-legend" id="board-legend"><span class="legend-dot"><i style="--dot:#65e5df"></i> AQUA</span></div>
+  <div class="board-legend" id="board-legend"><span class="legend-dot"><i style="--dot:#12b9f4"></i> WASSER</span></div>
+  <div class="pc-board-stamp">PIPEWORKS <span>•</span> PUZZLE NO. 001</div>
  </div>
- <div class="game-instruction"><i></i><span id="instruction-text">Tippe ein Rohr zum Drehen. Ziehe es auf ein freies Feld.</span></div>
+ <div class="game-instruction"><i></i><span id="instruction-text">Tippe ein Rohr zum Drehen. Ziehe es auf ein freies Nachbarfeld.</span></div>
  <div id="game-status" class="game-status">Verbinde die Quelle mit dem Ziel.</div>
  <div id="game-controls" class="game-controls">
   <button id="undo-button" class="control-button"><span>↶</span> ZURÜCK</button>
@@ -86,7 +90,7 @@
   <button id="restart-button" class="control-button"><span>⟲</span> NEUSTART</button>
   <button id="check-button" class="control-button primary"><span>◈</span> PRÜFEN</button>
  </div>
- <div class="game-footnote"><span>PIPECONNECT <strong>· KAMPAGNE</strong></span><span>TIPPE · DREHE · VERBINDE</span></div>
+ <footer class="game-footnote"><span>PIPECONNECT <strong>· PIPEWORKS DIVISION</strong></span><span>ROTATE / MOVE / FLOW</span></footer>
 </section>
 </div>
 <div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
