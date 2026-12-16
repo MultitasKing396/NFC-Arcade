@@ -18,26 +18,37 @@
 <body>
 <div id="app">
 <section id="home" class="screen home-screen">
- <div class="home-top">
-  <div class="brand"><div class="brand-mark">⌁</div><div class="brand-name">NFC <span>ARCADE</span></div></div>
-  <div class="home-status"><i class="status-dot"></i> 100 LEVELS · 3D PUZZLE</div>
- </div>
- <div class="hero">
-  <div class="hero-copy">
-   <div class="eyebrow">Ein neues Puzzle-Abenteuer</div>
-   <h1>Pipe<span>Connect.</span></h1>
-   <p>Verbinde die Wege. Entwirre das System. Bring jeden Tropfen ans Ziel.</p>
-   <div class="hero-note"><i></i> 5 WELTEN · 100 LEVEL · ECHTES 3D</div>
-  </div>
-  <div class="hero-art"><canvas id="hero-canvas" aria-label="Dreidimensionales animiertes Rohrsystem"></canvas></div>
- </div>
- <div class="home-actions">
-  <button id="continue-button" class="action-card primary"><span class="action-icon">▶</span><span class="action-copy"><b>Weiterspielen</b><small id="continue-subtitle">Dein nächstes Level wartet.</small></span><span class="action-arrow">↗</span></button>
-  <button id="campaign-button" class="action-card"><span class="action-icon">⌗</span><span class="action-copy"><b>Kampagne</b><small>Alle fünf Welten</small></span><span class="action-arrow">›</span></button>
-  <button id="stats-button" class="action-card"><span class="action-icon">◇</span><span class="action-copy"><b>Statistik</b><small>Dein Fortschritt</small></span><span class="action-arrow">›</span></button>
-  <button id="settings-button" class="action-card"><span class="action-icon">⚙</span><span class="action-copy"><b>Einstellungen</b><small>Sound & Darstellung</small></span><span class="action-arrow">›</span></button>
- </div>
- <div class="home-bottom"><span>PIPECONNECT <strong>· BY ALP</strong></span><span class="version">EDITION 01 · 100 LEVEL</span></div>
+ <header class="pc-header">
+  <div class="pc-wordmark"><span class="pc-symbol"><i></i><i></i><i></i></span><span>PIPE<span class="pc-wordmark-light">CONNECT</span></span></div>
+  <div class="pc-header-meta"><span class="pc-live-dot"></span><span>LOGIC SYSTEM <b>·</b> 100 LEVEL</span></div>
+ </header>
+ <main class="pc-home-main">
+  <section class="pc-intro">
+   <div class="pc-kicker">DAS NETZWERK WARTET AUF DICH</div>
+   <h1>Finde den<br><em>Fluss.</em></h1>
+   <p>Ein System aus Wegen, Druck und Bewegung. Verbinde die Leitungen – und bring jeden Tropfen ans Ziel.</p>
+   <div class="pc-spec-line"><span>01 — 05</span><i></i><span>FÜNF WELTEN</span><i></i><span>100 RÄTSEL</span></div>
+  </section>
+  <section class="pc-stage" aria-label="3D-Vorschau des Rohrnetzwerks">
+   <div class="pc-stage-top"><span>NETWORK PREVIEW</span><span class="pc-stage-index">FIG. 001 <b> / </b> PIPE SYSTEM</span></div>
+   <div class="hero-art"><canvas id="hero-canvas" aria-label="Dreidimensionales Rohrnetzwerk mit leuchtenden Wasserwegen"></canvas></div>
+   <div class="pc-stage-bottom"><span class="pc-stage-state"><i></i> SYSTEM BEREIT</span><span>ROTATE · CONNECT · FLOW</span></div>
+  </section>
+  <section class="pc-entry">
+   <div class="pc-entry-heading"><span>DEIN NÄCHSTER SCHRITT</span><span class="pc-entry-number">01 / 03</span></div>
+   <button id="continue-button" class="pc-continue">
+    <span class="pc-play-icon">▶</span>
+    <span class="pc-continue-copy"><b id="continue-title">Kampagne starten</b><small id="continue-subtitle">Dein erstes Netzwerk wartet.</small></span>
+    <span class="pc-continue-arrow">↗</span>
+   </button>
+   <div class="pc-quick-links">
+    <button id="campaign-button" class="pc-quick-link"><span>01</span><b>Welten & Level</b><i>↗</i></button>
+    <button id="stats-button" class="pc-quick-link"><span>02</span><b>Fortschritt</b><i>↗</i></button>
+    <button id="settings-button" class="pc-quick-link"><span>03</span><b>Einstellungen</b><i>↗</i></button>
+   </div>
+  </section>
+ </main>
+ <footer class="pc-footer"><span>PIPECONNECT <b>—</b> A STUDY IN FLOW</span><span>DESIGNED BY ALP</span></footer>
 </section>
 <section id="worlds" class="screen worlds-screen hidden">
  <div class="screen-header">
