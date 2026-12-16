@@ -2,6 +2,24 @@
 'use strict';
 const THREE=global.THREE;
 const COLORS={aqua:{body:0x00dfff,deep:0x034b70,shine:0xb7f7ff,metal:0xf0ffff},coral:{body:0xff4b32,deep:0x76170f,shine:0xffc0ad,metal:0xfff0e9},violet:{body:0xc52cff,deep:0x48105f,shine:0xf0baff,metal:0xffedff},lime:{body:0x9dff16,deep:0x315b08,shine:0xe3ff9e,metal:0xf5ffdf}};
+const PIPE_PALETTES={
+ straight:{body:0x168cff,deep:0x06477f,shine:0x9bdcff,metal:0xd9f1ff},
+ elbow:{body:0x28c765,deep:0x075c31,shine:0xa6f4bd,metal:0xe0ffeb},
+ tee:{body:0xff3f46,deep:0x7d111c,shine:0xffa5a9,metal:0xffe6e7},
+ cross:{body:0xb34bea,deep:0x511b75,shine:0xe1b0ff,metal:0xf4e2ff},
+ cap:{body:0x93a7b5,deep:0x3d5362,shine:0xd8e7ef,metal:0xf0f6fa},
+ source:{body:0x00dfff,deep:0x00536e,shine:0xb9f7ff,metal:0xf0ffff},
+ goal:{body:0xffc45b,deep:0x805018,shine:0xffedb5,metal:0xfff7dc}
+};
+function pipePalette(tile){
+ if(tile.kind==='source')return PIPE_PALETTES.source;
+ if(tile.kind==='goal')return PIPE_PALETTES.goal;
+ const mask=tile.baseMask||0,bits=[1,2,4,8].filter(bit=>mask&bit),count=bits.length;
+ if(count>=4)return PIPE_PALETTES.cross;
+ if(count===3)return PIPE_PALETTES.tee;
+ if(count===2)return (mask===5||mask===10)?PIPE_PALETTES.straight:PIPE_PALETTES.elbow;
+ return PIPE_PALETTES.cap;
+}
 const WORLDS=[
  {bg:0x06121e,plate:0x0b2132,cell:0x315a73,selected:0x4d8eaa,edge:0x19364b,accent:0x39dfff},
  {bg:0x1a110c,plate:0x35251a,cell:0x4c3626,selected:0x765034,edge:0x67452b,accent:0xe7a55c},
@@ -62,7 +80,7 @@ class FallbackBoard{
    c.fillStyle=i===this.selected?'#2d6177':'#1b384d';roundRect(c,x+col*cell+2,y+row*cell+2,cell-4,cell-4,Math.max(4,cell*.1));c.fill();
    c.strokeStyle='rgba(146,194,214,.18)';c.lineWidth=1;c.stroke();
    if(!t)continue;if(t.kind==='block'){c.fillStyle='#607080';roundRect(c,cx-cell*.2,cy-cell*.2,cell*.4,cell*.4,4);c.fill();continue}
-   const pal=COLORS[t.finish||t.color]||COLORS.aqua;let mask=t.baseMask||0;for(let n=0;n<(t.rotation||0);n++)mask=((mask<<1)&15)|(mask>>3);
+   const pal=pipePalette(t);let mask=t.baseMask||0;for(let n=0;n<(t.rotation||0);n++)mask=((mask<<1)&15)|(mask>>3);
    const dirs=[{bit:1,x:0,y:-1},{bit:2,x:1,y:0},{bit:4,x:0,y:1},{bit:8,x:-1,y:0}],arm=cell*.37;
    dirs.forEach(d=>{if(!(mask&d.bit))return;const ex=cx+d.x*arm,ey=cy+d.y*arm;
     c.lineCap='round';c.lineWidth=cell*.29;c.strokeStyle='#071a2a';c.beginPath();c.moveTo(cx,cy);c.lineTo(ex,ey);c.stroke();
@@ -156,9 +174,9 @@ class Board{
   const hit=new THREE.Mesh(new THREE.BoxGeometry(1.12,.42,1.12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide}));hit.position.set(p.x,.12,p.z);hit.userData.cell=i;this.boardGroup.add(hit);this.hitTargets.push(hit);
  }
  makePipe(tile,index,oldTransform){
-  const p=this.position(index),root=new THREE.Group(),pal=COLORS[tile.finish||tile.color]||COLORS.aqua;
+  const p=this.position(index),root=new THREE.Group(),pal=pipePalette(tile);
   const shell=makeMaterial(pal.deep,.27,.22),body=makeMaterial(pal.body,.16,.035,{emissive:pal.body,emissiveIntensity:.56}),shine=makeMaterial(pal.shine,.16,.025,{emissive:pal.shine,emissiveIntensity:.12}),metal=makeMaterial(pal.metal,.2,.32);
-  const foot=new THREE.Mesh(new THREE.CylinderGeometry(.39,.42,.13,40),makeMaterial(0x172b38,.34,.55));foot.position.y=-.045;foot.castShadow=true;root.add(foot);
+  const endpoint=tile.kind==='source'||tile.kind==='goal';const footColor=tile.kind==='source'?0x075b76:tile.kind==='goal'?0x76501d:0x172b38;const foot=new THREE.Mesh(new THREE.CylinderGeometry(endpoint?.43:.39,endpoint?.46:.42,.13,40),makeMaterial(footColor,.3,.58));foot.position.y=-.045;foot.castShadow=true;root.add(foot);
   const mask=tile.baseMask||0;
   for(let d=0;d<4;d++)if(mask&[1,2,4,8][d]){
    const v=pipeDirection(d),end=v.clone().multiplyScalar(.49),pts=[new THREE.Vector3(0,.27,0),v.clone().multiplyScalar(.17).add(new THREE.Vector3(0,.31,0)),v.clone().multiplyScalar(.34).add(new THREE.Vector3(0,.29,0)),v.clone().multiplyScalar(.49).add(new THREE.Vector3(0,.27,0))];
@@ -170,11 +188,12 @@ class Board{
   const hub=new THREE.Mesh(new THREE.SphereGeometry(.235,28,20),body);hub.position.y=.28;hub.castShadow=true;root.add(hub);
   const glint=new THREE.Mesh(new THREE.SphereGeometry(.072,18,14),shine);glint.position.set(-.072,.45,-.08);root.add(glint);
   if(tile.kind==='source'||tile.kind==='goal'){
-   const source=tile.kind==='source',a=source?0x58eaff:0xffd28a;
-   const halo=new THREE.Mesh(new THREE.TorusGeometry(.36,.055,12,48),makeMaterial(a,.18,.3,{emissive:a,emissiveIntensity:.55}));halo.rotation.x=Math.PI/2;halo.position.y=.43;root.add(halo);
-   const core=new THREE.Mesh(new THREE.SphereGeometry(.145,24,20),makeMaterial(a,.14,.08,{emissive:a,emissiveIntensity:.9}));core.position.y=.48;root.add(core);
-   const marker=new THREE.Mesh(new THREE.ConeGeometry(.115,.23,7),makeMaterial(source?0xa9f5ff:0xffe3ad,.18,.18,{emissive:a,emissiveIntensity:.4}));marker.position.y=.74;marker.rotation.x=source?-Math.PI/2:Math.PI/2;root.add(marker);
-   root.userData.halo=halo;root.userData.core=core;
+   const source=tile.kind==='source',a=source?0x39e8ff:0xffc45b;
+   const halo=new THREE.Mesh(new THREE.TorusGeometry(source ? .405 : .43,source ? .065 : .075,14,56),makeMaterial(a,.16,.34,{emissive:a,emissiveIntensity:.9}));halo.rotation.x=Math.PI/2;halo.position.y=.46;root.add(halo);
+   const innerHalo=new THREE.Mesh(new THREE.TorusGeometry(source ? .285 : .31,.028,10,48),makeMaterial(source?0xaaf8ff:0xffedb5,.18,.28,{emissive:source?0x58dfff:0xffd36f,emissiveIntensity:.5}));innerHalo.rotation.x=Math.PI/2;innerHalo.position.y=.47;root.add(innerHalo);
+   const core=new THREE.Mesh(source?new THREE.CylinderGeometry(.19,.24,.14,32):new THREE.OctahedronGeometry(.205,1),makeMaterial(a,.13,.16,{emissive:a,emissiveIntensity:1.05}));core.position.y=source ? .49 : .53;root.add(core);
+   const marker=new THREE.Mesh(source?new THREE.ConeGeometry(.14,.28,7):new THREE.TorusGeometry(.14,.035,10,32),makeMaterial(source?0xd4fbff:0xfff1c7,.16,.2,{emissive:a,emissiveIntensity:.7}));marker.position.y=source ? .76 : .72;if(source)marker.rotation.x=-Math.PI/2;else marker.rotation.x=Math.PI/2;root.add(marker);
+   root.userData.halo=halo;root.userData.core=core;root.userData.innerHalo=innerHalo;root.userData.isSource=source;
   }
   if(tile.kind==='cap'){const cap=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),metal);cap.position.y=.36;cap.scale.set(1,.72,1);root.add(cap)}
   if(tile.kind==='junction'){const trim=new THREE.Mesh(new THREE.TorusGeometry(.24,.028,8,28),metal);trim.rotation.x=Math.PI/2;trim.position.y=.47;root.add(trim)}
@@ -232,7 +251,7 @@ class Board{
   this.tileMap.forEach(entry=>{
    const root=entry.root,m=root.userData.motion;
    if(m){const p=reduce?1:clamp((performance.now()-m.start)/m.duration,0,1),e=ease(p);root.position.x=m.sx+(m.tx-m.sx)*e;root.position.z=m.sz+(m.tz-m.sz)*e;root.rotation.y=m.sr+(m.tr-m.sr)*e;if(p>=1)delete root.userData.motion}
-   if(root.userData.halo&&!reduce){const pulse=1+Math.sin(now*2.7+entry.index)*.08;root.userData.halo.scale.setScalar(pulse);root.userData.core.scale.setScalar(1+Math.sin(now*3.2+entry.index)*.1)}
+   if(root.userData.halo&&!reduce){const pulse=1+Math.sin(now*2.7+entry.index)*.08;root.userData.halo.scale.setScalar(pulse);root.userData.core.scale.setScalar(1+Math.sin(now*3.2+entry.index)*.1);if(root.userData.innerHalo)root.userData.innerHalo.scale.setScalar(1+Math.sin(now*2.2+entry.index)*.045)}
   });
   this.flowObjects.forEach((o,i)=>{const p=reduce?.55:(now*.42+i*.23)%1;o.particle.position.lerpVectors(o.start,o.end,p)});
   this.leakObjects.forEach(o=>{o.mesh.position.y=o.base.y+Math.abs(Math.sin(now*2.5+o.seed))*.18;o.mesh.material.opacity=.42+Math.sin(now*3+o.seed)*.25});
