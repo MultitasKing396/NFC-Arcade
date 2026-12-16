@@ -3,8 +3,8 @@
 const $=id=>document.getElementById(id);
 const SAVE_KEY='nfcArcade_pipeconnect_v1';
 const DEFAULT={version:1,progress:{unlockedWorld:1,completed:{},stars:{},bestMoves:{},totalMoves:0,totalHints:0,attempts:0},settings:{sound:true,reduceMotion:false},session:null};
-let data=loadData(),currentLevel=null,session=null,boardRenderer=null,heroRenderer=null,selectedIndex=-1,busy=false,toastTimer=0,modalActions=[];
 const clone=PipeEngine.clone;
+let data=loadData(),currentLevel=null,session=null,boardRenderer=null,heroRenderer=null,selectedIndex=-1,busy=false,toastTimer=0,modalActions=[];
 function loadData(){
  try{
   const raw=localStorage.getItem(SAVE_KEY);if(!raw)return clone(DEFAULT);
