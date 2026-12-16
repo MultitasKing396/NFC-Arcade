@@ -94,22 +94,37 @@ function renderLevelGrid(worldId){
  }
 }
 function beginSession(id,resume){
- currentLevel=PipeEngine.getLevel(id);
- if(resume&&data.session&&data.session.id===id&&Array.isArray(data.session.board)&&data.session.board.length===currentLevel.size*currentLevel.size){
-  session=clone(data.session);session.world=currentLevel.world;session.size=currentLevel.size;session.history=Array.isArray(session.history)?session.history:[];
- }else session=PipeEngine.newSession(currentLevel);
- selectedIndex=-1;busy=false;
- setScreen('game');
- if(!boardRenderer)boardRenderer=new PipeVisuals.Board($('game-canvas'));
- boardRenderer.clearFlow();boardRenderer.renderBoard(session);boardRenderer.setSelected(-1);
- boardRenderer.onTap=handleTap;boardRenderer.onDrag=handleDrag;
- updateGameUI();persist();playSound(500,.08);
+ try{
+  currentLevel=PipeEngine.getLevel(id);
+  if(resume&&data.session&&data.session.id===id&&Array.isArray(data.session.board)&&data.session.board.length===currentLevel.size*currentLevel.size){
+   session=clone(data.session);session.world=currentLevel.world;session.size=currentLevel.size;session.history=Array.isArray(session.history)?session.history:[];
+  }else session=PipeEngine.newSession(currentLevel);
+  selectedIndex=-1;busy=false;
+  const canvas=$('game-canvas');
+  if(!boardRenderer){
+   try{boardRenderer=new PipeVisuals.Board(canvas)}
+   catch(rendererError){console.warn('PipeConnect: 3D-Renderer nicht verfügbar, nutze 2D-Fallback.',rendererError);boardRenderer=new PipeVisuals.FallbackBoard(canvas)}
+  }
+  try{boardRenderer.clearFlow();boardRenderer.renderBoard(session)}
+  catch(renderError){
+   console.warn('PipeConnect: 3D-Darstellung fehlgeschlagen, wechsle in den 2D-Modus.',renderError);
+   if(boardRenderer&&typeof boardRenderer.dispose==='function')boardRenderer.dispose();
+   boardRenderer=new PipeVisuals.FallbackBoard(canvas);boardRenderer.renderBoard(session);
+  }
+  boardRenderer.onTap=handleTap;boardRenderer.onDrag=handleDrag;boardRenderer.setSelected(-1);
+  setScreen('game');updateGameUI();persist();playSound(500,.08);
+  if(boardRenderer.isFallback&&!beginSession.fallbackNoticeShown){beginSession.fallbackNoticeShown=true;showToast('2D-Modus aktiv – das Rätsel bleibt vollständig spielbar.')}
+  return true;
+ }catch(error){
+  console.error('PipeConnect: Levelstart fehlgeschlagen.',error);busy=false;
+  showToast('Das Level konnte nicht gestartet werden. Bitte lade PipeConnect neu.');setScreen('home');return false;
+ }
 }
 function startLevel(id,resume){
- if(id<1||id>100)return;
+ if(id<1||id>100)return false;
  const world=Math.floor((id-1)/20)+1;
- if(world>data.progress.unlockedWorld){showToast('Diese Welt ist noch nicht freigeschaltet.');return}
- closeModal();beginSession(id,!!resume);
+ if(world>data.progress.unlockedWorld){showToast('Diese Welt ist noch nicht freigeschaltet.');return false}
+ closeModal();return beginSession(id,!!resume);
 }
 function updateGameUI(){
  if(!currentLevel||!session)return;
@@ -276,10 +291,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function boot(){
  document.documentElement.classList.toggle('reduce-motion',!!data.settings.reduceMotion);
  if(window.PipeVisuals&&window.PipeVisuals.Hero){try{heroRenderer=new PipeVisuals.Hero($('hero-canvas'))}catch(e){console.warn('PipeConnect 3D Hero:',e)}}
- const qa=PipeEngine.verifyAll();
- console.info('PipeConnect Levelprüfung:',qa.ok?'100/100 Level rückwärts validiert':qa.failures);
+ try{
+  const qa=PipeEngine.verifyAll();
+  console.info('PipeConnect Levelprüfung:',qa.ok?'100/100 Level rückwärts validiert':qa.failures);
+  if(!qa.ok)showToast('Interne Levelprüfung meldet '+qa.failures.length+' Fehler.');
+ }catch(error){console.warn('PipeConnect Levelprüfung übersprungen:',error)}
  updateHomeScreen();
- if(!qa.ok)showToast('Interne Levelprüfung meldet '+qa.failures.length+' Fehler. Bitte nicht veröffentlichen.');
 }
 boot();
 })();
