@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>PipeConnect — Puzzle System</title>
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css">\n<link rel="stylesheet" href="home.css">
 <script src="../vendor/three.min.js" defer></script>
 <script src="engine.js" defer></script>
 <script src="renderer.js" defer></script>
@@ -17,14 +17,41 @@
 </head>
 <body>
 <div id="app">
-<section id="home" class="screen home-screen">
-<header class="pc-header"><div class="pc-wordmark"><span class="pc-symbol"><i></i><i></i><i></i></span><span>PIPE<span class="pc-wordmark-light">CONNECT</span></span></div><div class="pc-header-meta"><span class="pc-live-dot"></span><span>PIPEWORKS <b>·</b> 100 PUZZLES</span></div></header>
-<main class="pc-home-main">
-<section class="pc-intro"><div class="pc-kicker"><span class="pc-kicker-mark"></span> DAS ROHRPUZZLE</div><h1>Bring den<br><em>Fluss ins Spiel.</em></h1><p>Jedes Rohr hat seinen Platz. Drehe und verschiebe die Teile, verbinde die Leitungen und bring das Wasser ans Ziel.</p><div class="pc-spec-line"><span>05 WELTEN</span><i></i><span>100 LEVEL</span><i></i><span>DEIN KOPF. DEIN NETZ.</span></div></section>
-<section class="pc-stage" aria-label="Vorschau der farbigen Rohrleitungen"><div class="pc-stage-top"><span>PIPEWORKS · MUSTERANLAGE</span><span class="pc-stage-index">NO. 001 <b> / </b> 100</span></div><div class="hero-art"><canvas id="hero-canvas" aria-label="Dreidimensionale farbige Rohrverbindungen"></canvas></div><div class="pc-stage-bottom"><span class="pc-stage-state"><i></i> WASSER IN BEWEGUNG</span><span>ROTATE · MOVE · CONNECT</span></div></section>
-<section class="pc-entry"><div class="pc-entry-heading"><span>DEINE LEITUNG WARTET</span><span class="pc-entry-number">KAMPAGNE 01—100</span></div><button id="continue-button" class="pc-continue"><span class="pc-play-icon">▶</span><span class="pc-continue-copy"><b id="continue-title">Kampagne starten</b><small id="continue-subtitle">Dein erstes Rohr wartet auf dich.</small></span><span class="pc-continue-arrow">↗</span></button><div class="pc-quick-links"><button id="campaign-button" class="pc-quick-link"><span>01</span><b>Welten & Level</b><i>↗</i></button><button id="stats-button" class="pc-quick-link"><span>02</span><b>Fortschritt</b><i>↗</i></button><button id="settings-button" class="pc-quick-link"><span>03</span><b>Einstellungen</b><i>↗</i></button></div></section>
-</main><footer class="pc-footer"><span>PIPECONNECT <b>—</b> DAS WASSER FINDET SEINEN WEG</span><span>PIPEWORKS EDITION</span></footer></section>
-<section id="worlds" class="screen worlds-screen hidden">
+<section id="home" class="screen home-screen pw-home">
+ <header class="pw-topbar">
+  <div class="pw-brand"><span class="pw-brand-mark" aria-hidden="true"></span><span class="pw-brand-name">PIPE<span>WORKS</span></span></div>
+  <div class="pw-top-meta"><i class="pw-top-led"></i><span>LOGIC SYSTEM</span><b>·</b><span>100 LEVELS</span></div>
+ </header>
+ <main class="pw-main">
+  <section class="pw-heading">
+   <div class="pw-copy">
+    <div class="pw-eyebrow">DAS ROHRPUZZLE · PIPEWORKS DIVISION</div>
+    <h1>Ordne die Rohre.<br><em>Entfessle den Fluss.</em></h1>
+    <p>Verschiebe die Leitungen, finde die richtige Verbindung und bring jede Wasserquelle sicher ans Ziel.</p>
+   </div>
+   <div class="pw-edition">SYSTEM EDITION<strong>01 / 100 PUZZLES</strong></div>
+  </section>
+  <section class="pw-showcase" aria-label="Dreidimensionale Pipeworks-Rohrinstallation">
+   <div class="pw-scene-labels"><span class="pw-scene-label"><i class="pw-led"></i> LIVE PIPE SYSTEM <small>· 3D MODEL</small></span><span class="pw-scene-number">INSTALLATION 001</span></div>
+   <div class="pw-canvas-wrap"><canvas id="hero-canvas" aria-label="Vierfarbiges dreidimensionales Rohrsystem"></canvas></div>
+   <div class="pw-palette" aria-label="Vier Rohrfarben">
+    <span class="pw-color aqua"><i></i>AQUA</span><span class="pw-color coral"><i></i>CORAL</span><span class="pw-color violet"><i></i>VIOLET</span><span class="pw-color lime"><i></i>LIME</span>
+   </div>
+  </section>
+  <section class="pw-entry">
+   <div class="pw-entry-main">
+    <div class="pw-entry-caption"><span>DEIN NÄCHSTER EINSATZ</span><span>KAMPAGNE 01—100</span></div>
+    <button id="continue-button" class="pw-continue"><span class="pw-play">▶</span><span class="pw-continue-copy"><b id="continue-title">Kampagne starten</b><small id="continue-subtitle">Dein erstes Rohr wartet auf dich.</small></span><span class="pw-continue-arrow">↗</span></button>
+   </div>
+   <nav class="pw-shortcuts" aria-label="Weitere Menüpunkte">
+    <button id="campaign-button" class="pw-shortcut"><span>01</span><b>Welten & Level</b><i>↗</i></button>
+    <button id="stats-button" class="pw-shortcut"><span>02</span><b>Fortschritt</b><i>↗</i></button>
+    <button id="settings-button" class="pw-shortcut"><span>03</span><b>Einstellungen</b><i>↗</i></button>
+   </nav>
+  </section>
+ </main>
+ <footer class="pw-footer"><span>PIPEWORKS <strong>— ENGINEER YOUR FLOW</strong></span><span>FOUR COLORS · ONE SYSTEM</span></footer>
+</section>\n<section id="worlds" class="screen worlds-screen hidden">
  <div class="screen-header">
   <button id="worlds-back" class="back-button" aria-label="Zurück">←</button>
   <div class="screen-title"><h2>Deine Reise</h2><p>Fünf Welten. Ein wachsendes Netzwerk.</p></div>
