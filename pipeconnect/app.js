@@ -144,7 +144,7 @@ function updateGameUI(){
  $('game-controls').classList.toggle('has-pump',!!(tile&&tile.kind==='pump'&&!tile.active));
  $('undo-button').disabled=!session.history.length;$('hint-button').disabled=busy;$('check-button').disabled=busy;
  $('restart-button').disabled=busy;$('pump-button').disabled=busy;$('pause-button').disabled=busy;$('game-back').disabled=busy;
- $('instruction-text').textContent=tile&&tile.kind==='pump'&&!tile.active?'Pumpe ausgewählt · Aktiviere sie für den Durchfluss.':'Tippe ein Rohr zum Drehen. Ziehe es auf ein freies Nachbarfeld.';
+ $('instruction-text').textContent=tile&&tile.kind==='pump'&&!tile.active?'Pumpe ausgewählt · Aktiviere sie für den Durchfluss.':'Tippe ein Rohr zum Drehen. Halte es gedrückt und ziehe es auf ein beliebiges freies Feld.';
  if(boardRenderer)boardRenderer.setSelected(selectedIndex);
 }
 function setStatus(message,type){
@@ -173,11 +173,11 @@ function handleDrag(from,to){
  const tile=session.board[from];
  if(!tile){return}
  if(!tile.movable||tile.fixed){setStatus('Dieses Rohr kann nicht verschoben werden.','warning');return}
- if(!PipeEngine.adjacent(from,to,currentLevel.size)){setStatus('Rohre lassen sich nur auf ein freies Nachbarfeld schieben.','warning');return}
+ if(from===to)return;
  storeUndo();
  if(PipeEngine.applyMove(session,from,to,currentLevel.size)){
   selectedIndex=to;renderAfterAction();playSound(360,.07,'sine');setStatus('Rohr verschoben. Achte auf die neue Ausrichtung.','');
- }else{session.history.pop();setStatus('Das Zielfeld muss frei und direkt benachbart sein.','warning')}
+ }else{session.history.pop();setStatus('Das Zielfeld muss frei sein.','warning')}
 }
 function undo(){
  if(!session||!session.history.length||busy)return;
