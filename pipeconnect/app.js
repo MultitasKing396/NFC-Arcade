@@ -95,7 +95,7 @@ function startLevel(id,resume){
  closeModal();return beginLevel(id,!!resume);
 }
 function setStatus(message,type){
- const el=$('game-status');el.textContent=message;el.dataset.state=type||'idle';
+ const el=$('game-status');el.textContent=message;el.dataset.state=type||'idle';$('flow-panel').dataset.state=type||'idle';
 }
 function updateGameUI(analysis){
  if(!currentLevel||!session)return;
@@ -208,7 +208,7 @@ $('worlds-back').addEventListener('click',()=>setScreen('home'));
 $('game-back').addEventListener('click',pauseGame);$('pause-button').addEventListener('click',pauseGame);
 $('undo-button').addEventListener('click',undo);$('hint-button').addEventListener('click',hint);$('restart-button').addEventListener('click',restartLevel);
 document.addEventListener('keydown',e=>{
- if($('game').classList.contains('hidden')||!$('modal').classList.contains('hidden')===false||!session||busy)return;
+ if($('game').classList.contains('hidden')||!$('modal').classList.contains('hidden')||!session||busy)return;
  if(e.key.toLowerCase()==='z'){undo();return}if(e.key.toLowerCase()==='r'){restartLevel();return}
  if(e.key==='Escape'){pauseGame();return}
  if(e.key==='Enter'&&selectedIndex>=0){handleTap(selectedIndex);return}

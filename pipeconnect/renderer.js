@@ -125,8 +125,9 @@ class Board{
   },{passive:false});
   c.addEventListener('pointerup',e=>{
    if(!this.pointerDown)return;const p=this.pointerDown,dist=Math.hypot(e.clientX-p.x,e.clientY-p.y),end=this.pick(e.clientX,e.clientY),tile=p.tile;
-   this.pointerDown=null;reset();
-   if(p.cell>=0){if(p.dragging||dist>9){if(tile&&end>=0&&end!==p.cell&&this.state.board[end]===null){if(this.onDrag)this.onDrag(p.cell,end)}else if(tile&&this.onInvalidDrop)this.onInvalidDrop()}else if(this.onTap)this.onTap(p.cell)}
+   const valid=!!(tile&&p.cell>=0&&end>=0&&end!==p.cell&&this.state&&this.state.board[end]===null&&(p.dragging||dist>9));
+   if(valid){this.pointerDown=null;if(p.root)p.root.scale.setScalar(1);this.dragPreview=-1;if(this.onDrag)this.onDrag(p.cell,end)}
+   else{reset();this.pointerDown=null;if(p.cell>=0){if(p.dragging||dist>9){if(tile&&this.onInvalidDrop)this.onInvalidDrop()}else if(this.onTap)this.onTap(p.cell)}}
    e.preventDefault();
   },{passive:false});
   c.addEventListener('pointercancel',()=>{reset();this.pointerDown=null});
@@ -246,10 +247,18 @@ class Board{
 }
 class Hero{
  constructor(canvas){
-  const level=global.PipeEngine.getLevel(1);
+  const E=global.PipeEngine,size=6,board=Array(size*size).fill(null),streamInfo=[];
+  E.COLORS.forEach((color,s)=>{
+   const row=[0,1,3,4][s],source=row*size,goal=row*size+size-1;
+   streamInfo.push({index:s,color:color.id,name:color.name,hex:color.hex,css:color.css,sourceIndex:source,goalIndex:goal});
+   for(let col=0;col<size;col++){
+    const index=row*size+col,mask=col===0?2:col===size-1?8:10,kind=col===0?'source':col===size-1?'goal':'pipe';
+    board[index]={uid:'HERO-'+s+'-'+col,kind,color:color.id,baseMask:mask,rotation:0,homeIndex:index,homeRotation:0,fixed:true,movable:false,active:true,stream:s,routeOrder:col};
+   }
+  });
+  const state={size:size,world:1,board:board};
   this.board=new Board(canvas,{hero:true});
-  const state={size:level.size,world:1,board:clone(level.homeBoard)};
-  this.board.renderBoard(state,global.PipeEngine.inspect(state.board,state.size,level.streamInfo));
+  this.board.renderBoard(state,E.inspect(board,size,streamInfo));
  }
  pause(){this.board.pause()}resume(){this.board.resume();this.board.resize()}dispose(){this.board.dispose()}
 }
