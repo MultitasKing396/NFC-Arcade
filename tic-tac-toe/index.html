@@ -108,7 +108,6 @@ button:disabled{cursor:default}
 .btn-secondary{background:linear-gradient(145deg,#2b3e59,#1a2940);border:1px solid #7186a666;color:#e4edfa;box-shadow:inset 0 1px #ffffff18,0 4px 0 #080f1b,0 8px 14px #0005}
 .home-footer{display:flex;align-items:center;justify-content:space-between;color:#7185a2;font-size:8px;font-weight:800;letter-spacing:.22em}
 .home-footer .footer-mark{color:#a7b6cb}
-.signature{position:static;left:auto;right:auto;bottom:auto;text-align:center;color:#71839e;font-size:8px;font-weight:800;letter-spacing:.3em;pointer-events:none}
 
 /* GAME SCREEN — same materials, stronger arena framing */
 .play{display:flex;flex-direction:column;gap:9px;width:min(100%,620px);margin:auto}
@@ -244,7 +243,7 @@ button:disabled{cursor:default}
   <label class="field" id="difficulty-field">KI-SCHWIERIGKEIT<select id="difficulty"><option value="easy">Einsteiger</option><option value="normal" selected>Fortgeschritten</option><option value="hard">Meister</option></select></label>
  </section>
  <div class="home-actions"><button class="btn btn-primary" id="start" type="button">DUELL STARTEN&nbsp; ↗</button><button class="btn btn-secondary hidden" id="resume" type="button">FORTSETZEN</button></div>
- <div class="home-footer"><span>TACTICS ARE EVERYTHING</span><span class="footer-mark">BY ALP</span></div>
+ <div class="home-footer" id="signature"><span>TACTICS ARE EVERYTHING</span><span class="footer-mark">BY ALP</span></div>
 </section>
 <section id="play" class="screen play hidden" aria-label="Spiel">
  <nav class="play-nav"><button class="back-btn" id="back" type="button">← Modusauswahl</button><span class="mode-name" id="mode-name">CLASSIC</span></nav>
@@ -262,7 +261,6 @@ button:disabled{cursor:default}
  </section>
 </section>
 </main>
-<div class="signature" id="signature">BY ALP</div>
 <script>
 (()=> {
 'use strict';
