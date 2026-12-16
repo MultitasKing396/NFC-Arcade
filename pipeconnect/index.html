@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071411">
+<meta name="description" content="PipeConnect – ein dreidimensionales Logikabenteuer mit 100 strategischen Leveln.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PipeConnect. – NFC Arcade</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<script src="../vendor/three.min.js"></script>
+<script src="engine.js" defer></script>
+<script src="renderer.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="app">
+<section id="home" class="screen home-screen">
+ <div class="home-top">
+  <div class="brand"><div class="brand-mark">⌁</div><div class="brand-name">NFC <span>ARCADE</span></div></div>
+  <div class="home-status"><i class="status-dot"></i> 100 LEVELS · 3D PUZZLE</div>
+ </div>
+ <div class="hero">
+  <div class="hero-copy">
+   <div class="eyebrow">Ein neues Puzzle-Abenteuer</div>
+   <h1>Pipe<span>Connect.</span></h1>
+   <p>Verbinde die Wege. Entwirre das System. Bring jeden Tropfen ans Ziel.</p>
+   <div class="hero-note"><i></i> 5 WELTEN · 100 LEVEL · ECHTES 3D</div>
+  </div>
+  <div class="hero-art"><canvas id="hero-canvas" aria-label="Dreidimensionales animiertes Rohrsystem"></canvas></div>
+ </div>
+ <div class="home-actions">
+  <button id="continue-button" class="action-card primary"><span class="action-icon">▶</span><span class="action-copy"><b>Weiterspielen</b><small id="continue-subtitle">Dein nächstes Level wartet.</small></span><span class="action-arrow">↗</span></button>
+  <button id="campaign-button" class="action-card"><span class="action-icon">⌗</span><span class="action-copy"><b>Kampagne</b><small>Alle fünf Welten</small></span><span class="action-arrow">›</span></button>
+  <button id="stats-button" class="action-card"><span class="action-icon">◇</span><span class="action-copy"><b>Statistik</b><small>Dein Fortschritt</small></span><span class="action-arrow">›</span></button>
+  <button id="settings-button" class="action-card"><span class="action-icon">⚙</span><span class="action-copy"><b>Einstellungen</b><small>Sound & Darstellung</small></span><span class="action-arrow">›</span></button>
+ </div>
+ <div class="home-bottom"><span>PIPECONNECT <strong>· BY ALP</strong></span><span class="version">EDITION 01 · 100 LEVEL</span></div>
+</section>
+<section id="worlds" class="screen worlds-screen hidden">
+ <div class="screen-header">
+  <button id="worlds-back" class="back-button" aria-label="Zurück">←</button>
+  <div class="screen-title"><h2>Deine Reise</h2><p>Fünf Welten. Ein wachsendes Netzwerk.</p></div>
+ </div>
+ <div id="world-list" class="world-list"></div>
+ <div id="levels-panel" class="levels-panel">
+  <div class="levels-heading"><h3 id="levels-title">Spring Gardens</h3><span id="levels-count">0 / 20 abgeschlossen</span></div>
+  <div id="level-grid" class="level-grid"></div>
+ </div>
+</section>
+<section id="game" class="screen game-screen hidden">
+ <div class="game-topbar">
+  <div class="game-top-left"><button id="game-back" class="back-button" aria-label="Zurück zum Menü">←</button><div class="game-brand">PIPE<span>CONNECT.</span></div></div>
+  <div class="game-level-title"><strong id="level-title">Level 01</strong><small id="world-title">SPRING GARDENS</small></div>
+  <div class="game-top-actions"><button id="pause-button" class="icon-button" aria-label="Spiel pausieren">Ⅱ</button></div>
+ </div>
+ <div class="game-hud">
+  <div class="hud-block"><span class="hud-icon">⌁</span><span class="hud-text"><small>Züge</small><b id="move-count">00</b></span></div>
+  <div class="hud-block center"><span class="hud-text"><small>Weltfortschritt</small><div class="hud-progress"><i id="progress-bar"></i></div></span></div>
+  <div class="hud-block right"><span class="hud-text"><small>Par</small><b id="par-count">00</b></span><span class="hud-icon">✦</span></div>
+ </div>
+ <div class="board-frame">
+  <div class="board-caption"><span id="board-size-label">4 × 4 NETZWERK</span><strong id="special-label">WASSERWEG</strong></div>
+  <canvas id="game-canvas" aria-label="Interaktives dreidimensionales Rohrpuzzle"></canvas>
+  <div class="board-legend" id="board-legend"><span class="legend-dot"><i style="--dot:#65e5df"></i> AQUA</span></div>
+ </div>
+ <div class="game-instruction"><i></i><span id="instruction-text">Tippe ein Rohr zum Drehen. Ziehe es auf ein freies Feld.</span></div>
+ <div id="game-status" class="game-status">Verbinde die Quelle mit dem Ziel.</div>
+ <div id="game-controls" class="game-controls">
+  <button id="undo-button" class="control-button"><span>↶</span> ZURÜCK</button>
+  <button id="hint-button" class="control-button"><span>✧</span> HINWEIS</button>
+  <button id="pump-button" class="control-button pump hidden"><span>◉</span> PUMPE AN</button>
+  <button id="restart-button" class="control-button"><span>⟲</span> NEUSTART</button>
+  <button id="check-button" class="control-button primary"><span>◈</span> PRÜFEN</button>
+ </div>
+ <div class="game-footnote"><span>PIPECONNECT <strong>· KAMPAGNE</strong></span><span>TIPPE · DREHE · VERBINDE</span></div>
+</section>
+</div>
+<div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+ <div id="modal-card" class="modal-card">
+  <button id="modal-close" class="modal-x" aria-label="Schließen">×</button>
+  <div id="modal-eyebrow" class="modal-eyebrow">PIPECONNECT</div>
+  <h2 id="modal-title">Pause</h2>
+  <p id="modal-message"></p>
+  <div id="modal-extra"></div>
+  <div id="modal-actions" class="modal-actions"></div>
+ </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="../pwa-init.js" defer></script>
+</body>
+</html>

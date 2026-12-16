@@ -1,0 +1,7 @@
+{
+  "name": "pipeconnect-game-engine",
+  "private": true,
+  "scripts": {
+    "test": "node --test engine.test.cjs"
+  }
+}
