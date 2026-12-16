@@ -56,13 +56,13 @@ function pathFor(size,minRow,maxRow,seed,turnCount,orientation){
 }
 function makeMeta(id){
  const worldIndex=Math.floor((id-1)/20),local=((id-1)%20)+1;
- const size=worldIndex===0?(local<=10?4:5):worldIndex===1?(local<=8?5:6):worldIndex===2?6:worldIndex===3?7:8;
- let streams=worldIndex<2?1:2;
- if(worldIndex===4&&local>=12)streams=3;
- const bends=clamp(1+Math.floor((local-1)/3)+worldIndex,1,size-2);
- const scrambleMoves=worldIndex===0?Math.max(0,Math.floor((local-1)*.52)):Math.min(18,2+Math.floor(local*.62)+worldIndex*2);
- const rotations=1+Math.floor(local/4)+worldIndex;
- const blocks=worldIndex===0?0:Math.min(4,1+Math.floor((local-1)/7)+Math.max(0,worldIndex-1));
+ const size=id<=5?5:id<=19?6:id<=29?7:id<=39?7:id<=49?8:id<=59?8:id<=69?9:id<=79?9:10;
+ let streams=id<31?1:2;
+ if(id>=81)streams=3;
+ const bends=clamp((id<=5?2:3)+Math.floor(Math.max(0,id-6)/7)+Math.floor(worldIndex/2),2,size-2);
+ const scrambleMoves=id<=5?7+local:id<=10?14+(local-6)*2:Math.min(54,16+Math.floor((id-11)*.72)+worldIndex*3);
+ const rotations=id<=5?5+Math.floor(local/2):id<=10?9+local-6:Math.min(30,10+Math.floor((id-11)*.38)+worldIndex*2);
+ const blocks=id<=5?1:id<=10?2:Math.min(10,2+Math.floor((id-11)/9)+worldIndex);
  return{id,world:worldIndex+1,local,size,streams,bends,scrambleMoves,rotations,blocks};
 }
 function makeBands(size,streams){
@@ -313,7 +313,7 @@ function applyRotate(session,index){
  tile.rotation=mod((tile.rotation||0)+1,4);session.moves++;session.lastResult=null;return true;
 }
 function applyMove(session,from,to,size){
- if(!Number.isInteger(from)||!Number.isInteger(to)||!adjacent(from,to,size))return false;
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=session.board.length||to>=session.board.length||from===to)return false;
  const tile=session.board[from];
  if(!tile||!tile.movable||tile.fixed||tile.kind==='block'||session.board[to]!==null)return false;
  session.board[to]=tile;session.board[from]=null;session.moves++;session.lastResult=null;return true;
