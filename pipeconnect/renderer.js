@@ -1,7 +1,7 @@
 (function(global){
 'use strict';
 const THREE=global.THREE;
-const COLORS={aqua:{body:0x24d8ff,deep:0x087ba4,shine:0xbaf5ff,metal:0xe9fbff},coral:{body:0xff765f,deep:0xa93229,shine:0xffd0bd,metal:0xffeee6},violet:{body:0xc16cff,deep:0x642b9d,shine:0xe9c9ff,metal:0xf8eaff},lime:{body:0xa8e95e,deep:0x477f28,shine:0xe4ffb7,metal:0xf4ffe5}};
+const COLORS={aqua:{body:0x08c9f2,deep:0x045c83,shine:0x9ceeff,metal:0xe0faff},coral:{body:0xf45c49,deep:0x8f241f,shine:0xffb5a2,metal:0xffe6dc},violet:{body:0xb34be8,deep:0x542078,shine:0xe0aaff,metal:0xf3ddff},lime:{body:0x8edb32,deep:0x3b681b,shine:0xd3f58c,metal:0xedffd4}};
 const WORLDS=[
  {bg:0x071421,plate:0x11283a,cell:0x1d3b50,selected:0x315e77,edge:0x263e50,accent:0x43c9ed},
  {bg:0x1a110c,plate:0x35251a,cell:0x4c3626,selected:0x765034,edge:0x67452b,accent:0xe7a55c},
@@ -157,7 +157,7 @@ class Board{
  }
  makePipe(tile,index,oldTransform){
   const p=this.position(index),root=new THREE.Group(),pal=COLORS[tile.finish||tile.color]||COLORS.aqua;
-  const shell=makeMaterial(pal.deep,.28,.34),body=makeMaterial(pal.body,.24,.1,{emissive:pal.body,emissiveIntensity:.2}),shine=makeMaterial(pal.shine,.14,.08,{emissive:pal.shine,emissiveIntensity:.12}),metal=makeMaterial(pal.metal,.2,.48);
+  const shell=makeMaterial(pal.deep,.32,.28),body=makeMaterial(pal.body,.2,.06,{emissive:pal.body,emissiveIntensity:.38}),shine=makeMaterial(pal.shine,.2,.04,{emissive:pal.shine,emissiveIntensity:.07}),metal=makeMaterial(pal.metal,.24,.38);
   const foot=new THREE.Mesh(new THREE.CylinderGeometry(.39,.42,.13,40),makeMaterial(0x172b38,.34,.55));foot.position.y=-.045;foot.castShadow=true;root.add(foot);
   const mask=tile.baseMask||0;
   for(let d=0;d<4;d++)if(mask&[1,2,4,8][d]){
