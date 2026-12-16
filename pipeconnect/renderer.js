@@ -104,7 +104,7 @@ class Board{
   const c=this.canvas;
   const reset=()=>{
    if(this.pointerDown&&this.pointerDown.root){const e=this.pointerDown.root.userData.dragOrigin;if(e){this.pointerDown.root.position.set(e.x,e.y,e.z);this.pointerDown.root.scale.setScalar(1)}}
-   if(this.dragPreview>=0&&this.cellMaterials[this.dragPreview])this.cellMaterials[this.dragPreview].emissive.setHex(0x020914);
+   if(this.dragPreview>=0&&this.cellMaterials[this.dragPreview]){const m=this.cellMaterials[this.dragPreview];m.color.setHex(this.theme.cell);m.emissive.setHex(0x071522);m.emissiveIntensity=.075}
    this.dragPreview=-1;
   };
   c.addEventListener('pointerdown',e=>{
