@@ -84,7 +84,7 @@ class Board{
   this.scene=new THREE.Scene();
   try{this.renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(error){console.warn('PipeConnect WebGL fallback',error);return new FallbackBoard(canvas,this.options)}
   this.renderer.setPixelRatio(Math.min(global.devicePixelRatio||1,1.6));this.renderer.setClearColor(0x000000,0);
-  this.renderer.outputColorSpace=THREE.SRGBColorSpace||this.renderer.outputColorSpace;
+  if(THREE.SRGBColorSpace!==undefined&&'outputColorSpace' in this.renderer)this.renderer.outputColorSpace=THREE.SRGBColorSpace;else if(THREE.sRGBEncoding!==undefined)this.renderer.outputEncoding=THREE.sRGBEncoding;
   this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;
   this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   this.camera=new THREE.OrthographicCamera(-6,6,6,-6,.1,120);
