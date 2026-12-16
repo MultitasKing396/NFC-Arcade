@@ -3,14 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#071411">
-<meta name="description" content="PipeConnect – ein dreidimensionales Logikabenteuer mit 100 strategischen Leveln.">
+<meta name="theme-color" content="#07111b">
+<meta name="description" content="PipeConnect – ein eigenständiges 3D-Rohrpuzzle mit 100 handgebaut wirkenden Logikleveln.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PipeConnect — Puzzle System</title>
-<link rel="manifest" href="../manifest.webmanifest">
+<title>PipeConnect — Find the Flow</title>
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="home.css">
 <script src="../vendor/three.min.js" defer></script>
 <script src="engine.js" defer></script>
 <script src="renderer.js" defer></script>
@@ -18,91 +16,79 @@
 </head>
 <body>
 <div id="app">
-<section id="home" class="screen home-screen pw-home">
- <header class="pw-topbar">
-  <div class="pw-brand"><span class="pw-brand-mark" aria-hidden="true"></span><span class="pw-brand-name">PIPE<span>WORKS</span></span></div>
-  <div class="pw-top-meta"><i class="pw-top-led"></i><span>LOGIC SYSTEM</span><b>·</b><span>100 LEVELS</span></div>
+<section id="home" class="screen home-screen">
+ <header class="home-header">
+  <div class="brand-lockup"><span class="brand-symbol"><i></i><i></i></span><span>PIPE<span>CONNECT</span></span></div>
+  <div class="header-mark"><i></i><span>PIPEWORKS / 01—100</span></div>
  </header>
- <main class="pw-main">
-  <section class="pw-heading">
-   <div class="pw-copy">
-    <div class="pw-eyebrow">DAS ROHRPUZZLE · PIPEWORKS DIVISION</div>
-    <h1>Ordne die Rohre.<br><em>Entfessle den Fluss.</em></h1>
-    <p>Verschiebe die Leitungen, finde die richtige Verbindung und bring jede Wasserquelle sicher ans Ziel.</p>
-   </div>
-   <div class="pw-edition">SYSTEM EDITION<strong>01 / 100 PUZZLES</strong></div>
+ <main class="home-main">
+  <section class="home-intro">
+   <div class="eyebrow"><span></span> DAS 3D-ROHRPUZZLE</div>
+   <h1>Finde den<br><em>Fluss.</em></h1>
+   <p>Drehen. Verschieben. Verbinden.</p>
   </section>
-  <section class="pw-showcase" aria-label="Dreidimensionale Pipeworks-Rohrinstallation">
-   <div class="pw-scene-labels"><span class="pw-scene-label"><i class="pw-led"></i> LIVE PIPE SYSTEM <small>· 3D MODEL</small></span><span class="pw-scene-number">INSTALLATION 001</span></div>
-   <div class="pw-canvas-wrap"><canvas id="hero-canvas" aria-label="Vierfarbiges dreidimensionales Rohrsystem"></canvas></div>
-   <div class="pw-palette" aria-label="Vier Rohrfarben">
-    <span class="pw-color aqua"><i></i>AQUA</span><span class="pw-color coral"><i></i>CORAL</span><span class="pw-color violet"><i></i>VIOLET</span><span class="pw-color lime"><i></i>LIME</span>
-   </div>
+  <section class="hero-scene" aria-label="Lebendiges 3D-Rohrnetz">
+   <div class="scene-caption"><span>LIVE SYSTEM</span><span>FOUR FLOW LINES</span></div>
+   <canvas id="hero-canvas" aria-label="Vier farbige, dreidimensionale Rohrleitungen mit animiertem Wasserfluss"></canvas>
+   <div class="scene-corners"><i></i><i></i><i></i><i></i></div>
   </section>
-  <section class="pw-entry">
-   <div class="pw-entry-main">
-    <div class="pw-entry-caption"><span>DEIN NÄCHSTER EINSATZ</span><span>KAMPAGNE 01—100</span></div>
-    <button id="continue-button" class="pw-continue"><span class="pw-play">▶</span><span class="pw-continue-copy"><b id="continue-title">Kampagne starten</b><small id="continue-subtitle">Dein erstes Rohr wartet auf dich.</small></span><span class="pw-continue-arrow">↗</span></button>
-   </div>
-   <nav class="pw-shortcuts" aria-label="Weitere Menüpunkte">
-    <button id="campaign-button" class="pw-shortcut"><span>01</span><b>Welten & Level</b><i>↗</i></button>
-    <button id="stats-button" class="pw-shortcut"><span>02</span><b>Fortschritt</b><i>↗</i></button>
-    <button id="settings-button" class="pw-shortcut"><span>03</span><b>Einstellungen</b><i>↗</i></button>
+  <section class="home-actions">
+   <div class="start-meta"><span>DEIN NÄCHSTES LEVEL</span><strong id="home-progress">00 / 100</strong></div>
+   <button id="continue-button" class="start-button">
+    <span class="start-glyph"><i></i></span>
+    <span class="start-copy"><strong id="continue-title">Spiel starten</strong><small id="continue-subtitle">Level 01 wartet</small></span>
+    <span class="start-arrow">↗</span>
+   </button>
+   <nav class="home-nav" aria-label="Spielmenü">
+    <button id="campaign-button"><span class="nav-icon">◫</span><span>Welten</span><i>↗</i></button>
+    <button id="stats-button"><span class="nav-icon">⌁</span><span>Fortschritt</span><i>↗</i></button>
+    <button id="settings-button"><span class="nav-icon">◉</span><span>Darstellung</span><i>↗</i></button>
    </nav>
   </section>
  </main>
- <footer class="pw-footer"><span>PIPEWORKS <strong>— ENGINEER YOUR FLOW</strong></span><span>FOUR COLORS · ONE SYSTEM</span></footer>
+ <footer class="home-footer"><span>PIPECONNECT</span><span>BUILT TO FLOW</span></footer>
 </section>
 <section id="worlds" class="screen worlds-screen hidden">
- <div class="screen-header">
-  <button id="worlds-back" class="back-button" aria-label="Zurück">←</button>
-  <div class="screen-title"><h2>Deine Reise</h2><p>Fünf Welten. Ein wachsendes Netzwerk.</p></div>
- </div>
+ <header class="sub-header"><button id="worlds-back" class="back-button" aria-label="Zurück">←</button><div><span class="eyebrow">PIPEWORKS CAMPAIGN</span><h2>Die Welten</h2></div></header>
  <div id="world-list" class="world-list"></div>
- <div id="levels-panel" class="levels-panel">
-  <div class="levels-heading"><h3 id="levels-title">Spring Gardens</h3><span id="levels-count">0 / 20 abgeschlossen</span></div>
-  <div id="level-grid" class="level-grid"></div>
- </div>
+ <section class="level-select"><div class="section-head"><div><span class="eyebrow">LEVEL AUSWÄHLEN</span><h3 id="levels-title">The Springs</h3></div><span id="levels-count">0 / 20</span></div><div id="level-grid" class="level-grid"></div></section>
 </section>
-<section id="game" class="screen game-screen pc-game-screen hidden">
- <header class="game-topbar">
-  <div class="game-top-left">
-   <button id="game-back" class="back-button" aria-label="Zurück zum Menü">←</button>
-   <div class="game-brand"><span class="pc-brand-mark">╱</span><span class="pc-brand-name">PIPE<span>CONNECT</span></span></div>
-  </div>
-  <div class="game-level-title"><strong id="level-title">Level 01</strong><small id="world-title">SPRING GARDENS</small></div>
-  <div class="game-top-actions"><button id="pause-button" class="icon-button" aria-label="Spiel pausieren">Ⅱ</button></div>
+<section id="game" class="screen game-screen hidden">
+ <header class="game-header">
+  <div class="game-left"><button id="game-back" class="back-button" aria-label="Pause">←</button><div class="game-brand"><span class="brand-symbol small"><i></i><i></i></span><strong>PIPECONNECT</strong></div></div>
+  <div class="game-level"><span>LEVEL <b id="level-title">01</b></span><small id="world-title">THE SPRINGS</small></div>
+  <button id="pause-button" class="pause-button" aria-label="Pause">Ⅱ</button>
  </header>
- <section class="game-hud" aria-label="Spielstand">
-  <div class="hud-block"><span class="hud-icon">↻</span><span class="hud-text"><small>Züge</small><b id="move-count">00</b></span></div>
-  <div class="hud-block center"><span class="hud-text"><small>ROHRSTRECKE</small><div class="hud-progress"><i id="progress-bar"></i></div></span></div>
-  <div class="hud-block right"><span class="hud-text"><small>PAR-ZÜGE</small><b id="par-count">00</b></span><span class="hud-icon">◎</span></div>
+ <section class="game-stats">
+  <div class="stat-move"><small>ZÜGE</small><strong id="move-count">00</strong></div>
+  <div class="stat-track"><div><small>ROHRNETZ</small><small id="flow-count">0%</small></div><span><i id="progress-bar"></i></span></div>
+  <div class="stat-par"><small>RICHTWERT</small><strong id="par-count">00</strong></div>
  </section>
- <div id="board-frame" class="board-frame pc-board-frame">
-  <div class="board-caption"><span id="board-size-label">4 × 4 ROHRNETZ</span><strong id="special-label">GRUNDLAGEN</strong></div>
-  <canvas id="game-canvas" aria-label="Interaktives dreidimensionales Rohrpuzzle"></canvas>
-  <div class="board-legend" id="board-legend"><span class="legend-dot"><i style="--dot:#12b9f4"></i> WASSER</span></div>
-  <div class="pc-board-stamp">PIPEWORKS <span>•</span> PUZZLE NO. 001</div>
- </div>
- <div class="game-instruction"><i></i><span id="instruction-text">Halte ein Rohr gedrückt, ziehe es auf ein beliebiges freies Feld und lasse los.</span></div>
- <div id="game-status" class="game-status">Verbinde die Quelle mit dem Ziel.</div>
- <div id="game-controls" class="game-controls">
-  <button id="undo-button" class="control-button"><span>↶</span> ZURÜCK</button>
-  <button id="hint-button" class="control-button"><span>✧</span> HINWEIS</button>
-  <button id="pump-button" class="control-button pump hidden"><span>◉</span> PUMPE AN</button>
-  <button id="restart-button" class="control-button"><span>⟲</span> NEUSTART</button>
-  <button id="check-button" class="control-button primary"><span>◈</span> PRÜFEN</button>
- </div>
- <footer class="game-footnote"><span>PIPECONNECT <strong>· PIPEWORKS DIVISION</strong></span><span>ROTATE / MOVE / FLOW</span></footer>
+ <section id="board-frame" class="game-stage">
+  <div class="stage-label stage-top-left"><span id="board-size-label">5 × 5</span><i></i><span id="world-progress">WELT 1 / 5</span></div>
+  <div class="stage-label stage-top-right"><span>WASSERWEG</span></div>
+  <canvas id="game-canvas" aria-label="Interaktives 3D-Rohrpuzzle. Antippen dreht ein Rohr, Ziehen verschiebt es auf ein freies Feld."></canvas>
+  <div class="stage-bottom-mark"><span>SOURCE</span><i></i><span>DESTINATION</span></div>
+ </section>
+ <section class="flow-panel" data-state="idle">
+  <span class="flow-indicator"><i></i></span>
+  <div class="flow-copy"><strong id="flow-title">QUELLE BEREIT</strong><small id="game-status">Warte auf eine Verbindung zur Quelle.</small></div>
+  <span class="flow-percent" id="flow-percent">LIVE</span>
+ </section>
+ <p class="game-instruction" id="instruction-text">Antippen dreht ein Rohr. Gedrückt halten und auf ein freies Feld ziehen.</p>
+ <footer class="action-dock">
+  <button id="undo-button" class="action-button"><span class="action-icon">↶</span><small>ZURÜCK</small></button>
+  <button id="hint-button" class="action-button"><span class="action-icon">✧</span><small>HINWEIS</small></button>
+  <button id="restart-button" class="action-button"><span class="action-icon">⟲</span><small>NEUSTART</small></button>
+ </footer>
 </section>
 </div>
-<div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
- <div id="modal-card" class="modal-card">
-  <button id="modal-close" class="modal-x" aria-label="Schließen">×</button>
-  <div id="modal-eyebrow" class="modal-eyebrow">PIPECONNECT</div>
-  <h2 id="modal-title">Pause</h2>
-  <p id="modal-message"></p>
-  <div id="modal-extra"></div>
+<div id="modal" class="modal-layer hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+ <div class="modal-card">
+  <button id="modal-close" class="modal-close" aria-label="Schließen">×</button>
+  <div class="modal-eyebrow" id="modal-eyebrow">PIPECONNECT</div>
+  <h2 id="modal-title">Pause</h2><p id="modal-message"></p>
+  <div id="modal-extra" class="modal-extra"></div>
   <div id="modal-actions" class="modal-actions"></div>
  </div>
 </div>
