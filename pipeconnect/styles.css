@@ -91,3 +91,47 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
  .pc-stage{height:160px;min-height:160px}.pc-entry-heading{margin-bottom:5px}.pc-continue{min-height:53px}.pc-quick-link{min-height:42px}.pc-footer{padding-top:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* PipeConnect identity: the landing screen now presents the actual pipe puzzle. */
+.pc-home-main{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);column-gap:clamp(22px,3.5vw,46px);row-gap:20px}
+.pc-kicker{display:flex;align-items:center;gap:9px;color:#8ce5d8}
+.pc-kicker-mark{display:inline-block;width:7px;height:7px;border-radius:2px;background:#82e7d8;box-shadow:0 0 12px #63d9ca;transform:rotate(45deg)}
+.pc-intro h1{font-size:clamp(48px,6.6vw,82px);line-height:.91;letter-spacing:-.075em;margin:17px 0 16px}
+.pc-intro h1 em{display:inline-block;color:#75d8ca}
+.pc-intro p{max-width:385px;font-size:13px;line-height:1.65;color:#b1c8c0}
+.pc-spec-line{margin-top:19px}.pc-spec-line span:first-child{color:#8ce5d8}
+.pc-stage{border-radius:18px;border-color:#427f76;background:linear-gradient(145deg,rgba(17,54,54,.96),rgba(6,23,27,.98) 76%);box-shadow:0 24px 60px #0006,inset 0 1px #ffffff20}
+.pc-stage:before{background:linear-gradient(rgba(119,204,190,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(119,204,190,.055) 1px,transparent 1px),radial-gradient(ellipse at 50% 50%,rgba(43,140,128,.27),transparent 68%);background-size:34px 34px,34px 34px,auto;opacity:.8}
+.pc-stage-top,.pc-stage-bottom{font-size:8px;letter-spacing:.14em;color:#9bbdb4}
+.pc-stage-state{gap:7px}.pc-stage-state b{font-size:8px;color:#d7e9dd;letter-spacing:.12em}
+.hero-art{min-height:290px}
+.hero-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(4,17,20,.24) 100%)}
+#hero-canvas{z-index:1}
+.pc-entry-heading{color:#9bbdb4}
+.pc-continue{border-radius:13px;min-height:76px;background:linear-gradient(110deg,#b2f3e7,#68cbbb);border-color:#b7f8e9;box-shadow:0 12px 35px rgba(36,161,143,.2)}
+.pc-continue-copy b{font-size:15px}.pc-quick-link{border-radius:12px;min-height:53px}
+@media(max-width:760px){
+ .pc-home-main{display:flex;flex-direction:column;gap:11px;padding:17px 0 13px;justify-content:flex-start}
+ .pc-intro h1{font-size:clamp(43px,11.8vw,60px);margin:10px 0 9px;line-height:.94}
+ .pc-intro p{font-size:11px;line-height:1.48;max-width:355px}
+ .pc-spec-line{margin-top:11px;font-size:7px;gap:7px}
+ .pc-stage{height:clamp(235px,31svh,290px);min-height:235px;max-height:290px;flex:none}
+ .hero-art{min-height:0;flex:1}
+ .pc-stage-top,.pc-stage-bottom{padding:10px 13px;font-size:6px;letter-spacing:.12em}
+ .pc-stage-state b{font-size:7px}.pc-entry-heading{margin-bottom:7px}
+ .pc-continue{min-height:62px}.pc-quick-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pc-quick-link{min-height:49px;grid-template-columns:auto minmax(0,1fr) auto;padding:7px 8px;gap:5px}
+ .pc-quick-link b{font-size:8px}.pc-quick-link:last-child{grid-column:auto}
+}
+@media(max-width:390px){
+ .pc-intro h1{font-size:43px}.pc-stage{height:235px;min-height:235px}
+ .pc-stage-top,.pc-stage-bottom{font-size:5.5px}
+ .pc-quick-link{grid-template-columns:1fr;justify-items:start;gap:3px}
+ .pc-quick-link span{font-size:6px}.pc-quick-link b{font-size:8px}.pc-quick-link i{display:none}
+}
+@media(max-height:740px) and (max-width:760px){
+ .pc-home-main{gap:8px;padding:10px 0 8px}.pc-intro h1{font-size:40px;margin:7px 0}
+ .pc-intro p{font-size:10px}.pc-spec-line{margin-top:7px}
+ .pc-stage{height:185px;min-height:185px}.pc-continue{min-height:54px}.pc-quick-link{min-height:42px}
+}

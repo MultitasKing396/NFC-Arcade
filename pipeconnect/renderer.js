@@ -38,13 +38,13 @@ class HeroFallback{
 class Hero{
  constructor(canvas){
   if(!THREE)return new HeroFallback(canvas);
-  this.canvas=canvas;this.scene=new THREE.Scene();this.scene.fog=new THREE.Fog(0x071411,9,24);
-  this.camera=new THREE.PerspectiveCamera(33,1,.1,80);this.camera.position.set(6.7,7.6,10.5);this.camera.lookAt(0,.1,0);
+  this.canvas=canvas;this.scene=new THREE.Scene();this.scene.fog=new THREE.Fog(0x071411,12,30);
+  this.camera=new THREE.PerspectiveCamera(33,1,.1,80);this.camera.position.set(5.5,6.2,8.5);this.camera.lookAt(0,.1,0);
   try{this.renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(error){console.warn('PipeConnect: WebGL-Vorschau nicht verfügbar.',error);return new HeroFallback(canvas)}
   this.renderer.setPixelRatio(Math.min(global.devicePixelRatio||1,1.6));this.renderer.setClearColor(0x000000,0);
   this.renderer.outputEncoding=THREE.sRGBEncoding;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.15;
   this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  this.group=new THREE.Group();this.scene.add(this.group);
+  this.group=new THREE.Group();this.group.scale.setScalar(1.55);this.scene.add(this.group);
   this.scene.add(new THREE.AmbientLight(0x91c9bc,.85));
   const key=new THREE.DirectionalLight(0xffe6bb,2.1);key.position.set(5,9,6);key.castShadow=true;this.scene.add(key);
   const fill=new THREE.PointLight(0x32d4bd,1.6,20);fill.position.set(-5,3,-4);this.scene.add(fill);
