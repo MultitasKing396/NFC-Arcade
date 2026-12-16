@@ -63,7 +63,7 @@ function nextAvailableLevel(){
 function updateHome(){
  const saved=data.session&&data.session.id&&!data.progress.completed[data.session.id];
  const id=saved?data.session.id:nextAvailableLevel();
- $('continue-button').querySelector('.action-copy b').textContent=saved?'Weiterspielen':id===null?'Kampagne ansehen':'Weiter zur Kampagne';
+ $('continue-title').textContent=saved?'Weiterspielen':id===null?'Kampagne ansehen':id===1?'Kampagne starten':'Weiter zur Kampagne';
  $('continue-subtitle').textContent=saved?'Level '+String(id).padStart(2,'0')+' · Dein Spielstand ist bereit.':id===null?'Alle 100 Level gemeistert.':'Level '+String(id).padStart(2,'0')+' wartet auf dich.';
 }
 function progressCount(world){return PipeEngine.worldProgress(data.progress,world)}
