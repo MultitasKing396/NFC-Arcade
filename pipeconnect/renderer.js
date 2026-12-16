@@ -71,7 +71,7 @@ class FallbackBoard{
    });
    c.fillStyle='#'+pal.deep.toString(16).padStart(6,'0');c.beginPath();c.arc(cx,cy,cell*.18,0,Math.PI*2);c.fill();c.fillStyle='#'+pal.body.toString(16).padStart(6,'0');c.beginPath();c.arc(cx,cy,cell*.14,0,Math.PI*2);c.fill();
    if(t.kind==='source'||t.kind==='goal'){c.strokeStyle=t.kind==='source'?'#65edff':'#ffe0a0';c.lineWidth=3;c.beginPath();c.arc(cx,cy,cell*.27,0,Math.PI*2);c.stroke()}
-   if(this.dragPreview===i){c.strokeStyle='#a8f3ff';c.lineWidth=3;c.beginPath();c.arc(cx,cy,cell*.45,0,Math.PI*2);c.stroke()}
+   if(this.dragPreview===i){c.strokeStyle='#35f4ff';c.lineWidth=4;c.beginPath();c.arc(cx,cy,cell*.45,0,Math.PI*2);c.stroke()}
   }
   c.restore();
  }
@@ -224,7 +224,7 @@ class Board{
   this.camera.position.set(this.size*.72,this.size*2.05,this.size*1.28);this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();
  }
  setSelected(index){
-  this.selected=index;this.cellMaterials.forEach((mat,i)=>{if(!mat)return;const active=i===index;mat.color.setHex(active?this.theme.selected:this.theme.cell);mat.emissive.setHex(active?0x16394a:0x020914);mat.emissiveIntensity=active?.28:.035});
+  this.selected=index;this.cellMaterials.forEach((mat,i)=>{if(!mat)return;const active=i===index;mat.color.setHex(active?this.theme.selected:this.theme.cell);mat.emissive.setHex(active?0x08718d:0x071522);mat.emissiveIntensity=active?.36:.075});
  }
  frame(t){
   if(this.paused)return;this.raf=requestAnimationFrame(this.frame);const now=t*.001,reduce=global.document&&document.documentElement.classList.contains('reduce-motion');
