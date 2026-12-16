@@ -154,11 +154,11 @@
  grid-template-areas:"title" "hero" "console" "tools";
  align-content:center;
  align-items:stretch;
- gap:clamp(11px,1.8svh,17px);
+ gap:clamp(13px,2svh,19px);
  width:100%;
  max-width:850px;
  margin:0 auto;
- padding:clamp(13px,2.2svh,22px) 0;
+ padding:clamp(10px,1.8svh,18px) 0;
 }
 #home .plant-title{
  grid-area:title;
@@ -247,7 +247,7 @@
  min-height:185px;
  max-height:330px;
  overflow:hidden;
- border:1px solid rgba(131,216,207,.5);
+ border:1px solid rgba(131,216,207,.68);
  border-radius:20px;
  background:
   radial-gradient(ellipse at 50% 43%,rgba(63,147,145,.7),transparent 62%),
