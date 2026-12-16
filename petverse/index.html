@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f3efe6">
+<meta name="description" content="PETVERSE – dein eigenes virtuelles Haustier. Pflege, spiele und wachse gemeinsam.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="styles.css?v=1">
+<title>PETVERSE. — NFC Arcade</title>
+<script src="../pwa-init.js"></script>
+<script src="../vendor/three.min.js" defer></script>
+<script src="pet3d.js?v=1" defer></script>
+<script src="app.js?v=1" defer></script>
+</head>
+<body>
+<div class="petverse-shell">
+  <section id="welcomeScreen" class="screen welcome-screen">
+    <div class="welcome-top">
+      <div class="brand-lockup"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 39c-9 0-15-5-15-12 0-5 4-8 8-8 3 0 5 2 7 4 2-2 4-4 7-4 5 0 8 4 8 8 0 7-6 12-15 12Z" fill="currentColor"/><ellipse cx="12" cy="12" rx="4" ry="6" transform="rotate(-24 12 12)" fill="currentColor"/><ellipse cx="22" cy="8" rx="4" ry="6" transform="rotate(-7 22 8)" fill="currentColor"/><ellipse cx="33" cy="11" rx="4" ry="6" transform="rotate(18 33 11)" fill="currentColor"/></svg></span><span>PETVERSE<span class="brand-period">.</span></span></div>
+      <span class="edition-tag">A LITTLE WORLD OF CARE</span>
+    </div>
+    <div class="welcome-content">
+      <div class="welcome-copy">
+        <span class="eyebrow"><i></i> DEIN VIRTUELLES ZUHAUSE</span>
+        <h1>Ein kleiner Freund.<br><em>Ein großes Abenteuer.</em></h1>
+        <p>Adoptiere dein eigenes Haustier, entdecke seine Persönlichkeit und erschaffe gemeinsam Erinnerungen.</p>
+        <div class="welcome-actions">
+          <button id="welcomeContinue" class="button button-primary hidden" type="button">WEITERSPIELEN <span>↗</span></button>
+          <button id="welcomeAdopt" class="button button-primary" type="button">HAUSTIER ADOPTIEREN <span>↗</span></button>
+          <button id="welcomeNew" class="button button-quiet hidden" type="button">NEUES HAUSTIER</button>
+        </div>
+        <div id="welcomeSaveInfo" class="welcome-save hidden"><span class="save-dot"></span><span>Dein Zuhause wartet schon auf dich.</span></div>
+      </div>
+      <div class="welcome-art" aria-label="Illustration eines gemütlichen Haustier-Zuhauses">
+        <div class="sun-disc"></div><div class="art-window"><span></span><i></i></div>
+        <div class="art-plant plant-left"><b></b><b></b><b></b><i></i></div>
+        <div class="art-plant plant-right"><b></b><b></b><b></b><i></i></div>
+        <div class="art-floor"></div><div class="art-rug"></div>
+        <div class="art-pet"><div class="art-ear ear-left"></div><div class="art-ear ear-right"></div><div class="art-head"><i></i><i></i><b></b><span></span></div><div class="art-body"></div><div class="art-tail"></div><div class="art-paw paw-left"></div><div class="art-paw paw-right"></div></div>
+        <div class="art-bowl"><span>♥</span></div><div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✧</div>
+        <div class="art-caption"><span>MADE FOR LITTLE MOMENTS</span><b>01 / 04</b></div>
+      </div>
+    </div>
+    <div class="welcome-bottom"><span>DEIN HAUSTIER. DEINE GESCHICHTE.</span><span>BY <b>ALP</b></span></div>
+  </section>
+  <section id="adoptionScreen" class="screen adoption-screen hidden">
+    <header class="subpage-header">
+      <button class="back-link" id="adoptionBack" type="button">← ZURÜCK</button>
+      <div class="brand-lockup compact"><span class="brand-mark">♥</span><span>PETVERSE<span class="brand-period">.</span></span></div>
+      <span class="edition-tag">ADOPTION CENTER</span>
+    </header>
+    <div class="adoption-heading"><span class="eyebrow"><i></i> EIN NEUER ANFANG</span><h1>Wen möchtest du<br><em>in deinem Leben begrüßen?</em></h1><p>Jedes Tier hat seinen eigenen Charakter. Wähle deinen ersten Begleiter.</p></div>
+    <div class="species-grid">
+      <button class="species-card selected" data-species="dog" type="button"><span class="species-art dog-art">🐕</span><span class="species-name">Hund</span><small>Treuer Wirbelwind</small><span class="species-check">✓</span></button>
+      <button class="species-card" data-species="cat" type="button"><span class="species-art cat-art">🐈</span><span class="species-name">Katze</span><small>Neugierig & eigen</small><span class="species-check">✓</span></button>
+      <button class="species-card" data-species="rabbit" type="button"><span class="species-art rabbit-art">🐇</span><span class="species-name">Kaninchen</span><small>Sanft & aufmerksam</small><span class="species-check">✓</span></button>
+      <button class="species-card" data-species="hamster" type="button"><span class="species-art hamster-art">🐹</span><span class="species-name">Hamster</span><small>Klein & voller Energie</small><span class="species-check">✓</span></button>
+    </div>
+    <div class="adoption-form">
+      <label for="petNameInput">WIE SOLL DEIN HAUSTIER HEISSEN?</label>
+      <input id="petNameInput" maxlength="16" value="Milo" autocomplete="off" placeholder="Name eingeben">
+      <button id="adoptConfirm" class="button button-primary" type="button">ADOPTION BESTÄTIGEN <span>↗</span></button>
+      <p>Ein Spielstand. Ein Begleiter. Viele gemeinsame Momente.</p>
+    </div>
+  </section>
+  <section id="gameScreen" class="screen game-screen hidden">
+    <header class="game-header">
+      <div class="brand-lockup compact"><span class="brand-mark">♥</span><span>PETVERSE<span class="brand-period">.</span></span></div>
+      <div class="header-right"><div class="coin-pill"><span>✦</span><b id="coinCount">40</b></div><button id="settingsButton" class="icon-button" aria-label="Einstellungen" type="button">⚙</button></div>
+    </header>
+    <div class="pet-heading">
+      <div><span class="eyebrow" id="petStageLabel">DEIN BEGLEITER</span><h1 id="petNameHeading">Milo</h1><p id="petSubtitle">Jungtier · Level 1</p></div>
+      <div class="level-card"><span>LEVEL</span><b id="petLevel">01</b><div class="level-track"><i id="xpProgress"></i></div></div>
+    </div>
+    <section class="pet-stage" id="petStage" data-room="home" aria-label="Dein Haustier und sein Zuhause">
+      <div class="stage-backdrop">
+        <div class="stage-window"><span></span><i></i><b></b></div><div class="stage-sun"></div><div class="stage-wall-art"><span>✿</span></div><div class="stage-shelf"></div>
+        <div class="stage-plant plant-a"><i></i><i></i><i></i><b></b></div><div class="stage-plant plant-b"><i></i><i></i><i></i><b></b></div>
+        <div class="stage-floor"></div><div class="stage-rug"></div>
+        <div class="stage-object object-bed"><span></span></div><div class="stage-object object-bowl"><span></span></div><div class="stage-object object-toy"><i></i></div>
+      </div>
+      <canvas id="petCanvas" aria-label="Animiertes 3D-Haustier"></canvas>
+      <div class="stage-topline"><span id="roomName">Zuhause</span><span class="live-dot">LEBT & LIEBT</span></div>
+      <div class="pet-speech" id="petSpeech">Schön, dass du da bist! <span>♡</span></div>
+      <button id="petTouch" class="pet-touch" aria-label="Haustier streicheln" type="button"></button>
+      <div class="stage-footer"><span id="petMoodLabel">GLÜCKLICH</span><span id="petTemperament">VERSPIELT</span></div>
+    </section>
+    <nav class="room-tabs" aria-label="Räume">
+      <button class="room-tab active" data-room="home" type="button"><span>⌂</span>Zuhause</button>
+      <button class="room-tab" data-room="kitchen" type="button"><span>◒</span>Küche</button>
+      <button class="room-tab" data-room="bath" type="button"><span>✧</span>Bad</button>
+      <button class="room-tab" data-room="garden" type="button"><span>❀</span>Garten</button>
+    </nav>
+    <section class="needs-panel" aria-label="Bedürfnisse deines Haustiers">
+      <div class="panel-heading"><span>WIE GEHT ES <b id="needsPetName">MILO</b>?</span><span id="needsUpdated">JETZT</span></div>
+      <div class="needs-grid" id="needsGrid">
+        <div class="need-card" data-need="hunger"><span class="need-icon">♡</span><span class="need-name">Hunger</span><b class="need-value">88%</b><div class="need-bar"><i></i></div></div>
+        <div class="need-card" data-need="thirst"><span class="need-icon">💧</span><span class="need-name">Durst</span><b class="need-value">92%</b><div class="need-bar"><i></i></div></div>
+        <div class="need-card" data-need="energy"><span class="need-icon">☾</span><span class="need-name">Energie</span><b class="need-value">87%</b><div class="need-bar"><i></i></div></div>
+        <div class="need-card" data-need="hygiene"><span class="need-icon">✧</span><span class="need-name">Hygiene</span><b class="need-value">90%</b><div class="need-bar"><i></i></div></div>
+        <div class="need-card" data-need="mood"><span class="need-icon">☺</span><span class="need-name">Stimmung</span><b class="need-value">88%</b><div class="need-bar"><i></i></div></div>
+        <div class="need-card" data-need="health"><span class="need-icon">✚</span><span class="need-name">Gesundheit</span><b class="need-value">100%</b><div class="need-bar"><i></i></div></div>
+      </div>
+    </section>
+    <nav class="action-dock" aria-label="Aktionen">
+      <button class="action-button" data-action="feed" type="button"><span class="action-icon">♨</span><b>Füttern</b></button>
+      <button class="action-button" data-action="play" type="button"><span class="action-icon">✦</span><b>Spielen</b></button>
+      <button class="action-button" data-action="care" type="button"><span class="action-icon">✿</span><b>Pflegen</b></button>
+      <button class="action-button" data-action="sleep" type="button"><span class="action-icon">☾</span><b id="sleepActionLabel">Schlafen</b></button>
+      <button class="action-button" data-action="profile" type="button"><span class="action-icon">◉</span><b>Profil</b></button>
+    </nav>
+  </section>
+</div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" data-close="true"></div>
+  <section class="modal-card">
+    <header class="modal-header"><div><span class="eyebrow" id="modalEyebrow">PETVERSE · DEIN ZUHAUSE</span><h2 id="modalTitle">Aktion</h2></div><button id="modalClose" class="modal-close" aria-label="Schließen" type="button">×</button></header>
+    <div id="modalBody" class="modal-body"></div>
+  </section>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
