@@ -3,6 +3,13 @@
 const THREE=global.THREE;
 if(!THREE){console.error('PipeConnect: Three.js fehlt.');return}
 const COLORS={aqua:{hex:0x65e5df,outer:0x557f7d},amber:{hex:0xffc46a,outer:0x8c7049},violet:{hex:0xa99aff,outer:0x655b8f},neutral:{hex:0x9ca8a3,outer:0x59645f}};
+const WORLD_THEMES=[
+ {floor:0x071411,cell:0x152b27,selected:0x28594d,slab:0x0b1c19,rim:0xb08e58,gold:0xc4a36a,block:0x4b5c55},
+ {floor:0x19130c,cell:0x35291b,selected:0x694b2c,slab:0x20170d,rim:0xb98546,gold:0xd3a35b,block:0x63513d},
+ {floor:0x14102a,cell:0x242046,selected:0x51498d,slab:0x15122b,rim:0x8e88ce,gold:0xc5b4f2,block:0x4e4c78},
+ {floor:0x28120e,cell:0x48251e,selected:0x804332,slab:0x24110c,rim:0xc17b59,gold:0xe4ac70,block:0x775044},
+ {floor:0x071a20,cell:0x12313a,selected:0x235b65,slab:0x082129,rim:0x66c2c0,gold:0x8edbd7,block:0x34565d}
+];
 const ease=t=>1-Math.pow(1-t,3);
 function vecFor(dir,length){const v=[new THREE.Vector3(0,0,-1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0)][dir];return v.multiplyScalar(length)}
 function makeTube(points,radius,material){const curve=new THREE.CatmullRomCurve3(points);return new THREE.Mesh(new THREE.TubeGeometry(curve,12,radius,10,false),material)}
@@ -79,7 +86,8 @@ class Board{
   const key=new THREE.DirectionalLight(0xffe4bd,2.25);key.position.set(7,12,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;this.scene.add(key);
   const fill=new THREE.PointLight(0x41c7b9,1.35,24);fill.position.set(-7,4,-6);this.scene.add(fill);
   const rim=new THREE.PointLight(0x8a80ec,.75,20);rim.position.set(4,3,7);this.scene.add(rim);
-  this.floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x071411,roughness:.93,metalness:.08}));this.floor.rotation.x=-Math.PI/2;this.floor.position.y=-.48;this.floor.receiveShadow=true;this.scene.add(this.floor);
+  this.world=1;this.theme=WORLD_THEMES[0];
+  this.floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:this.theme.floor,roughness:.93,metalness:.08}));this.floor.rotation.x=-Math.PI/2;this.floor.position.y=-.48;this.floor.receiveShadow=true;this.scene.add(this.floor);
   this.boardGroup=new THREE.Group();this.scene.add(this.boardGroup);
   this.hitTargets=[];this.cellMaterials=[];this.tileMap=new Map();this.flowObjects=[];this.flowPromise=null;this.size=4;this.spacing=1.12;
   this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.pointerDown=null;this.onTap=null;this.onDrag=null;this.selected=-1;
@@ -107,7 +115,7 @@ class Board{
  addCell(index,tile){
   const p=this.position(index,this.size);
   const selected=index===this.selected;
-  const material=new THREE.MeshStandardMaterial({color:selected?0x28594d:0x152b27,metalness:.22,roughness:.48,emissive:selected?0x0b5749:0x06100e,emissiveIntensity:selected?.42:.12});
+  const material=new THREE.MeshStandardMaterial({color:selected?this.theme.selected:this.theme.cell,metalness:.22,roughness:.48,emissive:selected?0x0b5749:0x06100e,emissiveIntensity:selected?.42:.12});
   const plate=new THREE.Mesh(new THREE.BoxGeometry(1.02,.12,1.02),material);plate.position.set(p.x,-.01,p.z);plate.receiveShadow=true;plate.castShadow=true;this.boardGroup.add(plate);
   this.cellMaterials[index]=material;
   const hit=new THREE.Mesh(new THREE.BoxGeometry(1.04,.34,1.04),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide}));
@@ -115,7 +123,7 @@ class Board{
  }
  makePipe(tile,index,oldTransform){
   const p=this.position(index,this.size),root=new THREE.Group();this.boardGroup.add(root);
-  const color=COLORS[tile.color]||COLORS.neutral,outer=new THREE.MeshStandardMaterial({color:color.outer,metalness:.76,roughness:.25}),inner=new THREE.MeshStandardMaterial({color:color.hex,metalness:.22,roughness:.24,emissive:color.hex,emissiveIntensity:.78}),gold=new THREE.MeshStandardMaterial({color:0xc4a36a,metalness:.82,roughness:.21});
+  const color=COLORS[tile.color]||COLORS.neutral,outer=new THREE.MeshStandardMaterial({color:color.outer,metalness:.76,roughness:.25}),inner=new THREE.MeshStandardMaterial({color:color.hex,metalness:.22,roughness:.24,emissive:color.hex,emissiveIntensity:.78}),gold=new THREE.MeshStandardMaterial({color:this.theme.gold,metalness:.82,roughness:.21});
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.33,.36,.12,28),new THREE.MeshStandardMaterial({color:tile.kind==='source'?0x183f38:tile.kind==='goal'?0x29443b:0x1c342f,metalness:.62,roughness:.3}));base.position.y=.1;root.add(base);
   const mask=tile.baseMask||0;
   const dirs=[new THREE.Vector3(0,0,-1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0)];
@@ -151,6 +159,7 @@ class Board{
    ring.rotation.x=Math.PI/2;ring.position.y=.48;root.add(ring);
    const blade=new THREE.Mesh(new THREE.BoxGeometry(.37,.055,.075),gold);blade.position.y=.51;root.add(blade);
    const blade2=blade.clone();blade2.rotation.y=Math.PI/2;root.add(blade2);
+   root.userData.spinners=tile.active?[blade,blade2]:[];
   }
   root.position.set(p.x,.05,p.z);
   const old=oldTransform||{x:p.x,z:p.z,rotation:tile.rotation||0};
@@ -160,7 +169,7 @@ class Board{
  }
  addBlock(tile,index){
   const p=this.position(index,this.size),g=new THREE.Group();g.position.set(p.x,.12,p.z);
-  const body=new THREE.Mesh(new THREE.DodecahedronGeometry(.34,1),new THREE.MeshStandardMaterial({color:0x4b5c55,metalness:.68,roughness:.26,emissive:0x0b1511,emissiveIntensity:.35}));
+  const body=new THREE.Mesh(new THREE.DodecahedronGeometry(.34,1),new THREE.MeshStandardMaterial({color:this.theme.block,metalness:.68,roughness:.26,emissive:0x0b1511,emissiveIntensity:.35}));
   body.scale.y=.74;body.castShadow=true;body.receiveShadow=true;g.add(body);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.29,.025,8,24),new THREE.MeshStandardMaterial({color:0xb18b55,metalness:.75,roughness:.22}));ring.rotation.x=Math.PI/2;ring.position.y=.02;g.add(ring);
   this.boardGroup.add(g);
@@ -168,12 +177,13 @@ class Board{
  renderBoard(state){
   const old=this.tileMap,oldPositions=new Map();
   old.forEach((entry,uid)=>oldPositions.set(uid,{x:entry.root.position.x,z:entry.root.position.z,rotation:-entry.root.rotation.y*2/Math.PI}));
-  disposeTree(this.boardGroup);this.boardGroup=new THREE.Group();this.scene.add(this.boardGroup);
+  this.scene.remove(this.boardGroup);disposeTree(this.boardGroup);this.boardGroup=new THREE.Group();this.scene.add(this.boardGroup);
   this.hitTargets=[];this.cellMaterials=[];this.tileMap=new Map();this.size=Math.sqrt(state.board.length)|0;this.selected=state.selected===undefined?this.selected:state.selected;
+  this.world=Math.max(0,Math.min(4,(Number(state.world)||1)-1));this.theme=WORLD_THEMES[this.world]||WORLD_THEMES[0];this.floor.material.color.setHex(this.theme.floor);
   const span=this.size*this.spacing+.42;
-  const slab=new THREE.Mesh(new THREE.BoxGeometry(span,.32,span),new THREE.MeshStandardMaterial({color:0x0b1c19,metalness:.52,roughness:.32}));
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(span,.32,span),new THREE.MeshStandardMaterial({color:this.theme.slab,metalness:.52,roughness:.32}));
   slab.position.y=-.2;slab.castShadow=true;slab.receiveShadow=true;this.boardGroup.add(slab);
-  const rim=new THREE.Mesh(new THREE.BoxGeometry(span+.07,.08,span+.07),new THREE.MeshStandardMaterial({color:0xb08e58,metalness:.74,roughness:.28}));rim.position.y=-.36;this.boardGroup.add(rim);
+  const rim=new THREE.Mesh(new THREE.BoxGeometry(span+.07,.08,span+.07),new THREE.MeshStandardMaterial({color:this.theme.rim,metalness:.74,roughness:.28}));rim.position.y=-.36;this.boardGroup.add(rim);
   for(let i=0;i<state.board.length;i++)this.addCell(i,state.board[i]);
   state.board.forEach((tile,index)=>{
    if(!tile)return;
@@ -186,7 +196,7 @@ class Board{
  }
  setSelected(index){
   this.selected=index;
-  this.cellMaterials.forEach((m,i)=>{const active=i===index;if(!m)return;m.emissive.setHex(active?0x0b5749:0x06100e);m.emissiveIntensity=active?.42:.12;m.color.setHex(active?0x28594d:0x152b27)});
+  this.cellMaterials.forEach((m,i)=>{const active=i===index;if(!m)return;m.emissive.setHex(active?0x0b5749:0x06100e);m.emissiveIntensity=active?.42:.12;m.color.setHex(active?this.theme.selected:this.theme.cell)});
  }
  pick(clientX,clientY){
   const rect=this.canvas.getBoundingClientRect();this.pointer.x=((clientX-rect.left)/rect.width)*2-1;this.pointer.y=-((clientY-rect.top)/rect.height)*2+1;
@@ -205,7 +215,10 @@ class Board{
  playFlow(routes){
   this.clearFlow();
   const objects=[];
-  routes.forEach(r=>{const item=this.addFlow(r.route,r.hex);if(item)objects.push(item)});
+  routes.forEach(r=>{
+   const edges=Array.isArray(r.edges)&&r.edges.length?r.edges:(r.route||[]).slice(1).map((cell,i)=>[(r.route||[])[i],cell]);
+   edges.forEach(edge=>{const item=this.addFlow(edge,r.hex);if(item)objects.push(item)});
+  });
   if(!objects.length)return Promise.resolve();
   return new Promise(resolve=>{this.flowObjects=objects;this.flowPromise={resolve:resolve,start:performance.now(),duration:2400}});
  }
@@ -220,10 +233,13 @@ class Board{
   this.raf=requestAnimationFrame(this.frame);
   const now=performance.now(),reduce=global.document&&document.documentElement.classList.contains('reduce-motion');
   this.tileMap.forEach(entry=>{
-   const m=entry.root.userData.motion;if(!m)return;
-   const p=reduce?1:clamp01((now-m.start)/m.duration),e=ease(p);
-   entry.root.position.x=m.sx+(m.tx-m.sx)*e;entry.root.position.z=m.sz+(m.tz-m.sz)*e;entry.root.rotation.y=m.sr+(m.tr-m.sr)*e;
-   if(p>=1)delete entry.root.userData.motion;
+   const m=entry.root.userData.motion;
+   if(m){
+    const p=reduce?1:clamp01((now-m.start)/m.duration),e=ease(p);
+    entry.root.position.x=m.sx+(m.tx-m.sx)*e;entry.root.position.z=m.sz+(m.tz-m.sz)*e;entry.root.rotation.y=m.sr+(m.tr-m.sr)*e;
+    if(p>=1)delete entry.root.userData.motion;
+   }
+   if(entry.root.userData.spinners&&entry.root.userData.spinners.length&&!reduce)entry.root.userData.spinners.forEach(spinner=>{spinner.rotation.y+=.045});
   });
   if(this.flowPromise){
    const f=this.flowPromise,progress=clamp01((now-f.start)/(reduce?650:f.duration));

@@ -34,7 +34,7 @@ function directionBetween(a,b,size){
  return DIRS.findIndex(d=>A.row+d.dr===B.row&&A.col+d.dc===B.col);
 }
 function adjacent(a,b,size){const A=coords(size,a),B=coords(size,b);return Math.abs(A.row-B.row)+Math.abs(A.col-B.col)===1}
-function pathFor(size,minRow,maxRow,seed,turnCount){
+function pathFor(size,minRow,maxRow,seed,turnCount,orientation){
  const random=rng(seed),rowStart=int(random,minRow,maxRow);
  const path=[indexOf(size,rowStart,0)];
  const available=[];for(let c=1;c<size-1;c++)available.push(c);
@@ -51,7 +51,8 @@ function pathFor(size,minRow,maxRow,seed,turnCount){
   path.push(indexOf(size,row,col));
  }
  while(col<size-1){col++;path.push(indexOf(size,row,col))}
- return path;
+ const transform=(index)=>{const point=coords(size,index),r=point.row,c=point.col,n=size-1;let rr=r,cc=c;switch((orientation||0)%8){case 1:rr=c;cc=n-r;break;case 2:rr=n-r;cc=n-c;break;case 3:rr=n-c;cc=r;break;case 4:rr=r;cc=n-c;break;case 5:rr=n-r;cc=c;break;case 6:rr=c;cc=r;break;case 7:rr=n-c;cc=n-r;break;}return indexOf(size,rr,cc)};
+ return path.map(transform);
 }
 function makeMeta(id){
  const worldIndex=Math.floor((id-1)/20),local=((id-1)%20)+1;
@@ -79,7 +80,7 @@ function makeTile(uid,kind,color,mask,homeIndex,extra){
 function buildLevel(id){
  const meta=makeMeta(id),random=rng(0x51f15e+id*7919),board=Array(meta.size*meta.size).fill(null),bands=makeBands(meta.size,meta.streams),streamInfo=[],routes=[];
  for(let s=0;s<meta.streams;s++){
-  const band=bands[s],path=pathFor(meta.size,band[0],band[1],0x9137+id*101+s*877,meta.bends+(s%2));
+  const band=bands[s],path=pathFor(meta.size,band[0],band[1],0x9137+id*101+s*877,meta.bends+(s%2),id%8);
   routes.push(path);
   const color=COLORS[s],sourceIndex=path[0],goalIndex=path[path.length-1];
   streamInfo.push({color:color.id,name:color.name,hex:color.hex,sourceIndex,goalIndex,pathCount:path.length});
@@ -229,7 +230,7 @@ function inspect(board,size,streamInfo){
  }
  for(const stream of streamInfo){
   const source=stream.sourceIndex,goal=stream.goalIndex,color=stream.color;
-  const queue=[source],visited=new Set([source]),parent=new Map(),route=[];
+  const queue=[source],visited=new Set([source]),parent=new Map(),route=[],networkEdges=[];
   while(queue.length){
    const currentIndex=queue.shift(),current=board[currentIndex];
    if(!current||current.color!==color)continue;
@@ -253,10 +254,11 @@ function inspect(board,size,streamInfo){
    while(parent.has(step)){step=parent.get(step);route.push(step)}
    route.reverse();
   }
+  for(const [child,previous] of parent.entries())networkEdges.push([previous,child]);
   const total=board.filter(t=>t&&t.color===color).length;
   const complete=goals&&visited.size===total;
   streams.push({color:color,name:stream.name,connected:goals,complete:complete,visited:visited.size,total:total,route:route});
-  routes.push({color:color,name:stream.name,hex:stream.hex,route:route});
+  routes.push({color:color,name:stream.name,hex:stream.hex,route:route,edges:networkEdges});
  }
  const leaks=openEnds.size,mixing=mixingEdges.size;
  const solved=streams.length===streamInfo.length&&streams.every(s=>s.complete)&&leaks===0&&mixing===0&&directionErrors===0&&pumpInactive===0;
@@ -302,7 +304,7 @@ function verifyAll(){
  return{ok:failures.length===0,total:100,failures:failures};
 }
 function newSession(level){
- return{id:level.id,board:clone(level.initialBoard),moves:0,hints:0,history:[],startedAt:Date.now(),lastResult:null};
+ return{id:level.id,world:level.world,size:level.size,board:clone(level.initialBoard),moves:0,hints:0,history:[],startedAt:Date.now(),lastResult:null};
 }
 function saveSnapshot(session){return{board:clone(session.board),moves:session.moves,hints:session.hints}}
 function applyRotate(session,index){

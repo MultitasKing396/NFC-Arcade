@@ -58,13 +58,13 @@ function nextAvailableLevel(){
  for(let w=1;w<=data.progress.unlockedWorld;w++){
   for(let id=(w-1)*20+1;id<=w*20;id++)if(!data.progress.completed[id])return id;
  }
- return Math.min(100,data.progress.unlockedWorld*20);
+ return null;
 }
 function updateHome(){
  const saved=data.session&&data.session.id&&!data.progress.completed[data.session.id];
  const id=saved?data.session.id:nextAvailableLevel();
- $('continue-button').querySelector('.action-copy b').textContent=saved?'Weiterspielen':'Weiter zur Kampagne';
- $('continue-subtitle').textContent=saved?'Level '+String(id).padStart(2,'0')+' · Dein Spielstand ist bereit.':'Level '+String(id).padStart(2,'0')+' wartet auf dich.';
+ $('continue-button').querySelector('.action-copy b').textContent=saved?'Weiterspielen':id===null?'Kampagne ansehen':'Weiter zur Kampagne';
+ $('continue-subtitle').textContent=saved?'Level '+String(id).padStart(2,'0')+' · Dein Spielstand ist bereit.':id===null?'Alle 100 Level gemeistert.':'Level '+String(id).padStart(2,'0')+' wartet auf dich.';
 }
 function progressCount(world){return PipeEngine.worldProgress(data.progress,world)}
 function showWorlds(){
@@ -96,7 +96,7 @@ function renderLevelGrid(worldId){
 function beginSession(id,resume){
  currentLevel=PipeEngine.getLevel(id);
  if(resume&&data.session&&data.session.id===id&&Array.isArray(data.session.board)&&data.session.board.length===currentLevel.size*currentLevel.size){
-  session=clone(data.session);session.history=Array.isArray(session.history)?session.history:[];
+  session=clone(data.session);session.world=currentLevel.world;session.size=currentLevel.size;session.history=Array.isArray(session.history)?session.history:[];
  }else session=PipeEngine.newSession(currentLevel);
  selectedIndex=-1;busy=false;
  setScreen('game');
@@ -115,6 +115,7 @@ function updateGameUI(){
  if(!currentLevel||!session)return;
  $('level-title').textContent='Level '+String(currentLevel.id).padStart(2,'0');
  $('world-title').textContent=currentLevel.worldName.toUpperCase();
+ $('board-frame').dataset.world=String(currentLevel.world);
  $('move-count').textContent=String(session.moves).padStart(2,'0');
  $('par-count').textContent=String(currentLevel.par).padStart(2,'0');
  $('board-size-label').textContent=currentLevel.size+' × '+currentLevel.size+' NETZWERK';
@@ -127,7 +128,7 @@ function updateGameUI(){
  $('pump-button').classList.toggle('hidden',!(tile&&tile.kind==='pump'&&!tile.active));
  $('game-controls').classList.toggle('has-pump',!!(tile&&tile.kind==='pump'&&!tile.active));
  $('undo-button').disabled=!session.history.length;$('hint-button').disabled=busy;$('check-button').disabled=busy;
- $('restart-button').disabled=busy;$('pump-button').disabled=busy;
+ $('restart-button').disabled=busy;$('pump-button').disabled=busy;$('pause-button').disabled=busy;
  $('instruction-text').textContent=tile&&tile.kind==='pump'&&!tile.active?'Pumpe ausgewählt · Aktiviere sie für den Durchfluss.':'Tippe ein Rohr zum Drehen. Ziehe es auf ein freies Nachbarfeld.';
  if(boardRenderer)boardRenderer.setSelected(selectedIndex);
 }
@@ -147,8 +148,7 @@ function handleTap(index){
  const tile=session.board[index];if(!tile)return;
  if(tile.kind==='block'){selectedIndex=index;boardRenderer.setSelected(index);setStatus('Dieses Feld ist blockiert.','warning');return}
  if(!tile.movable||tile.fixed){selectedIndex=index;boardRenderer.setSelected(index);updateGameUI();setStatus(tile.kind==='source'?'Das ist die Quelle. Sie bleibt fest verankert.':tile.kind==='goal'?'Das ist dein Ziel. Es bleibt fest verankert.':'Dieses Rohr ist fest verankert.','');return}
- storeUndo();const beforeMoves=session.moves;
- if(PipeEngine.applyRotate(session,index)){
+ storeUndo();if(PipeEngine.applyRotate(session,index)){
   selectedIndex=index;renderAfterAction();playSound(540,.055,'triangle');
   setStatus('Rohr um 90° gedreht. Prüfe die Anschlüsse.','');
  }else{session.history.pop();updateGameUI()}
@@ -199,7 +199,7 @@ function checkFlow(){
  if(!result.solved){
   setStatus(result.message,'warning');playSound(180,.13,'sawtooth');persist();return;
  }
- busy=true;$('check-button').disabled=true;setStatus('Perfekt. Das Wasser nimmt jetzt seinen Weg.','success');playSound(680,.18,'sine');
+ busy=true;$('check-button').disabled=true;$('pause-button').disabled=true;setStatus('Perfekt. Das Wasser nimmt jetzt seinen Weg.','success');playSound(680,.18,'sine');
  boardRenderer.playFlow(result.routes).then(()=>{busy=false;completeLevel(result)}).catch(()=>{busy=false;completeLevel(result)});
 }
 function completeLevel(result){
@@ -247,7 +247,7 @@ function updateHomeScreen(){
 }
 $('continue-button').addEventListener('click',()=>{
  if(data.session&&!data.progress.completed[data.session.id])startLevel(data.session.id,true);
- else startLevel(nextAvailableLevel(),false);
+ else {const next=nextAvailableLevel();if(next===null)showWorlds();else startLevel(next,false)}
 });
 $('campaign-button').addEventListener('click',showWorlds);
 $('stats-button').addEventListener('click',showStats);
