@@ -88,7 +88,7 @@ class FallbackBoard{
     c.fillStyle='#'+pal.deep.toString(16).padStart(6,'0');c.beginPath();c.arc(ex,ey,cell*.145,0,Math.PI*2);c.fill();c.fillStyle='#'+pal.body.toString(16).padStart(6,'0');c.beginPath();c.arc(ex,ey,cell*.11,0,Math.PI*2);c.fill();c.fillStyle='#10263a';c.beginPath();c.arc(ex,ey,cell*.06,0,Math.PI*2);c.fill();c.strokeStyle='#'+pal.metal.toString(16).padStart(6,'0');c.lineWidth=2;c.beginPath();c.arc(ex,ey,cell*.11,0,Math.PI*2);c.stroke();
    });
    c.fillStyle='#'+pal.deep.toString(16).padStart(6,'0');c.beginPath();c.arc(cx,cy,cell*.18,0,Math.PI*2);c.fill();c.fillStyle='#'+pal.body.toString(16).padStart(6,'0');c.beginPath();c.arc(cx,cy,cell*.14,0,Math.PI*2);c.fill();
-   if(t.kind==='source'||t.kind==='goal'){c.strokeStyle=t.kind==='source'?'#65edff':'#ffe0a0';c.lineWidth=3;c.beginPath();c.arc(cx,cy,cell*.27,0,Math.PI*2);c.stroke()}
+   if(t.kind==='source'||t.kind==='goal'){const source=t.kind==='source',accent=source?'#62edff':'#ffd06d';c.strokeStyle=accent;c.lineWidth=Math.max(3,cell*.045);c.beginPath();c.arc(cx,cy,cell*.29,0,Math.PI*2);c.stroke();c.lineWidth=Math.max(1.5,cell*.018);c.beginPath();c.arc(cx,cy,cell*.36,0,Math.PI*2);c.stroke();c.fillStyle=accent;c.font='900 '+Math.max(9,cell*.2)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(source?'Q':'Z',cx,cy)}
    if(this.dragPreview===i){c.strokeStyle='#35f4ff';c.lineWidth=4;c.beginPath();c.arc(cx,cy,cell*.45,0,Math.PI*2);c.stroke()}
   }
   c.restore();
@@ -176,7 +176,7 @@ class Board{
  makePipe(tile,index,oldTransform){
   const p=this.position(index),root=new THREE.Group(),pal=pipePalette(tile);
   const shell=makeMaterial(pal.deep,.27,.22),body=makeMaterial(pal.body,.16,.035,{emissive:pal.body,emissiveIntensity:.56}),shine=makeMaterial(pal.shine,.16,.025,{emissive:pal.shine,emissiveIntensity:.12}),metal=makeMaterial(pal.metal,.2,.32);
-  const endpoint=tile.kind==='source'||tile.kind==='goal';const footColor=tile.kind==='source'?0x075b76:tile.kind==='goal'?0x76501d:0x172b38;const foot=new THREE.Mesh(new THREE.CylinderGeometry(endpoint?.43:.39,endpoint?.46:.42,.13,40),makeMaterial(footColor,.3,.58));foot.position.y=-.045;foot.castShadow=true;root.add(foot);
+  const endpoint=tile.kind==='source'||tile.kind==='goal';const footColor=tile.kind==='source'?0x075b76:tile.kind==='goal'?0x76501d:0x172b38;const foot=new THREE.Mesh(new THREE.CylinderGeometry(endpoint ? .43 : .39,endpoint ? .46 : .42,.13,40),makeMaterial(footColor,.3,.58));foot.position.y=-.045;foot.castShadow=true;root.add(foot);
   const mask=tile.baseMask||0;
   for(let d=0;d<4;d++)if(mask&[1,2,4,8][d]){
    const v=pipeDirection(d),end=v.clone().multiplyScalar(.49),pts=[new THREE.Vector3(0,.27,0),v.clone().multiplyScalar(.17).add(new THREE.Vector3(0,.31,0)),v.clone().multiplyScalar(.34).add(new THREE.Vector3(0,.29,0)),v.clone().multiplyScalar(.49).add(new THREE.Vector3(0,.27,0))];
