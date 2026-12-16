@@ -1,19 +1,19 @@
 (function(global){
 'use strict';
 const THREE=global.THREE;
-const COLORS={aqua:{hex:0x12b9f4,outer:0x075c91,highlight:0x9cecff},amber:{hex:0xff5b22,outer:0x9d240b,highlight:0xffc18c},violet:{hex:0xb52cff,outer:0x58108f,highlight:0xf0a5ff},neutral:{hex:0x67d52b,outer:0x286d12,highlight:0xc5ff8b}};
+const COLORS={aqua:{hex:0x00a9eb,outer:0x064c7a,highlight:0x9beaff},amber:{hex:0xff3d18,outer:0x861c0b,highlight:0xffb58f},violet:{hex:0xb51ce8,outer:0x4d0878,highlight:0xf0a0ff},neutral:{hex:0x55cf08,outer:0x205d06,highlight:0xc6ff83}};
 const WORLD_THEMES=[
- {floor:0x0a1420,cell:0x243545,selected:0x385b70,slab:0x101e2b,rim:0xc18a4d,gold:0xe0b66f,block:0x3e5363},
- {floor:0x1b130e,cell:0x443020,selected:0x77502c,slab:0x24180f,rim:0xd18c43,gold:0xf0bd6a,block:0x69513b},
- {floor:0x100e20,cell:0x332b50,selected:0x584d8c,slab:0x19152d,rim:0x9b83d4,gold:0xc8b6f2,block:0x514b72},
- {floor:0x21100f,cell:0x4b2925,selected:0x804439,slab:0x261512,rim:0xc27a56,gold:0xe6b078,block:0x70483f},
- {floor:0x071a27,cell:0x183a4a,selected:0x28627a,slab:0x0a2432,rim:0x55b9cf,gold:0x9bdce8,block:0x315866}
+ {floor:0x07111b,cell:0x172b3b,selected:0x28536b,slab:0x0b1723,rim:0xc18a4d,gold:0xe0b66f,block:0x263e50},
+ {floor:0x170f0a,cell:0x382519,selected:0x704721,slab:0x20140d,rim:0xd18c43,gold:0xf0bd6a,block:0x57402d},
+ {floor:0x0d0b1c,cell:0x262044,selected:0x51447e,slab:0x151126,rim:0x9b83d4,gold:0xc8b6f2,block:0x423b66},
+ {floor:0x1b0c0b,cell:0x3e201d,selected:0x71372f,slab:0x21100e,rim:0xc27a56,gold:0xe6b078,block:0x613a34},
+ {floor:0x06131c,cell:0x123142,selected:0x20566d,slab:0x091e2a,rim:0x55b9cf,gold:0x9bdce8,block:0x294a5a}
 ];
 const ease=t=>1-Math.pow(1-t,3);
 function vecFor(dir,length){const v=[new THREE.Vector3(0,0,-1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0)][dir];return v.multiplyScalar(length)}
 function makeTube(points,radius,material){const curve=new THREE.CatmullRomCurve3(points);return new THREE.Mesh(new THREE.TubeGeometry(curve,28,radius,16,false),material)}
 function makeRing(position,direction,radius,material){
- const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.025,8,22),material);
+ const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.045,10,28),material);
  mesh.position.copy(position);
  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),direction.clone().normalize());
  return mesh;
@@ -38,40 +38,27 @@ class HeroFallback{
 class Hero{
  constructor(canvas){
   if(!THREE)return new HeroFallback(canvas);
-  this.canvas=canvas;this.scene=new THREE.Scene();this.scene.fog=new THREE.Fog(0x071411,12,30);
-  this.camera=new THREE.PerspectiveCamera(33,1,.1,80);this.camera.position.set(5.5,6.2,8.5);this.camera.lookAt(0,.1,0);
+  this.canvas=canvas;this.scene=new THREE.Scene();this.scene.fog=new THREE.Fog(0x071421,14,34);
+  this.camera=new THREE.PerspectiveCamera(33,1,.1,80);this.camera.position.set(5.8,7.8,10.2);this.camera.lookAt(0,.1,0);
   try{this.renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(error){console.warn('PipeConnect: WebGL-Vorschau nicht verfügbar.',error);return new HeroFallback(canvas)}
   this.renderer.setPixelRatio(Math.min(global.devicePixelRatio||1,1.6));this.renderer.setClearColor(0x000000,0);
   this.renderer.outputEncoding=THREE.sRGBEncoding;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.15;
   this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  this.group=new THREE.Group();this.group.scale.setScalar(1.55);this.scene.add(this.group);
-  this.scene.add(new THREE.AmbientLight(0x91c9bc,.85));
-  const key=new THREE.DirectionalLight(0xffe6bb,2.1);key.position.set(5,9,6);key.castShadow=true;this.scene.add(key);
-  const fill=new THREE.PointLight(0x32d4bd,1.6,20);fill.position.set(-5,3,-4);this.scene.add(fill);
+  this.group=new THREE.Group();this.group.scale.setScalar(1.48);this.scene.add(this.group);
+  this.scene.add(new THREE.AmbientLight(0xb3d4e5,.72));
+  const key=new THREE.DirectionalLight(0xffe2c2,2.0);key.position.set(5,9,6);key.castShadow=true;this.scene.add(key);
+  const fill=new THREE.PointLight(0x27bff5,1.2,22);fill.position.set(-5,3,-4);this.scene.add(fill);
   this.build();this.last=0;this.paused=false;this.frame=this.frame.bind(this);this.raf=requestAnimationFrame(this.frame);this.resize();
   this.resizeObserver=global.ResizeObserver?new ResizeObserver(()=>this.resize()):null;if(this.resizeObserver)this.resizeObserver.observe(canvas.parentElement||canvas);
  }
  build(){
-  const metal=new THREE.MeshStandardMaterial({color:0x536e68,metalness:.78,roughness:.24});
-  const gold=new THREE.MeshStandardMaterial({color:0xc9a76b,metalness:.75,roughness:.24});
-  const aqua=new THREE.MeshStandardMaterial({color:0x54d8cd,metalness:.28,roughness:.22,emissive:0x1d8f8a,emissiveIntensity:1.15});
-  const violet=new THREE.MeshStandardMaterial({color:0xa99aff,metalness:.25,roughness:.22,emissive:0x6750bd,emissiveIntensity:.9});
-  const positions=[[-2.15,0,-1.25],[-.65,0,-1.25],[.85,0,-1.25],[2.35,0,-1.25],[-2.15,0,.25],[-.65,0,.25],[.85,0,.25],[2.35,0,.25],[-2.15,0,1.75],[-.65,0,1.75],[.85,0,1.75],[2.35,0,1.75]];
-  const masks=[2|8,2|4,8|2,8,1|2,8|2|4,8|2,1|8,1|2,8|2,8|1,1|8];
-  positions.forEach((p,i)=>{
-   const g=new THREE.Group();g.position.set(p[0],.1,p[2]);this.group.add(g);
-   const plate=new THREE.Mesh(new THREE.CylinderGeometry(.56,.59,.16,40),new THREE.MeshStandardMaterial({color:0x102c27,metalness:.4,roughness:.35}));plate.position.y=-.1;plate.receiveShadow=true;g.add(plate);
-   const mask=masks[i],dirVecs=[new THREE.Vector3(0,0,-1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0)];
-   for(let d=0;d<4;d++)if(mask&[1,2,4,8][d]){
-    const v=dirVecs[d],pts=[new THREE.Vector3(0,.13,0),v.clone().multiplyScalar(.23).add(new THREE.Vector3(0,.17,0)),v.clone().multiplyScalar(.49).add(new THREE.Vector3(0,.12,0))];
-    g.add(makeTube(pts,.145,metal));g.add(makeTube(pts,.072,i%3===0?violet:aqua));
-    g.add(makeRing(pts[2],v,.16,gold));
-   }
-   const hub=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),metal);hub.position.y=.13;g.add(hub);
-   const cap=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),i%3===0?violet:aqua);cap.position.y=.22;g.add(cap);
-  });
-  const orb=new THREE.Mesh(new THREE.SphereGeometry(.12,20,16),new THREE.MeshBasicMaterial({color:0xb6fff5}));orb.position.set(-1.7,.58,0);this.group.add(orb);this.orb=orb;
-  const halo=new THREE.Mesh(new THREE.TorusGeometry(2.8,.018,8,120),new THREE.MeshBasicMaterial({color:0x58d9ca,transparent:true,opacity:.32}));halo.rotation.x=Math.PI/2;halo.position.y=-.05;this.group.add(halo);
+ const palette=[{body:0x00aeea,shell:0x07517e,shine:0x9beaff,ring:0xe6f7fa},{body:0xff4a24,shell:0x94230e,shine:0xffb18b,ring:0xffd5bd},{body:0xb72eea,shell:0x5b117e,shine:0xf0a4ff,ring:0xf5d5ff},{body:0x66d51d,shell:0x286a0c,shine:0xc9ff8d,ring:0xe6ffd0}].map(c=>({body:new THREE.MeshStandardMaterial({color:c.body,metalness:.12,roughness:.22,emissive:c.body,emissiveIntensity:.13}),shell:new THREE.MeshStandardMaterial({color:c.shell,metalness:.24,roughness:.25}),shine:new THREE.MeshStandardMaterial({color:c.shine,metalness:.08,roughness:.18,emissive:c.shine,emissiveIntensity:.06}),ring:new THREE.MeshStandardMaterial({color:c.ring,metalness:.3,roughness:.2})}));
+ const positions=[],rows=3,cols=4,spacing=1.48;for(let r=0;r<rows;r++)for(let col=0;col<cols;col++)positions.push([(col-(cols-1)/2)*spacing,0,(r-(rows-1)/2)*spacing]);
+ const masks=[6,10,12,8,3,10,9,5,3,10,12,9],colors=[0,1,2,2,0,1,3,2,0,3,3,1];
+ positions.forEach((p,i)=>{const g=new THREE.Group();g.position.set(p[0],.08,p[2]);this.group.add(g);const m=palette[colors[i]],plate=new THREE.Mesh(new THREE.CylinderGeometry(.61,.65,.16,40),new THREE.MeshStandardMaterial({color:0x102536,metalness:.42,roughness:.34}));plate.position.y=-.12;plate.castShadow=true;plate.receiveShadow=true;g.add(plate);
+ const dirs=[new THREE.Vector3(0,0,-1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0)];for(let d=0;d<4;d++)if(masks[i]&[1,2,4,8][d]){const v=dirs[d],end=v.clone().multiplyScalar(.69),pts=[new THREE.Vector3(0,.2,0),v.clone().multiplyScalar(.23).add(new THREE.Vector3(0,.28,0)),v.clone().multiplyScalar(.48).add(new THREE.Vector3(0,.25,0)),v.clone().multiplyScalar(.69).add(new THREE.Vector3(0,.24,0))];g.add(makeTube(pts,.285,m.shell));g.add(makeTube(pts,.245,m.body));g.add(makeTube(pts.map(q=>new THREE.Vector3(q.x,q.y+.12,q.z)),.042,m.shine));g.add(makeRing(end.clone().add(new THREE.Vector3(0,.24,0)),v,.265,m.ring));const bore=new THREE.Mesh(new THREE.CircleGeometry(.19,24),new THREE.MeshStandardMaterial({color:0x0b2431,metalness:.1,roughness:.55}));bore.position.copy(end).add(new THREE.Vector3(0,.24,0));bore.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v);g.add(bore)}
+ const hub=new THREE.Mesh(new THREE.SphereGeometry(.27,24,18),m.body);hub.position.y=.24;hub.castShadow=true;g.add(hub);const glint=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),m.shine);glint.position.set(-.08,.42,-.07);g.add(glint)});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(6.45,.18,4.9),new THREE.MeshStandardMaterial({color:0x142a3a,metalness:.55,roughness:.31}));base.position.set(0,-.28,0);base.receiveShadow=true;this.group.add(base);const rim=new THREE.Mesh(new THREE.BoxGeometry(6.55,.07,5),new THREE.MeshStandardMaterial({color:0xd19a4d,metalness:.7,roughness:.24}));rim.position.set(0,-.39,0);this.group.add(rim);const orb=new THREE.Mesh(new THREE.SphereGeometry(.14,20,16),new THREE.MeshBasicMaterial({color:0xb9f8ff}));orb.position.set(-2,.6,0);this.group.add(orb);this.orb=orb;
  }
  resize(){
   const w=Math.max(1,this.canvas.clientWidth||this.canvas.parentElement.clientWidth||360),h=Math.max(1,this.canvas.clientHeight||this.canvas.parentElement.clientHeight||260);
@@ -202,7 +189,7 @@ class Board{
  addCell(index,tile){
   const p=this.position(index,this.size);
   const selected=index===this.selected;
-  const material=new THREE.MeshStandardMaterial({color:selected?this.theme.selected:this.theme.cell,metalness:.22,roughness:.48,emissive:selected?0x0b5749:0x06100e,emissiveIntensity:selected?.42:.12});
+  const material=new THREE.MeshStandardMaterial({color:selected?this.theme.selected:this.theme.cell,metalness:.16,roughness:.66,emissive:selected?0x0b2637:0x020914,emissiveIntensity:selected?.18:.035});
   const plate=new THREE.Mesh(new THREE.BoxGeometry(1.02,.12,1.02),material);plate.position.set(p.x,-.01,p.z);plate.receiveShadow=true;plate.castShadow=true;this.boardGroup.add(plate);
   this.cellMaterials[index]=material;
   const hit=new THREE.Mesh(new THREE.BoxGeometry(1.04,.34,1.04),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide}));
@@ -211,10 +198,10 @@ class Board{
  makePipe(tile,index,oldTransform){
   const p=this.position(index,this.size),root=new THREE.Group();this.boardGroup.add(root);
   const color=COLORS[tile.color]||COLORS.neutral;
-  const shell=new THREE.MeshStandardMaterial({color:color.outer,metalness:.34,roughness:.27});
-  const body=new THREE.MeshStandardMaterial({color:color.hex,metalness:.18,roughness:.23,emissive:color.hex,emissiveIntensity:.12});
-  const highlight=new THREE.MeshStandardMaterial({color:color.highlight,metalness:.08,roughness:.2,emissive:color.highlight,emissiveIntensity:.08});
-  const collar=new THREE.MeshStandardMaterial({color:color.outer,metalness:.48,roughness:.24});
+  const shell=new THREE.MeshStandardMaterial({color:color.outer,metalness:.2,roughness:.24});
+  const body=new THREE.MeshStandardMaterial({color:color.hex,metalness:.08,roughness:.2,emissive:color.hex,emissiveIntensity:.2});
+  const highlight=new THREE.MeshStandardMaterial({color:color.highlight,metalness:.04,roughness:.16,emissive:color.highlight,emissiveIntensity:.12});
+  const collar=new THREE.MeshStandardMaterial({color:color.highlight,metalness:.24,roughness:.2});
   const bore=new THREE.MeshStandardMaterial({color:0x102126,metalness:.16,roughness:.52});
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.36,.39,.13,32),new THREE.MeshStandardMaterial({color:0x18312f,metalness:.52,roughness:.32}));
   base.position.y=.08;base.castShadow=true;root.add(base);
@@ -227,10 +214,10 @@ class Board{
     v.clone().multiplyScalar(.36).add(new THREE.Vector3(0,.27,0)),
     v.clone().multiplyScalar(.52).add(new THREE.Vector3(0,.24,0))
    ];
-   root.add(makeTube(points,.245,shell));
-   root.add(makeTube(points,.215,body));
+   root.add(makeTube(points,.285,shell));
+   root.add(makeTube(points,.245,body));
    const shinePoints=points.map(q=>new THREE.Vector3(q.x,q.y+.075,q.z));
-   root.add(makeTube(shinePoints,.052,highlight));
+   root.add(makeTube(shinePoints,.045,highlight));
    const ring=makeRing(end.clone().add(new THREE.Vector3(0,.24,0)),v,.225,collar);
    ring.material=collar;ring.scale.set(1,1,1);root.add(ring);
    const inner=new THREE.Mesh(new THREE.CircleGeometry(.17,28),bore);
