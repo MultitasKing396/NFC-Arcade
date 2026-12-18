@@ -265,12 +265,12 @@ class Board{
    (route.edges||[]).forEach(edge=>{
     const a=this.position(edge[0]),b=this.position(edge[1]),start=new THREE.Vector3(a.x,.47,a.z),end=new THREE.Vector3(b.x,.47,b.z);
     const curve=new THREE.LineCurve3(start,end);
-    const line=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.055,10,false),new THREE.MeshBasicMaterial({color:pal.body,transparent:true,opacity:.78,depthWrite:false}));this.boardGroup.add(line);
+    const line=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.055,10,false),new THREE.MeshBasicMaterial({color:pal.body,transparent:true,opacity:.78,depthWrite:false}));this.boardGroup.add(line);this.flowObjects.push({line});
    });
    (route.flowEdges||[]).forEach((edge,index)=>{
     const a=this.position(edge[0]),b=this.position(edge[1]),start=new THREE.Vector3(a.x,.58,a.z),end=new THREE.Vector3(b.x,.58,b.z),direction=end.clone().sub(start).normalize();
     const arrow=new THREE.Mesh(new THREE.ConeGeometry(.13,.3,8),new THREE.MeshBasicMaterial({color:pal.shine,transparent:true,opacity:.98,depthWrite:false}));
-    arrow.position.lerpVectors(start,end,.69);arrow.position.y=.64;arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);this.boardGroup.add(arrow);
+    arrow.position.lerpVectors(start,end,.69);arrow.position.y=.64;arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);this.boardGroup.add(arrow);this.flowObjects.push({mesh:arrow});
     const particle=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),new THREE.MeshBasicMaterial({color:pal.shine,transparent:true,opacity:.98}));
     this.boardGroup.add(particle);
     this.flowObjects.push({particle,start,end,phase:index*.31});
@@ -283,7 +283,10 @@ class Board{
   });
  }
  clearFlow(){
-  for(const o of this.flowObjects){if(o.line){this.boardGroup.remove(o.line);o.line.geometry.dispose();o.line.material.dispose()}if(o.particle){this.boardGroup.remove(o.particle);o.particle.geometry.dispose();o.particle.material.dispose()}}
+  for(const o of this.flowObjects){
+   const object=o.line||o.particle||o.mesh;if(!object)continue;
+   this.boardGroup.remove(object);object.geometry.dispose();object.material.dispose();
+  }
   for(const o of this.leakObjects){this.boardGroup.remove(o.mesh);o.mesh.geometry.dispose();o.mesh.material.dispose()}
   this.flowObjects=[];this.leakObjects=[];
  }
@@ -304,7 +307,7 @@ class Board{
    if(m){const p=reduce?1:clamp((performance.now()-m.start)/m.duration,0,1),e=ease(p);root.position.x=m.sx+(m.tx-m.sx)*e;root.position.z=m.sz+(m.tz-m.sz)*e;root.rotation.y=m.sr+(m.tr-m.sr)*e;if(p>=1)delete root.userData.motion}
    if(root.userData.halo&&!reduce){const pulse=1+Math.sin(now*2.7+entry.index)*.08;root.userData.halo.scale.setScalar(pulse);root.userData.core.scale.setScalar(1+Math.sin(now*3.2+entry.index)*.1);if(root.userData.innerHalo)root.userData.innerHalo.scale.setScalar(1+Math.sin(now*2.2+entry.index)*.045)}
   });
-  this.flowObjects.forEach((o,i)=>{const p=reduce?.62:(now*.42+(o.phase!==undefined?o.phase:i*.23))%1;o.particle.position.lerpVectors(o.start,o.end,p)});
+  this.flowObjects.forEach((o,i)=>{if(!o.particle)return;const p=reduce?.62:(now*.42+(o.phase!==undefined?o.phase:i*.23))%1;o.particle.position.lerpVectors(o.start,o.end,p)});
   this.leakObjects.forEach(o=>{o.mesh.position.y=o.base.y+Math.abs(Math.sin(now*2.5+o.seed))*.18;o.mesh.material.opacity=.42+Math.sin(now*3+o.seed)*.25});
   this.renderer.render(this.scene,this.camera);
  }
