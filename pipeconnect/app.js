@@ -48,6 +48,7 @@ function updateHome(){
  const saved=data.session&&data.session.id&&!data.progress.completed[data.session.id],id=saved?data.session.id:nextAvailableLevel();
  $('continue-title').textContent=saved?'Weiter spielen':id===1?'Spiel starten':id===null?'Kampagne ansehen':'Weiter';
  $('continue-subtitle').textContent=saved?'Level '+String(id).padStart(2,'0')+' fortsetzen':id===null?'Alle 100 Level abgeschlossen':'Level '+String(id).padStart(2,'0')+' wartet';
+ $('continue-button').querySelector('span:nth-child(2)').textContent=saved?'WEITER SPIELEN':id===null?'KAMPAGNE ANSEHEN':id===1?'LEVEL 01 STARTEN':'LEVEL '+String(id).padStart(2,'0')+' STARTEN';
  $('home-progress').textContent=String(completedCount()).padStart(2,'0')+' / 100';
 }
 function progressCount(world){return PipeEngine.worldProgress(data.progress,world)}
