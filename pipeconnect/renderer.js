@@ -267,17 +267,19 @@ class Board{
 class Hero{
  constructor(canvas){
   const E=global.PipeEngine,size=6,board=Array(size*size).fill(null),streamInfo=[];
+  const rows=[0,1,3,4],shapeMasks=[10,3,11,15];
   E.COLORS.forEach((color,s)=>{
-   const row=[0,1,3,4][s],source=row*size,goal=row*size+size-1;
+   const row=rows[s],source=row*size,goal=row*size+size-1;
    streamInfo.push({index:s,color:color.id,name:color.name,hex:color.hex,css:color.css,sourceIndex:source,goalIndex:goal});
    for(let col=0;col<size;col++){
-    const index=row*size+col,mask=col===0?2:col===size-1?8:10,kind=col===0?'source':col===size-1?'goal':'pipe';
+    const index=row*size+col,mask=col===0?2:col===size-1?8:shapeMasks[s],kind=col===0?'source':col===size-1?'goal':'pipe';
     board[index]={uid:'HERO-'+s+'-'+col,kind,color:color.id,finish:color.id,baseMask:mask,rotation:0,homeIndex:index,homeRotation:0,fixed:true,movable:false,active:true,stream:s,routeOrder:col};
    }
   });
   const state={size:size,world:1,board:board};
   this.board=new Board(canvas,{hero:true});
-  this.board.renderBoard(state,E.inspect(board,size,streamInfo));
+  // The home scene is a shape-and-color showcase, not a live solvable puzzle.
+  this.board.renderBoard(state,null);
  }
  pause(){this.board.pause()}resume(){this.board.resume();this.board.resize()}dispose(){this.board.dispose()}
 }
