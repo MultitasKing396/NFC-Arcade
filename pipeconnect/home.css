@@ -607,3 +607,71 @@
 @media (prefers-reduced-motion:reduce){
  #home .plant-start,#home .plant-tools button{transition:none}
 }
+
+
+/* PipeConnect home: compact first-screen composition, aligned from the top. */
+#home.plant-home{
+ display:flex;
+ flex-direction:column;
+}
+#home .plant-main{
+ flex:1 0 auto;
+ align-content:start;
+ justify-content:start;
+ gap:clamp(8px,1.2svh,12px);
+ padding:10px 0 12px;
+}
+#home .plant-title{gap:0}
+#home .plant-title h1{margin:0}
+#home .plant-hero{
+ height:clamp(220px,32svh,270px);
+ min-height:205px;
+}
+#home .plant-hero .scene-caption{
+ justify-content:space-between;
+ align-items:center;
+ gap:7px;
+}
+#home .plant-hero .scene-caption .flow-source,
+#home .plant-hero .scene-caption .flow-goal,
+#home .plant-hero .scene-caption .flow-direction{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ min-height:24px;
+ padding:0 9px;
+ border:1px solid rgba(198,238,230,.38);
+ border-radius:999px;
+ background:rgba(4,23,31,.74);
+ color:#e7faf4;
+ font-size:7px;
+ font-weight:950;
+ letter-spacing:.14em;
+ text-shadow:0 1px 5px rgba(0,0,0,.7);
+}
+#home .plant-hero .scene-caption .flow-source{border-color:rgba(57,232,255,.82);color:#b6faff}
+#home .plant-hero .scene-caption .flow-source::before{
+ content:"";
+ width:7px;height:7px;border-radius:50%;
+ background:#39e8ff;box-shadow:0 0 12px #39e8ff;
+}
+#home .plant-hero .scene-caption .flow-goal{border-color:rgba(255,196,91,.85);color:#ffe5a7}
+#home .plant-hero .scene-caption .flow-goal::after{
+ content:"";
+ width:7px;height:7px;border:2px solid #ffc45b;border-radius:50%;
+ box-shadow:0 0 10px rgba(255,196,91,.7);
+}
+#home .plant-hero .scene-caption .flow-direction{color:#d8fff2}
+#home .plant-hero .scene-caption .flow-direction b{font-size:13px;color:#79f1c7}
+#home .plant-hero-foot{font-size:7px}
+@media (max-width:430px){
+ #home .plant-main{align-content:start;gap:8px;padding:8px 0 10px}
+ #home .plant-hero{height:clamp(210px,30svh,250px);min-height:195px}
+ #home .plant-hero .scene-caption .flow-source,
+ #home .plant-hero .scene-caption .flow-goal,
+ #home .plant-hero .scene-caption .flow-direction{min-height:22px;padding:0 7px;font-size:6px;letter-spacing:.1em}
+}
+@media (max-height:740px) and (max-width:719px){
+ #home .plant-main{align-content:start;gap:7px;padding:6px 0 8px}
+ #home .plant-hero{height:clamp(190px,29svh,220px);min-height:185px}
+}
