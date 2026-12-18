@@ -141,7 +141,7 @@ function buildLevel(id){
 function inspect(board,size,streamInfo){
  const streams=[],routes=[],leaks=[],mixingEdges=new Set(),visitedGlobal=new Set();
  for(const stream of streamInfo){
-  const start=stream.sourceIndex,goal=stream.goalIndex,color=stream.color,queue=[start],visited=new Set([start]),parent=new Map(),edges=[],route=[];
+  const start=stream.sourceIndex,goal=stream.goalIndex,color=stream.color,queue=[start],visited=new Set([start]),parent=new Map(),edges=[],flowEdges=[],route=[];
   while(queue.length){
    const current=queue.shift(),tile=board[current];if(!tile||tile.color!==color)continue;
    const c=coords(size,current),mask=tileMask(tile);
@@ -155,7 +155,7 @@ function inspect(board,size,streamInfo){
      leaks.push({index:current,dir:d,color});continue;
     }
     const key=Math.min(current,ni)+':'+Math.max(current,ni);
-    if(!visited.has(ni)){visited.add(ni);parent.set(ni,current);queue.push(ni)}
+    if(!visited.has(ni)){visited.add(ni);parent.set(ni,current);queue.push(ni);flowEdges.push([current,ni])}
     if(!edges.some(e=>Math.min(e[0],e[1])+':'+Math.max(e[0],e[1])===key))edges.push([current,ni]);
    }
   }
@@ -164,7 +164,7 @@ function inspect(board,size,streamInfo){
   if(connected){let step=goal;route.push(step);while(parent.has(step)){step=parent.get(step);route.push(step)}route.reverse()}
   const complete=connected&&visited.size===total;
   streams.push({color,name:stream.name,connected,complete,visited:visited.size,total,route});
-  routes.push({color,name:stream.name,hex:stream.hex,edges,route,leaks:leaks.filter(l=>l.color===color)});
+  routes.push({color,name:stream.name,hex:stream.hex,edges,flowEdges,route,leaks:leaks.filter(l=>l.color===color)});
  }
  const solved=streams.length===streamInfo.length&&streams.every(s=>s.complete)&&leaks.length===0&&mixingEdges.size===0;
  let message='Warte auf eine Verbindung zur Quelle.';
