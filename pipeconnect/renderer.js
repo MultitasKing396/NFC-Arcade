@@ -8,7 +8,7 @@ const PIPE_PALETTES={
  tee:{body:0xff3f46,deep:0x7d111c,shine:0xffa5a9,metal:0xffe6e7},
  cross:{body:0xb34bea,deep:0x511b75,shine:0xe1b0ff,metal:0xf4e2ff},
  cap:{body:0x93a7b5,deep:0x3d5362,shine:0xd8e7ef,metal:0xf0f6fa},
- source:{body:0x00dfff,deep:0x00536e,shine:0xb9f7ff,metal:0xf0ffff},
+ source:{body:0x123f9a,deep:0x061b4b,shine:0x5d91f0,metal:0xb9d4ff},
  goal:{body:0xffe28a,deep:0x98752b,shine:0xfff3bd,metal:0xfff9df}
 };
 function pipePalette(tile){
@@ -21,7 +21,7 @@ function pipePalette(tile){
  return PIPE_PALETTES.cap;
 }
 const WORLDS=[
- {bg:0x06121e,plate:0x0b2132,cell:0x315a73,selected:0x4d8eaa,edge:0x19364b,accent:0x39dfff},
+ {bg:0x06101c,plate:0x0a1c30,cell:0x17466c,selected:0x287da8,edge:0x0b2944,accent:0x39dfff},
  {bg:0x1a110c,plate:0x35251a,cell:0x4c3626,selected:0x765034,edge:0x67452b,accent:0xe7a55c},
  {bg:0x100d22,plate:0x252044,cell:0x373062,selected:0x5b4c91,edge:0x39315b,accent:0xb39af1},
  {bg:0x100f16,plate:0x2d2521,cell:0x49352c,selected:0x76503d,edge:0x704c3c,accent:0xf18b76},
@@ -105,7 +105,7 @@ class FallbackBoard{
    });
    c.fillStyle='#'+pal.deep.toString(16).padStart(6,'0');c.beginPath();c.arc(cx,cy,cell*.18,0,Math.PI*2);c.fill();c.fillStyle='#'+pal.body.toString(16).padStart(6,'0');c.beginPath();c.arc(cx,cy,cell*.14,0,Math.PI*2);c.fill();
    if(t.kind==='source'||t.kind==='goal'){
-    const source=t.kind==='source',accent=source?'#62edff':'#ffe28a',label=source?'START':'ZIEL';
+    const source=t.kind==='source',accent=source?'#6da3ff':'#ffe28a',label=source?'START':'ZIEL';
     c.save();c.fillStyle=source?'#063846':'#79601d';roundRect(c,cx-cell*.34,cy+cell*.27,cell*.68,Math.max(12,cell*.22),5);c.fill();
     c.strokeStyle=accent;c.lineWidth=1.5;roundRect(c,cx-cell*.34,cy+cell*.27,cell*.68,Math.max(12,cell*.22),5);c.stroke();
     c.fillStyle=source?'#bafaff':'#fff4c4';c.font='900 '+Math.max(7,cell*.115)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(label,cx,cy+cell*.38);c.restore();
@@ -135,13 +135,13 @@ class Board{
   try{this.renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(error){console.warn('PipeConnect WebGL fallback',error);return new FallbackBoard(canvas,this.options)}
   this.renderer.setPixelRatio(Math.min(global.devicePixelRatio||1,1.6));this.renderer.setClearColor(0x000000,0);
   if(THREE.SRGBColorSpace!==undefined&&'outputColorSpace' in this.renderer)this.renderer.outputColorSpace=THREE.SRGBColorSpace;else if(THREE.sRGBEncoding!==undefined)this.renderer.outputEncoding=THREE.sRGBEncoding;
-  this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.32;
+  this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.12;
   this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   this.camera=new THREE.OrthographicCamera(-6,6,6,-6,.1,120);
-  this.scene.add(new THREE.AmbientLight(0xb9d8ec,.72));
-  const key=new THREE.DirectionalLight(0xffe6cc,2.1);key.position.set(7,12,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-18;key.shadow.camera.right=18;key.shadow.camera.top=18;key.shadow.camera.bottom=-18;this.scene.add(key);
-  const fill=new THREE.PointLight(0x39cfff,1.35,32);fill.position.set(-7,6,-7);this.scene.add(fill);
-  const rim=new THREE.PointLight(0xc16cff,.7,28);rim.position.set(5,5,8);this.scene.add(rim);
+  this.scene.add(new THREE.AmbientLight(0x9abbd4,.48));
+  const key=new THREE.DirectionalLight(0xd8eaff,1.55);key.position.set(7,12,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-18;key.shadow.camera.right=18;key.shadow.camera.top=18;key.shadow.camera.bottom=-18;this.scene.add(key);
+  const fill=new THREE.PointLight(0x168dff,.72,32);fill.position.set(-7,6,-7);this.scene.add(fill);
+  const rim=new THREE.PointLight(0x6e63ff,.32,28);rim.position.set(5,5,8);this.scene.add(rim);
   this.world=1;this.theme=WORLDS[0];this.floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshStandardMaterial({color:0x071421,roughness:.94,metalness:.05}));this.floor.rotation.x=-Math.PI/2;this.floor.position.y=-.85;this.floor.receiveShadow=true;this.scene.add(this.floor);
   this.boardGroup=new THREE.Group();this.scene.add(this.boardGroup);this.hitTargets=[];this.cellMaterials=[];this.tileMap=new Map();this.flowObjects=[];this.leakObjects=[];this.size=5;this.spacing=1.12;this.selected=-1;this.state=null;this.analysis=null;this.pointerDown=null;this.dragPreview=-1;this.onTap=null;this.onDrag=null;this.onInvalidDrop=null;this.paused=false;
   this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();
@@ -207,7 +207,7 @@ class Board{
  }
  makePipe(tile,index,oldTransform){
   const p=this.position(index),root=new THREE.Group(),pal=pipePalette(tile);
-  const shell=makeMaterial(pal.deep,.27,.22),body=makeMaterial(pal.body,.16,.035,{emissive:pal.body,emissiveIntensity:.56}),shine=makeMaterial(pal.shine,.16,.025,{emissive:pal.shine,emissiveIntensity:.12}),metal=makeMaterial(pal.metal,.2,.32);
+  const shell=makeMaterial(pal.deep,.27,.22),body=makeMaterial(pal.body,.16,.035,{emissive:pal.body,emissiveIntensity:.82}),shine=makeMaterial(pal.shine,.16,.025,{emissive:pal.shine,emissiveIntensity:.12}),metal=makeMaterial(pal.metal,.2,.32);
   const endpoint=tile.kind==='source'||tile.kind==='goal';const footColor=tile.kind==='source'?0x075b76:tile.kind==='goal'?0x76501d:0x172b38;const foot=new THREE.Mesh(new THREE.CylinderGeometry(endpoint ? .5 : .39,endpoint ? .53 : .42,.16,40),makeMaterial(footColor,.3,.58));foot.position.y=-.045;foot.castShadow=true;root.add(foot);
   const mask=tile.baseMask||0;
   for(let d=0;d<4;d++)if(mask&[1,2,4,8][d]){
@@ -222,7 +222,7 @@ class Board{
   if(tile.kind==='source'||tile.kind==='goal'){
    const source=tile.kind==='source';
    // Endpoints stay visually quiet: no decorative rings or light circles around the pipe mouth.
-   const badge=endpointBadge(source?'START':'ZIEL',source?'#064459':'#79601d',source?'#bafaff':'#fff4c4');
+   const badge=endpointBadge(source?'START':'ZIEL',source?'#0a2b70':'#79601d',source?'#d4e4ff':'#fff4c4');
    badge.position.set(0,1.12,0);root.add(badge);
    root.userData.isSource=source;
   }
