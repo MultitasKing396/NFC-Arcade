@@ -111,3 +111,104 @@
  #home .plant-tools button{min-height:49px}
 }
 @media(prefers-reduced-motion:reduce){#home .plant-start,#home .plant-tools button{transition:none}}
+
+/* Premium pass 2 — stronger hierarchy, depth and inviting start state */
+#home.plant-home{
+ background:
+  radial-gradient(ellipse at 50% 40%,rgba(12,104,126,.28),transparent 42%),
+  radial-gradient(ellipse at 100% 12%,rgba(30,104,115,.2),transparent 34%),
+  linear-gradient(155deg,#0b202c 0%,#071721 48%,#030b12 100%);
+}
+#home.plant-home:before{opacity:.24;background-size:34px 34px}
+#home .plant-header{min-height:52px;padding-bottom:12px;border-color:#76d8d044}
+#home .plant-brand{font-size:11px;letter-spacing:.22em}
+#home .plant-mark{width:39px;height:39px;flex-basis:39px;border-radius:13px;box-shadow:inset 0 1px #ffffff38,0 0 22px #35d7d51c,0 8px 22px #0007}
+#home .plant-status{padding:9px 12px;border-color:#70d9d14d;background:linear-gradient(110deg,#0b2a34e8,#081b25e8);color:#c1ddda}
+#home .plant-main{max-width:570px;gap:clamp(11px,1.8svh,17px);padding:clamp(14px,2.4svh,24px) 0}
+#home .plant-title{gap:9px}
+#home .plant-title:before{content:"DAS ROHR-PUZZLE · 100 LEVEL · 5 WELTEN";display:flex;align-items:center;gap:8px;color:#91c9c6;font-size:7px;font-weight:950;letter-spacing:.22em}
+#home .plant-title:after{content:"VERBINDE DIE LEITUNGEN. FINDE DEN WEG.";display:block;color:#9bbab9;font-size:8px;font-weight:800;letter-spacing:.17em}
+#home .plant-title h1{font-size:clamp(38px,10.4vw,55px);letter-spacing:-.078em;text-shadow:0 6px 26px #0005}
+#home .plant-title h1 span{color:#5ce4df;text-shadow:0 0 24px #48e1dc42}
+#home .plant-hero{
+ height:clamp(225px,32svh,295px);min-height:210px;
+ border:1px solid #65d8d5c9;border-radius:20px;
+ background:
+  radial-gradient(ellipse at 50% 48%,#1d6678 0%,#104050 48%,#071d2b 100%);
+ box-shadow:inset 0 1px #ffffff3a,inset 0 -30px 55px #020a10a8,0 20px 48px #0008,0 0 30px #21c8d31b;
+}
+#home .plant-hero:before{
+ background:
+  linear-gradient(#a7f3e51b 1px,transparent 1px),
+  linear-gradient(90deg,#a7f3e51b 1px,transparent 1px),
+  radial-gradient(ellipse at center,transparent 38%,#020b126e 100%);
+ background-size:28px 28px,28px 28px,auto;
+}
+#home .plant-hero .scene-caption{top:12px;left:12px;right:12px}
+#home .plant-hero .scene-caption span{
+ min-height:25px;padding:0 10px;border-color:#a1e9e15e;
+ background:linear-gradient(120deg,#061923eF,#0a2834ed);
+ box-shadow:0 4px 14px #0005;
+}
+#home .plant-hero .scene-caption .flow-source{border-color:#24d9ff;color:#b5f6ff}
+#home .plant-hero .scene-caption .flow-goal{border-color:#f6d477;color:#fff0b7}
+#home .plant-hero-foot{left:13px;right:13px;bottom:11px;color:#c0e4dc}
+#home .plant-console{
+ padding:10px;gap:9px;border-color:#65d5ca70;border-radius:16px;
+ background:linear-gradient(135deg,#123c43f5 0%,#0b2934f5 56%,#071b27f5 100%);
+ box-shadow:inset 0 1px #ffffff25,0 14px 34px #0006,0 0 24px #2dd6c31a;
+}
+#home .plant-mission{min-height:62px;padding:8px 11px;border-color:#7edbd13b;background:linear-gradient(110deg,#061923b8,#0b2932b8)}
+#home .plant-mission-label{color:#a6d8cd}
+#home .plant-mission strong{font-size:17px}
+#home .plant-mission small{color:#b4cfca;font-size:9px}
+#home .plant-mission:after{width:10px;height:10px;border-color:#62e8dd;box-shadow:0 0 15px #62e8dd88}
+#home .plant-start{
+ min-height:62px;border:1px solid #a6fff0;
+ background:linear-gradient(105deg,#aaf5dc 0%,#58e0cb 48%,#20b8c5 100%);
+ color:#052b34;font-size:10px;letter-spacing:.16em;
+ box-shadow:inset 0 1px #ffffffd9,0 8px 22px #0005,0 0 24px #3ee4d329;
+}
+#home .plant-start:active{filter:brightness(.96);transform:translateY(1px)}
+#home .plant-start-valve{width:29px;height:29px;flex-basis:29px;border-color:#075d65}
+#home .plant-start-valve:before,#home .plant-start-valve:after{background:#075d65}
+#home .plant-start-valve i{background:#075d65}
+#home .plant-start b{font-size:20px}
+#home .plant-tools{gap:8px}
+#home .plant-tools button{
+ min-height:64px;border-color:#5bb8b17a;border-radius:13px;
+ background:linear-gradient(145deg,#123b46 0%,#0a2531 100%);
+ color:#e4f6f0;font-size:7px;
+ box-shadow:inset 0 1px #ffffff20,0 8px 18px #0004;
+}
+#home .plant-tool-icon{width:27px;height:27px;border-color:#61cfc6a3;background:#39cfc51c;color:#8ff6e3;font-size:14px}
+#home .plant-tools button:active{background:#18505a;border-color:#75e8d8}
+#home .plant-footer{border-color:#78cfc63a;color:#86aaa6;font-size:6px}
+@media(min-width:720px){
+ #home .plant-main{max-width:920px;grid-template-columns:minmax(290px,.78fr) minmax(0,1.22fr);grid-template-areas:"title hero" "console hero" "tools tools";gap:20px 30px}
+ #home .plant-title:before{font-size:8px}
+ #home .plant-title h1{font-size:clamp(50px,5.6vw,76px)}
+ #home .plant-title:after{font-size:9px}
+ #home .plant-hero{height:clamp(380px,55svh,540px)}
+}
+@media(max-width:430px){
+ #home .plant-main{gap:clamp(9px,1.5svh,13px);padding:10px 0}
+ #home .plant-title{gap:6px}
+ #home .plant-title:before{font-size:6px;letter-spacing:.16em}
+ #home .plant-title:after{font-size:6px;letter-spacing:.14em}
+ #home .plant-title h1{font-size:clamp(36px,10.2vw,44px)}
+ #home .plant-hero{height:clamp(210px,30svh,255px);min-height:200px;border-radius:16px}
+ #home .plant-console{padding:8px;gap:7px}
+ #home .plant-mission{min-height:56px;padding:6px 9px}
+ #home .plant-mission strong{font-size:15px}
+ #home .plant-start{min-height:55px;font-size:9px}
+ #home .plant-tools button{min-height:57px}
+}
+@media(max-height:740px) and (max-width:719px){
+ #home .plant-main{gap:7px;padding:5px 0}
+ #home .plant-title h1{font-size:clamp(33px,9vw,40px)}
+ #home .plant-hero{height:clamp(180px,26svh,215px);min-height:175px}
+ #home .plant-console{gap:6px;padding:7px}
+ #home .plant-start{min-height:48px}
+ #home .plant-tools button{min-height:49px}
+}
