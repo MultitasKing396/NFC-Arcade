@@ -105,11 +105,10 @@ class FallbackBoard{
    });
    c.fillStyle='#'+pal.deep.toString(16).padStart(6,'0');c.beginPath();c.arc(cx,cy,cell*.18,0,Math.PI*2);c.fill();c.fillStyle='#'+pal.body.toString(16).padStart(6,'0');c.beginPath();c.arc(cx,cy,cell*.14,0,Math.PI*2);c.fill();
    if(t.kind==='source'||t.kind==='goal'){
-    const source=t.kind==='source',accent=source?'#62edff':'#ffd06d',label=source?'START':'ZIEL';
-    c.save();c.shadowColor=accent;c.shadowBlur=cell*.22;c.strokeStyle=accent;c.lineWidth=Math.max(4,cell*.065);c.beginPath();c.arc(cx,cy,cell*.31,0,Math.PI*2);c.stroke();c.lineWidth=Math.max(2,cell*.025);c.beginPath();c.arc(cx,cy,cell*.39,0,Math.PI*2);c.stroke();c.shadowBlur=0;
-    c.fillStyle=source?'#063846':'#50350c';roundRect(c,cx-cell*.34,cy+cell*.27,cell*.68,Math.max(12,cell*.22),5);c.fill();
+    const source=t.kind==='source',accent=source?'#62edff':'#ffe28a',label=source?'START':'ZIEL';
+    c.save();c.fillStyle=source?'#063846':'#79601d';roundRect(c,cx-cell*.34,cy+cell*.27,cell*.68,Math.max(12,cell*.22),5);c.fill();
     c.strokeStyle=accent;c.lineWidth=1.5;roundRect(c,cx-cell*.34,cy+cell*.27,cell*.68,Math.max(12,cell*.22),5);c.stroke();
-    c.fillStyle=accent;c.font='900 '+Math.max(7,cell*.115)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(label,cx,cy+cell*.38);c.restore();
+    c.fillStyle=source?'#bafaff':'#fff4c4';c.font='900 '+Math.max(7,cell*.115)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(label,cx,cy+cell*.38);c.restore();
    }
    if(this.dragPreview===i){c.strokeStyle='#35f4ff';c.lineWidth=4;c.beginPath();c.arc(cx,cy,cell*.45,0,Math.PI*2);c.stroke()}
   }
