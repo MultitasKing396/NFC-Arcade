@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f5eee2">
+<meta name="description" content="Lester Schwestern – ein Merge-Abenteuer rund um das Restaurant Candela.">
+<title>Lester Schwestern – Candela</title>
+<link rel="stylesheet" href="./styles.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.8 9.8l4.3 4.3m19.8 19.8 4.3 4.3m0-28.4-4.3 4.3M14.1 33.9l-4.3 4.3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="24" r="11" fill="currentColor"/><path d="M19 26c2.4-4.6 7.5-6.4 11-5.2-1 5.1-4.8 8.3-9.4 8.2" fill="none" stroke="#fff4df" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </div>
+      <div class="brand-copy"><div class="brand-name">CANDELA</div><div class="brand-sub">Ein neues Kapitel beginnt</div></div>
+    </div>
+    <div class="resource-bar">
+      <div class="resource energy-resource"><span class="resource-icon">⚡</span><strong id="energy-count">50</strong><span class="resource-cap">/50</span><span class="energy-timer" id="energy-timer">voll</span></div>
+      <div class="resource"><span class="resource-icon coin-icon">●</span><strong id="coin-count">240</strong></div>
+      <div class="resource"><span class="resource-icon star-icon">★</span><strong id="star-count">0</strong></div>
+    </div>
+  </header>
+
+  <nav class="main-tabs" aria-label="Spielbereiche">
+    <button class="tab active" data-view="board"><span>▦</span> Küche</button>
+    <button class="tab" data-view="map"><span>⌁</span> Reise</button>
+    <button class="tab" data-view="restaurant"><span>⌂</span> Candela</button>
+  </nav>
+
+  <main>
+    <section class="view active" id="view-board">
+      <div class="story-banner">
+        <div class="character-pair">
+          <div class="portrait portrait-magdalena"><span>M</span><i>✦</i></div>
+          <div class="portrait portrait-alp"><span>A</span><i>✦</i></div>
+        </div>
+        <div class="story-copy">
+          <div class="chapter-kicker" id="chapter-kicker">KAPITEL 01 · EIN NEUANFANG</div>
+          <p id="story-line">Magdalena: „Das Candela wartet auf uns. Fangen wir an.“</p>
+        </div>
+        <button class="story-open" id="story-open" aria-label="Aktuelle Geschichte öffnen">›</button>
+      </div>
+
+      <div class="order-card">
+        <div class="order-medallion"><span id="goal-emoji">🥖</span></div>
+        <div class="order-copy">
+          <div class="order-eyebrow">BESTELLUNG · LEVEL <span id="level-number">1</span></div>
+          <div class="order-title" id="goal-title">Frische Bruschetta</div>
+          <div class="order-progress"><div class="progress-track"><div class="progress-fill" id="goal-progress"></div></div><span id="goal-count">0/2</span></div>
+        </div>
+        <div class="order-reward"><span>★</span><b>+1</b><small>Stern</small></div>
+      </div>
+
+      <div class="board-heading">
+        <div><span class="section-label">DEINE KÜCHE</span><h1>Zusammenführen</h1></div>
+        <div class="board-hint">Ziehen &amp; kombinieren <span>↗</span></div>
+      </div>
+      <div class="merge-board-wrap">
+        <div class="merge-board" id="merge-board" aria-label="Merge-Spielfeld"></div>
+        <div class="board-shine" aria-hidden="true"></div>
+      </div>
+      <div class="generator-dock">
+        <button class="generator-button" id="generate-button">
+          <span class="generator-visual"><span class="crate-leaf">✦</span><span>🧺</span><i>+</i></span>
+          <span class="generator-copy"><b>Vorratskorb</b><small>Antippen · 1 Energie</small></span>
+          <span class="generator-cost"><span>⚡</span> 1</span>
+        </button>
+        <div class="dock-note"><span class="pulse-dot"></span> Deine Vorräte sind bereit</div>
+      </div>
+    </section>
+
+    <section class="view map-view" id="view-map">
+      <div class="map-header">
+        <div class="section-label">DIE GESCHICHTE GEHT WEITER</div>
+        <h1>Dein Weg nach oben</h1>
+        <p>100 Level, ein gemeinsamer Traum. Schritt für Schritt wird Candela wieder zu dem Ort, der es einmal war.</p>
+        <div class="map-progress-line"><div><b id="map-completed">0</b><span>geschafft</span></div><div><b>100</b><span>Level</span></div><div><b id="map-percent">1%</b><span>Fortschritt</span></div></div>
+      </div>
+      <div class="map-scroll" id="map-scroll">
+        <div class="map-sky">
+          <span class="map-cloud cloud-one">☁</span><span class="map-cloud cloud-two">☁</span>
+          <div class="map-start-label">HIER BEGINNT EURE GESCHICHTE</div>
+          <div class="map-levels" id="map-levels"></div>
+          <div class="map-finish">✦ <span>Das große Finale</span> ✦</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view restaurant-view" id="view-restaurant">
+      <div class="restaurant-heading">
+        <div class="section-label">UNSER ZUHAUSE</div><h1>Das Candela</h1>
+        <p>Aus einer Idee wird ein Lieblingsort. Jede kleine Veränderung bringt uns näher an unseren Traum.</p>
+      </div>
+      <div class="restaurant-art">
+        <div class="art-sun"></div><div class="art-cloud">☁</div>
+        <svg viewBox="0 0 360 224" role="img" aria-label="Illustration des Restaurants Candela">
+          <path d="M25 201h310" stroke="#9eaa83" stroke-width="5" stroke-linecap="round"/>
+          <path d="M45 197V99l135-62 135 62v98z" fill="#ead1ae" stroke="#8c5c43" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M35 102 180 32l145 70-12 17-133-64L47 119z" fill="#b85e46" stroke="#8c4a3b" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M62 112h236v12H62z" fill="#f3e5cd"/>
+          <path d="M76 126h208v71H76z" fill="#f2dfc3"/>
+          <rect x="151" y="130" width="57" height="67" rx="3" fill="#547163" stroke="#8b5844" stroke-width="4"/>
+          <path d="M180 131v65" stroke="#e8d6b8" stroke-width="3"/><circle cx="199" cy="164" r="3" fill="#d9b36f"/>
+          <rect x="87" y="140" width="46" height="39" rx="3" fill="#8da99a" stroke="#8c5c43" stroke-width="4"/><path d="M110 140v39M87 159h46" stroke="#f4e7d2" stroke-width="3"/>
+          <rect x="228" y="140" width="46" height="39" rx="3" fill="#8da99a" stroke="#8c5c43" stroke-width="4"/><path d="M251 140v39M228 159h46" stroke="#f4e7d2" stroke-width="3"/>
+          <path d="M131 88h98v31h-98z" fill="#f7edda" stroke="#8c5c43" stroke-width="3"/><path d="M137 94h86v19h-86z" fill="#c56c4e"/><text x="180" y="108" text-anchor="middle" fill="#fff1d8" font-size="12" font-family="Georgia" letter-spacing="3">CANDELA</text>
+          <path d="M43 198h274" stroke="#6b8066" stroke-width="4"/><path d="M59 196q-3-31 13-38 17 7 12 38M275 196q-5-35 13-40 17 8 12 40" fill="#78916c" stroke="#6b8066" stroke-width="3"/>
+          <circle cx="73" cy="151" r="5" fill="#e1ae6d"/><circle cx="292" cy="151" r="5" fill="#e1ae6d"/>
+          <path d="M94 197v-13h34v13M232 197v-13h34v13" stroke="#a56d4e" stroke-width="4" fill="none"/>
+        </svg>
+        <div class="restaurant-sign">✦ C A N D E L A ✦</div>
+      </div>
+      <div class="renovation-head"><div><div class="section-label">SCHRITT FÜR SCHRITT</div><h2>Unser Restaurant</h2></div><span class="star-wallet">★ <b id="reno-stars">0</b></span></div>
+      <div class="renovation-list" id="renovation-list"></div>
+      <div class="couple-note"><span class="note-quote">“</span><p>„Es muss nicht sofort perfekt sein. Hauptsache, wir bauen es zusammen auf.“</p><small>MAGDALENA &amp; ALP</small></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigation">
+    <button class="bottom-item active" data-view="board"><span>♧</span><small>Küche</small></button>
+    <button class="bottom-item" data-view="map"><span>✧</span><small>Levelkarte</small></button>
+    <button class="bottom-item" data-view="restaurant"><span>⌂</span><small>Restaurant</small></button>
+  </nav>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+  <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <button class="dialog-close" id="dialog-close" aria-label="Schließen">×</button>
+    <div class="dialog-flourish">✦</div>
+    <div class="dialog-kicker" id="dialog-kicker">CANDELA</div>
+    <h2 id="dialog-title">Ein neuer Anfang</h2>
+    <div class="dialog-body" id="dialog-body"></div>
+    <div class="dialog-actions" id="dialog-actions"></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./game.js" defer></script>
+<script src="../pwa-init.js" defer></script>
+</body>
+</html>
