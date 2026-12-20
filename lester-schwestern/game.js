@@ -45,6 +45,23 @@ const portrait=(index)=>{
  const beard=index===3||index===5?'<path d="M17 37q15 22 30 0l-4 13q-12 13-22 0z" fill="'+p.hair+'"/>':'';
  return '<svg viewBox="0 0 64 76" aria-hidden="true"><defs><linearGradient id="coat'+index+'" x2="0" y2="1"><stop stop-color="'+p.cloth+'"/><stop offset="1" stop-color="#321c34"/></linearGradient><linearGradient id="face'+index+'" x2=".8" y2="1"><stop stop-color="'+p.skin+'"/><stop offset="1" stop-color="'+p.shadow+'"/></linearGradient></defs><ellipse cx="32" cy="72" rx="26" ry="4" fill="#482419" opacity=".3"/><path d="M5 74q2-26 27-27t27 27z" fill="url(#coat'+index+')" stroke="'+p.trim+'" stroke-width="1.5"/><path d="M24 49l8 13 8-13" fill="#fff0d6"/><path d="M17 59l15 13 15-13" stroke="'+p.trim+'" stroke-width="2" fill="none"/>'+hairShape+'<ellipse cx="32" cy="30" rx="17" ry="21" fill="url(#face'+index+')"/><path d="M15 27q1-19 18-20 15 0 18 18-8-7-13-15-9 10-23 17z" fill="'+p.hair+'"/>'+ornament+'<ellipse cx="25" cy="32" rx="1.8" ry="2.4" fill="#2d201d"/><ellipse cx="39" cy="32" rx="1.8" ry="2.4" fill="#2d201d"/><path d="M27 41q5 4 10 0" stroke="#843e39" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="21" cy="39" r="3" fill="#f58c82" opacity=".45"/><circle cx="43" cy="39" r="3" fill="#f58c82" opacity=".45"/>'+beard+'<circle cx="14" cy="43" r="2" fill="'+p.trim+'"/><circle cx="50" cy="43" r="2" fill="'+p.trim+'"/></svg>';
 };
+function defaultState(){
+ return {
+  board:null,
+  energy:MAX_ENERGY,
+  energyAt:Date.now(),
+  coins:0,
+  stars:0,
+  orders:[],
+  upgrades:[],
+  seenIntro:false,
+  served:0
+ };
+}
+let state;
+let selected=null;
+let drag=null;
+let toastTimer=null;
 function loadState(){
  try{
   const current=JSON.parse(localStorage.getItem('candela-save-v2'));
@@ -212,5 +229,5 @@ function start(){
  init();tickEnergy();render();save();
  if(!state.seenIntro){state.seenIntro=true;save();showModal('Willkommen im Candela!','<p>💃🏻 <b>Magdalena</b> und 🤵🏻 <b>Alp</b> haben das mexikanische Restaurant von Abuela geerbt. Das Lokal braucht dringend frischen Wind – und die Nachbarschaft liefert mehr Gesprächsstoff als Zutaten.</p><p>Deine Aufgabe: Zutaten verschmelzen, Bestellungen erfüllen und Candela Stück für Stück wieder groß machen.</p>',[{label:'¡Vamos!',kind:'alt'}])}
 }
-start();setInterval(()=>{tickEnergy();updateHud()},1000);
+start();setInterval(()=>{tickEnergy();updateHud();save()},1000);
 })();
