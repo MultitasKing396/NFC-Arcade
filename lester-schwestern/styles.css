@@ -199,3 +199,25 @@ button:focus-visible{outline:3px solid #d5a25b;outline-offset:3px}
 @keyframes itemPop{0%{transform:scale(.72);opacity:.55}72%{transform:scale(1.09)}100%{transform:scale(1);opacity:1}}
 .tile.merge-pop{animation:itemPop .28s cubic-bezier(.2,.8,.2,1) both}
 .tile.item{will-change:transform}
+
+/* Guest order cards: illustrated customers, speech bubbles and a waiting queue */
+.customer-order-card{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:10px 9px;background:linear-gradient(115deg,#fffdfa,#f7ecdf);border:1px solid #e8d7c1;border-radius:16px;box-shadow:0 6px 16px #71563810;position:relative;overflow:hidden}
+.customer-portrait-wrap{width:69px;flex:none;display:grid;justify-items:center;gap:5px}
+.customer-avatar{width:59px;height:63px;display:grid;place-items:center;position:relative;border-radius:19px 19px 15px 15px;border:3px solid #fff9ee;box-shadow:0 4px 10px #60432a22;font-size:37px;overflow:visible}
+.customer-avatar.rose{background:linear-gradient(145deg,#f3d0c8,#d99688)}.customer-avatar.sage{background:linear-gradient(145deg,#d4e0c8,#91ae91)}.customer-avatar.peach{background:linear-gradient(145deg,#f3d8b8,#e6a878)}.customer-avatar.blue{background:linear-gradient(145deg,#c8dce2,#7fa4b2)}.customer-avatar.lilac{background:linear-gradient(145deg,#e1d3eb,#b49acb)}.customer-avatar.gold{background:linear-gradient(145deg,#f0dfb0,#d5b46d)}.customer-avatar.teal{background:linear-gradient(145deg,#c5e1d7,#78aa9c)}.customer-avatar.coral{background:linear-gradient(145deg,#f1c7bb,#d98672)}
+.customer-avatar>span{filter:drop-shadow(0 2px 1px #68472c22);transform:translateY(2px)}
+.customer-heart{position:absolute;right:-5px;top:-7px;width:19px;height:19px;border:2px solid #fff8ed;border-radius:50%;display:grid;place-items:center;background:#d77e73;color:white;font-size:9px;font-style:normal}
+.customer-status{font-size:7px;letter-spacing:.1em;font-weight:950;color:#b57958;white-space:nowrap}
+.customer-order-copy{flex:1;min-width:0}
+.customer-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:8px;color:#a78c72}
+.customer-level{font-weight:900;letter-spacing:.1em;color:#b17a55}
+.customer-name{font-family:Georgia,serif;font-size:16px;line-height:1.15;font-weight:700;color:#5a4333;margin-top:3px}
+.customer-speech{position:relative;margin:5px 0 7px;padding:6px 8px;background:#fff9ef;border:1px solid #efe1cf;border-radius:9px 9px 9px 2px;color:#8b745f;font-family:Georgia,serif;font-style:italic;font-size:10px;line-height:1.3}
+.customer-speech:before{content:"";position:absolute;left:-4px;bottom:-1px;width:7px;height:7px;background:#fff9ef;border-left:1px solid #efe1cf;border-bottom:1px solid #efe1cf;transform:skew(-22deg)}
+.customer-request{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:10px;background:#f1e5d4;border:1px solid #e8d8c2}
+.request-emoji{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:9px;background:#fff9ef;font-size:21px;box-shadow:0 2px 4px #785a3715}
+.request-details{flex:1;min-width:0}.request-details>b{display:block;font-family:Georgia,serif;font-size:11px;color:#624a37;margin-bottom:4px}.request-details .order-progress{gap:5px}.request-details .progress-track{height:5px}.request-details .order-progress span{font-size:9px}
+.customer-order-card .order-reward{padding-left:7px;min-width:31px}
+.customer-queue{display:flex;align-items:center;gap:5px;margin:6px 2px 14px;padding:5px 7px;border-radius:10px;background:#f1e8dc;color:#9e866d}
+.queue-label{font-size:7px;letter-spacing:.12em;font-weight:950;color:#b17d58}.queue-person{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#fffaf2;border:1px solid #e4d4be;font-size:14px}.queue-copy{font-size:8px;color:#a38b73;margin-left:auto}
+@media(max-width:390px){.customer-order-card{gap:6px;padding:8px 7px}.customer-portrait-wrap{width:61px}.customer-avatar{width:54px;height:57px;font-size:33px}.customer-name{font-size:15px}.customer-speech{font-size:9px;padding:5px 6px}.customer-order-card .order-reward{min-width:27px;padding-left:5px}.queue-copy{font-size:7px}}
