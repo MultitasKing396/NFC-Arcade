@@ -4,8 +4,29 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#183d30"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Merge Garden</title><meta name="description" content="Ein liebevoll gestaltetes Merge-Spiel.">
-<link rel="stylesheet" href="./styles.css"><link rel="manifest" href="../manifest.webmanifest">
-</head>
+<link rel="stylesheet" href="./styles.css?v=143"><link rel="manifest" href="../manifest.webmanifest">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden}*{box-sizing:border-box}
+body{background:#1a3e31!important;font-family:system-ui,-apple-system,sans-serif!important}
+.game{height:100dvh;width:min(100%,560px);margin:auto;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#fff5df,#f6e5c7 64%,#e9cda1);padding-bottom:env(safe-area-inset-bottom)}
+.hud{height:62px;min-height:62px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;color:#fff4d9;background:linear-gradient(110deg,#163d30,#326348 65%,#50794b);z-index:2}
+.resources{display:flex;gap:4px;align-items:center}.resource{height:34px;display:flex;align-items:center;gap:4px;padding:0 8px;border-radius:18px;background:#fff2d6;color:#4d3b28;font-size:11px;font-weight:900;white-space:nowrap}
+.play{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;padding:8px 9px 6px;overflow:hidden}
+.section-top,.board-top{display:flex;align-items:end;justify-content:space-between;padding:0 2px 5px}
+.section-top h1,.board-top h2{margin:1px 0 0;font-weight:900;color:#31563d;line-height:1.05}
+.guests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;height:clamp(112px,17vh,145px)}
+.guest{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 5px;border:1px solid #d9bf92;border-radius:14px;background:linear-gradient(155deg,#fffaf0,#f0ddba);overflow:hidden}
+.guest-top{display:flex;align-items:center;gap:5px;width:100%}.avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#d9e8d4;font-size:23px}
+.guest-items{width:100%;display:flex;justify-content:center;gap:3px;min-height:29px}.need{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#e6ecd9}.need svg{width:25px;height:25px}
+.board-section{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}
+.board-wrap{flex:none;min-height:0;aspect-ratio:1;width:min(100%,calc(100dvh - 390px));max-height:100%;margin:auto;padding:6px;border-radius:18px;background:linear-gradient(145deg,#b77c48,#74452b);border:2px solid #d9a96b}
+.board{width:100%;height:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:3px;padding:2px;border-radius:11px;background:#a76c3d}
+.cell{min-width:0;min-height:0;position:relative;display:grid;place-items:center;border-radius:6px;background:linear-gradient(145deg,#f6e2bb,#e6c18d);border:1px solid #d8b27e;touch-action:manipulation}
+.cell.empty:after{content:"";width:34%;height:34%;border:1px solid #fff8;border-radius:50%}
+.art,.art svg{width:94%;height:94%;display:block;pointer-events:none}.stack,.level{position:absolute;padding:1px 4px;border-radius:7px;background:#fff8e7;color:#65482d;font-size:7px;font-weight:900}.stack{top:2px;left:2px}.level{right:2px;bottom:2px}
+.game-footer{min-height:46px;display:flex;align-items:center;gap:6px}.selection{display:flex;align-items:center;gap:7px;min-width:0;flex:1}.selection b,.selection small{display:block}.game-footer button{height:32px;padding:0 10px;border:0;border-radius:9px;font-weight:900}
+@media(max-height:740px){.hud{height:54px;min-height:54px}.play{gap:4px;padding:5px 7px}.guests{height:clamp(98px,16vh,118px)}.board-wrap{width:min(100%,calc(100dvh - 335px));padding:4px}}
+</style></head>
 <body>
 <div id="game" class="game">
 <header class="hud">
@@ -33,5 +54,5 @@
 </main>
 <div id="toast" class="toast" role="status"></div>
 </div>
-<script src="./game.js" defer></script><script src="../pwa-init.js" defer></script>
+<script src="./game.js?v=143" defer></script><script src="../pwa-init.js" defer></script>
 </body></html>
