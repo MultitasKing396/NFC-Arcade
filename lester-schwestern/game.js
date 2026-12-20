@@ -89,11 +89,15 @@ function render(){
   return `<div class="cell ${item?.type==='item'&&needed.has(item.chain+'-'+item.level)?'target':''}" data-index="${index}">${content}</div>`;
  }).join('');
  $('#orders').innerHTML=state.orders.map((o,index)=>{
-  const guest=guests[o.guest],dish=chains[o.chain].items[o.level],ready=state.board.some(x=>x?.type==='item'&&x.chain===o.chain&&x.level===o.level);
+  const guest=guests[o.guest],dish=chains[o.chain].items[o.level];
   const selectedReady=selected!==null&&state.board[selected]?.type==='item'&&state.board[selected].chain===o.chain&&state.board[selected].level===o.level;
-  return `<button class="order ${selectedReady?'ready':''}" data-order="${index}" aria-label="Bestellung ${guest[0]}: ${dish[1]} für ${rewards[o.level]} Münzen"><span class="customer">${guest[1]}</span><span class="customer-name">${guest[0]}</span><span class="order-dish">${dish[0]}</span><span class="dish-name">${dish[1]}</span><span class="reward">+${rewards[o.level]} 🪙</span><span class="serve">SERVIEREN</span></button>`;
+  return `<button class="order ${selectedReady?'ready':''}" data-order="${index}" aria-label="Bestellung ${guest[0]}: ${dish[1]} für ${rewards[o.level]} Münzen">
+    <span class="customer-avatar">${guest[1]}</span>
+    <span class="customer-info"><b>${guest[0]}</b><span class="order-request"><span class="request-icon">${dish[0]}</span><span>${dish[1]}</span></span></span>
+    <span class="customer-reward">+${rewards[o.level]}<small>🪙</small></span>
+  </button>`;
  }).join('');
- $('#order-count').textContent=state.orders.length+' hungrige Gäste';
+ $('#order-count').textContent=state.orders.length+' OFFEN';
  updateHud();
 }
 function burst(index){const cell=$('#board').children[index];if(!cell)return;cell.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'})}
@@ -116,7 +120,6 @@ function deliver(index,orderIndex){
  const item=state.board[index],order=state.orders[orderIndex];
  if(!item||item.type!=='item'||!order||item.chain!==order.chain||item.level!==order.level){notify('Das ist leider nicht die richtige Bestellung.');return}
  state.board[index]=null;state.coins+=rewards[order.level];state.stars++;state.served++;state.orders[orderIndex]=randomOrder();selected=null;save();render();notify('Bestellung erledigt! +'+rewards[order.level]+' Münzen · +1 Ruf');
- if(state.served%5===0){const line=gossipLines[Math.floor(Math.random()*gossipLines.length)];$('#gossip').innerHTML='<b>'+line[0]+':</b> '+line[1]}
 }
 function move(from,to){
  if(from===to){tap(from);return}
