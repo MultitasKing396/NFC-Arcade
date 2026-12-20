@@ -311,10 +311,7 @@ function advanceAfterCompletion(){
  const next=state.level+1;startLevel(next);switchView("board");
  if(STORY.some(s=>s.at===next)&&!state.storySeen.includes(next))showStory();
 }
-function dismissModal(){
- if(state.completed>0&&state.completed===state.level){advanceAfterCompletion();return}
- closeModal();
-}
+function dismissModal(){closeModal()}
 function showStory(){
  const story=STORY.find(s=>s.at===state.level)||currentStory();state.storySeen.push(state.level);save();
  showModal(story.title,"<p>"+story.body+"</p>","GESCHICHTE · "+story.chapter,[{label:"Weiter",run:closeModal}]);
