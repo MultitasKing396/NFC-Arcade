@@ -64,9 +64,11 @@ function definition(chain,tier){return CHAINS[chain].items[Math.max(1,Math.min(8
 function itemName(item){return definition(item.chain,item.tier)[0]}
 function itemEmoji(item){return definition(item.chain,item.tier)[2]}
 function itemArtId(item){return definition(item.chain,item.tier)[1]}
+const SPRITE_ITEMS=new Set(["carrot","tomato","cucumber","pepper","lettuce","apple","lemon","orange","berries","beans","espresso","croissant","bread","cake","pasta","pizza"]);
 function iconMarkup(chain,tier,producer=false){
  const id=producer?CHAINS[chain].producerArt:itemArtId({chain,tier});
  const emoji=producer?producerEmoji(chain):itemEmoji({chain,tier});
+ if(!producer&&id&&SPRITE_ITEMS.has(id))return '<span class="art-sprite art-'+id+'" role="img" aria-label="'+itemName({chain,tier})+'"></span>';
  return id?'<svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#'+id+'"></use></svg>':'<span class="emoji-art" aria-hidden="true">'+emoji+'</span>';
 }
 function producerEmoji(chain){return ({garden:"🧺",orchard:"🌳",drinks:"☕",pantry:"🧂",bakery:"♨️",kitchen:"🍳"})[chain]||"🏭"}
