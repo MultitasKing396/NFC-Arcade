@@ -4,18 +4,18 @@ const $=id=>document.getElementById(id);
 const SAVE_KEY="candela_merge_engine_v2";
 const MAX_ENERGY=50,ENERGY_INTERVAL=10000,BOARD_SIZE=49,STORAGE_LIMIT=12;
 const CHAINS={
- garden:{name:"Gemüsegarten",producer:"Erntekorb",producerArt:"basket",unlock:1,items:[
+ garden:{name:"Gemüsegarten",producer:"Erntekorb",producerArt:"generator-garden",unlock:1,items:[
   ["Saatguttüte","seed-bag","🌱"],["Karotte","carrot","🥕"],["Reife Tomate","tomato","🍅"],["Gurke","cucumber","🥒"],["Paprika","pepper","🫑"],["Blattsalat","lettuce","🥬"],["Gemüsekiste","basket","🧺"],["Candela-Gartenplatte",null,"🥗"]]},
- orchard:{name:"Obstgarten",producer:"Orangenbaum",producerArt:"orange",unlock:3,items:[
-  ["Junger Obstbaum","seed-bag","🌱"],["Knackiger Apfel","apple","🍎"],["Zitronen","lemon","🍋"],["Saftige Orange","orange","🍊"],["Beerenmix","berries","🍓"],["Obstkorb","basket","🧺"],["Früchtekompott",null,"🍯"],["Frucht-Tarte",null,"🥧"]]},
- drinks:{name:"Getränkestation",producer:"Kaffeemaschine",producerArt:"espresso",unlock:5,items:[
-  ["Kaffeebohnen","beans","🫘"],["Espresso","espresso","☕"],["Cappuccino",null,"☕"],["Eiskaffee",null,"🧋"],["Frischer Tee",null,"🍵"],["Hausgemachte Limo",null,"🍋"],["Fruchtsaft",null,"🧃"],["Candela-Cocktail",null,"🍹"]]},
- pantry:{name:"Vorratskammer",producer:"Mehlsack",producerArt:"flour",unlock:8,items:[
-  ["Mehl","flour","🌾"],["Frische Eier",null,"🥚"],["Landbutter","butter","🧈"],["Käseauswahl",null,"🧀"],["Frischer Teig",null,"🥣"],["Bauernbrot","bread","🍞"],["Hausgemachte Sauce",null,"🫙"],["Feinkostkorb","basket","🧺"]]},
- bakery:{name:"Backstube",producer:"Backofen",producerArt:"croissant",unlock:12,items:[
-  ["Rührteig",null,"🥣"],["Buttercroissant","croissant","🥐"],["Ofenfrisches Brot","bread","🍞"],["Zimtschnecke",null,"🥮"],["Gebäckdose",null,"🍪"],["Sahnetorte",null,"🍰"],["Festtagstorte",null,"🎂"],["Dessertplatte",null,"🍮"]]},
- kitchen:{name:"Restaurantküche",producer:"Profi-Herd",producerArt:"tomato",unlock:16,items:[
-  ["Frische Kräuter","lettuce","🌿"],["Hausgemachte Pasta",null,"🍝"],["Ofenpizza",null,"🍕"],["Candela-Sandwich",null,"🥪"],["Tagessuppe",null,"🍲"],["Lasagne",null,"🍽️"],["Gourmet-Teller",null,"🍱"],["Chef's Special",null,"👨‍🍳"]]}
+ orchard:{name:"Obstgarten",producer:"Orangenbaum",producerArt:"generator-orchard",unlock:3,items:[
+  ["Junger Obstbaum","seed-bag","🌱"],["Knackiger Apfel","apple","🍎"],["Zitronen","lemon","🍋"],["Saftige Orange","orange","🍊"],["Beerenmix","berries","🍓"],["Obstkorb","basket","🧺"],["Früchtekompott","cake","🍯"],["Frucht-Tarte","pie","🥧"]]},
+ drinks:{name:"Getränkestation",producer:"Kaffeemaschine",producerArt:"generator-drinks",unlock:5,items:[
+  ["Kaffeebohnen","beans","🫘"],["Espresso","espresso","☕"],["Cappuccino","cappuccino","☕"],["Eiskaffee","iced-coffee","🧋"],["Frischer Tee","teapot","🍵"],["Hausgemachte Limo","lemonade","🍋"],["Fruchtsaft","juice","🧃"],["Candela-Cocktail","cocktail","🍹"]]},
+ pantry:{name:"Vorratskammer",producer:"Mehlsack",producerArt:"generator-pantry",unlock:8,items:[
+  ["Mehl","flour","🌾"],["Frische Eier","egg","🥚"],["Landbutter","butter","🧈"],["Käseauswahl","cheese","🧀"],["Frischer Teig","dough","🥣"],["Bauernbrot","bread","🍞"],["Hausgemachte Sauce","sauce","🫙"],["Feinkostkorb","basket","🧺"]]},
+ bakery:{name:"Backstube",producer:"Backofen",producerArt:"generator-bakery",unlock:12,items:[
+  ["Rührteig","dough","🥣"],["Buttercroissant","croissant","🥐"],["Ofenfrisches Brot","bread","🍞"],["Zimtschnecke","cinnamon-roll","🥮"],["Gebäckdose","cookie","🍪"],["Sahnetorte","cake","🍰"],["Festtagstorte","cake","🎂"],["Dessertplatte","pie","🍮"]]},
+ kitchen:{name:"Restaurantküche",producer:"Profi-Herd",producerArt:"generator-kitchen",unlock:16,items:[
+  ["Frische Kräuter","lettuce","🌿"],["Hausgemachte Pasta","pasta","🍝"],["Ofenpizza","pizza","🍕"],["Candela-Sandwich","sandwich","🥪"],["Tagessuppe","soup","🍲"],["Lasagne","lasagna","🍽️"],["Gourmet-Teller","gourmet","🍱"],["Chef's Special","chef","👨‍🍳"]]}
 };
 const CHAIN_ORDER=Object.keys(CHAINS);
 const CUSTOMERS=[
