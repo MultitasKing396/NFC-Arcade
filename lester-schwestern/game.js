@@ -77,7 +77,7 @@ function producerEmoji(chain){return ({garden:"🧺",orchard:"🌳",drinks:"☕"
 function emptySlot(){return state.board.findIndex(x=>!x)}
 function unlockedChains(){return CHAIN_ORDER.filter(k=>state.unlockedProducers[k])}
 function revenueThreshold(level){return level<=1?0:Math.round(220*Math.pow(level-1,1.35))}
-function activeOrderTarget(level=state.level){return level<4?3:level<7?4:level<11?5:level<20?6:level<40?7:8}
+function activeOrderTarget(level=state.level){return 3}
 function titleForLevel(level){if(level<=3)return "Der Neuanfang";if(level<=8)return "Die Küche erwacht";if(level<=15)return "Neue Rezepte";if(level<=24)return "Ein voller Gastraum";if(level<=40)return "Ein guter Ruf";if(level<=60)return "Das Viertel feiert";return "Candela wächst"}
 function levelForRevenue(revenue){let level=1;while(level<100&&revenue>=revenueThreshold(level+1))level++;return level}
 function progressFromRevenue(){return state.level>=100?1:Math.max(0,Math.min(1,(state.revenueTotal-revenueThreshold(state.level))/(revenueThreshold(state.level+1)-revenueThreshold(state.level))))}
