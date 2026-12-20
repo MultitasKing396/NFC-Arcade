@@ -439,3 +439,29 @@ body{background:radial-gradient(ellipse at 12% 0%,#fff5dc 0,transparent 34%),lin
  .orders-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .order-card{padding:8px 6px}
 }
+
+
+/* Heidelberg shop restoration and progressive order pacing */
+.scene-layer{opacity:0;transition:opacity .55s ease}
+.scene-layer.restored{opacity:1}
+.story-scene{object-fit:cover;object-position:center 55%}
+.restaurant-art{height:clamp(230px,48vw,330px);background:#d7c6a9}
+.restaurant-artwork{object-fit:cover;object-position:center center}
+.restaurant-scene-shade{background:linear-gradient(0deg,rgba(37,34,29,.82),rgba(37,34,29,.05) 72%)}
+.restaurant-scene-caption{right:116px;left:15px;bottom:15px}
+.restaurant-scene-caption small{letter-spacing:.13em}
+.restaurant-scene-stamp{max-width:105px;text-align:center;line-height:1.25}
+.order-card.special-order{
+ border-color:#d6ad66;
+ background:linear-gradient(145deg,#fff8df,#f5e2c2);
+ box-shadow:0 0 0 1px #e6c27a66,0 7px 17px #80603720;
+}
+.order-card.special-order:before{background:linear-gradient(90deg,#d9a344,#f0d48a,#c17a4f);height:5px}
+.order-card.special-order .customer-quote{color:#93662d;font-weight:700}
+.orders-heading>span{white-space:nowrap}
+@media(max-width:540px){
+ .restaurant-art{height:245px}
+ .restaurant-scene-caption h2{font-size:20px}
+ .restaurant-scene-caption p{font-size:10px}
+ .story-banner .story-scene{object-position:center 55%}
+}
