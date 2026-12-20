@@ -8,7 +8,7 @@ function save(){try{localStorage.setItem('candela-merge-save',JSON.stringify(sta
 function load(){try{const s=JSON.parse(localStorage.getItem('candela-merge-save'));if(s&&Array.isArray(s.board)&&s.board.length===SIZE)state={...state,...s,selected:-1}}catch(e){}}
 function seed(){initial.forEach(([i,t])=>state.board[i]={type:t})}
 function render(){ $('#energy').textContent=state.energy+'/50';$('#energybar').style.width=(state.energy/50*100)+'%';$('#coins').textContent=state.coins;$('#rep').textContent=state.rep;$('#orders-count').textContent=state.orders.length+' BESTELLUNGEN';
-$('#guests').innerHTML=state.orders.map((g,i)=>'<article class="guest"><div class="order-bubble"><span class="food">'+items[g.want].icon+'</span><span>+10</span><span>🪙</span></div><span class="guest-avatar">'+g.avatar+'</span><b class="guest-name">'+g.name+'</b><div class="guest-sub">'+items[g.want].name+'</div></article>').join('');
+$('#guests').innerHTML=state.orders.map((g,i)=>'<button class="guest" data-order="'+i+'"><div class="order-bubble"><span class="food">'+items[g.want].icon+'</span><span>+10</span><span>🪙</span></div><span class="guest-avatar">'+g.avatar+'</span><b class="guest-name">'+g.name+'</b><div class="guest-sub">'+items[g.want].name+'</div></button>').join('');
 $('#board').innerHTML=state.board.map((v,i)=>{const producer=i===1||i===3||i===5;const selected=i===state.selected;return '<button class="cell '+(producer?'producer ':'')+(selected?'selected':'')+'" data-cell="'+i+'" aria-label="Feld '+(i+1)+'">'+(v?'<span class="item">'+(producer?['🌽','🥑','🍹'][[1,3,5].indexOf(i)]:items[v.type].icon)+'</span>'+(producer?'<span class="level">⚡ 1</span>':''):'')+'</button>'}).join('');
 }
 function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1700)}
@@ -23,7 +23,7 @@ else if(adjacent(from,i)){state.board[i]=state.board[from];state.board[from]=v;t
 else toast('Zwei gleiche Zutaten verbinden');
 state.selected=-1;render();save()}
 function checkOrders(i){const v=state.board[i];if(!v)return;const ix=state.orders.findIndex(g=>g.want===v.type);if(ix>=0){const g=state.orders.splice(ix,1)[0];state.board[i]=null;state.coins+=10;state.rep+=1;toast('Bestellung von '+g.name+' serviert! +10 Münzen');if(!state.orders.length){state.orders=guests.map(g=>({...g}));toast('Alle Gäste glücklich – neue Runde!')}}}
-$('#board').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(b)selectCell(+b.dataset.cell)});
+$('#board').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(b)selectCell(+b.dataset.cell)});\n$('#guests').addEventListener('click',e=>{const card=e.target.closest('[data-order]');if(!card)return;const order=state.orders[+card.dataset.order];if(!order)return;const pos=state.board.findIndex(v=>v&&v.type===order.want);if(pos<0){toast('Dafür fehlt noch: '+items[order.want].name);return}state.board[pos]=null;state.orders.splice(+card.dataset.order,1);state.coins+=10;state.rep++;toast('Bestellung serviert! +10 Münzen');if(!state.orders.length)state.orders=guests.map(g=>({...g}));render();save()});
 $('#settings').addEventListener('click',()=>toast('Casa Candela · Spielstand wird automatisch gespeichert'));
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>toast('Shop kommt mit dem nächsten Kapitel')));
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.tab;if(t!=='Küche')toast(t+' – bald verfügbar')})); 
