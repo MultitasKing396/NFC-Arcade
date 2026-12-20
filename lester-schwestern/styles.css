@@ -91,6 +91,7 @@ button:disabled{cursor:default}
 .cell.producer .cell-art svg{filter:drop-shadow(0 3px 2px #6b4c303a)}
 .item-level{position:absolute;right:2px;bottom:2px;font-size:7px;font-weight:950;color:#8b6a4b;background:#fff8e9ed;border-radius:4px;padding:1px 3px;z-index:2;pointer-events:none}
 .item-charge{position:absolute;top:2px;left:3px;font-size:7px;font-weight:900;color:#a76c3d;background:#fff8e9e8;border-radius:5px;padding:1px 3px;z-index:2;pointer-events:none}
+.item-timer{position:absolute;left:3px;bottom:2px;font-size:6px;line-height:1;font-weight:900;color:#8f6548;background:#fff8e9ed;border-radius:4px;padding:2px 3px;z-index:2;pointer-events:none;font-variant-numeric:tabular-nums}
 .cell.selected{outline:3px solid #dfa95d;outline-offset:-3px;transform:scale(.97)}
 .cell.drag-source{opacity:.35;transform:scale(.94)}
 .cell.merge-target{outline:3px solid #dfb46d;outline-offset:-3px;animation:targetPulse .5s ease infinite alternate}
