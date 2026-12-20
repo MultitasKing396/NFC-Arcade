@@ -47,7 +47,7 @@ function model(T,chain,tier,kind){
 }
 loadWait().then(ok=>{
  if(!ok){document.documentElement.classList.add("three-unavailable");return}
- const T=window.THREE;
+ const T=window.THREE;document.documentElement.classList.add("three-active");
  const canvas=document.createElement("div");canvas.className="candela-3d-layer";board.parentElement.append(canvas);
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.setClearColor(0x000000,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;canvas.appendChild(renderer.domElement);
