@@ -27,6 +27,26 @@ const upgrades=[
  {icon:'🏆',name:'Goldener Sombrero',cost:700,story:'Candela gewinnt den Goldenen Sombrero! Abuelas Schatz war tatsächlich ihr Rezeptbuch. Magdalena und Alp schweigen ausnahmsweise. Fast.'}
 ];
 const rewards=[10,25,50,90,150];
+const portrait=(index)=>{
+ const palettes=[
+  {skin:'#d99b72',hair:'#d8d0bd',cloth:'#8d3761',detail:'#f5cf73'},
+  {skin:'#c98761',hair:'#211820',cloth:'#d84f42',detail:'#f6c45f'},
+  {skin:'#d99a70',hair:'#24151a',cloth:'#b72d43',detail:'#f5d276'},
+  {skin:'#bf8058',hair:'#2b211b',cloth:'#356d54',detail:'#d7a64e'},
+  {skin:'#d8a17d',hair:'#e5dfd0',cloth:'#557b60',detail:'#e7b45b'},
+  {skin:'#bd805b',hair:'#34221b',cloth:'#315b79',detail:'#d8a64d'}
+ ];
+ const p=palettes[index%palettes.length];
+ const hair=index===0||index===4
+  ? '<path d="M13 44C5 16 21 3 34 5c20-2 29 18 18 42l-7-7-2-17c-9 8-20 8-29 1l2 20z" fill="'+p.hair+'"/>'
+  : '<path d="M12 43C7 17 20 4 34 5c19 0 26 17 19 39l-8-8-2-17c-9 7-20 8-29 1z" fill="'+p.hair+'"/>';
+ const accessory=index===0?'<circle cx="18" cy="27" r="5" fill="#d94b55"/><circle cx="18" cy="27" r="2" fill="#ffd47a"/>':
+  index===2?'<path d="M13 23q-2-14 17-17 19 2 22 17-18-8-39 0z" fill="#d83e4e"/><circle cx="20" cy="12" r="4" fill="#ffd36f"/>':
+  index===3?'<path d="M6 22q27-17 55 0l-6 5H12z" fill="#c58b43"/><path d="M16 20q18-20 36 0" fill="#e2b55c"/>':
+  index===5?'<path d="M5 18q26-16 54 0" stroke="#d4a15b" stroke-width="5" fill="none"/>':'';
+ return '<svg viewBox="0 0 64 72" aria-hidden="true"><ellipse cx="32" cy="68" rx="26" ry="5" fill="#5b3526" opacity=".22"/><path d="M7 70q2-24 25-24t25 24z" fill="'+p.cloth+'"/><path d="M25 47l7 10 8-10" fill="#fff0d6"/>'+hair+'<ellipse cx="32" cy="31" rx="17" ry="21" fill="'+p.skin+'"/><path d="M16 29q2-21 17-21 14 1 16 19-8-7-13-15-8 12-20 17z" fill="'+p.hair+'"/>'+accessory+'<ellipse cx="25" cy="33" rx="1.8" ry="2.3" fill="#34251f"/><ellipse cx="39" cy="33" rx="1.8" ry="2.3" fill="#34251f"/><path d="M27 41q5 4 10 0" stroke="#9c4c48" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21" cy="39" r="3" fill="#ee8e83" opacity=".45"/><circle cx="43" cy="39" r="3" fill="#ee8e83" opacity=".45"/><path d="M12 60l8 10M52 60l-8 10" stroke="'+p.detail+'" stroke-width="3" stroke-linecap="round"/></svg>';
+};
+
 const defaultState=()=>({board:null,energy:MAX_ENERGY,energyAt:Date.now(),coins:0,stars:0,orders:[],upgrades:[],seenIntro:false,served:0,createdAt:Date.now()});
 let state=loadState(),selected=null,drag=null,toastTimer=null;
 function loadState(){
@@ -70,8 +90,6 @@ function updateHud(){
  $('#energy-fill').style.width=(state.energy/MAX_ENERGY*100)+'%';
  if(state.energy===MAX_ENERGY)$('#energy-time').textContent='Energie voll';
  else $('#energy-time').textContent='Nächste in '+Math.ceil((REGEN_MS-(Date.now()-state.energyAt))/1000)+' s';
- const level=Math.min(upgrades.length,state.upgrades.length);
- $('#chapter').textContent='KAPITEL '+(level+1)+' · '+(level===0?'NEUSTART':level<upgrades.length?'CAND​ELA WÄCHST':'LEGENDE');
 }
 function notify(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2100)}
 function showModal(title,body,buttons=[{label:'Alles klar',kind:'primary'}]){
@@ -92,9 +110,10 @@ function render(){
   const guest=guests[o.guest],dish=chains[o.chain].items[o.level];
   const selectedReady=selected!==null&&state.board[selected]?.type==='item'&&state.board[selected].chain===o.chain&&state.board[selected].level===o.level;
   return `<button class="order ${selectedReady?'ready':''}" data-order="${index}" aria-label="Bestellung ${guest[0]}: ${dish[1]} für ${rewards[o.level]} Münzen">
-    <span class="customer-avatar">${guest[1]}</span>
-    <span class="customer-info"><b>${guest[0]}</b><span class="order-request"><span class="request-icon">${dish[0]}</span><span>${dish[1]}</span></span></span>
-    <span class="customer-reward">+${rewards[o.level]}<small>🪙</small></span>
+    <span class="speech-order"><span class="speech-dish">${dish[0]}</span><b>+${rewards[o.level]} 🪙</b></span>
+    <span class="portrait">${portrait(o.guest)}</span>
+    <span class="customer-name">${guest[0]}</span>
+    <span class="order-caption">${dish[1]}</span>
   </button>`;
  }).join('');
  $('#order-count').textContent=state.orders.length+' OFFEN';
@@ -188,6 +207,8 @@ $('#orders').addEventListener('click',e=>{const order=e.target.closest('.order')
 $('#shop').addEventListener('click',openShop);
 $('#help').addEventListener('click',help);
 $('#settings').addEventListener('click',settings);
+$('#events').addEventListener('click',()=>notify('Neue Events kommen bald!'));
+$('#missions').addEventListener('click',()=>notify('Deine Missionen werden vorbereitet.'));
 $('#modal-body').addEventListener('click',e=>{const button=e.target.closest('[data-upgrade]');if(button)buyUpgrade(Number(button.dataset.upgrade))});
 $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeModal()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save()}else{tickEnergy();updateHud()}});
