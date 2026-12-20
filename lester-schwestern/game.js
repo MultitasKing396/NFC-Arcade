@@ -267,7 +267,10 @@ function continueAfterWin(){
     openStory(state.activeLevel,true);
   }else if(state.activeLevel===100){
     switchView("map");
-  }else advanceLevel();
+  }else{
+    nextAfterStory=true;
+    advanceLevel();
+  }
 }
 function advanceLevel(){
   const shouldAdvance=nextAfterStory;
