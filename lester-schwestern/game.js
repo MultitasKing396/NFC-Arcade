@@ -19,14 +19,14 @@ const CHAINS={
 };
 const CHAIN_ORDER=Object.keys(CHAINS);
 const CUSTOMERS=[
- {name:"Lena Weber",face:"👩🏻‍🦰",kind:"Stammgast",quote:"Ich habe eure Küche so vermisst!",color:"#f2d9d4"},
- {name:"Herr Berger",face:"👨🏻‍🦳",kind:"Nachbar",quote:"Etwas Herzhaftes wäre wunderbar.",color:"#dce5d8"},
- {name:"Sofia Rossi",face:"👩🏽",kind:"Food-Bloggerin",quote:"Überrascht mich mit etwas Besonderem!",color:"#f0dfc7"},
- {name:"Jonas Klein",face:"👨🏼‍🦱",kind:"Student",quote:"Ein kleiner Muntermacher wäre toll.",color:"#dce5ed"},
- {name:"Mina Yilmaz",face:"👩🏻‍🦱",kind:"Stammgast",quote:"Habt ihr etwas Fruchtiges für mich?",color:"#eadcf0"},
- {name:"Frau Schneider",face:"👵🏻",kind:"Nachbarin",quote:"Wie früher – frisch und mit Liebe.",color:"#e8e2d2"},
- {name:"Ben Fischer",face:"👨🏽‍🦰",kind:"Lieferant",quote:"Ich brauche eine ordentliche Stärkung.",color:"#dbe8df"},
- {name:"Amira Demir",face:"👩🏾",kind:"Künstlerin",quote:"Heute darf es ruhig etwas Raffiniertes sein.",color:"#eedbd1"}
+ {name:"Lena Weber",face:"👩🏻‍🦰",art:"avatar-lena",kind:"Stammgast",quote:"Ich habe eure Küche so vermisst!",color:"#f2d9d4"},
+ {name:"Herr Berger",face:"👨🏻‍🦳",art:"avatar-berger",kind:"Nachbar",quote:"Etwas Herzhaftes wäre wunderbar.",color:"#dce5d8"},
+ {name:"Sofia Rossi",face:"👩🏽",art:"avatar-sofia",kind:"Food-Bloggerin",quote:"Überrascht mich mit etwas Besonderem!",color:"#f0dfc7"},
+ {name:"Jonas Klein",face:"👨🏼‍🦱",art:"avatar-jonas",kind:"Student",quote:"Ein kleiner Muntermacher wäre toll.",color:"#dce5ed"},
+ {name:"Mina Yilmaz",face:"👩🏻‍🦱",art:"avatar-mina",kind:"Stammgast",quote:"Habt ihr etwas Fruchtiges für mich?",color:"#eadcf0"},
+ {name:"Frau Schneider",face:"👵🏻",art:"avatar-schneider",kind:"Nachbarin",quote:"Wie früher – frisch und mit Liebe.",color:"#e8e2d2"},
+ {name:"Ben Fischer",face:"👨🏽‍🦰",art:"avatar-ben",kind:"Lieferant",quote:"Ich brauche eine ordentliche Stärkung.",color:"#dbe8df"},
+ {name:"Amira Demir",face:"👩🏾",art:"avatar-amira",kind:"Künstlerin",quote:"Heute darf es ruhig etwas Raffiniertes sein.",color:"#eedbd1"}
 ];
 const STORY=[
  {at:1,chapter:"KAPITEL 1 · EIN NEUANFANG",line:"Magdalena: „Wir machen Candela wieder zu unserem Lieblingsort.“",title:"Ein neues Kapitel",body:"Magdalena und Alp stehen vor dem alten Candela. Die Türen sind geschlossen, die Küche verwaist. Doch gemeinsam wollen sie das Restaurant wieder zum Leben erwecken."},
@@ -186,7 +186,7 @@ function renderOrders(){
  for(const order of state.orders){
   const card=document.createElement("article");card.className="order-card";card.dataset.orderId=order.id;
   const head=document.createElement("div");head.className="order-head";
-  const avatar=document.createElement("span");avatar.className="customer-avatar";avatar.style.background=order.customer.color;avatar.textContent=order.customer.face;
+  const avatar=document.createElement("span");avatar.className="customer-avatar";avatar.style.background=order.customer.color;avatar.innerHTML='<svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#'+(order.customer.art||"avatar-lena")+'"></use></svg>';
   const identity=document.createElement("div");identity.className="customer-identity";
   const name=document.createElement("div");name.className="customer-name";name.textContent=order.customer.name;
   const kind=document.createElement("div");kind.className="customer-kind";kind.textContent=order.customer.kind;
