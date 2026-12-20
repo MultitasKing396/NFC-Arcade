@@ -145,6 +145,18 @@ function renderGoal(){
   $("customer-kind").textContent=customer.kind;
   $("customer-quote").textContent=customer.quote;
   $("customer-avatar").className="customer-avatar "+customer.color;
+  const queue=$("customer-queue");
+  if(queue){
+    queue.replaceChildren();
+    const label=document.createElement("span");label.className="queue-label";label.textContent="WARTENDE GÄSTE";queue.appendChild(label);
+    for(let offset=1;offset<=3;offset++){
+      const guest=CUSTOMERS[(state.activeLevel-1+offset)%CUSTOMERS.length];
+      const chip=document.createElement("span");chip.className="queue-guest";
+      const face=document.createElement("span");face.className="queue-person";face.textContent=guest.face;
+      const name=document.createElement("small");name.textContent=guest.name.split(" ")[0];
+      chip.append(face,name);queue.appendChild(chip);
+    }
+  }
   const done=spec.amount-state.goalRemaining;
   $("goal-count").textContent=done+"/"+spec.amount;
   $("goal-progress").style.width=(done/spec.amount*100)+"%";
@@ -262,6 +274,7 @@ function closeModal(){
 }
 function dismissModal(){
   if(nextAfterStory){advanceLevel();return;}
+  if(state.levelWon){continueAfterWin();return;}
   closeModal();
 }
 function openStory(level=state.activeLevel,advanceAfter=false){
