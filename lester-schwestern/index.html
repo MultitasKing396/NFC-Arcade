@@ -22,9 +22,10 @@
 </nav>
 <main>
 <section class="view active" id="view-board">
+  <div class="world-location"><span class="location-pin">⌖</span><span><b>HEIDELBERG · ALTSTADT</b><small>Eine kleine Gasse, ein grosser Neuanfang</small></span><i>☀ 18°</i></div>
   <div class="story-banner">
     <svg class="story-scene" viewBox="0 0 900 440" aria-hidden="true"><use href="./items.svg#heidelberg-shop-base"></use><use href="./items.svg#heidelberg-shop-facade" class="scene-layer layer-facade"></use><use href="./items.svg#heidelberg-shop-windows" class="scene-layer layer-windows"></use><use href="./items.svg#heidelberg-shop-sign" class="scene-layer layer-sign"></use><use href="./items.svg#heidelberg-shop-lighting" class="scene-layer layer-lighting"></use><use href="./items.svg#heidelberg-shop-flowers" class="scene-layer layer-flowers"></use><use href="./items.svg#heidelberg-shop-terrace" class="scene-layer layer-terrace"></use><use href="./items.svg#heidelberg-shop-finish" class="scene-layer layer-finish"></use></svg>
-    <div class="character-pair"><div class="portrait magdalena"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#avatar-magdalena-premium"></use></svg></div><div class="portrait alp"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#avatar-alp-premium"></use></svg></div></div>
+    <div class="character-pair"><div class="portrait magdalena"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#portrait-magdalena-v2"></use></svg></div><div class="portrait alp"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#portrait-alp-v2"></use></svg></div></div>
     <div class="story-copy"><small id="chapter-kicker">KAPITEL 1 · EIN NEUANFANG</small><p id="story-line">Magdalena: „Wir machen Candela wieder zu unserem Lieblingsort.“</p></div>
     <button class="story-open" id="story-open" aria-label="Geschichte öffnen">›</button>
   </div>
@@ -34,12 +35,13 @@
   </div>
   <div class="orders-heading"><div><small>DEINE GÄSTE</small><h1>Was darf es sein?</h1></div><span id="orders-count">3 aktive Gäste</span></div>
   <div class="orders-grid" id="orders-grid"></div>
-  <div class="board-heading"><div><small>FRISCH AUS DER KÜCHE</small><h2>Zusammenführen</h2></div><span id="board-hint">Ziehen & kombinieren</span></div>
+  <div class="board-heading"><div><small>DEIN ZUTATEN-ATELIER</small><h2>Dein Spielfeld</h2><p>Füge gleiche Zutaten zusammen und entdecke neue Rezepte.</p></div><span id="board-hint">Ziehen & kombinieren</span></div>
   <div class="board-frame"><div id="merge-board" class="merge-board" aria-label="Merge-Spielfeld"></div></div>
   <div class="selection-panel" id="selection-panel">
     <div class="selection-copy"><b id="selection-title">Wähle einen Gegenstand</b><small id="selection-subtitle">Tippe einen Gegenstand an, um ihn zu verkaufen oder einzulagern.</small></div>
     <button id="sell-button" disabled>Verkaufen</button><button id="store-button" disabled>Lagern</button>
   </div>
+  <div class="producer-intro"><small>HINTER DEN KULISSEN</small><h2>Deine Produktionswelt</h2><p>Jede Station hat ihren eigenen Rhythmus. Tippe sie an, um frische Zutaten zu gewinnen.</p></div>
   <div class="producer-heading"><div><small>DEINE PRODUZENTEN</small><b>Produktionsstationen</b></div><button id="storage-button" class="storage-button">Lager <span id="storage-count">0/12</span></button></div>
   <div id="producer-legend" class="producer-legend"></div>
   <div class="board-footnote"><span class="pulse-dot"></span><span id="producer-hint">Tippe einen Erzeuger an, um Zutaten zu produzieren. Jede Produktion kostet 1 Energie.</span></div>
