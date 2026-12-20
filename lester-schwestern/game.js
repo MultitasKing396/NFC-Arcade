@@ -293,6 +293,16 @@ function showModal(title,body,kicker="CANDELA",actions=[{label:"Weiter",run:clos
  modalOpen=true;$("modal-backdrop").classList.add("open");$("modal-backdrop").setAttribute("aria-hidden","false");
 }
 function closeModal(){modalOpen=false;$("modal-backdrop").classList.remove("open");$("modal-backdrop").setAttribute("aria-hidden","true")}
+function advanceAfterCompletion(){
+ closeModal();
+ if(state.level>=100){switchView("map");return}
+ const next=state.level+1;startLevel(next);switchView("board");
+ if(STORY.some(s=>s.at===next)&&!state.storySeen.includes(next))showStory();
+}
+function dismissModal(){
+ if(state.completed>0&&state.completed===state.level){advanceAfterCompletion();return}
+ closeModal();
+}
 function showStory(){
  const story=STORY.find(s=>s.at===state.level)||currentStory();state.storySeen.push(state.level);save();
  showModal(story.title,"<p>"+story.body+"</p>","GESCHICHTE · "+story.chapter,[{label:"Weiter",run:closeModal}]);
@@ -386,11 +396,7 @@ function completeLevel(){
  state.completed=state.level;state.maxUnlocked=Math.max(state.maxUnlocked,Math.min(100,state.level+1));
  const bonus=50+state.level*4;state.coins+=bonus;state.stars++;
  state.orders=[];state.queue=[];awardProducerDuplicate();placePendingProducers();save();renderAll();
- showModal(state.level===100?"Candela leuchtet!":"Alle Gäste glücklich!",'<p>Du hast alle Bestellungen dieses Abschnitts erfüllt. Candela gewinnt neue Stammgäste und neue Möglichkeiten.</p><div class="order-reward">★ +1 Bonus-Stern　 ● +'+bonus+' Bonus-Münzen</div>',"LEVEL "+state.level,[{label:state.level===100?"Zur Karte":"Nächstes Level",run:()=>{
-  closeModal();if(state.level>=100){switchView("map");return}
-  const next=state.level+1;startLevel(next);switchView("board");
-  if(STORY.some(s=>s.at===next)&&!state.storySeen.includes(next))showStory();
- }}]);
+ showModal(state.level===100?"Candela leuchtet!":"Alle Gäste glücklich!",'<p>Du hast alle Bestellungen dieses Abschnitts erfüllt. Candela gewinnt neue Stammgäste und neue Möglichkeiten.</p><div class="order-reward">★ +1 Bonus-Stern　 ● +'+bonus+' Bonus-Münzen</div>',"LEVEL "+state.level,[{label:state.level===100?"Zur Karte":"Nächstes Level",run:advanceAfterCompletion}]);
 }
 function mergeOrMove(from,to){
  if(from===to||from<0||to<0||state.level>=101)return;
@@ -465,10 +471,10 @@ function boot(){
  $("store-button").addEventListener("click",storeSelected);
  $("storage-button").addEventListener("click",openStorage);
  $("story-open").addEventListener("click",showStory);
- $("dialog-close").addEventListener("click",closeModal);
- $("modal-backdrop").addEventListener("click",e=>{if(e.target===$("modal-backdrop"))closeModal()});
+ $("dialog-close").addEventListener("click",dismissModal);
+ $("modal-backdrop").addEventListener("click",e=>{if(e.target===$("modal-backdrop"))dismissModal()});
  document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>switchView(button.dataset.view)));
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen)closeModal()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen)dismissModal()});
  document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
  for(const type of ["gesturestart","gesturechange","gestureend"])document.addEventListener(type,e=>e.preventDefault(),{passive:false});
  setInterval(()=>{
