@@ -41,14 +41,16 @@ const STORY=[
  {at:100,chapter:"KAPITEL 10 · CANDELA LEUCHTET",line:"Alp: „Willkommen zuhause.“",title:"Candela leuchtet",body:"Das Restaurant erstrahlt in neuem Glanz. Magdalena und Alp feiern mit allen Menschen, die diesen Ort zu etwas Besonderem gemacht haben."}
 ];
 const RENOVATIONS=[
- ["terrace","🌿","Gartenterrasse","Ein gemütlicher Platz im Freien.",3,2],
- ["sign","✦","Leuchtschild","Das Candela bekommt sein neues Leuchten.",5,3],
- ["kitchen","🍳","Profi-Küche","Mehr Platz für neue Rezepte.",8,4],
- ["garden","🍊","Obstgarten","Frische Früchte direkt hinter dem Haus.",12,5],
- ["dining","🪑","Gastraum","Einladend, warm und voller Leben.",16,6],
- ["bar","🍹","Getränkebar","Ein neuer Lieblingsplatz für Gäste.",22,7],
- ["facade","🏡","Fassade","Das Candela zeigt wieder sein Gesicht.",30,8],
- ["salon","✨","Festsaal","Ein Ort für die großen Momente.",45,10]
+ ["facade","🧱","Fassade ausbessern","Risse schließen, Putz erneuern und dem Laden seine Farbe zurückgeben.",1,2],
+ ["windows","🪟","Fenster & Eingang","Klare Scheiben, eine reparierte Tür und ein freundlicher erster Eindruck.",2,2],
+ ["sign","✦","Candela-Leuchtschild","Ein handgefertigtes Schild macht den kleinen Laden endlich sichtbar.",3,3],
+ ["lighting","💡","Licht & Strom","Warme Lampen lassen den Gastraum abends wieder leuchten.",5,3],
+ ["flowers","🌿","Blumen & Grün","Fensterkästen, Kräuter und Pflanzen bringen Leben in die Altstadtgasse.",7,4],
+ ["terrace","🪑","Kleine Außentische","Zwei Tische vor dem Laden schaffen einen gemütlichen Platz.",10,5],
+ ["finish","🍽️","Gastraum einrichten","Holz, warme Farben und liebevolle Details machen Candela einladend.",14,6],
+ ["kitchen","👩‍🍳","Küche erneuern","Bessere Arbeitsflächen und neue Geräte öffnen die Tür zu anspruchsvolleren Gerichten.",18,7],
+ ["bar","☕","Kleine Theke","Eine eigene Theke wird zum Treffpunkt der Nachbarschaft.",25,8],
+ ["salon","✨","Candela wird besonders","Die letzte Verwandlung: ein charaktervoller Lieblingsort mitten in Heidelberg.",40,10]
 ];
 const PRODUCER_CAP=[0,8,11,14],PRODUCER_RECHARGE=[0,18000,14000,11000];
 let state,selectedIndex=null,drag=null,modalOpen=false,toastTimer=null;
@@ -75,7 +77,7 @@ function producerEmoji(chain){return ({garden:"🧺",orchard:"🌳",drinks:"☕"
 function emptySlot(){return state.board.findIndex(x=>!x)}
 function unlockedChains(){return CHAIN_ORDER.filter(k=>state.unlockedProducers[k])}
 function revenueThreshold(level){return level<=1?0:Math.round(220*Math.pow(level-1,1.35))}
-function activeOrderTarget(level=state.level){return level<4?3:level<7?4:level<11?5:6}
+function activeOrderTarget(level=state.level){return level<4?3:level<7?4:level<11?5:level<20?6:level<40?7:8}
 function titleForLevel(level){if(level<=3)return "Der Neuanfang";if(level<=8)return "Die Küche erwacht";if(level<=15)return "Neue Rezepte";if(level<=24)return "Ein voller Gastraum";if(level<=40)return "Ein guter Ruf";if(level<=60)return "Das Viertel feiert";return "Candela wächst"}
 function levelForRevenue(revenue){let level=1;while(level<100&&revenue>=revenueThreshold(level+1))level++;return level}
 function progressFromRevenue(){return state.level>=100?1:Math.max(0,Math.min(1,(state.revenueTotal-revenueThreshold(state.level))/(revenueThreshold(state.level+1)-revenueThreshold(state.level))))}
@@ -98,18 +100,20 @@ function countOnBoard(chain,tier){
 function makeOrder(){
  const available=unlockedChains();if(!available.length)return null;
  const serial=state.orderSerial++;
- const chain=available[(serial+state.level*2)%available.length];
- const maxTier=Math.min(5,2+Math.floor((state.level-1)/5));
- const tier=Math.min(maxTier,(serial%3===0?2:1)+Math.floor((state.level-1)/5));
- const requirements=[{chain,tier,qty:state.level>=28&&serial%4===0?2:1}];
- if(state.level>=6&&available.length>1&&serial%2===1){
-  const chain2=available[(available.indexOf(chain)+1)%available.length];
-  const tier2=1+((serial+Math.floor(state.level/2))%Math.min(4,maxTier));
-  requirements.push({chain:chain2,tier:tier2,qty:1});
+ const special=serial>0&&serial%7===0;
+ const maxTier=Math.min(6,2+Math.floor((state.level-1)/4));
+ const requirements=[];
+ const count=state.level>=18&&special?3:state.level>=6&&(special||serial%2===1)?2:1;
+ for(let n=0;n<count;n++){
+  const chain=available[(serial+n*2+state.level)%available.length];
+  const tier=Math.min(maxTier,1+((serial+n+Math.floor(state.level/4))%Math.min(4,maxTier)));
+  const qty=state.level>=30&&((serial+n)%4===0)?2:1;
+  requirements.push({chain,tier,qty});
  }
  const customer=CUSTOMERS[(serial+state.level-1)%CUSTOMERS.length];
  const tierPoints=requirements.reduce((sum,r)=>sum+r.tier*r.qty,0);
- return {id:nextId(),customer,requirements,reward:24+state.level*5+tierPoints*7+requirements.length*9};
+ const base=24+state.level*5+tierPoints*7+requirements.length*9;
+ return {id:nextId(),customer,requirements,reward:special?Math.round(base*1.65):base,special,bonusLabel:special?"Sonderwunsch · Extra-Trinkgeld":""};
 }
 function fillOrders(){
  const target=activeOrderTarget();
@@ -186,14 +190,14 @@ function renderOrders(){
  const count=state.orders.length;$("orders-count").textContent=count+" aktive Bestellungen";
  if(!count){const p=document.createElement("div");p.className="empty-orders";p.textContent="Alle Gäste sind versorgt.";host.append(p);return}
  for(const order of state.orders){
-  const card=document.createElement("article");card.className="order-card";card.dataset.orderId=order.id;
+  const card=document.createElement("article");card.className="order-card"+(order.special?" special-order":"");card.dataset.orderId=order.id;
   const head=document.createElement("div");head.className="order-head";
   const avatar=document.createElement("span");avatar.className="customer-avatar";avatar.style.background=order.customer.color;avatar.innerHTML='<svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#'+(order.customer.art||"avatar-lena")+'"></use></svg>';
   const identity=document.createElement("div");identity.className="customer-identity";
   const name=document.createElement("div");name.className="customer-name";name.textContent=order.customer.name;
   const kind=document.createElement("div");kind.className="customer-kind";kind.textContent=order.customer.kind;
   identity.append(name,kind);head.append(avatar,identity);
-  const quote=document.createElement("p");quote.className="customer-quote";quote.textContent="„"+order.customer.quote+"“";
+  const quote=document.createElement("p");quote.className="customer-quote";quote.textContent=(order.special?"✦ "+order.bonusLabel+" · ":"")+"„"+order.customer.quote+"“";
   const needs=document.createElement("div");needs.className="order-needs";
   for(const req of order.requirements){
    const row=document.createElement("div");row.className="need-row";
@@ -275,14 +279,15 @@ function renderMap(){
  const scroll=document.querySelector(".map-scroll");requestAnimationFrame(()=>{scroll.scrollTop=Math.max(0,scroll.scrollHeight-scroll.clientHeight)});
 }
 function renderRenovations(){
+ renderRestaurantScene();
  const host=$("renovation-list");host.replaceChildren();
  RENOVATIONS.forEach((area,index)=>{
-  const [id,icon,name,desc,unlock,cost]=area;const done=state.renovations.includes(id),available=state.level>=unlock;
+  const [id,icon,name,desc,unlock,cost]=area;const aliases={flowers:["garden"],finish:["dining"],lighting:["bar"]};const done=state.renovations.includes(id)||(aliases[id]||[]).some(x=>state.renovations.includes(x));const available=state.level>=unlock;
   const card=document.createElement("div");card.className="reno-card";
   const image=document.createElement("div");image.className="reno-icon";image.textContent=icon;
   const copy=document.createElement("div");copy.className="reno-copy";
   const title=document.createElement("b");title.textContent=name;
-  const detail=document.createElement("p");detail.textContent=done?"Wiederhergestellt und bereit für Gäste.":desc;
+  const detail=document.createElement("p");detail.textContent=done?"Wiederhergestellt · Candela wird schöner.":desc;
   copy.append(title,detail);
   const button=document.createElement("button");button.className="reno-button";button.textContent=done?"✓ Fertig":available?"★ "+cost: "🔒 Level "+unlock;
   button.disabled=done||!available;button.addEventListener("click",()=>{
@@ -292,7 +297,22 @@ function renderRenovations(){
   card.append(image,copy,button);host.append(card);
  });
 }
-function renderAll(){renderResources();renderStory();renderOrders();renderBoard();renderSelection();renderProducerLegend()}
+function renderRestaurantScene(){
+ const root=$("restaurant-art");if(!root)return;
+ const restored=new Set(state.renovations||[]);
+ const aliases={flowers:"garden",finish:"dining",lighting:"bar"};
+ const has=id=>restored.has(id)||Object.keys(aliases).some(key=>aliases[key]===id&&restored.has(key));
+ const layers={facade:has("facade"),windows:has("windows"),sign:has("sign"),lighting:has("lighting"),flowers:has("flowers"),terrace:has("terrace"),finish:has("finish")||has("kitchen")||has("bar")||has("salon")};
+ Object.entries(layers).forEach(([name,on])=>root.querySelectorAll(".layer-"+name).forEach(el=>el.classList.toggle("restored",on)));
+ const count=RENOVATIONS.filter(([id])=>has(id)).length;
+ root.dataset.stage=count;
+ const title=count===0?"Ein kleiner Anfang":count<3?"Der Laden erwacht":count<6?"Candela öffnet seine Türen":count<9?"Ein Lieblingsort in Heidelberg":"Das Candela erstrahlt";
+ const copy=count===0?"Ein kleiner, verlassener Laden wartet auf eine zweite Chance.":count<3?"Die ersten Reparaturen sind geschafft. Aus dem alten Laden wird wieder ein Restaurant.":count<6?"Licht, Blumen und Gäste kehren in die Altstadtgasse zurück.":count<9?"Die Nachbarschaft kennt Candela. Innen wird es immer gemütlicher.":"Ein besonderer Ort mitten in Heidelberg – gemeinsam aufgebaut.";
+ const titleEl=$("restaurant-stage-title"),copyEl=$("restaurant-stage-copy"),badge=$("restaurant-stage-badge");
+ if(titleEl)titleEl.textContent=title;if(copyEl)copyEl.textContent=copy;
+ if(badge)badge.textContent=count===0?"GESCHLOSSEN":count+"/10 AUSBAUTEN";
+}
+function renderAll(){renderResources();renderStory();renderOrders();renderBoard();renderSelection();renderProducerLegend();renderRestaurantScene()}
 function toast(message){
  const el=$("toast");el.textContent=message;el.classList.add("show");
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);
