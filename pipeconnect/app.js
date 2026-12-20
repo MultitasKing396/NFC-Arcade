@@ -49,7 +49,12 @@ function updateHome(){
  $('continue-title').textContent=saved?'Weiter spielen':id===1?'Spiel starten':id===null?'Kampagne ansehen':'Weiter';
  $('continue-subtitle').textContent=saved?'Level '+String(id).padStart(2,'0')+' fortsetzen':id===null?'Alle 100 Level abgeschlossen':'Level '+String(id).padStart(2,'0')+' wartet';
  $('continue-button').querySelector('span:nth-child(2)').textContent=saved?'WEITER SPIELEN':id===null?'KAMPAGNE ANSEHEN':id===1?'LEVEL 01 STARTEN':'LEVEL '+String(id).padStart(2,'0')+' STARTEN';
- $('home-progress').textContent=String(completedCount()).padStart(2,'0')+' / 100';
+ const completed=completedCount();
+ $('home-progress').textContent=String(completed).padStart(2,'0')+' / 100';
+ const progressDetail=$('home-progress-detail'),progressBar=$('home-progressbar'),progressTrack=progressBar&&progressBar.parentElement;
+ if(progressDetail)progressDetail.textContent=String(completed).padStart(2,'0')+' / 100';
+ if(progressBar)progressBar.style.width=Math.min(100,completed)+'%';
+ if(progressTrack)progressTrack.setAttribute('aria-valuenow',String(Math.min(100,completed)));
 }
 function progressCount(world){return PipeEngine.worldProgress(data.progress,world)}
 function showWorlds(){renderWorlds();setScreen('worlds')}
