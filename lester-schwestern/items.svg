@@ -640,4 +640,108 @@
  <path d="M26 40h52" stroke="#624938" stroke-width="6" stroke-linecap="round"/>
  <path d="M39 29q-4-8 2-14m10 15q-4-10 3-17m8 17q-3-7 3-11" stroke="#fff0cd" stroke-width="3" fill="none" stroke-linecap="round"/>
  <path d="M33 53h29" stroke="#e9f1e7" stroke-width="2" opacity=".8"/>
-</g></symbol></svg>
+</g></symbol><symbol id="heidelberg-shop-base" viewBox="0 0 900 440">
+<defs>
+ <linearGradient id="hd-sky" x2="0" y2="1"><stop stop-color="#a8c6c1"/><stop offset="1" stop-color="#f0d9b8"/></linearGradient>
+ <linearGradient id="hd-wall" x2="0" y2="1"><stop stop-color="#b9a58b"/><stop offset="1" stop-color="#8f806d"/></linearGradient>
+ <linearGradient id="hd-stone" x2="0" y2="1"><stop stop-color="#c5b39a"/><stop offset="1" stop-color="#8e806c"/></linearGradient>
+ <linearGradient id="hd-window" x2="0" y2="1"><stop stop-color="#829d9b"/><stop offset="1" stop-color="#465d5b"/></linearGradient>
+ <filter id="hd-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#3d352c" flood-opacity=".28"/></filter>
+</defs>
+<rect width="900" height="440" fill="url(#hd-sky)"/>
+<path d="M0 198 65 146 117 174 170 119 231 173 293 130 347 180V345H0Z" fill="#d2c4ac"/>
+<path d="M0 187 65 135 117 163 170 108 231 162 293 119 347 169" fill="none" stroke="#8e7962" stroke-width="8"/>
+<g fill="#e7d6b8" stroke="#9e8669" stroke-width="3">
+ <path d="M24 205v-63h33v63zm66-12v-70h35v70zm67 8v-80h36v80zm69-2v-58h34v58zm69 0v-73h32v73z"/>
+</g>
+<g fill="#6c8c89"><path d="M33 170h15v23H33zm66-22h17v27H99zm67-7h18v29h-18zm69 15h17v24h-17zm68-20h16v26h-16z"/></g>
+<path d="M0 340H900V440H0Z" fill="url(#hd-stone)"/>
+<path d="M0 366Q230 342 460 367T900 354" stroke="#e1d1b6" stroke-width="4" fill="none" opacity=".8"/>
+<path d="M0 407Q230 383 460 408T900 395" stroke="#776a59" stroke-width="3" fill="none" opacity=".5"/>
+<!-- connected old town houses -->
+<g filter="url(#hd-shadow)">
+ <path d="M265 139 450 49 637 139v210H265Z" fill="url(#hd-wall)" stroke="#756957" stroke-width="8"/>
+ <path d="M246 144 450 34 656 144l-8 17-198-99-197 99Z" fill="#74665a" stroke="#62574d" stroke-width="6"/>
+ <path d="M282 154h337v20H282Z" fill="#988873"/>
+ <path d="M300 202h102v106H300Z" fill="#594f45" stroke="#78634f" stroke-width="8"/>
+ <path d="M311 213h80v84h-80Z" fill="url(#hd-window)"/>
+ <path d="M351 213v84m-40-42h80" stroke="#877963" stroke-width="6"/>
+ <path d="M498 202h102v106H498Z" fill="#594f45" stroke="#78634f" stroke-width="8"/>
+ <path d="M509 213h80v84h-80Z" fill="url(#hd-window)"/>
+ <path d="M549 213v84m-40-42h80" stroke="#877963" stroke-width="6"/>
+ <path d="M416 201h69v148h-69Z" fill="#51483f" stroke="#75614c" stroke-width="7"/>
+ <path d="M427 212h47v137h-47Z" fill="#3e5652"/>
+ <circle cx="465" cy="280" r="4" fill="#b9a079"/>
+ <!-- damaged awning and temporary sign -->
+ <path d="M285 180h333v25H285Z" fill="#9b8872" stroke="#70604f" stroke-width="4"/>
+ <path d="M285 180h55v25h-55m111-25h55v25h-55m111-25h55v25h-55" fill="#776a5d"/>
+ <path d="M331 90h238v42H331Z" fill="#6c6257" stroke="#514b43" stroke-width="5"/>
+ <text x="450" y="118" fill="#c6b89f" font-family="Georgia,serif" font-size="24" letter-spacing="9" text-anchor="middle">CANDELA</text>
+</g>
+<!-- boarded, dusty entrance details -->
+<g fill="#927e67" stroke="#645647" stroke-width="4">
+ <path d="M314 245h73v48h-73Z"/><path d="M506 245h85v48h-85Z"/>
+</g>
+<g stroke="#c1aa89" stroke-width="5"><path d="M316 251 384 286m-68 0 68-35m126 0 80 35m-80 0 80-35"/></g>
+<!-- cracks, grime, weeds -->
+<g fill="none" stroke="#5d5449" stroke-width="3" opacity=".8">
+ <path d="m284 177-12 17 9 10-13 18m335-34 12 14-7 11 12 16m-168 39-9 12 8 10-11 13"/>
+ <path d="m300 312-12 11 4 12m303-15 9 10-3 13"/>
+</g>
+<g fill="#536f4c"><path d="M213 348q-12-34 5-49 14 26 6 49m-5 0q-29-24-34-4 18 17 34 4m480 2q-7-31 13-48 12 26-4 48m-3 0q-27-19-34 1 19 14 34-1"/></g>
+<g fill="#a2a08a" opacity=".6"><circle cx="273" cy="324" r="5"/><circle cx="615" cy="329" r="7"/><circle cx="649" cy="316" r="4"/><circle cx="249" cy="310" r="4"/></g>
+</symbol>
+<symbol id="heidelberg-shop-facade" viewBox="0 0 900 440">
+<path d="M265 139 450 49 637 139v210H265Z" fill="#e8c99d" stroke="#916a4e" stroke-width="8"/>
+<path d="M246 144 450 34 656 144l-8 17-198-99-197 99Z" fill="#a85d48" stroke="#874b3d" stroke-width="6"/>
+<path d="M282 154h337v20H282Z" fill="#f3e4c8"/>
+<path d="M285 180h333v25H285Z" fill="#f0d8ad" stroke="#a57754" stroke-width="3"/>
+<path d="M285 180h55v25h-55m111-25h55v25h-55m111-25h55v25h-55" fill="#c87556"/>
+<g stroke="#c89d6d" stroke-width="3" fill="none"><path d="m284 177-10 10m339-9 10 10"/></g>
+</symbol>
+<symbol id="heidelberg-shop-windows" viewBox="0 0 900 440">
+<g fill="#76533f" stroke="#684735" stroke-width="4">
+ <path d="M300 202h102v106H300Z"/><path d="M498 202h102v106H498Z"/>
+ <path d="M416 201h69v148h-69Z"/>
+</g>
+<g fill="#8fc2b6" stroke="#f0dfc2" stroke-width="6">
+ <path d="M311 213h80v84h-80Z"/><path d="M509 213h80v84h-80Z"/>
+</g>
+<path d="M351 213v84m-40-42h80m158-42v84m-40-42h80" stroke="#f0dfc2" stroke-width="5"/>
+<path d="M427 212h47v137h-47Z" fill="#5b806e"/>
+<circle cx="465" cy="280" r="4" fill="#f2d18a"/>
+</symbol>
+<symbol id="heidelberg-shop-sign" viewBox="0 0 900 440">
+<rect x="331" y="90" width="238" height="42" rx="4" fill="#285748" stroke="#f0d7a8" stroke-width="5"/>
+<text x="450" y="119" fill="#fff0d0" font-family="Georgia,serif" font-size="24" letter-spacing="9" text-anchor="middle">CANDELA</text>
+<path d="M450 132v12" stroke="#8b6045" stroke-width="4"/>
+</symbol>
+<symbol id="heidelberg-shop-lighting" viewBox="0 0 900 440">
+<g stroke="#6b5543" stroke-width="4" fill="none"><path d="M290 162v36m0-31h20m-20 0h-20m340-5v36m0-31h20m-20 0h-20"/></g>
+<g fill="#f8d98c" stroke="#a56f48" stroke-width="3"><path d="M274 194q-18-15 0-28 18 13 0 28"/><path d="M630 190q-18-15 0-28 18 13 0 28"/></g>
+<path d="M427 229q22-20 47 0" fill="none" stroke="#f6d99d" stroke-width="7" opacity=".7"/>
+<g fill="#ffe2a1" opacity=".45"><circle cx="351" cy="251" r="35"/><circle cx="549" cy="251" r="35"/></g>
+</symbol>
+<symbol id="heidelberg-shop-flowers" viewBox="0 0 900 440">
+<g fill="#a65c48" stroke="#754c3a" stroke-width="3"><path d="M270 294h64l-7 38h-50Z"/><path d="M568 294h64l-7 38h-50Z"/></g>
+<g fill="#5d8958"><path d="M301 295q-23-44-4-55 20 24 11 55m-2 0q3-45 30-42 7 28-30 42m-2-2q-36-17-35 3 21 15 35-3"/><path d="M599 295q-23-44-4-55 20 24 11 55m-2 0q3-45 30-42 7 28-30 42m-2-2q-36-17-35 3 21 15 35-3"/></g>
+<g fill="#e78b93"><circle cx="293" cy="243" r="7"/><circle cx="331" cy="255" r="7"/><circle cx="592" cy="243" r="7"/><circle cx="630" cy="255" r="7"/></g>
+<g fill="#e4b85e"><circle cx="309" cy="268" r="5"/><circle cx="608" cy="268" r="5"/></g>
+</symbol>
+<symbol id="heidelberg-shop-terrace" viewBox="0 0 900 440">
+<g stroke="#72533d" stroke-width="5" fill="#f5e5c9">
+ <path d="M184 338v-44m-27 4h54l-5 12h-44Z"/><path d="M716 338v-44m-27 4h54l-5 12h-44Z"/>
+ <path d="M145 296h100m-50 0v-19m-24 0h48l-4 8h-40Z"/>
+ <path d="M674 296h100m-50 0v-19m-24 0h48l-4 8h-40Z"/>
+</g>
+<g fill="#b76a4d"><ellipse cx="195" cy="296" rx="32" ry="9"/><ellipse cx="727" cy="296" rx="32" ry="9"/></g>
+<g fill="#fff3dc"><path d="M161 291h68v6h-68Z"/><path d="M693 291h68v6h-68Z"/></g>
+<g fill="#597d5a"><path d="M113 344q-17-53 8-66 24 36 7 66m-7 0q-30-28-39-5 17 21 39 5m668 0q-17-53 8-66 24 36 7 66m-7 0q-30-28-39-5 17 21 39 5"/></g>
+</symbol>
+<symbol id="heidelberg-shop-finish" viewBox="0 0 900 440">
+<path d="M265 342h372" stroke="#9d6d4a" stroke-width="8"/>
+<path d="M280 355h340" stroke="#f1d9b0" stroke-width="4"/>
+<g fill="#d8b27b"><circle cx="450" cy="170" r="4"/><circle cx="435" cy="170" r="2"/><circle cx="465" cy="170" r="2"/></g>
+<g fill="#fff0d4" opacity=".7"><path d="M345 233h25v4h-25zm184 0h25v4h-25z"/></g>
+<path d="M427 218h47v131h-47Z" fill="#355b4b" stroke="#d7b17b" stroke-width="3"/>
+</symbol></svg>
