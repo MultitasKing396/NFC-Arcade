@@ -19,14 +19,14 @@ const CHAINS={
 };
 const CHAIN_ORDER=Object.keys(CHAINS);
 const CUSTOMERS=[
- {name:"Lena Weber",face:"👩🏻‍🦰",art:"avatar-lena",kind:"Stammgast",quote:"Ich habe eure Küche so vermisst!",color:"#f2d9d4"},
- {name:"Herr Berger",face:"👨🏻‍🦳",art:"avatar-berger",kind:"Nachbar",quote:"Etwas Herzhaftes wäre wunderbar.",color:"#dce5d8"},
- {name:"Sofia Rossi",face:"👩🏽",art:"avatar-sofia",kind:"Food-Bloggerin",quote:"Überrascht mich mit etwas Besonderem!",color:"#f0dfc7"},
- {name:"Jonas Klein",face:"👨🏼‍🦱",art:"avatar-jonas",kind:"Student",quote:"Ein kleiner Muntermacher wäre toll.",color:"#dce5ed"},
- {name:"Mina Yilmaz",face:"👩🏻‍🦱",art:"avatar-mina",kind:"Stammgast",quote:"Habt ihr etwas Fruchtiges für mich?",color:"#eadcf0"},
- {name:"Frau Schneider",face:"👵🏻",art:"avatar-schneider",kind:"Nachbarin",quote:"Wie früher – frisch und mit Liebe.",color:"#e8e2d2"},
- {name:"Ben Fischer",face:"👨🏽‍🦰",art:"avatar-ben",kind:"Lieferant",quote:"Ich brauche eine ordentliche Stärkung.",color:"#dbe8df"},
- {name:"Amira Demir",face:"👩🏾",art:"avatar-amira",kind:"Künstlerin",quote:"Heute darf es ruhig etwas Raffiniertes sein.",color:"#eedbd1"}
+ {name:"Lena Weber",face:"👩🏻‍🦰",art:"avatar-lena-premium",kind:"Stammgast",quote:"Ich habe eure Küche so vermisst!",color:"#f2d9d4"},
+ {name:"Herr Berger",face:"👨🏻‍🦳",art:"avatar-berger-premium",kind:"Nachbar",quote:"Etwas Herzhaftes wäre wunderbar.",color:"#dce5d8"},
+ {name:"Sofia Rossi",face:"👩🏽",art:"avatar-sofia-premium",kind:"Food-Bloggerin",quote:"Überrascht mich mit etwas Besonderem!",color:"#f0dfc7"},
+ {name:"Jonas Klein",face:"👨🏼‍🦱",art:"avatar-jonas-premium",kind:"Student",quote:"Ein kleiner Muntermacher wäre toll.",color:"#dce5ed"},
+ {name:"Mina Yilmaz",face:"👩🏻‍🦱",art:"avatar-mina-premium",kind:"Stammgast",quote:"Habt ihr etwas Fruchtiges für mich?",color:"#eadcf0"},
+ {name:"Frau Schneider",face:"👵🏻",art:"avatar-schneider-premium",kind:"Nachbarin",quote:"Wie früher – frisch und mit Liebe.",color:"#e8e2d2"},
+ {name:"Ben Fischer",face:"👨🏽‍🦰",art:"avatar-ben-premium",kind:"Lieferant",quote:"Ich brauche eine ordentliche Stärkung.",color:"#dbe8df"},
+ {name:"Amira Demir",face:"👩🏾",art:"avatar-amira-premium",kind:"Künstlerin",quote:"Heute darf es ruhig etwas Raffiniertes sein.",color:"#eedbd1"}
 ];
 const STORY=[
  {at:1,chapter:"KAPITEL 1 · EIN NEUANFANG",line:"Magdalena: „Wir machen Candela wieder zu unserem Lieblingsort.“",title:"Ein neues Kapitel",body:"Magdalena und Alp stehen vor dem alten Candela. Die Türen sind geschlossen, die Küche verwaist. Doch gemeinsam wollen sie das Restaurant wieder zum Leben erwecken."},
