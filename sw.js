@@ -1,4 +1,4 @@
-const CACHE_NAME='nfc-arcade-shell-v155';
+const CACHE_NAME='nfc-arcade-shell-v156';
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE_NAME);await c.addAll(PRECACHE);await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const k=await caches.keys();await Promise.all(k.filter(x=>x.startsWith('nfc-arcade-shell-')&&x!==CACHE_NAME).map(x=>caches.delete(x)));await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==self.location.origin)return;if(r.mode==='navigate'){e.respondWith((async()=>{try{const x=await fetch(r);if(x.ok){const c=await caches.open(CACHE_NAME);await c.put(r,x.clone())}return x}catch(_){return await caches.match(r,{ignoreSearch:true})||caches.match('./index.html')}})());return}e.respondWith((async()=>{const c=await caches.match(r);if(c)return c;try{const x=await fetch(r);if(x.ok){const cache=await caches.open(CACHE_NAME);cache.put(r,x.clone()).catch(()=>{})}return x}catch(_){return new Response('',{status:504})}})())});
