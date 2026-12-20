@@ -47,16 +47,20 @@
         <button class="story-open" id="story-open" aria-label="Aktuelle Geschichte öffnen">›</button>
       </div>
 
-      <div class="order-card">
-        <div class="order-medallion"><span id="goal-emoji">🥖</span></div>
-        <div class="order-copy">
-          <div class="order-eyebrow">BESTELLUNG · LEVEL <span id="level-number">1</span></div>
-          <div class="order-title" id="goal-title">Frische Bruschetta</div>
-          <div class="order-progress"><div class="progress-track"><div class="progress-fill" id="goal-progress"></div></div><span id="goal-count">0/2</span></div>
+      <div class="customer-order-card">
+        <div class="customer-portrait-wrap">
+          <div class="customer-avatar rose" id="customer-avatar"><span id="customer-face">👩🏻‍🦰</span><i class="customer-heart">♥</i></div>
+          <div class="customer-status">NEUE BESTELLUNG</div>
+        </div>
+        <div class="customer-order-copy">
+          <div class="customer-meta"><span id="customer-kind">Stammgast</span><span class="customer-level">LEVEL <b id="level-number">1</b></span></div>
+          <div class="customer-name" id="customer-name">Lena Weber</div>
+          <div class="customer-speech" id="customer-quote">Ich habe eure Küche so vermisst! Habt ihr etwas Frisches für mich?</div>
+          <div class="customer-request"><span class="request-emoji" id="goal-emoji">🥖</span><div class="request-details"><b id="goal-title">Bruschetta</b><div class="order-progress"><div class="progress-track"><div class="progress-fill" id="goal-progress"></div></div><span id="goal-count">0/2</span></div></div></div>
         </div>
         <div class="order-reward"><span>★</span><b>+1</b><small>Stern</small></div>
       </div>
-
+      <div class="customer-queue" id="customer-queue"><span class="queue-label">ALS NÄCHSTES</span><span class="queue-person">👨🏻‍🦳</span><span class="queue-person">👩🏽</span><span class="queue-person">👵🏻</span><span class="queue-copy">Weitere Gäste warten schon …</span></div>
       <div class="board-heading">
         <div><span class="section-label">DEINE KÜCHE</span><h1>Zusammenführen</h1></div>
         <div class="board-hint">Ziehen &amp; kombinieren <span>↗</span></div>
