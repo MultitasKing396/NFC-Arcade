@@ -22,28 +22,33 @@
 </nav>
 <main>
 <section class="view active" id="view-board">
-  <div class="world-location"><span class="location-pin">⌖</span><span><b>HEIDELBERG · ALTSTADT</b><small>Eine kleine Gasse, ein grosser Neuanfang</small></span><i>☀ 18°</i></div>
-  <div class="story-banner">
-    <svg class="story-scene" viewBox="0 0 900 440" aria-hidden="true"><use href="./items.svg#heidelberg-shop-base"></use><use href="./items.svg#heidelberg-shop-facade" class="scene-layer layer-facade"></use><use href="./items.svg#heidelberg-shop-windows" class="scene-layer layer-windows"></use><use href="./items.svg#heidelberg-shop-sign" class="scene-layer layer-sign"></use><use href="./items.svg#heidelberg-shop-lighting" class="scene-layer layer-lighting"></use><use href="./items.svg#heidelberg-shop-flowers" class="scene-layer layer-flowers"></use><use href="./items.svg#heidelberg-shop-terrace" class="scene-layer layer-terrace"></use><use href="./items.svg#heidelberg-shop-finish" class="scene-layer layer-finish"></use></svg>
-    <div class="character-pair"><div class="portrait magdalena"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#portrait-magdalena-v2"></use></svg></div><div class="portrait alp"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#portrait-alp-v2"></use></svg></div></div>
-    <div class="story-copy"><small id="chapter-kicker">KAPITEL 1 · EIN NEUANFANG</small><p id="story-line">Magdalena: „Wir machen Candela wieder zu unserem Lieblingsort.“</p></div>
-    <button class="story-open" id="story-open" aria-label="Geschichte öffnen">›</button>
+  <div class="game-world">
+    <div class="world-bar"><span class="world-pin">⌖</span><div><b>HEIDELBERG · ALTSTADT</b><small>Die kleine Gasse am Schlossberg</small></div><span class="weather">☀ 18°</span></div>
+    <div class="hero-scene">
+      <svg class="hero-art" viewBox="0 0 960 420" role="img" aria-label="Candela in der Heidelberger Altstadt"><use href="./items.svg#heidelberg-panorama-v3"/></svg>
+      <div class="hero-vignette"></div>
+      <div class="hero-brand"><span class="brand-script">LästerSchwestern</span><b>CANDELA</b><small>Ein Ort voller Geschichten</small></div>
+      <div class="hero-cast"><span class="hero-portrait"><svg viewBox="0 0 96 96"><use href="./items.svg#portrait-magdalena-v3"/></svg></span><span class="hero-portrait"><svg viewBox="0 0 96 96"><use href="./items.svg#portrait-alp-v3"/></svg></span></div>
+      <button class="story-open" id="story-open" aria-label="Geschichte öffnen">›</button>
+      <div class="hero-story"><small id="chapter-kicker">KAPITEL 1 · EIN NEUANFANG</small><p id="story-line">Magdalena: „Wir machen Candela wieder zu unserem Lieblingsort.“</p></div>
+    </div>
   </div>
   <div class="level-strip">
     <div class="level-info"><small id="level-kicker">RESTAURANT · LEVEL 1</small><b id="level-title">Der Neuanfang</b><small class="revenue-caption">Gesamtumsatz · <span id="lifetime-revenue">0</span> Münzen</small></div>
     <div class="level-progress-copy"><b id="order-progress">0 / 220 Umsatz</b><div class="progress-track"><div id="level-progress" class="progress-fill"></div></div><small id="next-level-label">Noch 220 Umsatz bis Level 2</small></div>
   </div>
-  <div class="orders-heading"><div><small>DEINE GÄSTE</small><h1>Was darf es sein?</h1></div><span id="orders-count">3 aktive Gäste</span></div>
+  <div class="orders-heading"><div><small>AM TRESEN</small><h1>Unsere Gäste</h1></div><span id="orders-count">3 aktive Gäste</span></div>
   <div class="orders-grid" id="orders-grid"></div>
-  <div class="board-heading"><div><small>DEIN ZUTATEN-ATELIER</small><h2>Dein Spielfeld</h2><p>Füge gleiche Zutaten zusammen und entdecke neue Rezepte.</p></div><span id="board-hint">Ziehen & kombinieren</span></div>
+  <div class="producer-world">
+    <div class="section-heading"><div><small>FRISCH AUS DER STADT</small><h2>Deine Erzeuger</h2><p>Jede Station bringt neue Zutaten ins Spiel.</p></div><button id="storage-button" class="storage-button">Lager <span id="storage-count">0/12</span></button></div>
+    <div id="producer-legend" class="producer-legend"></div>
+  </div>
+  <div class="board-heading"><div><small>DEIN MERGE-ATELIER</small><h2>Zusammenführen</h2><p>Verbinde gleiche Zutaten und entdecke neue Rezepte.</p></div><span id="board-hint">Ziehen & kombinieren</span></div>
   <div class="board-frame"><div id="merge-board" class="merge-board" aria-label="Merge-Spielfeld"></div></div>
   <div class="selection-panel" id="selection-panel">
     <div class="selection-copy"><b id="selection-title">Wähle einen Gegenstand</b><small id="selection-subtitle">Tippe einen Gegenstand an, um ihn zu verkaufen oder einzulagern.</small></div>
     <button id="sell-button" disabled>Verkaufen</button><button id="store-button" disabled>Lagern</button>
   </div>
-  <div class="producer-intro"><small>HINTER DEN KULISSEN</small><h2>Deine Produktionswelt</h2><p>Jede Station hat ihren eigenen Rhythmus. Tippe sie an, um frische Zutaten zu gewinnen.</p></div>
-  <div class="producer-heading"><div><small>DEINE PRODUZENTEN</small><b>Produktionsstationen</b></div><button id="storage-button" class="storage-button">Lager <span id="storage-count">0/12</span></button></div>
-  <div id="producer-legend" class="producer-legend"></div>
   <div class="board-footnote"><span class="pulse-dot"></span><span id="producer-hint">Tippe einen Erzeuger an, um Zutaten zu produzieren. Jede Produktion kostet 1 Energie.</span></div>
 </section>
 <section class="view map-view" id="view-map">
@@ -54,7 +59,7 @@
 </section>
 <section class="view restaurant-view" id="view-restaurant">
   <div class="page-heading"><small>HEIDELBERG · ALTSTADT</small><h1>Unser kleines Candela</h1><p>Aus einem unscheinbaren Laden machen Magdalena und Alp Schritt für Schritt einen besonderen Ort.</p></div>
-  <div class="restaurant-art" id="restaurant-art" data-stage="0"><svg class="restaurant-artwork" viewBox="0 0 900 440" aria-hidden="true"><use href="./items.svg#heidelberg-shop-base"></use><use href="./items.svg#heidelberg-shop-facade" class="scene-layer layer-facade"></use><use href="./items.svg#heidelberg-shop-windows" class="scene-layer layer-windows"></use><use href="./items.svg#heidelberg-shop-sign" class="scene-layer layer-sign"></use><use href="./items.svg#heidelberg-shop-lighting" class="scene-layer layer-lighting"></use><use href="./items.svg#heidelberg-shop-flowers" class="scene-layer layer-flowers"></use><use href="./items.svg#heidelberg-shop-terrace" class="scene-layer layer-terrace"></use><use href="./items.svg#heidelberg-shop-finish" class="scene-layer layer-finish"></use></svg><div class="restaurant-scene-shade"></div><div class="restaurant-scene-caption"><small>HEIDELBERG · ALTSTADT</small><h2 id="restaurant-stage-title">Ein kleiner Anfang</h2><p id="restaurant-stage-copy">Aus einem vergessenen Laden wird unser Zuhause.</p></div><span class="restaurant-scene-stamp" id="restaurant-stage-badge">NOCH ZU · TAG 1</span></div>
+  <div class="restaurant-art" id="restaurant-art" data-stage="0"><svg class="restaurant-artwork" viewBox="0 0 960 520" aria-hidden="true"><use href="./items.svg#heidelberg-panorama-v3"/></svg><div class="restaurant-scene-shade"></div><div class="restaurant-scene-caption"><small>HEIDELBERG · ALTSTADT</small><h2 id="restaurant-stage-title">Ein kleiner Anfang</h2><p id="restaurant-stage-copy">Aus einem vergessenen Laden wird unser Zuhause.</p></div><span class="restaurant-scene-stamp" id="restaurant-stage-badge">NOCH ZU · TAG 1</span></div>
   <div class="renovation-heading"><div><small>SCHRITT FÜR SCHRITT</small><h2>Unser Restaurant</h2></div><span>★ <b id="reno-stars">0</b></span></div>
   <div id="renovation-list" class="renovation-list"></div>
 </section>
