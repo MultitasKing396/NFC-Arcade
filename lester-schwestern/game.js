@@ -206,7 +206,10 @@ function renderBoard(){
    if(obj.kind==="producer"){
     const charge=document.createElement("span");charge.className="item-charge";charge.textContent=obj.charges+"×";
     const tier=document.createElement("span");tier.className="item-level";tier.textContent="E"+obj.tier;cell.append(charge,tier);
-    cell.setAttribute("aria-label",CHAINS[obj.chain].producer+", Stufe "+obj.tier+", "+obj.charges+" Ladungen");
+    if(obj.charges<obj.maxCharges&&obj.nextChargeAt){
+     const timer=document.createElement("span");timer.className="item-timer";timer.textContent=countdown(obj.nextChargeAt-Date.now());cell.append(timer);
+    }
+    cell.setAttribute("aria-label",CHAINS[obj.chain].producer+", Stufe "+obj.tier+", "+obj.charges+" von "+obj.maxCharges+" Ladungen");
    }else{
     const tier=document.createElement("span");tier.className="item-level";tier.textContent="L"+obj.tier;cell.append(tier);
     cell.setAttribute("aria-label",itemName(obj)+", Stufe "+obj.tier);
@@ -239,7 +242,7 @@ function renderSelection(){
  const sell=$("sell-button"),store=$("store-button");
  sell.disabled=!obj||obj.kind!=="item";store.disabled=!obj||obj.kind!=="item";
  if(!obj){$("selection-title").textContent="Wähle einen Gegenstand";$("selection-subtitle").textContent="Gegenstände antippen, verkaufen oder ins Lager legen."}
- else if(obj.kind==="producer"){$("selection-title").textContent=CHAINS[obj.chain].producer+" · Stufe "+obj.tier;$("selection-subtitle").textContent=obj.charges+" von "+obj.maxCharges+" Ladungen verfügbar. Tippe den Erzeuger zum Produzieren an."}
+ else if(obj.kind==="producer"){$("selection-title").textContent=CHAINS[obj.chain].producer+" · Stufe "+obj.tier;const waiting=obj.charges<obj.maxCharges&&obj.nextChargeAt?" · nächste Ladung in "+countdown(obj.nextChargeAt-Date.now()):" · vollständig geladen";$("selection-subtitle").textContent=obj.charges+" von "+obj.maxCharges+" Ladungen verfügbar"+waiting+". Eine Produktion kostet 1 Energie."}
  else{$("selection-title").textContent=itemName(obj)+" · Stufe "+obj.tier;$("selection-subtitle").textContent="Verkaufswert: "+sellValue(obj)+" Münzen. Oder sichere ihn im Lager."}
  $("storage-count").textContent=state.storage.length+"/"+STORAGE_LIMIT;
 }
@@ -315,6 +318,10 @@ function switchView(name){
 }
 function producerRecharge(p){
  return PRODUCER_RECHARGE[p.tier]||18000;
+}
+function countdown(ms){
+ const seconds=Math.max(0,Math.ceil(ms/1000));
+ return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
 }
 function produce(index){
  const p=state.board[index];if(!p||p.kind!=="producer")return;
