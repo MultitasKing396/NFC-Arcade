@@ -482,7 +482,7 @@ function boot(){
   showModal("Willkommen im Candela","<p>Die Küche erwacht wieder zum Leben. Kombiniere Zutaten, verbessere deine Erzeuger und erfülle die Wünsche deiner Gäste.</p>","DEIN NEUANFANG");
  }else{
   refreshEnergy();unlockProducers();placePendingProducers();
-  if(!state.orders.length)prepareOrders();
+  if(!state.orders.length)prepareOrders();else fillOrders();
   save();renderAll();
  }
  $("merge-board").addEventListener("pointerdown",startDrag);
