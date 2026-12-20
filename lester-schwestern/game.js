@@ -28,27 +28,23 @@ const upgrades=[
 ];
 const rewards=[10,25,50,90,150];
 const portrait=(index)=>{
- const palettes=[
-  {skin:'#d99b72',hair:'#d8d0bd',cloth:'#8d3761',detail:'#f5cf73'},
-  {skin:'#c98761',hair:'#211820',cloth:'#d84f42',detail:'#f6c45f'},
-  {skin:'#d99a70',hair:'#24151a',cloth:'#b72d43',detail:'#f5d276'},
-  {skin:'#bf8058',hair:'#2b211b',cloth:'#356d54',detail:'#d7a64e'},
-  {skin:'#d8a17d',hair:'#e5dfd0',cloth:'#557b60',detail:'#e7b45b'},
-  {skin:'#bd805b',hair:'#34221b',cloth:'#315b79',detail:'#d8a64d'}
- ];
- const p=palettes[index%palettes.length];
- const hair=index===0||index===4
-  ? '<path d="M13 44C5 16 21 3 34 5c20-2 29 18 18 42l-7-7-2-17c-9 8-20 8-29 1l2 20z" fill="'+p.hair+'"/>'
-  : '<path d="M12 43C7 17 20 4 34 5c19 0 26 17 19 39l-8-8-2-17c-9 7-20 8-29 1z" fill="'+p.hair+'"/>';
- const accessory=index===0?'<circle cx="18" cy="27" r="5" fill="#d94b55"/><circle cx="18" cy="27" r="2" fill="#ffd47a"/>':
-  index===2?'<path d="M13 23q-2-14 17-17 19 2 22 17-18-8-39 0z" fill="#d83e4e"/><circle cx="20" cy="12" r="4" fill="#ffd36f"/>':
-  index===3?'<path d="M6 22q27-17 55 0l-6 5H12z" fill="#c58b43"/><path d="M16 20q18-20 36 0" fill="#e2b55c"/>':
-  index===5?'<path d="M5 18q26-16 54 0" stroke="#d4a15b" stroke-width="5" fill="none"/>':'';
- return '<svg viewBox="0 0 64 72" aria-hidden="true"><ellipse cx="32" cy="68" rx="26" ry="5" fill="#5b3526" opacity=".22"/><path d="M7 70q2-24 25-24t25 24z" fill="'+p.cloth+'"/><path d="M25 47l7 10 8-10" fill="#fff0d6"/>'+hair+'<ellipse cx="32" cy="31" rx="17" ry="21" fill="'+p.skin+'"/><path d="M16 29q2-21 17-21 14 1 16 19-8-7-13-15-8 12-20 17z" fill="'+p.hair+'"/>'+accessory+'<ellipse cx="25" cy="33" rx="1.8" ry="2.3" fill="#34251f"/><ellipse cx="39" cy="33" rx="1.8" ry="2.3" fill="#34251f"/><path d="M27 41q5 4 10 0" stroke="#9c4c48" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21" cy="39" r="3" fill="#ee8e83" opacity=".45"/><circle cx="43" cy="39" r="3" fill="#ee8e83" opacity=".45"/><path d="M12 60l8 10M52 60l-8 10" stroke="'+p.detail+'" stroke-width="3" stroke-linecap="round"/></svg>';
+ const p=[
+  {skin:'#d99a70',shadow:'#a85d43',hair:'#d8d0bd',hairHi:'#fff0d3',cloth:'#762e62',trim:'#f5d276',flower:'#e94c66'},
+  {skin:'#c98761',shadow:'#99523e',hair:'#211820',hairHi:'#62404a',cloth:'#c93248',trim:'#f6c45f',flower:'#e94343'},
+  {skin:'#d99a70',shadow:'#a85d43',hair:'#24151a',hairHi:'#69404a',cloth:'#bd2d43',trim:'#f5d276',flower:'#ef3d43'},
+  {skin:'#bf8058',shadow:'#8e4d39',hair:'#2b211b',hairHi:'#70503b',cloth:'#356d54',trim:'#d7a64e',flower:'#e74d3e'},
+  {skin:'#d8a17d',shadow:'#a45f4d',hair:'#e5dfd0',hairHi:'#fff8e6',cloth:'#557b60',trim:'#e7b45b',flower:'#e94d66'},
+  {skin:'#bd805b',shadow:'#8e4c36',hair:'#34221b',hairHi:'#75513b',cloth:'#315b79',trim:'#d8a64d',flower:'#e94d4d'}
+ ][index%6];
+ const hairShape=index===0||index===4
+  ? '<path d="M9 42C2 17 15 3 32 3c20-1 32 17 23 43l-8 9-5-23C31 42 21 41 15 29l-2 23z" fill="'+p.hair+'"/><path d="M13 21Q18 4 33 7q16 0 20 18Q38 16 24 16q-5 5-11 5z" fill="'+p.hairHi+'" opacity=".28"/>'
+  : '<path d="M9 43C5 17 17 3 33 3c20 0 30 18 22 42l-8 9-5-24Q28 42 15 29l-2 24z" fill="'+p.hair+'"/><path d="M14 18Q23 3 39 9q9 3 13 14Q33 12 14 25z" fill="'+p.hairHi+'" opacity=".22"/>';
+ const ornament=index===0||index===2||index===4
+  ? '<g transform="translate(13 20)"><circle cx="0" cy="-5" r="4" fill="'+p.flower+'"/><circle cx="5" cy="-1" r="4" fill="'+p.flower+'"/><circle cx="2" cy="5" r="4" fill="'+p.flower+'"/><circle cx="-4" cy="2" r="4" fill="'+p.flower+'"/><circle cx="0" cy="0" r="2" fill="#ffd46e"/></g>'
+  : index===3?'<path d="M5 19q27-18 55 0l-6 7H12z" fill="#bd873f" stroke="#f4d18a" stroke-width="2"/><path d="M14 18q18-17 36 0" fill="#f3cf83"/>':'';
+ const beard=index===3||index===5?'<path d="M17 37q15 22 30 0l-4 13q-12 13-22 0z" fill="'+p.hair+'"/>':'';
+ return '<svg viewBox="0 0 64 76" aria-hidden="true"><defs><linearGradient id="coat'+index+'" x2="0" y2="1"><stop stop-color="'+p.cloth+'"/><stop offset="1" stop-color="#321c34"/></linearGradient><linearGradient id="face'+index+'" x2=".8" y2="1"><stop stop-color="'+p.skin+'"/><stop offset="1" stop-color="'+p.shadow+'"/></linearGradient></defs><ellipse cx="32" cy="72" rx="26" ry="4" fill="#482419" opacity=".3"/><path d="M5 74q2-26 27-27t27 27z" fill="url(#coat'+index+')" stroke="'+p.trim+'" stroke-width="1.5"/><path d="M24 49l8 13 8-13" fill="#fff0d6"/><path d="M17 59l15 13 15-13" stroke="'+p.trim+'" stroke-width="2" fill="none"/>'+hairShape+'<ellipse cx="32" cy="30" rx="17" ry="21" fill="url(#face'+index+')"/><path d="M15 27q1-19 18-20 15 0 18 18-8-7-13-15-9 10-23 17z" fill="'+p.hair+'"/>'+ornament+'<ellipse cx="25" cy="32" rx="1.8" ry="2.4" fill="#2d201d"/><ellipse cx="39" cy="32" rx="1.8" ry="2.4" fill="#2d201d"/><path d="M27 41q5 4 10 0" stroke="#843e39" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="21" cy="39" r="3" fill="#f58c82" opacity=".45"/><circle cx="43" cy="39" r="3" fill="#f58c82" opacity=".45"/>'+beard+'<circle cx="14" cy="43" r="2" fill="'+p.trim+'"/><circle cx="50" cy="43" r="2" fill="'+p.trim+'"/></svg>';
 };
-
-const defaultState=()=>({board:null,energy:MAX_ENERGY,energyAt:Date.now(),coins:0,stars:0,orders:[],upgrades:[],seenIntro:false,served:0,createdAt:Date.now()});
-let state=loadState(),selected=null,drag=null,toastTimer=null;
 function loadState(){
  try{
   const current=JSON.parse(localStorage.getItem('candela-save-v2'));
