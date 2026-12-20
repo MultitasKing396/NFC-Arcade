@@ -81,6 +81,7 @@ function loadState(){
   return defaultState();
  }catch{return defaultState()}
 }
+state=loadState();
 function save(){try{localStorage.setItem('candela-save-v2',JSON.stringify(state))}catch{notify('Speicherplatz nicht verfügbar – Spielstand bleibt vorerst offen.')}}
 function randomOrder(){const maxLevel=Math.min(3,Math.floor(state.stars/8));return {guest:Math.floor(Math.random()*guests.length),chain:Math.floor(Math.random()*3),level:Math.floor(Math.random()*(maxLevel+1))}}
 function init(){
