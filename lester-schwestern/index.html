@@ -2,73 +2,36 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#315c51"><meta name="description" content="LästerSchwestern – ein Merge-Abenteuer im Restaurant Candela.">
-<title>LästerSchwestern · Candela</title>
+<meta name="theme-color" content="#183d30"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Merge Garden</title><meta name="description" content="Ein liebevoll gestaltetes Merge-Spiel.">
 <link rel="stylesheet" href="./styles.css"><link rel="manifest" href="../manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
-<div class="game-shell">
-<header class="topbar">
-  <div class="brand"><div class="brand-mark">✿</div><div><div class="brand-name">LÄSTERSCHWESTERN</div><div class="brand-sub">CANDELA · EIN ORT VOLLER GESCHICHTEN</div></div></div>
-  <div class="resource-bar">
-    <div class="resource energy"><span>⚡</span><b id="energy-count">50</b><small>/50</small><em id="energy-timer">voll</em></div>
-    <div class="resource"><span class="coin">●</span><b id="coin-count">240</b></div>
-    <div class="resource"><span class="star">★</span><b id="star-count">0</b></div>
-  </div>
+<div id="game" class="game">
+<header class="hud">
+ <div class="game-mark"><span class="mark-leaf">✦</span><span><b>MERGE GARDEN</b><small>DEIN KLEINES MERGE-ABENTEUER</small></span></div>
+ <div class="resources">
+  <div class="resource energy"><span>⚡</span><b id="energy">50</b><small>/50</small><i id="energy-clock">VOLL</i></div>
+  <div class="resource"><span class="coin">●</span><b id="coins">1.250</b></div>
+  <div class="resource"><span class="gem">✦</span><b id="stars">12</b></div>
+ </div>
 </header>
-<nav class="top-tabs" aria-label="Spielbereiche">
-  <button class="tab active" data-view="board">Küche</button><button class="tab" data-view="map">Reise</button><button class="tab" data-view="restaurant">Candela</button>
-</nav>
-<main>
-<section class="view active" id="view-board">
-  <div class="game-world">
-    <div class="world-bar"><span class="world-pin">⌖</span><div><b>HEIDELBERG · ALTSTADT</b><small>Die kleine Gasse am Schlossberg</small></div><span class="weather">☀ 18°</span></div>
-    <div class="hero-scene">
-      <svg class="hero-art" viewBox="0 0 960 420" role="img" aria-label="Candela in der Heidelberger Altstadt"><use href="./items.svg#heidelberg-panorama-v3"/></svg>
-      <div class="hero-vignette"></div>
-      <div class="hero-brand"><span class="brand-script">LästerSchwestern</span><b>CANDELA</b><small>Ein Ort voller Geschichten</small></div>
-      <div class="hero-cast"><span class="hero-portrait"><svg viewBox="0 0 96 96"><use href="./items.svg#portrait-magdalena-v3"/></svg></span><span class="hero-portrait"><svg viewBox="0 0 96 96"><use href="./items.svg#portrait-alp-v3"/></svg></span></div>
-      <button class="story-open" id="story-open" aria-label="Geschichte öffnen">›</button>
-      <div class="hero-story"><small id="chapter-kicker">KAPITEL 1 · EIN NEUANFANG</small><p id="story-line">Magdalena: „Wir machen Candela wieder zu unserem Lieblingsort.“</p></div>
-    </div>
-  </div>
-  <div class="level-strip">
-    <div class="level-info"><small id="level-kicker">RESTAURANT · LEVEL 1</small><b id="level-title">Der Neuanfang</b><small class="revenue-caption">Gesamtumsatz · <span id="lifetime-revenue">0</span> Münzen</small></div>
-    <div class="level-progress-copy"><b id="order-progress">0 / 220 Umsatz</b><div class="progress-track"><div id="level-progress" class="progress-fill"></div></div><small id="next-level-label">Noch 220 Umsatz bis Level 2</small></div>
-  </div>
-  <div class="play-scene">  <div class="orders-heading"><div><small>AM TRESEN</small><h1>Unsere Gäste</h1></div><span id="orders-count">3 aktive Gäste</span></div>
-  <div class="orders-grid" id="orders-grid"></div>
-<div class="producer-world"><div class="producer-ribbon"><div class="producer-ribbon-title"><small>DEINE PRODUKTIONSSTATIONEN</small><b>Frisch aus Candela</b></div><button id="storage-button" class="storage-button">Lager <span id="storage-count">0/12</span></button></div><div id="producer-legend" class="producer-legend"></div></div>  <div class="board-heading"><div><small>DEIN MERGE-ATELIER</small><h2>Dein Zutatenfeld</h2><p>Ziehe Zutaten zusammen – entdecke neue Rezepte.</p></div><span id="board-hint">7 × 7</span></div>
-  <div class="board-frame"><div id="merge-board" class="merge-board" aria-label="Merge-Spielfeld"></div></div>
-  <div class="selection-panel" id="selection-panel">
-    <div class="selection-copy"><b id="selection-title">Wähle einen Gegenstand</b><small id="selection-subtitle">Tippe einen Gegenstand an, um ihn zu verkaufen oder einzulagern.</small></div>
-    <button id="sell-button" disabled>Verkaufen</button><button id="store-button" disabled>Lagern</button>
-  </div>
-  <div class="board-footnote"><span class="pulse-dot"></span><span id="producer-hint">Tippe einen Erzeuger an, um Zutaten zu produzieren. Jede Produktion kostet 1 Energie.</span></div></div>
-</section>
-<section class="view map-view" id="view-map">
-  <div class="page-heading"><small>DEIN WACHSENDES RESTAURANT</small><h1>Deine Etappen</h1><p>Kein Neustart, kein Spielfeldwechsel: Erreiche Umsatz-Meilensteine und entdecke neue Kapitel auf deinem eigenen Tempo.</p>
-    <div class="map-stats"><div><b id="map-completed">1</b><small>aktuelles Level</small></div><div><b>20</b><small>Meilensteine</small></div><div><b id="map-percent">1/100</b><small>Restaurant-Level</small></div></div>
-  </div>
-  <div class="map-scroll"><div class="map-sky"><div class="map-finish">✦ DEIN WEG MIT CANDELA ✦</div><div id="map-levels" class="map-levels"></div><div class="map-start">Jeder Meilenstein bringt Candela weiter.</div></div></div>
-</section>
-<section class="view restaurant-view" id="view-restaurant">
-  <div class="page-heading"><small>HEIDELBERG · ALTSTADT</small><h1>Unser kleines Candela</h1><p>Aus einem unscheinbaren Laden machen Magdalena und Alp Schritt für Schritt einen besonderen Ort.</p></div>
-  <div class="restaurant-art" id="restaurant-art" data-stage="0"><svg class="restaurant-artwork" viewBox="0 0 960 520" aria-hidden="true"><use href="./items.svg#heidelberg-panorama-v3"/></svg><div class="restaurant-scene-shade"></div><div class="restaurant-scene-caption"><small>HEIDELBERG · ALTSTADT</small><h2 id="restaurant-stage-title">Ein kleiner Anfang</h2><p id="restaurant-stage-copy">Aus einem vergessenen Laden wird unser Zuhause.</p></div><span class="restaurant-scene-stamp" id="restaurant-stage-badge">NOCH ZU · TAG 1</span></div>
-  <div class="renovation-heading"><div><small>SCHRITT FÜR SCHRITT</small><h2>Unser Restaurant</h2></div><span>★ <b id="reno-stars">0</b></span></div>
-  <div id="renovation-list" class="renovation-list"></div>
-</section>
+<main class="play">
+ <section class="guest-section">
+  <div class="section-top"><div><small>DEINE GÄSTE</small><h1>Bestellungen</h1></div><span class="guest-count" id="guest-count">3 Wünsche</span></div>
+  <div id="guests" class="guests" aria-label="Gästebestellungen"></div>
+ </section>
+ <section class="board-section">
+  <div class="board-top"><div><small>DEIN GARTENMARKT</small><h2>Füge zusammen</h2></div><span class="board-note">7 × 7 FELDER</span></div>
+  <div class="board-wrap"><div id="board" class="board" aria-label="Merge-Spielfeld mit 49 Feldern"></div></div>
+ </section>
+ <footer class="game-footer">
+  <div class="selection" id="selection"><span class="selection-icon">✧</span><span><b id="selection-title">Wähle ein Feld</b><small id="selection-hint">Tippe zwei gleiche Zutaten an, um sie zu verbinden.</small></span></div>
+  <button id="sell" class="sell" disabled>Verkaufen</button>
+  <button id="sound" class="sound" aria-label="Ton">♫</button>
+ </footer>
 </main>
-<nav class="bottom-nav" aria-label="Navigation">
-  <button class="bottom-item active" data-view="board"><span>▦</span><small>Küche</small></button>
-  <button class="bottom-item" data-view="map"><span>✦</span><small>Etappen</small></button>
-  <button class="bottom-item" data-view="restaurant"><span>⌂</span><small>Restaurant</small></button>
-</nav>
+<div id="toast" class="toast" role="status"></div>
 </div>
-<div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"><section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-  <button class="dialog-close" id="dialog-close" aria-label="Schließen">×</button><div class="dialog-flourish">✦</div><small id="dialog-kicker">CANDELA</small><h2 id="dialog-title">Ein neuer Anfang</h2><div id="dialog-body" class="dialog-body"></div><div id="dialog-actions" class="dialog-actions"></div>
-</section></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./game.js" defer></script><script src="../pwa-init.js" defer></script>
 </body></html>
