@@ -7,12 +7,12 @@
 <meta name="description" content="Läster-Schwestern: Verschmelze Zutaten, erfülle Bestellungen und baue das mexikanische Restaurant Candela aus.">
 <link rel="manifest" href="../manifest.webmanifest">
 <title>Läster-Schwestern – Candela</title>
-<link rel="stylesheet" href="./styles.css?v=candela2">
+<link rel="stylesheet" href="./styles.css?v=candela3">
 </head>
 <body>
 <main id="app">
   <header class="topline">
-    <div class="brand"><div class="brand-mark">🌶️</div><div class="brand-copy"><strong>Läster-Schwestern</strong><small>Ein Candela-Abenteuer</small></div></div>
+    <div class="brand"><div class="brand-copy"><strong>Läster-Schwestern</strong><small>CASA CANDELA · MERGE-KÜCHE</small></div></div>
     <button class="icon-btn" id="settings" aria-label="Einstellungen">⚙️</button>
   </header>
 
@@ -22,17 +22,10 @@
     <div class="stat"><span class="ico">⭐</span><div><strong id="stars">0</strong><small>Restaurant-Ruf</small></div></div>
   </section>
 
-  <section class="restaurant">
-    <div class="restaurant-head"><div><h1>Casa Candela</h1><p>Hier wird gekocht. Und geredet. Viel geredet.</p></div><span class="chapter-pill" id="chapter">KAPITEL 1 · NEUSTART</span></div>
-    <div class="storyline"><div class="story-avatars"><span>💃🏻</span><span>🤵🏻</span></div><p id="gossip"><b>Magdalena:</b> „Alp, der Bürgermeister hat schon wieder nach unserem Geheimrezept gefragt. Der soll erst mal seine eigenen Angelegenheiten in Ordnung bringen.“</p></div>
-  </section>
-
-  <div class="section-head"><h2>🍽️ Bestellungen</h2><span id="order-count">3 hungrige Gäste</span></div>
-  <section class="orders" id="orders" aria-label="Bestellungen"></section>
-
-  <div class="section-head"><h2>🥘 Deine Küche</h2><span>6 × 7 Spielfeld</span></div>
-  <section class="board-wrap">
-    <div class="board-top"><span>ZUTATEN & REZEPTE</span><span>Gleiche Teile verbinden</span></div>
+  <section class="game-shell" aria-label="Restaurant und Merge-Spielfeld">
+    <div class="guest-heading"><span>DEINE GÄSTE</span><span id="order-count">3 BESTELLUNGEN</span></div>
+    <section class="orders" id="orders" aria-label="Kunden mit Bestellungen"></section>
+    <div class="board-top"><span>🥘 DEINE KÜCHE</span><span>GLEICHE TEILE VERBINDEN</span></div>
     <div id="board" aria-label="Merge-Spielfeld"></div>
   </section>
 
@@ -45,6 +38,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="overlay" id="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title"></h2><div id="modal-body"></div><div class="modal-actions" id="modal-actions"></div></section></div>
 
-<script src="./game.js?v=candela2" defer></script>
+<script src="./game.js?v=candela3" defer></script>
 </body>
 </html>
