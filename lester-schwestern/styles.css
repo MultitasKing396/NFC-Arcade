@@ -99,3 +99,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(min-width:480px){#app{padding-left:18px;padding-right:18px}.tile .emoji{font-size:35px}}
 @media(max-height:760px){#app{padding-top:calc(5px + var(--safe-top))}.restaurant{padding:10px 13px}.restaurant h1{font-size:21px}.storyline{margin-top:8px;padding-top:7px}.orders{margin-bottom:10px}.order{padding-top:6px;padding-bottom:7px}.customer{font-size:22px}.order-dish{height:37px;width:42px}.controls{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(min-height:720px) and (max-width:600px){
+  body{overflow:hidden}
+  #app{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+  .topline,.stats,.restaurant,.section-head,.orders,.controls,.hint{flex-shrink:0}
+  .stats{margin:8px 0}
+  .restaurant{margin:6px 0 8px;padding:10px 12px}
+  .storyline{margin-top:8px;padding-top:7px}
+  .section-head{margin:8px 2px 6px}
+  .orders{margin-bottom:8px;gap:6px}
+  .order{padding:7px 5px 8px}
+  .customer{font-size:22px}
+  .order-dish{height:36px;width:40px;font-size:24px}
+  .board-wrap{padding:7px}
+  #board{height:min(88vw,calc(100dvh - 470px));grid-template-rows:repeat(7,minmax(0,1fr))}
+  .cell{aspect-ratio:auto}
+  .controls{margin-top:9px}
+  .hint{margin-top:7px}
+}
+@media(max-height:719px){body{overflow:auto}#app{height:auto;overflow:visible}}
