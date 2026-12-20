@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#f6eee2"><meta name="description" content="Lester Schwestern – ein Merge-Abenteuer im Restaurant Candela.">
+<meta name="theme-color" content="#315c51"><meta name="description" content="Lester Schwestern – ein Merge-Abenteuer im Restaurant Candela.">
 <title>Lester Schwestern · Candela</title>
 <link rel="stylesheet" href="./styles.css"><link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -10,7 +10,7 @@
 <body>
 <div class="game-shell">
 <header class="topbar">
-  <div class="brand"><div class="brand-mark">✿</div><div><div class="brand-name">CANDELA</div><div class="brand-sub">Ein neues Kapitel</div></div></div>
+  <div class="brand"><div class="brand-mark">✿</div><div><div class="brand-name">CANDELA</div><div class="brand-sub">Ein Ort voller Geschichten</div></div></div>
   <div class="resource-bar">
     <div class="resource energy"><span>⚡</span><b id="energy-count">50</b><small>/50</small><em id="energy-timer">voll</em></div>
     <div class="resource"><span class="coin">●</span><b id="coin-count">240</b></div>
@@ -28,12 +28,12 @@
     <button class="story-open" id="story-open" aria-label="Geschichte öffnen">›</button>
   </div>
   <div class="level-strip">
-    <div class="level-info"><small id="level-kicker">LEVEL 1</small><b id="level-title">Der erste Gast</b></div>
-    <div class="level-progress-copy"><b id="order-progress">0 / 3 Gäste</b><div class="progress-track"><div id="level-progress" class="progress-fill"></div></div></div>
+    <div class="level-info"><small id="level-kicker">RESTAURANT · LEVEL 1</small><b id="level-title">Der Neuanfang</b><small class="revenue-caption">Gesamtumsatz · <span id="lifetime-revenue">0</span> Münzen</small></div>
+    <div class="level-progress-copy"><b id="order-progress">0 / 220 Umsatz</b><div class="progress-track"><div id="level-progress" class="progress-fill"></div></div><small id="next-level-label">Noch 220 Umsatz bis Level 2</small></div>
   </div>
-  <div class="orders-heading"><div><small>DEINE GÄSTE</small><h1>Was darf es sein?</h1></div><span id="orders-count">3 Bestellungen</span></div>
+  <div class="orders-heading"><div><small>DEINE GÄSTE</small><h1>Was darf es sein?</h1></div><span id="orders-count">3 aktive Gäste</span></div>
   <div class="orders-grid" id="orders-grid"></div>
-  <div class="board-heading"><div><small>DEINE KÜCHE</small><h2>Zusammenführen</h2></div><span id="board-hint">Ziehen & kombinieren</span></div>
+  <div class="board-heading"><div><small>FRISCH AUS DER KÜCHE</small><h2>Zusammenführen</h2></div><span id="board-hint">Ziehen & kombinieren</span></div>
   <div class="board-frame"><div id="merge-board" class="merge-board" aria-label="Merge-Spielfeld"></div></div>
   <div class="selection-panel" id="selection-panel">
     <div class="selection-copy"><b id="selection-title">Wähle einen Gegenstand</b><small id="selection-subtitle">Tippe einen Gegenstand an, um ihn zu verkaufen oder einzulagern.</small></div>
@@ -44,10 +44,10 @@
   <div class="board-footnote"><span class="pulse-dot"></span><span id="producer-hint">Tippe einen Erzeuger an, um Zutaten zu produzieren. Jede Produktion kostet 1 Energie.</span></div>
 </section>
 <section class="view map-view" id="view-map">
-  <div class="page-heading"><small>DEIN ABENTEUER</small><h1>Der Weg nach oben</h1><p>100 Level, neue Gäste, Rezepte und Geschichten. Mit jedem Schritt wird Candela lebendiger.</p>
-    <div class="map-stats"><div><b id="map-completed">0</b><small>geschafft</small></div><div><b>100</b><small>Level</small></div><div><b id="map-percent">0%</b><small>Fortschritt</small></div></div>
+  <div class="page-heading"><small>DEIN WACHsendes RESTAURANT</small><h1>Deine Etappen</h1><p>Kein Neustart, kein Spielfeldwechsel: Erreiche Umsatz-Meilensteine und entdecke neue Kapitel auf deinem eigenen Tempo.</p>
+    <div class="map-stats"><div><b id="map-completed">1</b><small>aktuelles Level</small></div><div><b>20</b><small>Meilensteine</small></div><div><b id="map-percent">1/100</b><small>Restaurant-Level</small></div></div>
   </div>
-  <div class="map-scroll"><div class="map-sky"><div class="map-finish">✦ DAS FINALE WARTET OBEN ✦</div><div id="map-levels" class="map-levels"></div><div class="map-start">Dein Anfang liegt hier</div></div></div>
+  <div class="map-scroll"><div class="map-sky"><div class="map-finish">✦ DEIN WEG MIT CANDELA ✦</div><div id="map-levels" class="map-levels"></div><div class="map-start">Jeder Meilenstein bringt Candela weiter.</div></div></div>
 </section>
 <section class="view restaurant-view" id="view-restaurant">
   <div class="page-heading"><small>UNSER ZUHAUSE</small><h1>Das Candela</h1><p>Jeder Stern bringt uns näher an das Restaurant, von dem Magdalena und Alp träumen.</p></div>
@@ -58,7 +58,7 @@
 </main>
 <nav class="bottom-nav" aria-label="Navigation">
   <button class="bottom-item active" data-view="board"><span>▦</span><small>Küche</small></button>
-  <button class="bottom-item" data-view="map"><span>⌁</span><small>Levelkarte</small></button>
+  <button class="bottom-item" data-view="map"><span>✦</span><small>Etappen</small></button>
   <button class="bottom-item" data-view="restaurant"><span>⌂</span><small>Restaurant</small></button>
 </nav>
 </div>
