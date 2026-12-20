@@ -94,8 +94,8 @@ function makeOrder(){
  const available=unlockedChains();if(!available.length)return null;
  const serial=state.orderSerial++;
  const chain=available[(serial+state.level*2)%available.length];
- const maxTier=Math.min(5,1+Math.floor((state.level-1)/5));
- const tier=1+((serial+state.level)%maxTier);
+ const maxTier=Math.min(5,2+Math.floor((state.level-1)/5));
+ const tier=Math.min(maxTier,(serial%3===0?2:1)+Math.floor((state.level-1)/5));
  const requirements=[{chain,tier,qty:state.level>=28&&serial%4===0?2:1}];
  if(state.level>=6&&available.length>1&&serial%2===1){
   const chain2=available[(available.indexOf(chain)+1)%available.length];
