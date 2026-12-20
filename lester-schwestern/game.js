@@ -29,10 +29,10 @@ const CUSTOMERS=[
  {name:"Amira Demir",face:"👩🏾",art:"avatar-amira-premium",kind:"Künstlerin",quote:"Heute darf es ruhig etwas Raffiniertes sein.",color:"#eedbd1"}
 ];
 const STORY=[
- {at:1,chapter:"KAPITEL 1 · EIN NEUANFANG",line:"Magdalena: „Wir machen Candela wieder zu unserem Lieblingsort.“",title:"Ein neues Kapitel",body:"Magdalena und Alp stehen vor dem alten Candela. Die Türen sind geschlossen, die Küche verwaist. Doch gemeinsam wollen sie das Restaurant wieder zum Leben erwecken."},
- {at:3,chapter:"KAPITEL 2 · ERSTE GÄSTE",line:"Alp: „Die ersten Stammgäste kommen zurück!“",title:"Ein vertrautes Gesicht",body:"Lena Weber erinnert sich an die alten Rezepte. Während sie die ersten Gäste bedienen, entdecken Magdalena und Alp den verwilderten Obstgarten hinter dem Haus."},
- {at:6,chapter:"KAPITEL 3 · FRISCHE IDEEN",line:"Magdalena: „Aus dem Garten holen wir das Beste heraus.“",title:"Frische Ernte",body:"Der Obstgarten trägt wieder Früchte. Die neuen Zutaten bringen frischen Wind in die Küche und locken weitere Gäste an."},
- {at:10,chapter:"KAPITEL 4 · NEUE REZEPTE",line:"Alp: „Unsere Küche wird wieder zum Herz des Viertels.“",title:"Der Duft von Zuhause",body:"Neue Rezepte sprechen sich herum. Das Candela wird langsam wieder zum Treffpunkt der Nachbarschaft."},
+ {at:1,chapter:"KAPITEL 1 · EIN NEUANFANG",line:"Magdalena: „Aus diesem kleinen Laden machen wir wieder etwas Besonderes.“",title:"Ein neues Kapitel",body:"Magdalena und Alp stehen vor einem kleinen, heruntergekommenen Laden in der Heidelberger Altstadt. Die Farbe blättert, die Fenster sind trüb und drinnen ist es still. Doch sie wollen daraus wieder ein Restaurant machen."},
+ {at:3,chapter:"KAPITEL 2 · ERSTE GÄSTE",line:"Alp: „Die Nachbarschaft in der Altstadt spricht schon über uns!“",title:"Ein vertrautes Gesicht",body:"Die ersten Menschen aus der Nachbarschaft kehren zurück. Candela ist noch klein, aber die ersten Bestellungen machen Mut."},
+ {at:6,chapter:"KAPITEL 3 · FRISCHE IDEEN",line:"Magdalena: „Aus dem Garten holen wir das Beste heraus.“",title:"Frische Ernte",body:"Neue Zutaten und erste Verbesserungen sprechen sich in den Gassen der Altstadt herum."},
+ {at:10,chapter:"KAPITEL 4 · NEUE REZEPTE",line:"Alp: „Unsere Küche wird wieder zum Herz des Viertels.“",title:"Der Duft von Zuhause",body:"Neue Rezepte sprechen sich herum. Candela wird langsam zu einem Treffpunkt in der Heidelberger Altstadt."},
  {at:16,chapter:"KAPITEL 5 · DIE GROSSE KÜCHE",line:"Magdalena: „Jetzt können wir richtig loslegen.“",title:"Mehr als ein Restaurant",body:"Mit der neuen Küche entstehen Gerichte, die früher nur auf der Speisekarte standen. Das Candela wächst über sich hinaus."},
  {at:24,chapter:"KAPITEL 6 · EIN GEHEIMNIS",line:"Alp: „Was hat es mit dem alten Brief auf sich?“",title:"Der Brief",body:"Zwischen alten Rechnungen finden Magdalena und Alp einen Brief, der eine überraschende Verbindung zur Geschichte des Restaurants offenbart."},
  {at:40,chapter:"KAPITEL 7 · GROSSE PLÄNE",line:"Magdalena: „Vielleicht können wir mehr daraus machen.“",title:"Ein großer Traum",body:"Das Candela ist wieder voller Leben. Jetzt wagen die beiden den nächsten Schritt und planen eine größere Erweiterung."},
@@ -298,12 +298,12 @@ function renderRenovations(){
  });
 }
 function renderRestaurantScene(){
- const root=$("restaurant-art");if(!root)return;
+ const root=$("restaurant-art");
  const restored=new Set(state.renovations||[]);
- const aliases={flowers:"garden",finish:"dining",lighting:"bar"};
- const has=id=>restored.has(id)||Object.keys(aliases).some(key=>aliases[key]===id&&restored.has(key));
+ const aliases={flowers:["garden"],finish:["dining"],lighting:["bar"]};
+ const has=id=>restored.has(id)||(aliases[id]||[]).some(old=>restored.has(old));
  const layers={facade:has("facade"),windows:has("windows"),sign:has("sign"),lighting:has("lighting"),flowers:has("flowers"),terrace:has("terrace"),finish:has("finish")||has("kitchen")||has("bar")||has("salon")};
- Object.entries(layers).forEach(([name,on])=>root.querySelectorAll(".layer-"+name).forEach(el=>el.classList.toggle("restored",on)));
+ Object.entries(layers).forEach(([name,on])=>document.querySelectorAll(".layer-"+name).forEach(el=>el.classList.toggle("restored",on)));
  const count=RENOVATIONS.filter(([id])=>has(id)).length;
  root.dataset.stage=count;
  const title=count===0?"Ein kleiner Anfang":count<3?"Der Laden erwacht":count<6?"Candela öffnet seine Türen":count<9?"Ein Lieblingsort in Heidelberg":"Das Candela erstrahlt";
