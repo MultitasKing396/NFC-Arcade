@@ -570,4 +570,74 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#2b2023" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol></svg>
+</symbol><symbol id="generator-garden-premium" viewBox="0 0 96 96">
+<defs><linearGradient id="gpw" x2="0" y2="1"><stop stop-color="#d8ab73"/><stop offset="1" stop-color="#8e5c38"/></linearGradient><linearGradient id="gpb" x2="0" y2="1"><stop stop-color="#bb7e49"/><stop offset="1" stop-color="#74462d"/></linearGradient></defs>
+<g filter="url(#soft)">
+ <path d="M24 42h50l-7 39H31z" fill="url(#gpb)" stroke="#70462d" stroke-width="3"/>
+ <path d="M29 45h40m-41 12h38m-36 12h34" stroke="#e2b77f" stroke-width="4" stroke-linecap="round"/>
+ <path d="M31 42q-2-26 17-28 21 3 19 28" fill="none" stroke="#8b5a36" stroke-width="5"/>
+ <circle cx="36" cy="35" r="13" fill="#e76c4b" stroke="#a74439" stroke-width="2"/><path d="M36 22q-5-7 2-11m-2 12q-8-7-13 0" fill="#68975a"/>
+ <path d="M53 30 68 19l10 34-21 7z" fill="url(#gold)" stroke="#c48236" stroke-width="2"/>
+ <path d="M62 24q-2-12 8-15m-4 17q14-8 19 3" stroke="#5d884f" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M22 40q-6-15 6-21m-3 17q-7-7-12-2" stroke="#5d884f" stroke-width="4" fill="none" stroke-linecap="round"/>
+</g></symbol>
+<symbol id="generator-orchard-premium" viewBox="0 0 96 96">
+<defs><linearGradient id="gpot" x2="0" y2="1"><stop stop-color="#dd9764"/><stop offset="1" stop-color="#99513b"/></linearGradient></defs>
+<g filter="url(#soft)">
+ <path d="M42 54h13v23H42z" fill="#85563b"/><path d="M48 58 29 39m21 16 22-27m-22 23L45 22" stroke="#88563a" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="28" cy="37" r="17" fill="#6d9a5d" stroke="#496f4a" stroke-width="2.5"/><circle cx="49" cy="22" r="19" fill="#81aa65" stroke="#527b4c" stroke-width="2.5"/><circle cx="69" cy="39" r="17" fill="#6f9c5c" stroke="#496f4a" stroke-width="2.5"/>
+ <circle cx="30" cy="37" r="6" fill="#e89c42"/><circle cx="55" cy="19" r="6" fill="#e89c42"/><circle cx="70" cy="42" r="6" fill="#df7543"/>
+ <path d="M29 70h41l-6 17H35z" fill="url(#gpot)" stroke="#8a4c38" stroke-width="3"/><path d="M29 70h41" stroke="#f1bc86" stroke-width="3"/>
+ <path d="M17 53q6-13 15-12m35-17q11-10 18 2" stroke="#b9d38c" stroke-width="3" fill="none" stroke-linecap="round"/>
+</g></symbol>
+<symbol id="generator-drinks-premium" viewBox="0 0 96 96">
+<defs><linearGradient id="gmetal" x2="0" y2="1"><stop stop-color="#f0d7a3"/><stop offset=".45" stop-color="#b98a53"/><stop offset="1" stop-color="#6b4d38"/></linearGradient><linearGradient id="gbody" x2="0" y2="1"><stop stop-color="#628777"/><stop offset="1" stop-color="#31594e"/></linearGradient></defs>
+<g filter="url(#soft)">
+ <rect x="17" y="13" width="62" height="70" rx="10" fill="url(#gbody)" stroke="#294c42" stroke-width="3"/>
+ <rect x="26" y="21" width="44" height="25" rx="4" fill="url(#gmetal)" stroke="#805e3b" stroke-width="2"/>
+ <path d="M35 25h26v12H35z" fill="#4a372c"/><path d="M40 28q8-11 16 0" fill="none" stroke="#f7e1b8" stroke-width="3"/>
+ <path d="M48 45v13" stroke="#d7b172" stroke-width="5"/><path d="M40 56h17v6H40z" fill="#d8b27b"/>
+ <path d="M37 67h24v7H37z" fill="#f3ead9" stroke="#b99c6d" stroke-width="2"/>
+ <path d="M61 49h17" stroke="#d9b477" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="69" cy="59" r="5" fill="#f0c271" stroke="#986c3f" stroke-width="2"/>
+ <ellipse cx="22" cy="84" rx="10" ry="4" fill="#6e4a32"/><ellipse cx="75" cy="84" rx="10" ry="4" fill="#6e4a32"/>
+</g></symbol>
+<symbol id="generator-pantry-premium" viewBox="0 0 96 96">
+<defs><linearGradient id="gwood" x2="0" y2="1"><stop stop-color="#c9945d"/><stop offset="1" stop-color="#754b32"/></linearGradient></defs>
+<g filter="url(#soft)">
+ <path d="M12 19h72v64H12z" fill="url(#gwood)" stroke="#6b472f" stroke-width="3"/>
+ <path d="M17 42h62M17 64h62" stroke="#e3b77b" stroke-width="5"/>
+ <rect x="22" y="25" width="15" height="15" rx="3" fill="#f3e5c5" stroke="#b79a6f" stroke-width="2"/>
+ <rect x="45" y="24" width="13" height="16" rx="3" fill="#d5aa5e" stroke="#906b42" stroke-width="2"/>
+ <path d="M48 24v-5h7v5" stroke="#e5c38b" stroke-width="3" fill="none"/>
+ <rect x="65" y="23" width="11" height="17" rx="3" fill="#84a48a" stroke="#55745d" stroke-width="2"/>
+ <path d="M24 48h14v14H24z" fill="#e4d3b1" stroke="#a98a61" stroke-width="2"/>
+ <path d="M45 51q8-9 16 0v12H45z" fill="#d0a15e" stroke="#976c41" stroke-width="2"/>
+ <path d="M66 49h9v13h-9z" fill="#e9dbc0" stroke="#bba17b" stroke-width="2"/>
+ <path d="M25 69h47v9H25z" fill="#d5b17b"/>
+</g></symbol>
+<symbol id="generator-bakery-premium" viewBox="0 0 96 96">
+<defs><linearGradient id="gbrick" x2="0" y2="1"><stop stop-color="#d88f5c"/><stop offset="1" stop-color="#8e4d37"/></linearGradient><radialGradient id="gfire"><stop stop-color="#ffe4a0"/><stop offset="1" stop-color="#ed7c36"/></radialGradient></defs>
+<g filter="url(#soft)">
+ <path d="M9 35Q13 11 48 10q35 1 39 25v47H9z" fill="url(#gbrick)" stroke="#7f4935" stroke-width="3"/>
+ <path d="M18 45Q20 23 48 23q28 0 30 22v31H18z" fill="#4c382e" stroke="#efbd80" stroke-width="3"/>
+ <path d="M25 70q-7-20 9-28 3 12 13 14 2-16 13-20 12 19-1 34z" fill="url(#gfire)"/>
+ <path d="M34 68q1-12 12-15 1 9 8 13-9 13-20 2z" fill="#fff0b0"/>
+ <path d="M18 81h60" stroke="#e8b279" stroke-width="5"/>
+ <path d="M22 18q-5-9 2-14m42 14q-4-10 3-14" stroke="#fff1d2" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M31 8q-8-8 0-12m32 12q-7-8 2-12" stroke="#b9d2c2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+</g></symbol>
+<symbol id="generator-kitchen-premium" viewBox="0 0 96 96">
+<defs><linearGradient id="gsteel" x2="0" y2="1"><stop stop-color="#c9d4c8"/><stop offset="1" stop-color="#667d75"/></linearGradient><linearGradient id="gpot" x2="0" y2="1"><stop stop-color="#f0d7a0"/><stop offset="1" stop-color="#9d744c"/></linearGradient></defs>
+<g filter="url(#soft)">
+ <rect x="9" y="51" width="78" height="33" rx="6" fill="url(#gsteel)" stroke="#4c665f" stroke-width="3"/>
+ <path d="M18 58h60" stroke="#eef3e4" stroke-width="3"/>
+ <circle cx="23" cy="72" r="5" fill="#cf8654" stroke="#71553c" stroke-width="2"/>
+ <circle cx="43" cy="72" r="5" fill="#cf8654" stroke="#71553c" stroke-width="2"/>
+ <circle cx="63" cy="72" r="5" fill="#cf8654" stroke="#71553c" stroke-width="2"/>
+ <path d="M25 42h44" stroke="#60736b" stroke-width="6" stroke-linecap="round"/>
+ <path d="M30 33q-1-20 18-21 19 1 18 21v9H30z" fill="url(#gpot)" stroke="#7e5a3d" stroke-width="3"/>
+ <path d="M26 40h52" stroke="#624938" stroke-width="6" stroke-linecap="round"/>
+ <path d="M39 29q-4-8 2-14m10 15q-4-10 3-17m8 17q-3-7 3-11" stroke="#fff0cd" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M33 53h29" stroke="#e9f1e7" stroke-width="2" opacity=".8"/>
+</g></symbol></svg>
