@@ -257,3 +257,142 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;bac
  .nav-emblem{width:64px;height:64px;font-size:33px}
 }
 @media(prefers-reduced-motion:reduce){.order,.tile{transition:none}}
+
+/* ===== Reference art direction: illustrated Candela tavern ===== */
+body{
+ background:
+  radial-gradient(ellipse at 50% 24%,#ffb34e88 0,transparent 45%),
+  radial-gradient(ellipse at 10% 12%,#b51d61 0,transparent 26%),
+  radial-gradient(ellipse at 90% 12%,#c42a55 0,transparent 27%),
+  linear-gradient(180deg,#301a21 0%,#6a3021 35%,#9a4c26 72%,#40251d 100%);
+}
+body:before{
+ opacity:.9;
+ background:
+  radial-gradient(ellipse at 4% 8%,#f42c77 0 7px,transparent 8px),
+  radial-gradient(ellipse at 8% 12%,#ff8b38 0 5px,transparent 6px),
+  radial-gradient(ellipse at 13% 5%,#f7c75a 0 4px,transparent 5px),
+  radial-gradient(ellipse at 96% 7%,#f42c77 0 7px,transparent 8px),
+  radial-gradient(ellipse at 91% 13%,#ff8b38 0 5px,transparent 6px),
+  radial-gradient(ellipse at 86% 4%,#f7c75a 0 4px,transparent 5px),
+  repeating-linear-gradient(90deg,transparent 0 24px,#f6c26c0c 25px 27px,transparent 28px 50px);
+}
+#app{width:min(100%,520px);padding-top:calc(4px + var(--safe-top));padding-bottom:calc(3px + var(--safe-bottom))}
+#app:before{
+ inset:0 0 14%;border:0;border-radius:0;opacity:.5;
+ background:linear-gradient(90deg,#241a17aa,transparent 12%,transparent 88%,#241a17aa);
+ box-shadow:inset 0 0 0 5px #a95a2e,inset 0 0 0 9px #e6ad58;
+}
+.topline{min-height:75px;margin-bottom:3px}
+.brand-sign{
+ width:min(88%,410px);padding:10px 12px 12px;border:4px solid #e8ad55;
+ border-radius:44% 44% 20px 20px / 22% 22% 18px 18px;
+ background:linear-gradient(180deg,#78371f,#3e1d1b 65%,#742d25);
+ box-shadow:0 6px 0 #2c1715,0 0 0 3px #65351f,0 0 0 6px #dca24e,0 9px 22px #180c0a99,inset 0 2px #fff0b4;
+}
+.brand-sign:before{inset:4px;border:1px solid #f6d28a;border-radius:inherit}
+.brand-sign:after{content:"";position:absolute;inset:-12px -18px;z-index:-1;background:
+ radial-gradient(ellipse at 5% 30%,#ee3980 0 7px,transparent 8px),
+ radial-gradient(ellipse at 12% 8%,#f7a43f 0 6px,transparent 7px),
+ radial-gradient(ellipse at 92% 20%,#ef3980 0 7px,transparent 8px),
+ radial-gradient(ellipse at 85% 4%,#f7a43f 0 6px,transparent 7px);
+}
+.brand-sign strong{font-size:clamp(22px,6.1vw,30px);text-shadow:0 2px #612817,0 4px 4px #180c0a}
+.sign-flower{font-size:21px}
+.icon-btn{right:-1px;top:50%;border:3px solid #f1c16d;background:linear-gradient(#75452b,#3a211b);box-shadow:0 3px #241512}
+.stats{gap:7px;margin:6px 0 10px}
+.stat{
+ min-height:43px;padding:5px 8px;border:2px solid #d99b4d;border-radius:13px;
+ background:linear-gradient(180deg,#5b301f,#311b18);color:#fff1cf;
+ box-shadow:0 3px 0 #241512,inset 0 1px #ffda8b;
+}
+.stat .ico{font-size:23px}
+.stat strong{font-size:15px;color:#fff4d8}
+.stat small{font-size:8px;color:#e3c18c}
+.stat .plus{width:21px;height:21px;font-size:16px;border:2px solid #e9f5b2;box-shadow:0 2px #245e2c}
+.energy-track{background:#241713;height:4px}
+.play-scene{
+ border:4px solid #d99b4c;border-radius:22px 22px 17px 17px;
+ background:linear-gradient(180deg,#d98d49 0%,#b56b38 48%,#8d4a2b 100%);
+ box-shadow:0 7px 0 #51291b,0 13px 22px #150c09aa,inset 0 2px #ffe2a0;
+ padding:7px 7px 8px;
+}
+.play-scene:before{inset:4px;border:2px solid #ffe2a0;border-radius:15px;opacity:.8}
+.play-scene:after{
+ opacity:.4;background:
+ radial-gradient(circle at 5px 5px,#ffe7a0 0 1px,transparent 2px),
+ repeating-linear-gradient(45deg,transparent 0 17px,#fff2 18px 19px,transparent 20px 35px);
+ background-size:21px 21px;
+}
+.guest-heading{padding:0 5px 6px;color:#fff0c8}
+.guest-heading span:first-child{font-size:10px;letter-spacing:2px;text-shadow:0 1px #753e22}
+.guest-heading span:last-child{color:#ffe0a6}
+.orders{gap:6px;margin-bottom:7px}
+.order{
+ min-height:119px;padding:0 4px 6px;border:3px solid #f8d48c;border-radius:17px 17px 22px 22px;
+ background:linear-gradient(180deg,#f3d09a 0%,#d89a5c 72%,#a95831 100%);
+ box-shadow:0 4px 0 #5e2c1c,0 0 0 2px #fff0c0,inset 0 2px #fff9d8;
+}
+.order:before{inset:3px;border:1px solid #fff4d0;border-radius:12px 12px 17px 17px}
+.speech-order{
+ top:0;min-height:37px;border:2px solid #fff0c8;border-radius:16px;
+ background:linear-gradient(#fff9e9,#f2d9a8);box-shadow:0 3px 0 #9c542c;
+ color:#704022;
+}
+.speech-order:after{bottom:-6px;background:#f2d9a8;border-color:#c18a4d}
+.speech-dish{font-size:22px}
+.speech-order b{font-size:11px}
+.portrait{height:74px;width:86px;margin-top:30px;filter:drop-shadow(0 4px 3px #48251b88)}
+.customer-name{
+ border:1px solid #ffe2a1;border-radius:6px 6px 10px 10px;
+ background:linear-gradient(#fff0c6,#e8b96d);color:#6b351e;
+ font-size:11px;box-shadow:0 2px 0 #8e4829;
+}
+.order-caption{font-size:9px;color:#fff0c7;text-shadow:0 1px #733c22}
+.board-frame{
+ border:5px solid #a34f2b;border-radius:20px;padding:8px;
+ background:linear-gradient(145deg,#16847b,#07534e);
+ box-shadow:inset 0 0 0 2px #f4c76d,inset 0 0 0 5px #1c6a61,0 4px 7px #532a1d;
+}
+.board-top{padding:0 5px 7px;color:#fff0c5;font-size:10px;text-shadow:0 2px #54291c}
+.board-top span:last-child{color:#f4d49b}
+#board{
+ gap:4px;padding:5px;border:2px solid #e8b65f;border-radius:12px;
+ background:linear-gradient(145deg,#7a4028,#48271f);
+ box-shadow:inset 0 2px 5px #2c160f99;
+}
+.cell{
+ border:2px solid #fff0c9;border-radius:11px;
+ background:linear-gradient(145deg,#f9e4b9,#dba968);
+ box-shadow:inset 0 2px 3px #9a5d3244,inset 0 -2px #fff8,0 2px 0 #9d5a31;
+}
+.cell.target{background:linear-gradient(145deg,#fff1ad,#f0bd58);box-shadow:inset 0 0 0 2px #fff4ad,0 2px 0 #9d5a31}
+.tile.generator{
+ border:2px solid #f9d98e;border-radius:10px;
+ background:linear-gradient(145deg,#ffe9a7,#b96a31);
+ box-shadow:inset 0 0 0 1px #fff9,0 3px 0 #6e341d;
+}
+.tile.generator .emoji{font-size:clamp(27px,7vw,39px)}
+.tile.generator small{font-size:7px;color:#fff0c5;text-shadow:0 1px #67351d}
+.tile .emoji{font-size:clamp(22px,6.8vw,36px)}
+.game-nav{gap:5px;margin-top:8px;padding:5px 0 calc(2px + var(--safe-bottom))}
+.nav-action{
+ min-height:57px;border:3px solid #dba653;border-radius:19px;
+ background:linear-gradient(150deg,#98542d,#3d211b);
+ box-shadow:0 4px 0 #231511,inset 0 2px #ffdc8c,0 0 0 2px #68371f;
+}
+.nav-action span{font-size:27px}
+.nav-action b{font-size:10px;color:#fff0c9}
+.nav-emblem{
+ width:76px;height:76px;border:5px solid #f7ce6e;
+ background:radial-gradient(circle at 35% 25%,#fff0a7,#f3a12e 56%,#873c1c);
+ box-shadow:0 0 0 4px #6b351d,0 0 23px #ffc14fbb,0 5px 0 #281611;
+ font-size:40px;
+}
+@media(max-height:760px){
+ .topline{min-height:65px}
+ .orders .order{min-height:105px}
+ .portrait{height:63px;width:78px;margin-top:27px}
+ .nav-action{min-height:51px}
+ .nav-emblem{width:66px;height:66px;font-size:34px}
+}
