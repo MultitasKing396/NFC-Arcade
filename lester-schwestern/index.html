@@ -7,37 +7,38 @@
 <meta name="description" content="Läster-Schwestern: Verschmelze Zutaten, erfülle Bestellungen und baue das mexikanische Restaurant Candela aus.">
 <link rel="manifest" href="../manifest.webmanifest">
 <title>Läster-Schwestern – Candela</title>
-<link rel="stylesheet" href="./styles.css?v=candela3">
+<link rel="stylesheet" href="./styles.css?v=candela4">
 </head>
 <body>
 <main id="app">
   <header class="topline">
-    <div class="brand"><div class="brand-copy"><strong>Läster-Schwestern</strong><small>CASA CANDELA · MERGE-KÜCHE</small></div></div>
-    <button class="icon-btn" id="settings" aria-label="Einstellungen">⚙️</button>
+    <div class="brand-sign"><span class="sign-flower">✿</span><div><strong>Läster-Schwestern</strong><small>CASA CANDELA</small></div><span class="sign-flower">✿</span></div>
+    <button class="icon-btn" id="settings" aria-label="Einstellungen">⚙</button>
   </header>
-
   <section class="stats" aria-label="Spielstand">
-    <div class="stat"><span class="ico">⚡</span><div style="flex:1;min-width:0"><strong id="energy">50/50</strong><small id="energy-time">Energie voll</small><div class="energy-track"><span id="energy-fill" style="width:100%"></span></div></div></div>
-    <div class="stat"><span class="ico">🪙</span><div><strong id="coins">0</strong><small>Münzen</small></div></div>
+    <div class="stat energy-stat"><span class="ico">⚡</span><div><strong id="energy">50/50</strong><small id="energy-time">Energie voll</small><div class="energy-track"><span id="energy-fill" style="width:100%"></span></div></div><b class="plus">+</b></div>
+    <div class="stat"><span class="ico">🪙</span><div><strong id="coins">0</strong><small>Münzen</small></div><b class="plus">+</b></div>
     <div class="stat"><span class="ico">⭐</span><div><strong id="stars">0</strong><small>Restaurant-Ruf</small></div></div>
   </section>
-
-  <section class="game-shell" aria-label="Restaurant und Merge-Spielfeld">
-    <div class="guest-heading"><span>DEINE GÄSTE</span><span id="order-count">3 BESTELLUNGEN</span></div>
+  <section class="play-scene" aria-label="Casa Candela Spielbereich">
+    <div class="guest-heading"><span>UNSERE GÄSTE</span><span id="order-count">3 BESTELLUNGEN</span></div>
     <section class="orders" id="orders" aria-label="Kunden mit Bestellungen"></section>
-    <div class="board-top"><span>🥘 DEINE KÜCHE</span><span>GLEICHE TEILE VERBINDEN</span></div>
-    <div id="board" aria-label="Merge-Spielfeld"></div>
+    <section class="board-frame">
+      <div class="board-top"><span>✿ COCINA DE CANDELA ✿</span><span>VERBINDEN & KOCHEN</span></div>
+      <div id="board" aria-label="Merge-Spielfeld"></div>
+    </section>
   </section>
-
-  <div class="controls">
-    <button class="action primary" id="shop">🏡 Restaurant ausbauen</button>
-    <button class="action secondary" id="help">❔ So funktioniert's</button>
-  </div>
-  <p class="hint" id="hint">Erzeuger antippen · gleiche Zutaten zusammenziehen · Gäste bedienen</p>
+  <nav class="game-nav" aria-label="Spielmenü">
+    <button class="nav-action" id="shop"><span>🏡</span><b>Ausbau</b></button>
+    <button class="nav-action" id="help"><span>📖</span><b>Rezepte</b></button>
+    <div class="nav-emblem"><span>🧺</span></div>
+    <button class="nav-action" id="events" type="button"><span>🔒</span><b>Events</b></button>
+    <button class="nav-action" id="missions" type="button"><span>🗺️</span><b>Missionen</b></button>
+  </nav>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="overlay" id="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title"></h2><div id="modal-body"></div><div class="modal-actions" id="modal-actions"></div></section></div>
 
-<script src="./game.js?v=candela3" defer></script>
+<script src="./game.js?v=candela4" defer></script>
 </body>
 </html>
