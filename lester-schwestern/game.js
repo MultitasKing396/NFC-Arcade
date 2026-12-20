@@ -217,7 +217,7 @@ function renderOrders(){
 function renderBoard(){
  const host=$("merge-board"),fragment=document.createDocumentFragment();
  state.board.forEach((obj,index)=>{
-  const cell=document.createElement("div");cell.className="cell "+(obj?obj.kind:"empty");cell.dataset.index=index;
+  const cell=document.createElement("div");cell.className="cell "+(obj?obj.kind:"empty");cell.dataset.index=index;if(obj){cell.dataset.chain=obj.chain;cell.dataset.tier=obj.tier;cell.dataset.kind=obj.kind;}
   if(obj){
    const art=document.createElement("span");art.className="cell-art";art.innerHTML=iconMarkup(obj.chain,obj.tier,obj.kind==="producer");art.setAttribute("aria-hidden","true");
    cell.append(art);
