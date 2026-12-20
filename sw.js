@@ -1,4 +1,4 @@
-const CACHE_NAME='nfc-arcade-shell-v157';
+const CACHE_NAME='nfc-arcade-shell-v158';
 const PRECACHE=['./','./index.html','./manifest.webmanifest','./arcade-icon.svg','./laster-schwestern/','./laster-schwestern/index.html','./laster-schwestern/styles.css','./laster-schwestern/game.js','./laster-schwestern/art-1.b64','./laster-schwestern/art-2.b64'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await cache.addAll(PRECACHE);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('nfc-arcade-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)));await self.clients.claim()})()));
