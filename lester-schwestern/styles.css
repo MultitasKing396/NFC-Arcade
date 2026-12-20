@@ -344,3 +344,8 @@ body{background:radial-gradient(ellipse at 12% 0%,#fff5dc 0,transparent 34%),lin
 .map-finish{padding:7px 0 13px}
 .milestone-card{min-height:63px}
 @media(max-width:370px){.story-copy{max-width:62%}.story-copy p{font-size:10px}.story-copy small{font-size:8px}}
+
+
+.customer-avatar{overflow:hidden;padding:0;background:#e6eadb}
+.customer-avatar svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1px #34483222)}
+.customer-avatar svg use{pointer-events:none}
