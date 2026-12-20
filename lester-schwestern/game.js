@@ -370,11 +370,22 @@ function deliverOrder(orderId){
  toast("Bestellung erfüllt · +"+order.reward+" Münzen · +1 Stern");
  if(state.completedOrders>=state.levelQuota)completeLevel();
 }
+function awardProducerDuplicate(){
+ if(state.level%2!==0)return false;
+ const chain=levelFor(state.level);
+ const existing=state.board.filter(x=>x?.kind==="producer"&&x.chain===chain);
+ if(!existing.length)return false;
+ const tier=Math.min(...existing.map(x=>x.tier));
+ const reward=makeProducer(chain,tier);
+ addToBoard(reward);
+ toast("Bonus erhalten: zusätzlicher "+CHAINS[chain].producer+" · zum Aufwerten zusammenführen.");
+ return true;
+}
 function completeLevel(){
  if(state.completed>=state.level)return;
  state.completed=state.level;state.maxUnlocked=Math.max(state.maxUnlocked,Math.min(100,state.level+1));
  const bonus=50+state.level*4;state.coins+=bonus;state.stars++;
- state.orders=[];state.queue=[];save();renderAll();
+ state.orders=[];state.queue=[];awardProducerDuplicate();placePendingProducers();save();renderAll();
  showModal(state.level===100?"Candela leuchtet!":"Alle Gäste glücklich!",'<p>Du hast alle Bestellungen dieses Abschnitts erfüllt. Candela gewinnt neue Stammgäste und neue Möglichkeiten.</p><div class="order-reward">★ +1 Bonus-Stern　 ● +'+bonus+' Bonus-Münzen</div>',"LEVEL "+state.level,[{label:state.level===100?"Zur Karte":"Nächstes Level",run:()=>{
   closeModal();if(state.level>=100){switchView("map");return}
   const next=state.level+1;startLevel(next);switchView("board");
