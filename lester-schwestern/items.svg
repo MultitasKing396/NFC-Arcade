@@ -320,21 +320,21 @@
  <circle cx="512" cy="270" r="8" fill="#e99a9d"/><circle cx="563" cy="266" r="8" fill="#f7c3bb"/><circle cx="538" cy="287" r="8" fill="#f2d077"/>
 </g>
 <path d="M0 354Q230 331 447 350T900 340" stroke="#e4cc9b" stroke-width="5" fill="none" opacity=".7"/>
-</symbol><symbol id="avatar-magdalena" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-magdalena-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-magdalena-bg" x2="0" y2="1"><stop stop-color="#e9bd8f"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-magdalena-hair" x2=".8" y2="1"><stop stop-color="#b66b4b"/><stop offset=".45" stop-color="#754332"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-magdalena-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#e8b99a"/></linearGradient>
- <filter id="avatar-magdalena-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-magdalena-premium-bg" x2="0" y2="1"><stop stop-color="#e9bd8f"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-magdalena-premium-hair" x2=".8" y2="1"><stop stop-color="#b66b4b"/><stop offset=".45" stop-color="#754332"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-magdalena-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#e8b99a"/></linearGradient>
+ <filter id="avatar-magdalena-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-magdalena-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-magdalena-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#66866c" filter="url(#avatar-magdalena-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#66866c" filter="url(#avatar-magdalena-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#e8b99a"/>
-<g filter="url(#avatar-magdalena-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-magdalena-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-magdalena-skin)"/>
- <path fill="url(#avatar-magdalena-hair)" d="M22 48Q16 10 46 8Q79 7 75 45L73 88H61L60 43Q49 24 34 41L32 88H21Z"/>
+<g filter="url(#avatar-magdalena-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-magdalena-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-magdalena-premium-skin)"/>
+ <path fill="url(#avatar-magdalena-premium-hair)" d="M22 48Q16 10 46 8Q79 7 75 45L73 88H61L60 43Q49 24 34 41L32 88H21Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
@@ -345,21 +345,21 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#754332" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol><symbol id="avatar-alp" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-alp-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-alp-bg" x2="0" y2="1"><stop stop-color="#9fc0ad"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-alp-hair" x2=".8" y2="1"><stop stop-color="#8f5d43"/><stop offset=".45" stop-color="#3b302b"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-alp-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#c88f69"/></linearGradient>
- <filter id="avatar-alp-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-alp-premium-bg" x2="0" y2="1"><stop stop-color="#9fc0ad"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-alp-premium-hair" x2=".8" y2="1"><stop stop-color="#8f5d43"/><stop offset=".45" stop-color="#3b302b"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-alp-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#c88f69"/></linearGradient>
+ <filter id="avatar-alp-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-alp-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-alp-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#476b61" filter="url(#avatar-alp-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#476b61" filter="url(#avatar-alp-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#c88f69"/>
-<g filter="url(#avatar-alp-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-alp-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-alp-skin)"/>
- <path fill="url(#avatar-alp-hair)" d="M23 45Q19 10 48 9Q78 8 74 45L71 67H63L61 40Q49 26 34 40L33 67H24Z"/>
+<g filter="url(#avatar-alp-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-alp-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-alp-premium-skin)"/>
+ <path fill="url(#avatar-alp-premium-hair)" d="M23 45Q19 10 48 9Q78 8 74 45L71 67H63L61 40Q49 26 34 40L33 67H24Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
@@ -370,21 +370,21 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#3b302b" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol><symbol id="avatar-lena" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-lena-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-lena-bg" x2="0" y2="1"><stop stop-color="#f0d7c6"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-lena-hair" x2=".8" y2="1"><stop stop-color="#e1a15e"/><stop offset=".45" stop-color="#b45f3d"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-lena-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#efc39f"/></linearGradient>
- <filter id="avatar-lena-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-lena-premium-bg" x2="0" y2="1"><stop stop-color="#f0d7c6"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-lena-premium-hair" x2=".8" y2="1"><stop stop-color="#e1a15e"/><stop offset=".45" stop-color="#b45f3d"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-lena-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#efc39f"/></linearGradient>
+ <filter id="avatar-lena-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-lena-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-lena-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#70916d" filter="url(#avatar-lena-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#70916d" filter="url(#avatar-lena-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#efc39f"/>
-<g filter="url(#avatar-lena-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-lena-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-lena-skin)"/>
- <path fill="url(#avatar-lena-hair)" d="M22 48Q16 10 46 8Q79 7 75 45L73 88H61L60 43Q49 24 34 41L32 88H21Z"/>
+<g filter="url(#avatar-lena-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-lena-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-lena-premium-skin)"/>
+ <path fill="url(#avatar-lena-premium-hair)" d="M22 48Q16 10 46 8Q79 7 75 45L73 88H61L60 43Q49 24 34 41L32 88H21Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
@@ -395,21 +395,21 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#b45f3d" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol><symbol id="avatar-berger" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-berger-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-berger-bg" x2="0" y2="1"><stop stop-color="#dce8df"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-berger-hair" x2=".8" y2="1"><stop stop-color="#9c9b90"/><stop offset=".45" stop-color="#d1c9b8"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-berger-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#e6c2a2"/></linearGradient>
- <filter id="avatar-berger-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-berger-premium-bg" x2="0" y2="1"><stop stop-color="#dce8df"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-berger-premium-hair" x2=".8" y2="1"><stop stop-color="#9c9b90"/><stop offset=".45" stop-color="#d1c9b8"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-berger-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#e6c2a2"/></linearGradient>
+ <filter id="avatar-berger-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-berger-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-berger-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#738879" filter="url(#avatar-berger-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#738879" filter="url(#avatar-berger-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#e6c2a2"/>
-<g filter="url(#avatar-berger-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-berger-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-berger-skin)"/>
- <path fill="url(#avatar-berger-hair)" d="M23 45Q19 10 48 9Q78 8 74 45L71 67H63L61 40Q49 26 34 40L33 67H24Z"/>
+<g filter="url(#avatar-berger-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-berger-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-berger-premium-skin)"/>
+ <path fill="url(#avatar-berger-premium-hair)" d="M23 45Q19 10 48 9Q78 8 74 45L71 67H63L61 40Q49 26 34 40L33 67H24Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
@@ -420,21 +420,21 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#d1c9b8" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol><symbol id="avatar-sofia" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-sofia-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-sofia-bg" x2="0" y2="1"><stop stop-color="#ead9c5"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-sofia-hair" x2=".8" y2="1"><stop stop-color="#4a3331"/><stop offset=".45" stop-color="#34282a"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-sofia-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#b87853"/></linearGradient>
- <filter id="avatar-sofia-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-sofia-premium-bg" x2="0" y2="1"><stop stop-color="#ead9c5"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-sofia-premium-hair" x2=".8" y2="1"><stop stop-color="#4a3331"/><stop offset=".45" stop-color="#34282a"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-sofia-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#b87853"/></linearGradient>
+ <filter id="avatar-sofia-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-sofia-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-sofia-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#a5674d" filter="url(#avatar-sofia-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#a5674d" filter="url(#avatar-sofia-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#b87853"/>
-<g filter="url(#avatar-sofia-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-sofia-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-sofia-skin)"/>
- <path fill="url(#avatar-sofia-hair)" d="M20 49Q17 8 48 8Q80 8 76 48L72 78Q62 87 59 65L62 43Q48 27 33 43L35 67Q27 84 21 73Z"/>
+<g filter="url(#avatar-sofia-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-sofia-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-sofia-premium-skin)"/>
+ <path fill="url(#avatar-sofia-premium-hair)" d="M20 49Q17 8 48 8Q80 8 76 48L72 78Q62 87 59 65L62 43Q48 27 33 43L35 67Q27 84 21 73Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
@@ -445,21 +445,21 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#34282a" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol><symbol id="avatar-jonas" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-jonas-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-jonas-bg" x2="0" y2="1"><stop stop-color="#d5e5ea"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-jonas-hair" x2=".8" y2="1"><stop stop-color="#b48353"/><stop offset=".45" stop-color="#73543d"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-jonas-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#e4b996"/></linearGradient>
- <filter id="avatar-jonas-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-jonas-premium-bg" x2="0" y2="1"><stop stop-color="#d5e5ea"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-jonas-premium-hair" x2=".8" y2="1"><stop stop-color="#b48353"/><stop offset=".45" stop-color="#73543d"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-jonas-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#e4b996"/></linearGradient>
+ <filter id="avatar-jonas-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-jonas-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-jonas-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#547e8a" filter="url(#avatar-jonas-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#547e8a" filter="url(#avatar-jonas-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#e4b996"/>
-<g filter="url(#avatar-jonas-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-jonas-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-jonas-skin)"/>
- <path fill="url(#avatar-jonas-hair)" d="M19 48Q11 36 20 27Q17 10 34 14Q41 0 54 11Q72 5 77 22Q89 33 77 48L74 79H63L62 42Q49 25 34 42L33 79H22Z"/>
+<g filter="url(#avatar-jonas-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-jonas-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-jonas-premium-skin)"/>
+ <path fill="url(#avatar-jonas-premium-hair)" d="M19 48Q11 36 20 27Q17 10 34 14Q41 0 54 11Q72 5 77 22Q89 33 77 48L74 79H63L62 42Q49 25 34 42L33 79H22Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
@@ -470,21 +470,21 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#73543d" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol><symbol id="avatar-mina" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-mina-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-mina-bg" x2="0" y2="1"><stop stop-color="#ead9ec"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-mina-hair" x2=".8" y2="1"><stop stop-color="#65424d"/><stop offset=".45" stop-color="#242127"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-mina-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#c99270"/></linearGradient>
- <filter id="avatar-mina-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-mina-premium-bg" x2="0" y2="1"><stop stop-color="#ead9ec"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-mina-premium-hair" x2=".8" y2="1"><stop stop-color="#65424d"/><stop offset=".45" stop-color="#242127"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-mina-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#c99270"/></linearGradient>
+ <filter id="avatar-mina-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-mina-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-mina-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#89677e" filter="url(#avatar-mina-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#89677e" filter="url(#avatar-mina-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#c99270"/>
-<g filter="url(#avatar-mina-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-mina-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-mina-skin)"/>
- <path fill="url(#avatar-mina-hair)" d="M22 48Q16 10 46 8Q79 7 75 45L73 88H61L60 43Q49 24 34 41L32 88H21Z"/>
+<g filter="url(#avatar-mina-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-mina-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-mina-premium-skin)"/>
+ <path fill="url(#avatar-mina-premium-hair)" d="M22 48Q16 10 46 8Q79 7 75 45L73 88H61L60 43Q49 24 34 41L32 88H21Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
@@ -495,21 +495,21 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#242127" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol><symbol id="avatar-schneider" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-schneider-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-schneider-bg" x2="0" y2="1"><stop stop-color="#e8dfd0"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-schneider-hair" x2=".8" y2="1"><stop stop-color="#ffffff"/><stop offset=".45" stop-color="#c7c2b9"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-schneider-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#edc7ab"/></linearGradient>
- <filter id="avatar-schneider-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-schneider-premium-bg" x2="0" y2="1"><stop stop-color="#e8dfd0"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-schneider-premium-hair" x2=".8" y2="1"><stop stop-color="#ffffff"/><stop offset=".45" stop-color="#c7c2b9"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-schneider-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#edc7ab"/></linearGradient>
+ <filter id="avatar-schneider-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-schneider-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-schneider-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#8a9b8d" filter="url(#avatar-schneider-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#8a9b8d" filter="url(#avatar-schneider-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#edc7ab"/>
-<g filter="url(#avatar-schneider-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-schneider-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-schneider-skin)"/>
- <circle cx="48" cy="13" r="13"/><path fill="url(#avatar-schneider-hair)" d="M22 48Q16 10 47 12Q78 9 75 48L70 79H61L60 43Q49 28 35 43L33 79H23Z"/>
+<g filter="url(#avatar-schneider-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-schneider-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-schneider-premium-skin)"/>
+ <circle cx="48" cy="13" r="13"/><path fill="url(#avatar-schneider-premium-hair)" d="M22 48Q16 10 47 12Q78 9 75 48L70 79H61L60 43Q49 28 35 43L33 79H23Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
@@ -520,21 +520,21 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#c7c2b9" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol><symbol id="avatar-ben" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-ben-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-ben-bg" x2="0" y2="1"><stop stop-color="#dbe9df"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-ben-hair" x2=".8" y2="1"><stop stop-color="#df9a61"/><stop offset=".45" stop-color="#ad5636"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-ben-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#cc956f"/></linearGradient>
- <filter id="avatar-ben-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-ben-premium-bg" x2="0" y2="1"><stop stop-color="#dbe9df"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-ben-premium-hair" x2=".8" y2="1"><stop stop-color="#df9a61"/><stop offset=".45" stop-color="#ad5636"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-ben-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#cc956f"/></linearGradient>
+ <filter id="avatar-ben-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-ben-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-ben-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#507b65" filter="url(#avatar-ben-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#507b65" filter="url(#avatar-ben-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#cc956f"/>
-<g filter="url(#avatar-ben-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-ben-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-ben-skin)"/>
- <path fill="url(#avatar-ben-hair)" d="M23 45Q19 10 48 9Q78 8 74 45L71 67H63L61 40Q49 26 34 40L33 67H24Z"/>
+<g filter="url(#avatar-ben-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-ben-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-ben-premium-skin)"/>
+ <path fill="url(#avatar-ben-premium-hair)" d="M23 45Q19 10 48 9Q78 8 74 45L71 67H63L61 40Q49 26 34 40L33 67H24Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
@@ -545,21 +545,21 @@
 <ellipse cx="31" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/><ellipse cx="65" cy="57" rx="5" ry="2.7" fill="#d9877a" opacity=".25"/>
 <path d="M27 33q7-20 23-19 18-1 24 18" fill="none" stroke="#ad5636" stroke-width="5" stroke-linecap="round"/>
 <path d="M37 74l11 12 11-12" stroke="#fff1dc" stroke-opacity=".72" stroke-width="2" fill="none"/>
-</symbol><symbol id="avatar-amira" viewBox="0 0 96 96">
+</symbol><symbol id="avatar-amira-premium" viewBox="0 0 96 96">
 <defs>
- <linearGradient id="avatar-amira-bg" x2="0" y2="1"><stop stop-color="#ecd6c9"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
- <linearGradient id="avatar-amira-hair" x2=".8" y2="1"><stop stop-color="#4b3439"/><stop offset=".45" stop-color="#2b2023"/><stop offset="1" stop-color="#241e20"/></linearGradient>
- <linearGradient id="avatar-amira-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#9f684e"/></linearGradient>
- <filter id="avatar-amira-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
+ <linearGradient id="avatar-amira-premium-bg" x2="0" y2="1"><stop stop-color="#ecd6c9"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>
+ <linearGradient id="avatar-amira-premium-hair" x2=".8" y2="1"><stop stop-color="#4b3439"/><stop offset=".45" stop-color="#2b2023"/><stop offset="1" stop-color="#241e20"/></linearGradient>
+ <linearGradient id="avatar-amira-premium-skin" x2=".8" y2="1"><stop stop-color="#fff0db" stop-opacity=".45"/><stop offset="1" stop-color="#9f684e"/></linearGradient>
+ <filter id="avatar-amira-premium-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#49382f" flood-opacity=".2"/></filter>
 </defs>
-<rect width="96" height="96" rx="22" fill="url(#avatar-amira-bg)"/>
+<rect width="96" height="96" rx="22" fill="url(#avatar-amira-premium-bg)"/>
 <circle cx="76" cy="15" r="20" fill="#fff" opacity=".22"/>
-<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#9a6d55" filter="url(#avatar-amira-shadow)"/>
+<path d="M8 99Q11 68 48 68Q85 68 88 99Z" fill="#9a6d55" filter="url(#avatar-amira-premium-shadow)"/>
 <path d="M35 64h26v17q-13 12-26 0Z" fill="#9f684e"/>
-<g filter="url(#avatar-amira-shadow)">
- <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-amira-hair)"/>
- <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-amira-skin)"/>
- <path fill="url(#avatar-amira-hair)" d="M19 48Q11 36 20 27Q17 10 34 14Q41 0 54 11Q72 5 77 22Q89 33 77 48L74 79H63L62 42Q49 25 34 42L33 79H22Z"/>
+<g filter="url(#avatar-amira-premium-shadow)">
+ <path d="M23 44Q19 12 48 11Q77 12 73 47Q73 68 49 73Q25 67 23 44Z" fill="url(#avatar-amira-premium-hair)"/>
+ <ellipse cx="48" cy="44" rx="21" ry="27" fill="url(#avatar-amira-premium-skin)"/>
+ <path fill="url(#avatar-amira-premium-hair)" d="M19 48Q11 36 20 27Q17 10 34 14Q41 0 54 11Q72 5 77 22Q89 33 77 48L74 79H63L62 42Q49 25 34 42L33 79H22Z"/>
 </g>
 <path d="M32 42q5-4 11-1m11 0q6-3 11 1" stroke="#513c34" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <path d="M35 48q4-4 8 0m10 0q4-4 8 0" stroke="#4b3932" stroke-width="1.2" fill="none" stroke-linecap="round"/>
