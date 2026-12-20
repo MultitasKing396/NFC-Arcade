@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
-const SAVE_KEY="candela_merge_engine_v2";
+const SAVE_KEY="candela_continuous_v3";
 const MAX_ENERGY=50,ENERGY_INTERVAL=10000,BOARD_SIZE=49,STORAGE_LIMIT=12;
 const CHAINS={
  garden:{name:"Gemüsegarten",producer:"Erntekorb",producerArt:"generator-garden",unlock:1,items:[
@@ -53,9 +53,9 @@ const RENOVATIONS=[
 const PRODUCER_CAP=[0,8,11,14],PRODUCER_RECHARGE=[0,18000,14000,11000];
 let state,selectedIndex=null,drag=null,modalOpen=false,toastTimer=null;
 const freshState=()=>({
- schema:2,level:1,completed:0,maxUnlocked:1,energy:50,energyAt:Date.now(),coins:240,stars:0,xp:0,
+ schema:3,level:1,completed:0,maxUnlocked:1,energy:50,energyAt:Date.now(),coins:240,stars:0,xp:0,revenueTotal:0,totalOrders:0,
  board:Array(BOARD_SIZE).fill(null),storage:[],pendingProducers:[],unlockedProducers:{},orders:[],queue:[],
- completedOrders:0,levelQuota:3,orderSerial:0,nextId:1,storySeen:[],renovations:[]
+ completedOrders:0,levelQuota:0,orderSerial:0,nextId:1,storySeen:[],milestonesSeen:[],renovations:[]
 });
 function nextId(){return state.nextId++}
 function makeItem(chain,tier){return {kind:"item",chain,tier,id:nextId()}}
@@ -72,8 +72,11 @@ function iconMarkup(chain,tier,producer=false){
 function producerEmoji(chain){return ({garden:"🧺",orchard:"🌳",drinks:"☕",pantry:"🧂",bakery:"♨️",kitchen:"🍳"})[chain]||"🏭"}
 function emptySlot(){return state.board.findIndex(x=>!x)}
 function unlockedChains(){return CHAIN_ORDER.filter(k=>state.unlockedProducers[k])}
-function levelGoal(level=state.level){return level<10?3:level<25?4:5}
-function titleForLevel(level){if(level<=3)return "Der erste Gast";if(level<=8)return "Die Küche erwacht";if(level<=15)return "Neue Rezepte";if(level<=24)return "Ein voller Gastraum";if(level<=40)return "Ein guter Ruf";if(level<=60)return "Das Viertel feiert";return "Candela wächst"}
+function revenueThreshold(level){return level<=1?0:Math.round(220*Math.pow(level-1,1.35))}
+function activeOrderTarget(level=state.level){return level<4?3:level<7?4:level<11?5:6}
+function titleForLevel(level){if(level<=3)return "Der Neuanfang";if(level<=8)return "Die Küche erwacht";if(level<=15)return "Neue Rezepte";if(level<=24)return "Ein voller Gastraum";if(level<=40)return "Ein guter Ruf";if(level<=60)return "Das Viertel feiert";return "Candela wächst"}
+function levelForRevenue(revenue){let level=1;while(level<100&&revenue>=revenueThreshold(level+1))level++;return level}
+function progressFromRevenue(){return state.level>=100?1:Math.max(0,Math.min(1,(state.revenueTotal-revenueThreshold(state.level))/(revenueThreshold(state.level+1)-revenueThreshold(state.level))))}
 function addToBoard(obj){const i=emptySlot();if(i<0){state.pendingProducers.push(obj);return false}state.board[i]=obj;return true}
 function unlockProducers(){
  for(const chain of CHAIN_ORDER){
@@ -106,20 +109,26 @@ function makeOrder(){
  const tierPoints=requirements.reduce((sum,r)=>sum+r.tier*r.qty,0);
  return {id:nextId(),customer,requirements,reward:24+state.level*5+tierPoints*7+requirements.length*9};
 }
-function prepareOrders(){
- state.completedOrders=0;state.levelQuota=levelGoal();state.orders=[];state.queue=[];
- for(let i=0;i<state.levelQuota;i++){
-  const order=makeOrder();
-  if(i<3)state.orders.push(order);else state.queue.push(order);
- }
+function fillOrders(){
+ const target=activeOrderTarget();
+ while(state.orders.length<target)state.orders.push(makeOrder());
+ state.orders=state.orders.slice(0,target);
 }
+function prepareOrders(){state.completedOrders=0;state.levelQuota=0;state.orders=[];state.queue=[];fillOrders()}
 function startLevel(level,initial=false){
  state.level=level;selectedIndex=null;unlockProducers();placePendingProducers();prepareOrders();
- if(initial){
-  state.board[15]=makeItem("garden",1);state.board[16]=makeItem("garden",1);
-  state.board[22]=makeItem("garden",1);state.board[23]=makeItem("garden",1);
- }
+ if(initial){state.board[15]=makeItem("garden",1);state.board[16]=makeItem("garden",1);state.board[22]=makeItem("garden",1);state.board[23]=makeItem("garden",1)}
  save();renderAll();
+}
+function advanceRevenueProgress(reward){
+ const previous=state.level;state.revenueTotal+=reward;state.level=levelForRevenue(state.revenueTotal);
+ state.completed=Math.max(state.completed,state.level);state.maxUnlocked=Math.max(state.maxUnlocked,state.level);
+ if(state.level>previous){
+  unlockProducers();placePendingProducers();
+  for(let milestone=Math.ceil((previous+1)/5)*5;milestone<=state.level;milestone+=5){state.stars+=2}
+  toast("Restaurant-Level "+state.level+" erreicht!");
+ }
+ fillOrders();return state.level>previous;
 }
 function currentStory(){
  let current=STORY[0];for(const s of STORY)if(s.at<=state.level)current=s;return current;
@@ -128,7 +137,7 @@ function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e
 function load(){
  try{
   const raw=localStorage.getItem(SAVE_KEY);
-  if(raw){const parsed=JSON.parse(raw);if(parsed?.schema===2&&Array.isArray(parsed.board)&&parsed.board.length===BOARD_SIZE){state={...freshState(),...parsed};return true}}
+  if(raw){const parsed=JSON.parse(raw);if(parsed?.schema===3&&Array.isArray(parsed.board)&&parsed.board.length===BOARD_SIZE){state={...freshState(),...parsed};return true}}
  }catch(e){}
  state=freshState();return false;
 }
@@ -160,10 +169,13 @@ function renderResources(){
  $("coin-count").textContent=state.coins.toLocaleString("de-DE");$("star-count").textContent=state.stars;$("reno-stars").textContent=state.stars;
 }
 function renderStory(){
- const s=currentStory();$("chapter-kicker").textContent=s.chapter;$("story-line").textContent=s.line;
- $("level-kicker").textContent="LEVEL "+state.level;$("level-title").textContent=titleForLevel(state.level);
- $("order-progress").textContent=state.completedOrders+" / "+state.levelQuota+" Gäste";
- $("level-progress").style.width=Math.min(100,state.completedOrders/state.levelQuota*100)+"%";
+ const story=currentStory();$("chapter-kicker").textContent=story.chapter;$("story-line").textContent=story.line;
+ $("level-kicker").textContent="RESTAURANT · LEVEL "+state.level;$("level-title").textContent=titleForLevel(state.level);
+ const next=revenueThreshold(state.level+1);
+ $("order-progress").textContent=state.revenueTotal.toLocaleString("de-DE")+" / "+next.toLocaleString("de-DE")+" Umsatz";
+ $("level-progress").style.width=(progressFromRevenue()*100)+"%";
+ if($("lifetime-revenue"))$("lifetime-revenue").textContent=state.revenueTotal.toLocaleString("de-DE");
+ if($("next-level-label"))$("next-level-label").textContent="Noch "+Math.max(0,next-state.revenueTotal).toLocaleString("de-DE")+" Umsatz bis Level "+(state.level+1);
 }
 function availableCount(req){return countOnBoard(req.chain,req.tier)}
 function orderReady(order){return order.requirements.every(r=>availableCount(r)>=r.qty)}
@@ -248,25 +260,22 @@ function renderSelection(){
 }
 function renderMap(){
  const host=$("map-levels");host.replaceChildren();
- for(let n=100;n>=1;n--){
-  const node=document.createElement("button");node.type="button";
-  node.className="level-node"+(n<=state.completed?" done":n===state.level?" current":"");
-  node.textContent=n<=state.completed?"✓":String(n);node.disabled=n>state.maxUnlocked;
-  node.setAttribute("aria-label","Level "+n+(n<=state.completed?", abgeschlossen":n>state.maxUnlocked?", gesperrt":", öffnen"));
-  node.addEventListener("click",()=>{
-   if(n<=state.completed){showModal("Level "+n+" abgeschlossen","<p>Dieses Kapitel hast du bereits gemeistert. Deine Belohnungen bleiben erhalten.</p>","GESCHICHTE");return}
-   if(n===state.level){switchView("board");return}
-   startLevel(n);switchView("board");
-  });
-  host.append(node);
+ for(let n=5;n<=100;n+=5){
+  const node=document.createElement("article");node.className="milestone-card "+(state.level>=n?"reached":n<=Math.ceil(state.level/5)*5?"upcoming":"locked");
+  const mark=document.createElement("span");mark.className="milestone-mark";mark.textContent=state.level>=n?"✦":"★";
+  const copy=document.createElement("div");copy.className="milestone-copy";
+  const title=document.createElement("b");title.textContent="Meilenstein · Level "+n;
+  const desc=document.createElement("small");desc.textContent=state.level>=n?"Erreicht · +2 Sterne":n===Math.ceil(state.level/5)*5?"Dein nächstes großes Ziel":"Wird mit deinem Restaurant freigeschaltet";
+  copy.append(title,desc);const tag=document.createElement("span");tag.className="milestone-status";tag.textContent=state.level>=n?"ERREICHT":n===Math.ceil(state.level/5)*5?"ALS NÄCHSTES":"GESPERRT";
+  node.append(mark,copy,tag);host.append(node);
  }
- $("map-completed").textContent=state.completed;$("map-percent").textContent=Math.round(state.completed)+"%";
- const scroll=document.querySelector(".map-scroll");requestAnimationFrame(()=>{scroll.scrollTop=scroll.scrollHeight});
+ $("map-completed").textContent=state.level;$("map-percent").textContent=state.level+"/100";
+ const scroll=document.querySelector(".map-scroll");requestAnimationFrame(()=>{scroll.scrollTop=Math.max(0,scroll.scrollHeight-scroll.clientHeight)});
 }
 function renderRenovations(){
  const host=$("renovation-list");host.replaceChildren();
  RENOVATIONS.forEach((area,index)=>{
-  const [id,icon,name,desc,unlock,cost]=area;const done=state.renovations.includes(id),available=state.completed>=unlock;
+  const [id,icon,name,desc,unlock,cost]=area;const done=state.renovations.includes(id),available=state.level>=unlock;
   const card=document.createElement("div");card.className="reno-card";
   const image=document.createElement("div");image.className="reno-icon";image.textContent=icon;
   const copy=document.createElement("div");copy.className="reno-copy";
@@ -381,29 +390,19 @@ function deliverOrder(orderId){
  if(!orderReady(order)){toast("Für diese Bestellung fehlen noch Zutaten.");return}
  order.requirements.forEach(consumeRequirement);
  state.coins+=order.reward;state.stars++;state.xp+=12+order.requirements.reduce((n,r)=>n+r.tier*2,0);
- state.orders=state.orders.filter(o=>o.id!==orderId);state.completedOrders++;
- if(state.queue.length)state.orders.push(state.queue.shift());
- save();renderAll();
- toast("Bestellung erfüllt · +"+order.reward+" Münzen · +1 Stern");
- if(state.completedOrders>=state.levelQuota)completeLevel();
-}
-function awardProducerDuplicate(){
- if(state.level%2!==0)return false;
- const chain=levelFor(state.level);
- const existing=state.board.filter(x=>x?.kind==="producer"&&x.chain===chain);
- if(!existing.length)return false;
- const tier=Math.min(...existing.map(x=>x.tier));
- const reward=makeProducer(chain,tier);
- addToBoard(reward);
- toast("Bonus erhalten: zusätzlicher "+CHAINS[chain].producer+" · zum Aufwerten zusammenführen.");
- return true;
-}
-function completeLevel(){
- if(state.completed>=state.level)return;
- state.completed=state.level;state.maxUnlocked=Math.max(state.maxUnlocked,Math.min(100,state.level+1));
- const bonus=50+state.level*4;state.coins+=bonus;state.stars++;
- state.orders=[];state.queue=[];awardProducerDuplicate();placePendingProducers();save();renderAll();
- showModal(state.level===100?"Candela leuchtet!":"Alle Gäste glücklich!",'<p>Du hast alle Bestellungen dieses Abschnitts erfüllt. Candela gewinnt neue Stammgäste und neue Möglichkeiten.</p><div class="order-reward">★ +1 Bonus-Stern　 ● +'+bonus+' Bonus-Münzen</div>',"LEVEL "+state.level,[{label:state.level===100?"Zur Karte":"Nächstes Level",run:advanceAfterCompletion}]);
+ state.totalOrders++;state.completedOrders++;state.orders=state.orders.filter(o=>o.id!==orderId);
+ const oldLevel=state.level;const leveled=advanceRevenueProgress(order.reward);
+ save();renderAll();toast("Bestellung erfüllt · +"+order.reward+" Münzen · +1 Stern");
+ if(leveled){
+  const milestone=Math.floor(state.level/5)*5;
+  if(milestone>=5&&!state.milestonesSeen.includes(milestone)){
+   state.milestonesSeen.push(milestone);save();
+   showModal("Ein neuer Meilenstein!",'<p>Das Candela wächst weiter. Dein Gesamtumsatz hat Level '+state.level+' erreicht. Du erhältst zwei zusätzliche Sterne und neue Möglichkeiten.</p>',"RESTAURANT-ENTWICKLUNG");
+  }else{
+   const story=STORY.find(item=>item.at>oldLevel&&item.at<=state.level&&!state.storySeen.includes(item.at));
+   if(story){state.storySeen.push(story.at);save();showModal(story.title,"<p>"+story.body+"</p>","NEUES KAPITEL")}
+  }
+ }
 }
 function mergeOrMove(from,to){
  if(from===to||from<0||to<0||state.level>=101)return;
@@ -467,7 +466,7 @@ function boot(){
   showModal("Willkommen im Candela","<p>Die Küche erwacht wieder zum Leben. Kombiniere Zutaten, verbessere deine Erzeuger und erfülle die Wünsche deiner Gäste.</p>","DEIN NEUANFANG");
  }else{
   refreshEnergy();unlockProducers();placePendingProducers();
-  if(!state.orders.length&&!state.queue.length&&state.completedOrders<state.levelQuota)prepareOrders();
+  if(!state.orders.length)prepareOrders();
   save();renderAll();
  }
  $("merge-board").addEventListener("pointerdown",startDrag);
