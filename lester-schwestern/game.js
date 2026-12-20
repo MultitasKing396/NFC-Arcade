@@ -386,12 +386,15 @@ function deliverOrder(orderId){
  save();renderAll();toast("Bestellung erfüllt · +"+order.reward+" Münzen · +1 Stern");
  if(leveled){
   const milestone=Math.floor(state.level/5)*5;
-  if(milestone>=5&&!state.milestonesSeen.includes(milestone)){
-   state.milestonesSeen.push(milestone);save();
-   showModal("Ein neuer Meilenstein!",'<p>Das Candela wächst weiter. Dein Gesamtumsatz hat Level '+state.level+' erreicht. Du erhältst zwei zusätzliche Sterne und neue Möglichkeiten.</p>',"RESTAURANT-ENTWICKLUNG");
-  }else{
-   const story=STORY.find(item=>item.at>oldLevel&&item.at<=state.level&&!state.storySeen.includes(item.at));
-   if(story){state.storySeen.push(story.at);save();showModal(story.title,"<p>"+story.body+"</p>","NEUES KAPITEL")}
+  const checkpoint=milestone>=5&&!state.milestonesSeen.includes(milestone);
+  const story=STORY.find(item=>item.at>oldLevel&&item.at<=state.level&&!state.storySeen.includes(item.at));
+  if(checkpoint)state.milestonesSeen.push(milestone);
+  if(story)state.storySeen.push(story.at);
+  if(checkpoint||story){
+   save();
+   const heading=checkpoint?"Ein neuer Meilenstein!":story.title;
+   const body=(checkpoint?'<p>Das Candela wächst weiter. Dein Gesamtumsatz hat Level '+state.level+' erreicht. Du erhältst zwei zusätzliche Sterne und neue Möglichkeiten.</p>':"")+(story?"<p>"+story.body+"</p>":"");
+   showModal(heading,body,checkpoint?"RESTAURANT-ENTWICKLUNG":"NEUES KAPITEL");
   }
  }
 }
