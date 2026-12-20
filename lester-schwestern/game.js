@@ -190,7 +190,7 @@ function renderOrders(){
  const count=state.orders.length;$("orders-count").textContent=count+" aktive Bestellungen";
  if(!count){const p=document.createElement("div");p.className="empty-orders";p.textContent="Alle Gäste sind versorgt.";host.append(p);return}
  for(const order of state.orders){
-  const card=document.createElement("article");card.className="order-card"+(order.special?" special-order":"");card.dataset.orderId=order.id;
+  const card=document.createElement("article");card.className="order-card"+(order.special?" special-order":"");card.setAttribute("aria-label","Bestellung von "+order.customer.name);card.dataset.orderId=order.id;
   const head=document.createElement("div");head.className="order-head";
   const avatar=document.createElement("span");avatar.className="customer-avatar";avatar.style.background=order.customer.color;avatar.innerHTML='<svg viewBox="0 0 96 96" aria-hidden="true"><use href="./items.svg#'+(order.customer.art||"avatar-lena")+'"></use></svg>';
   const identity=document.createElement("div");identity.className="customer-identity";
@@ -219,7 +219,7 @@ function renderBoard(){
  state.board.forEach((obj,index)=>{
   const cell=document.createElement("div");cell.className="cell "+(obj?obj.kind:"empty");cell.dataset.index=index;
   if(obj){
-   const art=document.createElement("span");art.className="cell-art";art.innerHTML=iconMarkup(obj.chain,obj.tier,obj.kind==="producer");
+   const art=document.createElement("span");art.className="cell-art";art.innerHTML=iconMarkup(obj.chain,obj.tier,obj.kind==="producer");art.setAttribute("aria-hidden","true");
    cell.append(art);
    if(obj.kind==="producer"){
     const charge=document.createElement("span");charge.className="item-charge";charge.textContent=obj.charges+"×";
