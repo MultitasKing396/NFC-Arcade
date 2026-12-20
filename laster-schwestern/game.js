@@ -48,5 +48,15 @@ function start(){load();if(!state.board.some(Boolean))seed.forEach(([i,c])=>stat
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{energy();hud()}});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 for(let t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
-start();
+async function loadArt(){
+ try{
+  const parts=await Promise.all(['./art-1.b64','./art-2.b64'].map(async url=>{
+   const response=await fetch(url,{cache:'no-store'});
+   if(!response.ok)throw new Error('Artwork-Datei nicht geladen: '+url);
+   return (await response.text()).trim();
+  }));
+  $('#stage-art').src='data:image/webp;base64,'+parts.join('');
+ }catch(error){console.error('Casa Candela artwork:',error);note('Die Bühnenillustration konnte nicht geladen werden.')}
+}
+start();loadArt();
 })();

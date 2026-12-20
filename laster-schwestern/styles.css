@@ -23,7 +23,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .generator-hit:active{background:#fff3a522;box-shadow:0 0 0 3px #fff4a8aa inset}
 .corn-hit{left:21.3%}.veg-hit{left:40.2%}.drink-hit{left:59.1%}
 .cells-layer{position:absolute;left:9.1%;top:47.15%;width:81.3%;height:37.55%;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:.62%;row-gap:.8%;padding:.15%;border-radius:11px;background:linear-gradient(145deg,#764127,#492719);box-shadow:inset 0 0 0 1px #b56e39;touch-action:none}
-.game-cell{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:#f0d09a url('./game-art.webp') no-repeat;background-size:100cqw 178.125cqw;background-position:-21.7cqw -81.1cqw;border:0;border-radius:0;overflow:visible;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.game-cell{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:transparent;border:0;border-radius:0;overflow:visible;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .game-cell.selected{filter:brightness(1.13) drop-shadow(0 0 5px #fff5a8);z-index:3}
 .game-cell.selected:after{content:"";position:absolute;inset:3%;border:2px solid #fff4a8;border-radius:11px;box-shadow:0 0 12px #fff2a1;pointer-events:none}
 .game-cell.drag-source{opacity:.34}
