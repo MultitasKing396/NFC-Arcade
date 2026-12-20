@@ -55,7 +55,7 @@ let state,selectedIndex=null,drag=null,modalOpen=false,toastTimer=null;
 const freshState=()=>({
  schema:3,level:1,completed:0,maxUnlocked:1,energy:50,energyAt:Date.now(),coins:240,stars:0,xp:0,revenueTotal:0,totalOrders:0,
  board:Array(BOARD_SIZE).fill(null),storage:[],pendingProducers:[],unlockedProducers:{},orders:[],queue:[],
- completedOrders:0,levelQuota:0,orderSerial:0,nextId:1,storySeen:[],milestonesSeen:[],renovations:[]
+ completedOrders:0,orderSerial:0,nextId:1,storySeen:[],milestonesSeen:[],renovations:[]
 });
 function nextId(){return state.nextId++}
 function makeItem(chain,tier){return {kind:"item",chain,tier,id:nextId()}}
@@ -114,7 +114,7 @@ function fillOrders(){
  while(state.orders.length<target)state.orders.push(makeOrder());
  state.orders=state.orders.slice(0,target);
 }
-function prepareOrders(){state.completedOrders=0;state.levelQuota=0;state.orders=[];state.queue=[];fillOrders()}
+function prepareOrders(){state.completedOrders=0;state.orders=[];state.queue=[];fillOrders()}
 function startLevel(level,initial=false){
  state.level=level;selectedIndex=null;unlockProducers();placePendingProducers();prepareOrders();
  if(initial){state.board[15]=makeItem("garden",1);state.board[16]=makeItem("garden",1);state.board[22]=makeItem("garden",1);state.board[23]=makeItem("garden",1)}
@@ -305,12 +305,6 @@ function showModal(title,body,kicker="CANDELA",actions=[{label:"Weiter",run:clos
  modalOpen=true;$("modal-backdrop").classList.add("open");$("modal-backdrop").setAttribute("aria-hidden","false");
 }
 function closeModal(){modalOpen=false;$("modal-backdrop").classList.remove("open");$("modal-backdrop").setAttribute("aria-hidden","true")}
-function advanceAfterCompletion(){
- closeModal();
- if(state.level>=100){switchView("map");return}
- const next=state.level+1;startLevel(next);switchView("board");
- if(STORY.some(s=>s.at===next)&&!state.storySeen.includes(next))showStory();
-}
 function dismissModal(){closeModal()}
 function showStory(){
  const story=STORY.find(s=>s.at===state.level)||currentStory();state.storySeen.push(state.level);save();
