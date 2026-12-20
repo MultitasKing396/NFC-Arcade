@@ -278,7 +278,7 @@ function renderRenovations(){
   card.append(image,copy,button);host.append(card);
  });
 }
-function renderAll(){renderResources();renderStory();renderOrders();renderBoard();renderSelection();renderProducerLegend();renderMap();renderRenovations()}
+function renderAll(){renderResources();renderStory();renderOrders();renderBoard();renderSelection();renderProducerLegend()}
 function toast(message){
  const el=$("toast");el.textContent=message;el.classList.add("show");
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);
@@ -461,11 +461,12 @@ function boot(){
  document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
  for(const type of ["gesturestart","gesturechange","gestureend"])document.addEventListener(type,e=>e.preventDefault(),{passive:false});
  setInterval(()=>{
-  const before=state.energy;refreshEnergy();renderResources();
-  if(before!==state.energy)save();
-  const beforeCounts=state.board.map(p=>p?.kind==="producer"?p.charges:null).join(",");
-  renderBoard();renderProducerLegend();
-  if(beforeCounts!==state.board.map(p=>p?.kind==="producer"?p.charges:null).join(",")){renderOrders();save()}
+  const beforeEnergy=state.energy;
+  const beforeCharges=state.board.map(p=>p?.kind==="producer"?p.charges:null).join(",");
+  refreshEnergy();renderResources();
+  if(beforeEnergy!==state.energy)save();
+  const afterCharges=state.board.map(p=>p?.kind==="producer"?p.charges:null).join(",");
+  if(beforeCharges!==afterCharges){renderBoard();renderProducerLegend();renderOrders();renderSelection();save()}
  },1000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshEnergy();renderAll();save()}});
 }
