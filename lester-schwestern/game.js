@@ -312,6 +312,7 @@ function mergeOrMove(from,to){
   }
 }
 function generateItem(){
+  if(state.levelWon){showToast("Der Auftrag ist geschafft. Öffne die Levelkarte für den nächsten Schritt.");return;}
   refreshEnergy();
   if(state.energy<1){showToast("Deine Energie lädt sich wieder auf.");renderResources();return;}
   const empty=state.board.findIndex(cell=>!cell);
