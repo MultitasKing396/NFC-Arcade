@@ -14,6 +14,18 @@ const ITEMS = [
   {name:"Festmenü",emoji:"✨",tone:"#e9ce8d"},
   {name:"Chef's Special",emoji:"👑",tone:"#e1c27a"}
 ];
+
+const CUSTOMERS = [
+  {name:"Lena Weber",face:"👩🏻‍🦰",kind:"Stammgast",color:"rose",quote:"Ich habe eure Küche so vermisst! Habt ihr etwas Frisches für mich?"},
+  {name:"Herr Berger",face:"👨🏻‍🦳",kind:"Nachbar",color:"sage",quote:"Ein kleiner Happen wie früher wäre wunderbar."},
+  {name:"Sofia Rossi",face:"👩🏽",kind:"Feinschmeckerin",color:"peach",quote:"Ich habe gehört, im Candela gibt es wieder Köstlichkeiten!"},
+  {name:"Jonas Klein",face:"👨🏼‍🦱",kind:"Stammgast",color:"blue",quote:"Überrascht mich! Ich probiere heute etwas Neues."},
+  {name:"Mina Yilmaz",face:"👩🏻‍🦱",kind:"Nachbarin",color:"lilac",quote:"Für mich bitte etwas mit ganz viel Liebe gemacht."},
+  {name:"Frau Schneider",face:"👵🏻",kind:"Candela-Freundin",color:"gold",quote:"Ach, wie schön! Es duftet schon wieder wie früher."},
+  {name:"Ben Fischer",face:"👨🏽‍🦰",kind:"Lieferant",color:"teal",quote:"Ich habe nur kurz Zeit – aber für eure Küche immer."},
+  {name:"Amira Demir",face:"👩🏾",kind:"Neue Gästin",color:"coral",quote:"Das Restaurant sieht toll aus. Was könnt ihr empfehlen?"}
+];
+
 const STORY = [
   {at:1,chapter:"KAPITEL 01 · EIN NEUANFANG",line:"Magdalena: „Das Candela wartet auf uns. Fangen wir an.“",title:"Ein neuer Anfang",mag:"Wir haben so viel vor uns. Aber wenn wir zusammenhalten, schaffen wir das.",alp:"Dann machen wir aus diesem alten Restaurant wieder einen Ort voller Leben."},
   {at:5,chapter:"KAPITEL 02 · ALTE ERINNERUNGEN",line:"Alp: „Weißt du noch, wie es hier früher gerochen hat?“",title:"Ein Duft von früher",mag:"Nach frischem Brot und Zitronen. Genau das möchte ich zurückbringen.",alp:"Dann sorgen wir dafür, dass jeder Gast diesen Duft wiederfindet."},
@@ -124,9 +136,15 @@ function renderStory(){
 function renderGoal(){
   const spec=levelSpec(state.activeLevel);
   const item=ITEMS[spec.target-1];
+  const customer=CUSTOMERS[(state.activeLevel-1)%CUSTOMERS.length];
   $("level-number").textContent=state.activeLevel;
   $("goal-emoji").textContent=item.emoji;
-  $("goal-title").textContent=item.name+" liefern";
+  $("goal-title").textContent=item.name;
+  $("customer-face").textContent=customer.face;
+  $("customer-name").textContent=customer.name;
+  $("customer-kind").textContent=customer.kind;
+  $("customer-quote").textContent=customer.quote;
+  $("customer-avatar").className="customer-avatar "+customer.color;
   const done=spec.amount-state.goalRemaining;
   $("goal-count").textContent=done+"/"+spec.amount;
   $("goal-progress").style.width=(done/spec.amount*100)+"%";
@@ -242,6 +260,10 @@ function showModal(title,body,kicker="CANDELA",actions=[{label:"Weiter",action:"
 function closeModal(){
   modalOpen=false;$("modal-backdrop").classList.remove("open");$("modal-backdrop").setAttribute("aria-hidden","true");
 }
+function dismissModal(){
+  if(nextAfterStory){advanceLevel();return;}
+  closeModal();
+}
 function openStory(level=state.activeLevel,advanceAfter=false){
   const story=STORY.find(s=>s.at===level)||currentStory(level);
   nextAfterStory=advanceAfter;
@@ -273,7 +295,7 @@ function continueAfterWin(){
   }
 }
 function advanceLevel(){
-  const shouldAdvance=nextAfterStory;
+  const shouldAdvance=nextAfterStory || state.levelWon;
   nextAfterStory=null;closeModal();
   if(shouldAdvance){
     if(state.activeLevel<100){
@@ -374,9 +396,9 @@ document.addEventListener("pointerup",endDrag);
 document.addEventListener("pointercancel",()=>{if(drag){if(drag.ghost)drag.ghost.remove();drag=null;renderBoard();}});
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>switchView(button.dataset.view)));
 $("story-open").addEventListener("click",()=>openStory(state.activeLevel,false));
-$("dialog-close").addEventListener("click",closeModal);
-$("modal-backdrop").addEventListener("click",e=>{if(e.target===$("modal-backdrop"))closeModal();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen)closeModal();});
+$("dialog-close").addEventListener("click",dismissModal);
+$("modal-backdrop").addEventListener("click",e=>{if(e.target===$("modal-backdrop"))dismissModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen)dismissModal();});
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 for(const type of ["gesturestart","gesturechange","gestureend"]){document.addEventListener(type,e=>e.preventDefault(),{passive:false});}
 renderAll();
