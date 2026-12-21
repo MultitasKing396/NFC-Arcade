@@ -29,20 +29,25 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .order-bubble{position:absolute;top:14.8%;width:21.5%;height:6.65%;display:flex;align-items:center;justify-content:center;gap:2%;overflow:visible;border:2px solid #e6b866;border-radius:999px;background:linear-gradient(180deg,#fff9e7 0%,#f0d49b 100%);box-shadow:0 3px 0 #9e592a,0 0 0 2px #fff3c8 inset;color:#5d321d;font-family:Arial,system-ui,sans-serif;font-weight:900;pointer-events:auto;z-index:5}
 .order-bubble:after{content:"";position:absolute;bottom:-8%;left:50%;width:17%;height:20%;transform:translateX(-50%) rotate(45deg);background:#efd19a;border-right:1px solid #c18b4c;border-bottom:1px solid #c18b4c;z-index:-1}
 .order-bubble:nth-child(1){left:11.9%}.order-bubble:nth-child(2){left:39.25%}.order-bubble:nth-child(3){left:66.8%}
-.order-food{display:block;flex:0 0 34%;width:34%;height:92%;min-width:0;max-width:38%;object-fit:contain;object-position:center;overflow:visible;filter:drop-shadow(0 2px 1px #70401f66)}
+.order-food{display:block;flex:0 0 31%;width:31%;height:76%;min-width:0;max-width:34%;object-fit:contain;object-position:center;overflow:visible;filter:drop-shadow(0 2px 1px #70401f66)}
 .order-emoji{font-size:clamp(18px,5.6vw,27px);line-height:1}
 .order-reward{font-size:clamp(9px,2.9vw,14px);white-space:nowrap}
 .order-coin{font-size:clamp(10px,3vw,15px);filter:drop-shadow(0 1px 1px #7f572b)}
+.board-backdrop{position:absolute;left:9.15%;top:36.9%;width:81.4%;height:48.1%;z-index:2;border-radius:9px;background:radial-gradient(ellipse at 48% 18%,#e3a05b55,transparent 58%),repeating-linear-gradient(0deg,#8a4d2922 0 1px,transparent 1px 27px),linear-gradient(155deg,#bd7840 0%,#a45e31 28%,#c17a3d 57%,#98532c 100%);box-shadow:inset 0 0 0 2px #e0b36b,inset 0 0 0 5px #754027,inset 0 10px 24px #f7c37a22;pointer-events:none}
+.board-backdrop:after{content:'';position:absolute;inset:5px;border:1px solid #e3b46b77;border-radius:7px;box-shadow:inset 0 0 18px #52281744}
+.star-art-cover{position:absolute;left:63.5%;top:9.45%;width:25.5%;height:4.35%;z-index:5;overflow:hidden;pointer-events:none;clip-path:polygon(2% 28%,12% 15%,25% 24%,40% 4%,55% 22%,70% 8%,84% 20%,99% 32%,100% 76%,88% 88%,72% 77%,57% 98%,42% 78%,27% 96%,12% 78%,0 70%);background:linear-gradient(180deg,#3b2119 0%,#64402c 55%,#43261b 100%)}
+.star-art-cover:before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,transparent,#a66b3c99,#d5a35b66,transparent)}
+.star-vine{position:absolute;inset:0;background:radial-gradient(ellipse at 12% 40%,#4f8d43 0 6%,transparent 7%),radial-gradient(ellipse at 25% 66%,#6ba04b 0 7%,transparent 8%),radial-gradient(ellipse at 44% 34%,#4c843e 0 7%,transparent 8%),radial-gradient(ellipse at 63% 65%,#6a9c45 0 7%,transparent 8%),radial-gradient(ellipse at 82% 32%,#4d8840 0 7%,transparent 8%),radial-gradient(circle at 20% 28%,#e34d76 0 4%,#f28a99 4.5% 6%,transparent 6.5%),radial-gradient(circle at 49% 65%,#df466d 0 4%,#f28a99 4.5% 6%,transparent 6.5%),radial-gradient(circle at 78% 30%,#e34d76 0 4%,#f28a99 4.5% 6%,transparent 6.5%)}
 .cells-layer{position:absolute;left:9.1%;top:38.05%;width:81.3%;height:46.55%;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:0.65%;row-gap:0.65%;padding:0.7%;border-radius:12px;background:linear-gradient(145deg,#c58b50 0%,#9a5d32 45%,#704027 100%);box-shadow:inset 0 0 0 2px #e3b46b,inset 0 0 0 5px #704027,0 3px 7px #3a1a0e66;touch-action:none}
-.game-cell{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:linear-gradient(145deg,#fbe5b9 0%,#f0ce94 54%,#e8bd7d 100%);border:1.5px solid #bd8043;border-radius:10px;box-shadow:inset 0 0 0 1px #fff3d2,inset 0 -2px 3px #b9793b55,0 1px 2px #63351f55;overflow:hidden;padding:1.5%;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.game-cell{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:linear-gradient(145deg,#fbe5b9 0%,#f0ce94 54%,#e8bd7d 100%);border:1.5px solid #bd8043;border-radius:10px;box-shadow:inset 0 0 0 1px #fff3d2,inset 0 -2px 3px #b9793b55,0 1px 2px #63351f55;overflow:hidden;padding:0;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .game-cell.selected{filter:brightness(1.13) drop-shadow(0 0 5px #fff5a8);z-index:3}
 .game-cell.selected:after{content:"";position:absolute;inset:3%;border:2px solid #fff4a8;border-radius:11px;box-shadow:0 0 12px #fff2a1;pointer-events:none}
 .game-cell.drag-source{opacity:.34}
-.game-item{display:block;width:100%;height:100%;max-width:100%;max-height:100%;padding:2%;box-sizing:border-box;object-fit:contain;object-position:center;flex:0 0 auto;pointer-events:none;filter:drop-shadow(0 2px 2px #713d1e80);animation:item-arrive .18s ease-out}
-.producer-item{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 2px #63351f88);animation:item-arrive .18s ease-out}
+.game-item{display:block;width:82%;height:82%;max-width:82%;max-height:82%;padding:0;box-sizing:border-box;object-fit:contain;object-position:center;flex:0 0 auto;pointer-events:none;filter:drop-shadow(0 2px 2px #713d1e80);animation:item-arrive .18s ease-out}
+.producer-item{position:relative;width:88%;height:88%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 2px #63351f88);animation:item-arrive .18s ease-out}
 .producer-item>svg{display:block;width:100%;height:100%;overflow:visible}
 .producer-charge{position:absolute;right:1%;bottom:1%;display:flex;align-items:center;gap:2px;padding:1px 5px;border:1px solid #f4d18a;border-radius:9px;background:linear-gradient(#8a4c24,#4c2417);color:#fff1b7;font:900 clamp(8px,2.1vw,11px) Arial,sans-serif;box-shadow:0 1px 2px #3a1c12}.producer-charge svg{width:8px;height:12px;fill:#ffd83f;stroke:#a76b14;stroke-width:.7}
-.game-emoji{font-family:system-ui,sans-serif;font-size:clamp(17px,5.4vw,28px);line-height:1;max-width:100%;max-height:100%;display:grid;place-items:center;filter:drop-shadow(0 2px 2px #713d1e80);pointer-events:none;animation:item-arrive .18s ease-out}
+.game-emoji{font-family:system-ui,sans-serif;font-size:clamp(16px,4.9vw,25px);line-height:1;max-width:82%;max-height:82%;display:grid;place-items:center;filter:drop-shadow(0 2px 2px #713d1e80);pointer-events:none;animation:item-arrive .18s ease-out}
 @keyframes item-arrive{0%{transform:scale(.55);opacity:.2}75%{transform:scale(1.13)}100%{transform:scale(1);opacity:1}}
 .screen-actions{position:absolute;left:0;right:0;top:87.45%;height:12.1%;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:2.5%;padding:1% 6%;background:linear-gradient(180deg,#754127 0%,#4a2418 28%,#29120e 100%);border-top:3px solid #d9a456;box-shadow:inset 0 3px 0 #f4d18a,0 -3px 10px #210b08aa}
 .screen-actions button{height:88%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #d8a85c;border-radius:15px;background:linear-gradient(180deg,#a65b31 0%,#713820 48%,#482116 100%);box-shadow:inset 0 0 0 1px #f4d18a77,0 3px 0 #1e0c08,0 0 9px #1d0a0766;color:#fff0c8;text-shadow:0 2px 2px #321308;font-family:Georgia,serif;font-weight:900;touch-action:manipulation;position:relative}
@@ -86,7 +91,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     <button class="stat-plus-hit coins-plus-hit" id="coins-plus" aria-label="Münz-Information"></button>
 
     <section class="orders-layer" id="orders-layer" aria-label="Gäste-Bestellungen"></section>
-
+    <div class="board-backdrop" aria-hidden="true"></div>
+    <div class="star-art-cover" aria-hidden="true"><div class="star-vine"></div></div>
     <section class="cells-layer" id="cells-layer" aria-label="Merge-Spielfeld mit 36 Feldern"></section>
 
     <section class="screen-actions" aria-label="Spielmenü">
@@ -116,7 +122,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   const SIZE = 36;
   const MAX_ENERGY = 50;
   const REGEN_MS = 15_000;
-  const SAVE_KEY = 'candela-merge-v4';
+  const SAVE_KEY = 'candela-merge-v5';
   const STAGE = $('#stage');
   const boardEl = $('#cells-layer');
   const ordersEl = $('#orders-layer');
