@@ -33,16 +33,16 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .order-emoji{font-size:clamp(18px,5.6vw,27px);line-height:1}
 .order-reward{font-size:clamp(9px,2.9vw,14px);white-space:nowrap}
 .order-coin{font-size:clamp(10px,3vw,15px);filter:drop-shadow(0 1px 1px #7f572b)}
-.generators{position:absolute;inset:0;z-index:4;pointer-events:none}
-.generator-hit{position:absolute;top:38.8%;height:8.7%;width:18.8%;background:transparent;pointer-events:auto;border-radius:16px;touch-action:manipulation}
-.generator-hit:active{background:#fff3a522;box-shadow:0 0 0 3px #fff4a8aa inset}
-.corn-hit{left:21.3%}.veg-hit{left:40.2%}.drink-hit{left:59.1%}
+.producer-art-cover{position:absolute;left:17.2%;top:38.1%;width:65.6%;height:7.25%;z-index:3;border:1px solid #d5a15d;border-radius:13px;background:linear-gradient(180deg,#b8793e 0%,#a66634 20%,#8c512b 52%,#a76a37 100%);box-shadow:inset 0 2px 3px #f4d18a88,inset 0 -3px 5px #4e271b88,0 2px 5px #2c130c77;pointer-events:none}
 .cells-layer{position:absolute;left:9.1%;top:45.35%;width:81.3%;height:39.25%;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:0.7%;row-gap:0.7%;padding:0.65%;border-radius:10px;background:linear-gradient(145deg,#c58b50 0%,#9a5d32 45%,#704027 100%);box-shadow:inset 0 0 0 2px #e3b46b,inset 0 0 0 5px #704027;touch-action:none}
 .game-cell{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:linear-gradient(145deg,#f9dfae 0%,#f0cb8e 55%,#e9bd7a 100%);border:1.5px solid #bd8043;border-radius:9px;box-shadow:inset 0 0 0 1px #fff0c7,inset 0 -2px 3px #b9793b55,0 1px 2px #63351f55;overflow:hidden;padding:0;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .game-cell.selected{filter:brightness(1.13) drop-shadow(0 0 5px #fff5a8);z-index:3}
 .game-cell.selected:after{content:"";position:absolute;inset:3%;border:2px solid #fff4a8;border-radius:11px;box-shadow:0 0 12px #fff2a1;pointer-events:none}
 .game-cell.drag-source{opacity:.34}
 .game-item{display:block;width:94%;height:94%;max-width:94%;max-height:94%;object-fit:contain;object-position:center;flex:0 0 auto;pointer-events:none;filter:drop-shadow(0 2px 2px #713d1e80);animation:item-arrive .18s ease-out}
+.producer-item{position:relative;width:94%;height:94%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 2px #63351f88);animation:item-arrive .18s ease-out}
+.producer-item>svg{width:100%;height:88%;overflow:visible}
+.producer-charge{position:absolute;right:-3%;bottom:-1%;padding:1px 5px;border:1px solid #f4d18a;border-radius:9px;background:linear-gradient(#8a4c24,#4c2417);color:#fff1b7;font:900 clamp(8px,2.1vw,11px) Arial,sans-serif;box-shadow:0 1px 2px #3a1c12}
 .game-emoji{font-family:system-ui,sans-serif;font-size:clamp(17px,5.4vw,28px);line-height:1;max-width:100%;max-height:100%;display:grid;place-items:center;filter:drop-shadow(0 2px 2px #713d1e80);pointer-events:none;animation:item-arrive .18s ease-out}
 @keyframes item-arrive{0%{transform:scale(.55);opacity:.2}75%{transform:scale(1.13)}100%{transform:scale(1);opacity:1}}
 .screen-actions{position:absolute;left:0;right:0;top:87.45%;height:12.1%;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:2.5%;padding:1% 6%;background:linear-gradient(180deg,#754127 0%,#4a2418 28%,#29120e 100%);border-top:3px solid #d9a456;box-shadow:inset 0 3px 0 #f4d18a,0 -3px 10px #210b08aa}
@@ -88,11 +88,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 
     <section class="orders-layer" id="orders-layer" aria-label="Gäste-Bestellungen"></section>
 
-    <section class="generators" aria-label="Zutaten-Erzeuger">
-      <button class="generator-hit corn-hit" data-generator="0" aria-label="Mais-Erzeuger verwenden"></button>
-      <button class="generator-hit veg-hit" data-generator="1" aria-label="Gemüse-Erzeuger verwenden"></button>
-      <button class="generator-hit drink-hit" data-generator="2" aria-label="Getränke-Erzeuger verwenden"></button>
-    </section>
+    <div class="producer-art-cover" aria-hidden="true"></div>
 
     <section class="cells-layer" id="cells-layer" aria-label="Merge-Spielfeld mit 36 Feldern"></section>
 
@@ -164,7 +160,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   ];
 
   const rewards = [10, 25, 50, 90, 150];
-  const producers = [7, 8, 9]; // visual hotspots are drawn into the stage artwork
+  const producerSlots = [1, 2, 4];
   const seedItems = [
     [0, 1, 0], [3, 1, 0], [5, 2, 0],
     [6, 1, 0], [18, 0, 0], [21, 0, 0],
@@ -193,6 +189,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (!saved || !Array.isArray(saved.board) || saved.board.length !== SIZE) return;
       state = { ...freshState(), ...saved, board: saved.board.map(item => item ? ({
+        ...(item.type === 'producer' ? { type: 'producer' } : {}),
         chain: clamp(Number(item.chain) || 0, 0, 2),
         level: clamp(Number(item.level) || 0, 0, 4)
       }) : null) };
@@ -200,6 +197,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       state.coins = Math.max(0, Number(state.coins) || 0);
       state.reputation = Math.max(0, Number(state.reputation) || 0);
       if (!Array.isArray(state.orders) || state.orders.length !== 3) state.orders = freshState().orders;
+      ensureProducers();
       state.boardInitialized = true; // An intentionally empty saved board must stay empty after reload.
       state.merges = Math.max(0, Number(state.merges) || 0);
       selected = -1;
@@ -210,10 +208,18 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 
   function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
 
+  function ensureProducers() {
+    for (let chain = 0; chain < chains.length; chain += 1) {
+      if (state.board.some(item => item?.type === 'producer' && item.chain === chain)) continue;
+      const preferred = producerSlots[chain];
+      const slot = state.board[preferred] === null ? preferred : state.board.findIndex(item => !item);
+      if (slot >= 0) state.board[slot] = { type: 'producer', chain, level: 0 };
+    }
+  }
+
   function seedBoard() {
-    seedItems.forEach(([index, chain, level]) => {
-      state.board[index] = { chain, level };
-    });
+    seedItems.forEach(([index, chain, level]) => { state.board[index] = { chain, level }; });
+    ensureProducers();
     state.boardInitialized = true;
   }
 
@@ -245,12 +251,22 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 1900);
   }
 
-  function itemVisual(item) {
-    const definition = chains[item.chain].levels[item.level];
-    if (definition.image) return `<img class="game-item" src="${definition.image}" alt="${definition.name}" draggable="false">`;
-    return `<span class="game-emoji" aria-label="${definition.name}">${definition.emoji}</span>`;
+  function producerVisual(chain) {
+    const contents = [
+      '<path d="M7 17h34l-3 20H10L7 17Z" fill="#9b542b" stroke="#542b19" stroke-width="2"/><path d="M10 20h28M12 25h24M14 30h20" stroke="#e9b86a" stroke-width="2"/><path d="M15 17c-4-7-2-12 2-14 5 5 5 9 2 14M25 17c-2-8 1-13 6-14 3 6 1 11-2 14" fill="#e9a91c" stroke="#a56a13" stroke-width="1.5"/><path d="M16 15c2-5 4-7 7-8M25 14c2-4 4-6 7-7" stroke="#4e8d39" stroke-width="2"/>',
+      '<path d="M7 18h34l-3 19H10L7 18Z" fill="#9b542b" stroke="#542b19" stroke-width="2"/><path d="M10 22h28M12 28h24M14 33h20" stroke="#e9b86a" stroke-width="2"/><path d="M15 18c-2-8 1-13 6-15 4 6 2 11-1 15M25 18c0-7 4-11 9-12 2 7-1 11-5 12" fill="#4e9a43" stroke="#276232" stroke-width="1.5"/><ellipse cx="29" cy="25" rx="7" ry="5" fill="#7ea64b" stroke="#426b2d" stroke-width="1.5"/>',
+      '<path d="M7 19h34l-3 18H10L7 19Z" fill="#9b542b" stroke="#542b19" stroke-width="2"/><path d="M10 23h28M12 29h24M14 34h20" stroke="#e9b86a" stroke-width="2"/><rect x="14" y="6" width="10" height="14" rx="3" fill="#e84f7d" stroke="#a52b52" stroke-width="1.5"/><rect x="26" y="4" width="10" height="16" rx="3" fill="#a9d8b1" stroke="#4c916b" stroke-width="1.5"/><path d="M17 6V3h4v3M29 4V1h4v3" stroke="#f8e6bf" stroke-width="1.5"/>'
+    ];
+    const names = ['Maiskorb-Erzeuger', 'Gemüsekiste-Erzeuger', 'Getränkekiste-Erzeuger'];
+    return '<span class="producer-item" aria-label="' + names[chain] + '"><svg viewBox="0 0 48 42" aria-hidden="true">' + contents[chain] + '</svg><span class="producer-charge">⚡1</span></span>';
   }
 
+  function itemVisual(item) {
+    if (item.type === 'producer') return producerVisual(item.chain);
+    const definition = chains[item.chain].levels[item.level];
+    if (definition.image) return '<img class="game-item" src="' + definition.image + '" alt="' + definition.name + '" draggable="false">';
+    return '<span class="game-emoji" aria-label="' + definition.name + '">' + definition.emoji + '</span>';
+  }
   function orderVisual(order, index) {
     const definition = chains[order.chain].levels[order.level];
     const icon = definition.image
@@ -313,6 +329,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 
   function tapCell(index) {
     const item = state.board[index];
+    if (item?.type === 'producer') { produce(item.chain); return; }
     if (!item) {
       if (selected >= 0) {
         state.board[index] = state.board[selected];
@@ -346,7 +363,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       render();
       return;
     }
-    if (a.chain === b.chain && a.level === b.level && a.level < 4) {
+    if (a.type !== 'producer' && b?.type !== 'producer' && a.chain === b.chain && a.level === b.level && a.level < 4) {
       state.board[to] = { chain: a.chain, level: a.level + 1 };
       state.board[from] = null;
       state.coins += 2 + a.level;
@@ -365,7 +382,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 
   function checkMatchingOrders(index) {
     const item = state.board[index];
-    if (!item) return;
+    if (!item || item.type === 'producer') return;
     const orderIndex = state.orders.findIndex(order => order.chain === item.chain && order.level === item.level);
     if (orderIndex >= 0) notify('Das Gericht passt zu einer Bestellung – ziehe es auf den Gast.');
   }
@@ -373,7 +390,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   function serveOrder(itemIndex, orderIndex) {
     const item = state.board[itemIndex];
     const order = state.orders[orderIndex];
-    if (!item || !order) return;
+    if (!item || item.type === 'producer' || !order) return;
     if (item.chain !== order.chain || item.level !== order.level) {
       return notify(`Dieser Gast wartet auf ${chains[order.chain].levels[order.level].name}.`);
     }
@@ -512,8 +529,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       const item = state.board[drag.index];
       if (!item) return;
       drag.moved = true;
-      const visual = chains[item.chain].levels[item.level];
-      ghostEl.innerHTML = visual.image ? `<img src="${visual.image}" alt="">` : `<span>${visual.emoji}</span>`;
+      ghostEl.innerHTML = itemVisual(item);
       ghostEl.hidden = false;
     }
     if (drag.moved) {
@@ -533,7 +549,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     if (!move.moved) {
       const orderIndex = orderFromTarget(event.target);
       if (orderIndex >= 0 && selected >= 0) return serveOrder(selected, orderIndex);
-      if (event.target.closest('[data-generator]')) return produce(Number(event.target.closest('[data-generator]').dataset.generator));
       const cell = event.target.closest('[data-cell]');
       if (cell) return tapCell(Number(cell.dataset.cell));
       return;
@@ -547,7 +562,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   }
 
   function bindEvents() {
-    $$('.generator-hit').forEach(button => button.addEventListener('click', () => produce(Number(button.dataset.generator))));
     boardEl.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('pointermove', onPointerMove, { passive: false });
     document.addEventListener('pointerup', onPointerUp);
