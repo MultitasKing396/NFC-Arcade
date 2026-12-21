@@ -22,15 +22,14 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .energy-value{left:19.2%;top:10.3%;width:13.6%;height:2.55%;font-size:clamp(11px,3.8vw,19px);background:transparent;border-radius:0}
 .coins-value{left:49.9%;top:10.3%;width:6.1%;height:2.55%;font-size:clamp(12px,4.1vw,20px);background:transparent;border-radius:0}
 .rep-value{display:none}
-.rep-mask{position:absolute;left:64.2%;top:9.55%;width:23.8%;height:4.15%;z-index:4;border-radius:4px;background:linear-gradient(135deg,#56301f 0%,#4a281b 45%,#382017 100%);box-shadow:inset 0 1px 2px #80503755;pointer-events:none}
 .orders-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
 .stat-plus-hit{position:absolute;z-index:6;top:10.1%;width:6.5%;height:3.3%;border-radius:50%;background:transparent}
 .energy-plus-hit{left:31.7%}.coins-plus-hit{left:58.3%}
 .stat-plus-hit:active{background:#fff7a833}
-.order-bubble{position:absolute;top:14.8%;width:21.5%;height:6.65%;display:flex;align-items:center;justify-content:center;gap:3.5%;border:2px solid #e6b866;border-radius:999px;background:linear-gradient(180deg,#fff9e7 0%,#f0d49b 100%);box-shadow:0 3px 0 #9e592a,0 0 0 2px #fff3c8 inset;color:#5d321d;font-family:Arial,system-ui,sans-serif;font-weight:900;pointer-events:auto;z-index:5}
+.order-bubble{position:absolute;top:14.8%;width:21.5%;height:6.65%;display:flex;align-items:center;justify-content:center;gap:2%;overflow:visible;border:2px solid #e6b866;border-radius:999px;background:linear-gradient(180deg,#fff9e7 0%,#f0d49b 100%);box-shadow:0 3px 0 #9e592a,0 0 0 2px #fff3c8 inset;color:#5d321d;font-family:Arial,system-ui,sans-serif;font-weight:900;pointer-events:auto;z-index:5}
 .order-bubble:after{content:"";position:absolute;bottom:-8%;left:50%;width:17%;height:20%;transform:translateX(-50%) rotate(45deg);background:#efd19a;border-right:1px solid #c18b4c;border-bottom:1px solid #c18b4c;z-index:-1}
 .order-bubble:nth-child(1){left:11.9%}.order-bubble:nth-child(2){left:39.25%}.order-bubble:nth-child(3){left:66.8%}
-.order-food{width:36%;height:74%;object-fit:contain;filter:drop-shadow(0 2px 1px #70401f66)}
+.order-food{display:block;flex:0 0 31%;width:31%;height:82%;min-width:0;object-fit:contain;object-position:center;overflow:visible;filter:drop-shadow(0 2px 1px #70401f66)}
 .order-emoji{font-size:clamp(18px,5.6vw,27px);line-height:1}
 .order-reward{font-size:clamp(9px,2.9vw,14px);white-space:nowrap}
 .order-coin{font-size:clamp(10px,3vw,15px);filter:drop-shadow(0 1px 1px #7f572b)}
@@ -38,20 +37,19 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .generator-hit{position:absolute;top:38.8%;height:8.7%;width:18.8%;background:transparent;pointer-events:auto;border-radius:16px;touch-action:manipulation}
 .generator-hit:active{background:#fff3a522;box-shadow:0 0 0 3px #fff4a8aa inset}
 .corn-hit{left:21.3%}.veg-hit{left:40.2%}.drink-hit{left:59.1%}
-.cells-layer{position:absolute;left:9.1%;top:45.35%;width:81.3%;height:39.25%;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:0.7%;row-gap:0.7%;padding:0.35%;border-radius:11px;background:transparent;box-shadow:none;touch-action:none}
-.game-cell{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:linear-gradient(145deg,#f9dfae 0%,#f0cb8e 55%,#e9bd7a 100%);border:1.5px solid #bd8043;border-radius:9px;box-shadow:inset 0 0 0 1px #fff0c7,inset 0 -2px 3px #b9793b55,0 1px 2px #63351f55;overflow:hidden;padding:5%;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.cells-layer{position:absolute;left:9.1%;top:45.35%;width:81.3%;height:39.25%;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:0.7%;row-gap:0.7%;padding:0.65%;border-radius:10px;background:linear-gradient(145deg,#c58b50 0%,#9a5d32 45%,#704027 100%);box-shadow:inset 0 0 0 2px #e3b46b,inset 0 0 0 5px #704027;touch-action:none}
+.game-cell{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:linear-gradient(145deg,#f9dfae 0%,#f0cb8e 55%,#e9bd7a 100%);border:1.5px solid #bd8043;border-radius:9px;box-shadow:inset 0 0 0 1px #fff0c7,inset 0 -2px 3px #b9793b55,0 1px 2px #63351f55;overflow:hidden;padding:0;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .game-cell.selected{filter:brightness(1.13) drop-shadow(0 0 5px #fff5a8);z-index:3}
 .game-cell.selected:after{content:"";position:absolute;inset:3%;border:2px solid #fff4a8;border-radius:11px;box-shadow:0 0 12px #fff2a1;pointer-events:none}
 .game-cell.drag-source{opacity:.34}
-.game-item{display:block;width:82%;height:82%;max-width:82%;max-height:82%;object-fit:contain;object-position:center;pointer-events:none;filter:drop-shadow(0 2px 2px #713d1e80);animation:item-arrive .18s ease-out}
+.game-item{display:block;width:94%;height:94%;max-width:94%;max-height:94%;object-fit:contain;object-position:center;flex:0 0 auto;pointer-events:none;filter:drop-shadow(0 2px 2px #713d1e80);animation:item-arrive .18s ease-out}
 .game-emoji{font-family:system-ui,sans-serif;font-size:clamp(17px,5.4vw,28px);line-height:1;max-width:100%;max-height:100%;display:grid;place-items:center;filter:drop-shadow(0 2px 2px #713d1e80);pointer-events:none;animation:item-arrive .18s ease-out}
 @keyframes item-arrive{0%{transform:scale(.55);opacity:.2}75%{transform:scale(1.13)}100%{transform:scale(1);opacity:1}}
-.screen-actions{position:absolute;left:0;right:0;top:87.45%;height:12.1%;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:0;padding:0 7%;background:linear-gradient(180deg,#63351f 0%,#492417 32%,#2d150f 100%);border-top:2px solid #d9a456;box-shadow:inset 0 2px 0 #f4d18a,0 -3px 10px #210b08aa}
-.screen-actions button{height:82%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff0c8;text-shadow:0 2px 2px #321308;font-family:Georgia,serif;font-weight:900;touch-action:manipulation;position:relative}
-.screen-actions button+button:before{content:"";position:absolute;left:0;top:24%;height:52%;width:1px;background:linear-gradient(transparent,#d8a85caa,transparent)}
-.screen-actions button:after{content:"";position:absolute;bottom:2%;left:28%;right:28%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#e7bd72,transparent);opacity:.85}
+.screen-actions{position:absolute;left:0;right:0;top:87.45%;height:12.1%;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:2.5%;padding:1% 6%;background:linear-gradient(180deg,#754127 0%,#4a2418 28%,#29120e 100%);border-top:3px solid #d9a456;box-shadow:inset 0 3px 0 #f4d18a,0 -3px 10px #210b08aa}
+.screen-actions button{height:88%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #d8a85c;border-radius:15px;background:linear-gradient(180deg,#a65b31 0%,#713820 48%,#482116 100%);box-shadow:inset 0 0 0 1px #f4d18a77,0 3px 0 #1e0c08,0 0 9px #1d0a0766;color:#fff0c8;text-shadow:0 2px 2px #321308;font-family:Georgia,serif;font-weight:900;touch-action:manipulation;position:relative}
 .screen-actions button:active{filter:brightness(1.2);transform:translateY(1px)}
-.screen-actions .nav-icon{font-family:system-ui,sans-serif;font-size:clamp(24px,6.3vw,31px);line-height:1;filter:drop-shadow(0 2px 2px #17080588)}
+.screen-actions .nav-icon{display:block;width:clamp(24px,7vw,34px);height:clamp(24px,7vw,34px);line-height:1;color:#ffe4a3;filter:drop-shadow(0 2px 2px #17080588)}
+.screen-actions .nav-icon svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .screen-actions .nav-label{font-size:clamp(12px,3.4vw,16px);line-height:1.05;letter-spacing:.02em;color:#ffe9b8}
 .settings-hit{position:absolute;right:3.2%;top:1.2%;width:9%;height:6.3%;background:transparent;border-radius:50%;z-index:7}
 .settings-hit:active{background:#fff3a522}
@@ -87,7 +85,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     </div>
     <button class="stat-plus-hit energy-plus-hit" id="energy-plus" aria-label="Energie-Information"></button>
     <button class="stat-plus-hit coins-plus-hit" id="coins-plus" aria-label="Münz-Information"></button>
-    <div class="rep-mask" aria-hidden="true"></div>
 
     <section class="orders-layer" id="orders-layer" aria-label="Gäste-Bestellungen"></section>
 
@@ -100,9 +97,9 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     <section class="cells-layer" id="cells-layer" aria-label="Merge-Spielfeld mit 36 Feldern"></section>
 
     <section class="screen-actions" aria-label="Spielmenü">
-      <button data-tab="shop" aria-label="Ausbau öffnen"><span class="nav-icon">🏡</span><span class="nav-label">Ausbau</span></button>
-      <button data-tab="recipes" aria-label="Rezepte öffnen"><span class="nav-icon">📖</span><span class="nav-label">Rezepte</span></button>
-      <button data-tab="missions" aria-label="Missionen öffnen"><span class="nav-icon">🧭</span><span class="nav-label">Missionen</span></button>
+      <button data-tab="shop" aria-label="Ausbau öffnen"><span class="nav-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14.5 16 4l12 10.5"/><path d="M7.5 13v14h17V13M13 27v-8h6v8"/><path d="M22 5.5v5"/></svg></span><span class="nav-label">Ausbau</span></button>
+      <button data-tab="recipes" aria-label="Rezepte öffnen"><span class="nav-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8.5c-3.5-3-8-3.5-12-2v19c4-1.5 8.5-1 12 2 3.5-3 8-3.5 12-2v-19c-4-1.5-8.5-1-12 2Z"/><path d="M16 8.5v19M7.5 11c2-.5 4-.3 5.8.7M24.5 11c-2-.5-4-.3-5.8.7M7.5 16c2-.5 4-.3 5.8.7M24.5 16c-2-.5-4-.3-5.8.7"/></svg></span><span class="nav-label">Rezepte</span></button>
+      <button data-tab="missions" aria-label="Missionen öffnen"><span class="nav-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="8.5"/><path d="m20.5 11.5-3 7-6 2 3-7 6-2Z"/><path d="m14.5 13.5 4 5"/></svg></span><span class="nav-label">Missionen</span></button>
     </section>
     <button class="settings-hit" id="settings" aria-label="Einstellungen öffnen"></button>
     <div class="drag-ghost" id="drag-ghost" hidden></div>
