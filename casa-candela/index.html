@@ -55,6 +55,26 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .guest-portrait[data-portrait='dona-rosa']{background-position:0% 0%}.guest-portrait[data-portrait='valentina']{background-position:33.333% 0%}.guest-portrait[data-portrait='beto']{background-position:66.666% 0%}.guest-portrait[data-portrait='camila']{background-position:100% 0%}
 .guest-portrait[data-portrait='mateo']{background-position:0% 100%}.guest-portrait[data-portrait='lucia']{background-position:33.333% 100%}.guest-portrait[data-portrait='diego']{background-position:66.666% 100%}.guest-portrait[data-portrait='sofia']{background-position:100% 100%}
 .guest-portrait.arriving{animation:guest-arrive .6s cubic-bezier(.2,.8,.25,1)}
+
+/* Sichtbare Kunden-Avatare als robuste Fallback-Darstellung für iOS/Safari. */
+.guest-portrait{background-image:none!important;background-repeat:no-repeat;display:flex;align-items:flex-end;justify-content:center;overflow:visible}
+.guest-portrait:before{content:"";position:absolute;left:17%;right:17%;bottom:0;height:78%;border-radius:48% 48% 18% 18%;background:linear-gradient(180deg,#f7d8a8 0%,#d89a60 100%);border:2px solid #f5d18a;box-shadow:inset 0 2px 5px #fff8d8,0 3px 5px #32170f88}
+.guest-portrait:after{position:relative;z-index:1;display:block;font-family:system-ui,sans-serif;font-size:clamp(48px,13vw,78px);line-height:1.05;filter:drop-shadow(0 4px 3px #32170f88);content:"👵🏽"}
+.guest-portrait[data-portrait="valentina"]:before{background:linear-gradient(180deg,#f8d7b6,#b84e39)}
+.guest-portrait[data-portrait="valentina"]:after{content:"👩🏽‍🦱"}
+.guest-portrait[data-portrait="beto"]:before{background:linear-gradient(180deg,#f3d09a,#a85b2e)}
+.guest-portrait[data-portrait="beto"]:after{content:"🤠"}
+.guest-portrait[data-portrait="camila"]:before{background:linear-gradient(180deg,#f4cba9,#b44a5a)}
+.guest-portrait[data-portrait="camila"]:after{content:"👩🏽‍🍳"}
+.guest-portrait[data-portrait="mateo"]:before{background:linear-gradient(180deg,#edc28f,#4c7163)}
+.guest-portrait[data-portrait="mateo"]:after{content:"👨🏽‍🍳"}
+.guest-portrait[data-portrait="lucia"]:before{background:linear-gradient(180deg,#f6d5aa,#8b4e8d)}
+.guest-portrait[data-portrait="lucia"]:after{content:"👩🏽‍🦰"}
+.guest-portrait[data-portrait="diego"]:before{background:linear-gradient(180deg,#eac49a,#3c6685)}
+.guest-portrait[data-portrait="diego"]:after{content:"🧔🏽"}
+.guest-portrait[data-portrait="sofia"]:before{background:linear-gradient(180deg,#f5d1a8,#c16b38)}
+.guest-portrait[data-portrait="sofia"]:after{content:"👩🏽"}
+
 @keyframes guest-arrive{0%{opacity:0;transform:translateY(12px) scale(.93)}70%{opacity:1;transform:translateY(-3px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .guest-names{position:absolute;inset:0;z-index:6;pointer-events:none}
 .guest-name{position:absolute;top:31.3%;height:3.2%;display:flex;align-items:center;justify-content:center;padding:0 10px;border:2px solid #d6a45e;border-radius:11px;background:linear-gradient(180deg,#fff1ce 0%,#f0d39a 54%,#dba45e 100%);box-shadow:inset 0 1px 2px #fff9e7,0 2px 4px #442016aa;color:#5a2e1b;font:900 clamp(10px,2.7vw,14px)/1 Georgia,serif;text-shadow:0 1px #fff6db;white-space:nowrap;overflow:visible}
