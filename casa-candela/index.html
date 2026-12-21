@@ -21,7 +21,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .value{position:absolute;display:flex;align-items:center;justify-content:center;line-height:1;background:linear-gradient(180deg,#71341c 0%,#421d13 100%);border-radius:8px;white-space:nowrap;letter-spacing:-.03em}
 .energy-value{left:19.2%;top:10.25%;width:13.6%;height:2.7%;font-size:clamp(11px,4.0vw,20px)}
 .coins-value{left:49.9%;top:10.25%;width:6.1%;height:2.7%;font-size:clamp(12px,4.3vw,21px)}
-.rep-value{left:73.3%;top:10.25%;width:7.7%;height:2.7%;font-size:clamp(12px,4.3vw,21px)}
+.rep-value{display:none}
+.rep-mask{position:absolute;left:64.2%;top:9.85%;width:23.8%;height:3.55%;z-index:4;border-radius:999px;background:linear-gradient(180deg,#71341c 0%,#421d13 100%);box-shadow:inset 0 0 0 2px #e6b866,0 2px 3px #210c08aa;pointer-events:none}
 .orders-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
 .stat-plus-hit{position:absolute;z-index:6;top:10.1%;width:6.5%;height:3.3%;border-radius:50%;background:transparent}
 .energy-plus-hit{left:31.7%}.coins-plus-hit{left:58.3%}
@@ -37,18 +38,19 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .generator-hit{position:absolute;top:38.8%;height:8.7%;width:18.8%;background:transparent;pointer-events:auto;border-radius:16px;touch-action:manipulation}
 .generator-hit:active{background:#fff3a522;box-shadow:0 0 0 3px #fff4a8aa inset}
 .corn-hit{left:21.3%}.veg-hit{left:40.2%}.drink-hit{left:59.1%}
-.cells-layer{position:absolute;left:9.1%;top:47.15%;width:81.3%;height:37.55%;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:0.62%;row-gap:0.8%;padding:0.15%;border-radius:11px;background:linear-gradient(145deg,#764127,#492719);box-shadow:inset 0 0 0 1px #b56e39;touch-action:none}
-.game-cell{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:#f0d09a var(--stage-art) no-repeat;background-size:100cqw 177.79cqw;background-position:-21.7cqw -81.1cqw;border:0;border-radius:0;overflow:visible;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.cells-layer{position:absolute;left:9.1%;top:47.65%;width:81.3%;height:36.9%;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:0.7%;row-gap:0.7%;padding:0.45%;border-radius:11px;background:linear-gradient(145deg,#764127,#492719);box-shadow:inset 0 0 0 1px #b56e39;touch-action:none}
+.game-cell{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:#f0d09a var(--stage-art) no-repeat;background-size:100cqw 177.79cqw;background-position:-21.7cqw -81.1cqw;border:0;border-radius:8px;overflow:hidden;padding:3%;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .game-cell.selected{filter:brightness(1.13) drop-shadow(0 0 5px #fff5a8);z-index:3}
 .game-cell.selected:after{content:"";position:absolute;inset:3%;border:2px solid #fff4a8;border-radius:11px;box-shadow:0 0 12px #fff2a1;pointer-events:none}
 .game-cell.drag-source{opacity:.34}
-.game-item{width:98%;height:98%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 2px #713d1e80);animation:item-arrive .18s ease-out}
-.game-emoji{font-family:system-ui,sans-serif;font-size:clamp(22px,7vw,36px);line-height:1;filter:drop-shadow(0 3px 2px #713d1e80);pointer-events:none;animation:item-arrive .18s ease-out}
+.game-item{display:block;width:90%;height:90%;max-width:90%;max-height:90%;object-fit:contain;object-position:center;pointer-events:none;filter:drop-shadow(0 2px 2px #713d1e80);animation:item-arrive .18s ease-out}
+.game-emoji{font-family:system-ui,sans-serif;font-size:clamp(18px,6vw,31px);line-height:1;max-width:100%;max-height:100%;display:grid;place-items:center;filter:drop-shadow(0 2px 2px #713d1e80);pointer-events:none;animation:item-arrive .18s ease-out}
 @keyframes item-arrive{0%{transform:scale(.55);opacity:.2}75%{transform:scale(1.13)}100%{transform:scale(1);opacity:1}}
-.screen-actions{position:absolute;left:0;right:0;top:87.8%;height:11.5%;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:0 2.5%}
-.screen-actions button{background:transparent;border-radius:18px;touch-action:manipulation}
-.screen-actions button:active{background:#fff3a522;box-shadow:0 0 0 2px #fff1a9 inset}
-.screen-actions button:nth-child(3){border-radius:50%;margin:0 4%}
+.screen-actions{position:absolute;left:0;right:0;top:87.45%;height:12.1%;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:3.2%;padding:1.2% 7%;background:linear-gradient(180deg,#754127 0%,#4a2418 28%,#29120e 100%);border-top:3px solid #d9a456;box-shadow:inset 0 3px 0 #f4d18a,0 -3px 10px #210b08aa}
+.screen-actions button{height:83%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid #d8a85c;border-radius:17px;background:linear-gradient(180deg,#a65b31 0%,#66301d 48%,#3d1b13 100%);box-shadow:inset 0 0 0 2px #f4d18a55,0 3px 0 #1e0c08;color:#fff0c8;text-shadow:0 2px 2px #321308;font-family:Georgia,serif;font-weight:900;touch-action:manipulation}
+.screen-actions button:active{filter:brightness(1.2);transform:translateY(1px)}
+.screen-actions .nav-icon{font-family:system-ui,sans-serif;font-size:clamp(20px,6vw,30px);line-height:1}
+.screen-actions .nav-label{font-size:clamp(11px,3.2vw,15px);line-height:1.05}
 .settings-hit{position:absolute;right:3.2%;top:1.2%;width:9%;height:6.3%;background:transparent;border-radius:50%;z-index:7}
 .settings-hit:active{background:#fff3a522}
 .drag-ghost{position:fixed;z-index:100;width:58px;height:58px;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 8px 8px #170805aa)}
@@ -83,6 +85,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     </div>
     <button class="stat-plus-hit energy-plus-hit" id="energy-plus" aria-label="Energie-Information"></button>
     <button class="stat-plus-hit coins-plus-hit" id="coins-plus" aria-label="Münz-Information"></button>
+    <div class="rep-mask" aria-hidden="true"></div>
 
     <section class="orders-layer" id="orders-layer" aria-label="Gäste-Bestellungen"></section>
 
@@ -95,11 +98,9 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     <section class="cells-layer" id="cells-layer" aria-label="Merge-Spielfeld mit 36 Feldern"></section>
 
     <section class="screen-actions" aria-label="Spielmenü">
-      <button data-tab="shop" aria-label="Ausbau öffnen"></button>
-      <button data-tab="recipes" aria-label="Rezepte öffnen"></button>
-      <button data-tab="kitchen" aria-label="Küche"></button>
-      <button data-tab="events" aria-label="Events öffnen"></button>
-      <button data-tab="missions" aria-label="Missionen öffnen"></button>
+      <button data-tab="shop" aria-label="Ausbau öffnen"><span class="nav-icon">🏡</span><span class="nav-label">Ausbau</span></button>
+      <button data-tab="recipes" aria-label="Rezepte öffnen"><span class="nav-icon">📖</span><span class="nav-label">Rezepte</span></button>
+      <button data-tab="missions" aria-label="Missionen öffnen"><span class="nav-icon">🧭</span><span class="nav-label">Missionen</span></button>
     </section>
     <button class="settings-hit" id="settings" aria-label="Einstellungen öffnen"></button>
     <div class="drag-ghost" id="drag-ghost" hidden></div>
@@ -561,8 +562,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       switch (button.dataset.tab) {
         case 'shop': openShop(); break;
         case 'recipes': openRecipes(); break;
-        case 'kitchen': openKitchen(); break;
-        case 'events': notify('Das nächste Candela-Fest wird vorbereitet.'); break;
         case 'missions': openMissions(); break;
       }
     }));
