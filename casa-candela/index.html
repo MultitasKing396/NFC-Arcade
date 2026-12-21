@@ -91,6 +91,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     <button class="stat-plus-hit coins-plus-hit" id="coins-plus" aria-label="Münz-Information"></button>
 
     <section class="orders-layer" id="orders-layer" aria-label="Gäste-Bestellungen"></section>
+    <section class="guest-names" id="guest-names" aria-label="Aktuelle Gäste"></section>
     <div class="board-backdrop" aria-hidden="true"></div>
     <div class="star-art-cover" aria-hidden="true"><div class="star-vine"></div></div>
     <section class="cells-layer" id="cells-layer" aria-label="Merge-Spielfeld mit 36 Feldern"></section>
@@ -126,6 +127,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   const STAGE = $('#stage');
   const boardEl = $('#cells-layer');
   const ordersEl = $('#orders-layer');
+  const guestNamesEl = $('#guest-names');
   const ghostEl = $('#drag-ghost');
   const toastEl = $('#toast');
   const modalEl = $('#modal-backdrop');
@@ -157,11 +159,15 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   ];
 
   const guests = [
-    { name: 'Doña Rosa', chain: 0 },
-    { name: 'Valentina', chain: 1 },
-    { name: 'Beto', chain: 2 }
+    { name:'Doña Rosa', skin:'#c98760', hair:'#6d625a', outfit:'#b84952', flower:'#db4058', beard:false, hat:false },
+    { name:'Valentina', skin:'#d99a76', hair:'#2b211d', outfit:'#d84a55', flower:'#e9415c', beard:false, hat:false },
+    { name:'Beto', skin:'#bb7a54', hair:'#211915', outfit:'#f3e7d4', flower:null, beard:true, hat:true },
+    { name:'Camila', skin:'#b87551', hair:'#322019', outfit:'#3b9070', flower:'#f0b4cb', beard:false, hat:false },
+    { name:'Mateo', skin:'#d8a47f', hair:'#4b3025', outfit:'#5793ae', flower:null, beard:true, hat:false },
+    { name:'Lucía', skin:'#e0a37e', hair:'#4a241d', outfit:'#b45e83', flower:'#f3c45f', beard:false, hat:false },
+    { name:'Diego', skin:'#a96a4d', hair:'#231b18', outfit:'#c28b45', flower:null, beard:true, hat:true },
+    { name:'Sofía', skin:'#e7b08b', hair:'#70452c', outfit:'#6c79b6', flower:'#e64c69', beard:false, hat:false }
   ];
-
   const rewards = [10, 25, 50, 90, 150];
   const producerSlots = [1, 14, 32];
   const seedItems = [
@@ -178,7 +184,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     board: Array(SIZE).fill(null),
     boardInitialized: false,
     merges: 0,
-    orders: guests.map((guest, index) => ({ guest: index, chain: guest.chain, level: 0 })),
+    orders: guests.slice(0, 3).map((guest, index) => ({ guest: index, chain: index, level: 0 })),
+    nextGuestIndex: 3,
     served: 0,
     upgrades: [],
     lastSaved: Date.now()
@@ -203,6 +210,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       ensureProducers();
       state.boardInitialized = true; // An intentionally empty saved board must stay empty after reload.
       state.merges = Math.max(0, Number(state.merges) || 0);
+      const guestPointer = Number(state.nextGuestIndex);
+      state.nextGuestIndex = Number.isInteger(guestPointer) ? clamp(guestPointer, 0, guests.length - 1) : 3;
       selected = -1;
     } catch (error) {
       console.warn('Candela-Spielstand konnte nicht geladen werden:', error);
