@@ -149,6 +149,54 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 @media(max-height:700px){.order-bubble{border-width:1px}.cells-layer{row-gap:.5%}.modal-backdrop{padding:9%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+
+/* Bestellungen: aktiver Leuchteffekt und gut erkennbare passende Zutaten. */
+.order-bubble.order-ready{
+  animation:order-ready-pulse 1.15s ease-in-out infinite;
+  border-color:#fff3a1!important;
+  box-shadow:0 0 0 3px #fff3a177,0 0 18px 7px #ffe46dcc,0 4px 0 #9e592a,inset 0 0 0 2px #fff8d8!important;
+  transform:translateY(-2px);
+}
+.order-bubble.order-ready:before{
+  content:'';
+  position:absolute;
+  inset:-6px;
+  border:2px solid #fff0a8;
+  border-radius:999px;
+  opacity:.75;
+  pointer-events:none;
+  animation:order-ready-ring 1.15s ease-out infinite;
+}
+.game-cell.order-match:after{
+  content:'';
+  position:absolute;
+  inset:4px;
+  border:2px solid #fff2a1;
+  border-radius:inherit;
+  box-shadow:0 0 12px 4px #ffe36b99,inset 0 0 8px #fff3a155;
+  pointer-events:none;
+  animation:order-cell-pulse 1.2s ease-in-out infinite;
+}
+.game-cell.order-match{position:relative;z-index:2}
+@keyframes order-ready-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes order-ready-ring{0%{transform:scale(.94);opacity:.7}100%{transform:scale(1.13);opacity:0}}
+@keyframes order-cell-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+/* Touchbedienung: Dragging bleibt auf dem Raster, außerhalb wird zurückgesetzt. */
+#cells-layer,.game-cell{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important}
+.game-cell{ -webkit-touch-callout:none; }
+.guest-portrait.portrait-fallback{
+  background-image:url('/NFC-Arcade/casa-candela/assets/customer-cast.webp?v=2')!important;
+  background-repeat:no-repeat!important;
+  background-size:400% 200%!important;
+}
+.guest-portrait.portrait-fallback[data-portrait='dona-rosa']{background-position:0% 0%!important}
+.guest-portrait.portrait-fallback[data-portrait='valentina']{background-position:33.333% 0%!important}
+.guest-portrait.portrait-fallback[data-portrait='beto']{background-position:66.666% 0%!important}
+.guest-portrait.portrait-fallback[data-portrait='camila']{background-position:100% 0%!important}
+.guest-portrait.portrait-fallback[data-portrait='mateo']{background-position:0% 100%!important}
+.guest-portrait.portrait-fallback[data-portrait='lucia']{background-position:33.333% 100%!important}
+.guest-portrait.portrait-fallback[data-portrait='diego']{background-position:66.666% 100%!important}
+.guest-portrait.portrait-fallback[data-portrait='sofia']{background-position:100% 100%!important}
 </style>
 </head>
 <body>
@@ -400,11 +448,17 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     return '<span class="game-item game-sprite" role="img" aria-label="' + definition.name + '" style="' + spritePosition(item.chain, item.level) + '"></span>';
   }
 
+  function matchingItemIndex(order) {
+    return state.board.findIndex(item => item && item.type !== 'producer' &&
+      item.chain === order.chain && item.level === order.level);
+  }
+
   function orderVisual(order, index) {
     const definition = chains[order.chain].levels[order.level];
     const icon = '<span class="order-food game-sprite" aria-hidden="true" style="' + spritePosition(order.chain, order.level) + '"></span>';
     const reward = rewards[order.level] || rewards[0];
-    return '<button class="order-bubble order-' + index + '" data-order="' + index + '" aria-label="' + guests[order.guest].name + ': ' + definition.name + ' servieren">' +
+    const ready = matchingItemIndex(order) >= 0;
+    return '<button class="order-bubble order-' + index + (ready ? ' order-ready' : '') + '" data-order="' + index + '" aria-label="' + guests[order.guest].name + ': ' + definition.name + (ready ? ' – abholbereit, antippen zum Servieren' : ' – wartet auf passende Zutat') + '">' +
       icon + '<span class="order-reward">+' + reward + '</span><span class="order-coin">🪙</span></button>';
   }
 
@@ -412,9 +466,9 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     guestPortraitsEl.innerHTML = state.orders.map((order, index) => {
       const guest = guests[order.guest] || guests[index];
       const portraitFile = guest.portrait;
-      const portraitUrl = 'assets/portraits/' + portraitFile + '.webp?v=8';
+      const portraitUrl = '/NFC-Arcade/casa-candela/assets/portraits/' + portraitFile + '.webp?v=9';
       return '<div class="guest-portrait guest-slot-' + index + '" data-portrait="' + portraitFile + '" role="group" aria-label="' + guest.name + '">' +
-        '<img class="guest-face" src="' + portraitUrl + '" alt="' + guest.name + '" draggable="false" loading="eager" decoding="async">' +
+        '<img class="guest-face" src="' + portraitUrl + '" alt="' + guest.name + '" draggable="false" loading="eager" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add(\'portrait-fallback\')">' +
         '</div>';
     }).join('');
   }
@@ -434,7 +488,10 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   function renderBoard() {
     boardEl.innerHTML = state.board.map((item, index) => {
       const selectedClass = index === selected ? ' selected' : '';
-      return `<button class="game-cell${selectedClass}" data-cell="${index}" aria-label="Spielfeld ${index + 1}" type="button">${item ? itemVisual(item) : ''}</button>`;
+      const matching = item && item.type !== 'producer' &&
+        state.orders.some(order => order.chain === item.chain && order.level === item.level);
+      const matchingClass = matching ? ' order-match' : '';
+      return `<button class="game-cell${selectedClass}${matchingClass}" data-cell="${index}" aria-label="Spielfeld ${index + 1}" type="button">${item ? itemVisual(item) : ''}</button>`;
     }).join('');
   }
 
@@ -533,7 +590,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     const item = state.board[index];
     if (!item || item.type === 'producer') return;
     const orderIndex = state.orders.findIndex(order => order.chain === item.chain && order.level === item.level);
-    if (orderIndex >= 0) notify('Das Gericht passt zu einer Bestellung – ziehe es auf den Gast.');
+    if (orderIndex >= 0) notify('Bestellung leuchtet – tippe auf die Bestellung, um direkt zu servieren.');
   }
 
   function serveOrder(itemIndex, orderIndex) {
@@ -687,13 +744,10 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   function onPointerDown(event) {
     const cell = event.target.closest('[data-cell]');
     if (!cell) return;
+    event.preventDefault();
     const index = Number(cell.dataset.cell);
-    const item = state.board[index];
-    if (!item) {
-      drag = { index, x: event.clientX, y: event.clientY, moved: false };
-      return;
-    }
-    drag = { index, x: event.clientX, y: event.clientY, moved: false };
+    drag = { index, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    try { cell.setPointerCapture(event.pointerId); } catch (_) {}
   }
 
   function onPointerMove(event) {
@@ -714,23 +768,34 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   }
 
   function onPointerUp(event) {
-    if (!drag) return;
+    if (!drag || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
     const move = drag;
     drag = null;
     ghostEl.hidden = true;
+    ghostEl.innerHTML = '';
     boardEl.children[move.index]?.classList.remove('drag-source');
+    const target = document.elementFromPoint(event.clientX, event.clientY) || event.target;
     if (!move.moved) {
-      const orderIndex = orderFromTarget(event.target);
-      if (orderIndex >= 0 && selected >= 0) return serveOrder(selected, orderIndex);
-      const cell = event.target.closest('[data-cell]');
-      if (cell) return tapCell(Number(cell.dataset.cell));
+      tapCell(move.index);
       return;
     }
-    const target = document.elementFromPoint(event.clientX, event.clientY);
     const orderIndex = orderFromTarget(target);
-    if (orderIndex >= 0) { event.preventDefault(); return serveOrder(move.index, orderIndex); }
+    if (orderIndex >= 0) {
+      const order = state.orders[orderIndex];
+      const item = state.board[move.index];
+      if (item && order && item.type !== 'producer' && item.chain === order.chain && item.level === order.level) {
+        serveOrder(move.index, orderIndex);
+      } else {
+        renderBoard();
+      }
+      return;
+    }
     const cell = target?.closest('[data-cell]');
-    if (cell) return moveItem(move.index, Number(cell.dataset.cell));
+    if (cell) {
+      moveItem(move.index, Number(cell.dataset.cell));
+      return;
+    }
+    // Ein Abwurf außerhalb des Rasters ist ungültig: Das Original bleibt an seinem Platz.
     renderBoard();
   }
 
@@ -738,11 +803,24 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     boardEl.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('pointermove', onPointerMove, { passive: false });
     document.addEventListener('pointerup', onPointerUp);
-    document.addEventListener('pointercancel', () => { drag = null; ghostEl.hidden = true; renderBoard(); });
+    document.addEventListener('pointercancel', event => {
+      if (drag && (drag.pointerId == null || event.pointerId == null || drag.pointerId === event.pointerId)) {
+        drag = null;
+        ghostEl.hidden = true;
+        ghostEl.innerHTML = '';
+        renderBoard();
+      }
+    });
     ordersEl.addEventListener('click', event => {
-      const index = orderFromTarget(event.target);
-      if (index >= 0 && selected >= 0) serveOrder(selected, index);
-      else if (index >= 0) notify('Wähle zuerst das passende Gericht auf dem Spielfeld.');
+      const orderIndex = orderFromTarget(event.target);
+      if (orderIndex < 0) return;
+      const order = state.orders[orderIndex];
+      const itemIndex = matchingItemIndex(order);
+      if (itemIndex >= 0) {
+        serveOrder(itemIndex, orderIndex);
+      } else {
+        notify('Diese Bestellung wartet noch auf ' + chains[order.chain].levels[order.level].name + '.');
+      }
     });
     $$('.screen-actions [data-tab]').forEach(button => button.addEventListener('click', () => {
       switch (button.dataset.tab) {
