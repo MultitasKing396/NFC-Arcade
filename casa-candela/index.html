@@ -50,7 +50,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .guest-showcase:before{content:'';position:absolute;left:0;right:0;top:7px;height:2px;background:linear-gradient(90deg,transparent,#f3cf86aa,#f3cf86aa,transparent);box-shadow:0 2px 4px #4e251788}
 .guest-showcase:after{content:'';position:absolute;left:1.5%;right:1.5%;bottom:4px;height:2px;background:linear-gradient(90deg,transparent,#e0ad5f88,transparent)}
 .guest-portraits{position:absolute;inset:0;z-index:4;pointer-events:none}
-.guest-portrait{position:absolute;top:19.2%;height:15.2%;width:30%;background-image:url('assets/customer-cast.webp');background-repeat:no-repeat;background-size:400% 200%;filter:drop-shadow(0 5px 4px #32170f88);transform-origin:center bottom}
+.guest-portrait{position:absolute;top:19.2%;height:15.2%;width:30%;background-image:url('assets/customer-portraits-11.webp?v=11');background-repeat:no-repeat;background-size:400% 200%;filter:drop-shadow(0 5px 4px #32170f88);transform-origin:center bottom}
 .guest-portrait.guest-slot-0{left:3%}.guest-portrait.guest-slot-1{left:35%}.guest-portrait.guest-slot-2{left:67%}
 .guest-portrait[data-portrait='dona-rosa']{background-position:0% 0%}.guest-portrait[data-portrait='valentina']{background-position:33.333% 0%}.guest-portrait[data-portrait='beto']{background-position:66.666% 0%}.guest-portrait[data-portrait='camila']{background-position:100% 0%}
 .guest-portrait[data-portrait='mateo']{background-position:0% 100%}.guest-portrait[data-portrait='lucia']{background-position:33.333% 100%}.guest-portrait[data-portrait='diego']{background-position:66.666% 100%}.guest-portrait[data-portrait='sofia']{background-position:100% 100%}
@@ -82,22 +82,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .guest-portrait.guest-slot-0{left:3%!important}
 .guest-portrait.guest-slot-1{left:35%!important}
 .guest-portrait.guest-slot-2{left:67%!important}
-.guest-face{
- position:absolute!important;
- display:block!important;
- inset:0!important;
- width:100%!important;
- height:100%!important;
- max-width:none!important;
- max-height:none!important;
- object-fit:contain!important;
- object-position:center bottom!important;
- background:transparent!important;
- border:0!important;
- margin:0!important;
- padding:0!important;
- filter:drop-shadow(0 5px 5px #32170f88);
-}
+
 @keyframes guest-arrive{0%{opacity:0;transform:translateY(12px) scale(.93)}70%{opacity:1;transform:translateY(-3px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .guest-names{position:absolute;inset:0;z-index:6;pointer-events:none}
 .guest-name{position:absolute;top:31.3%;height:3.2%;display:flex;align-items:center;justify-content:center;padding:0 10px;border:2px solid #d6a45e;border-radius:11px;background:linear-gradient(180deg,#fff1ce 0%,#f0d39a 54%,#dba45e 100%);box-shadow:inset 0 1px 2px #fff9e7,0 2px 4px #442016aa;color:#5a2e1b;font:900 clamp(10px,2.7vw,14px)/1 Georgia,serif;text-shadow:0 1px #fff6db;white-space:nowrap;overflow:visible}
@@ -210,7 +195,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .guest-portrait[data-portrait='lucia']{background-position:33.333% 100%!important}
 .guest-portrait[data-portrait='diego']{background-position:66.666% 100%!important}
 .guest-portrait[data-portrait='sofia']{background-position:100% 100%!important}
-.guest-face{display:none!important}
+
 </style>
 </head>
 <body>
