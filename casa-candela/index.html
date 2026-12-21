@@ -53,7 +53,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .game-cell.selected:after{content:"";position:absolute;inset:3%;border:2px solid #fff4a8;border-radius:11px;box-shadow:0 0 12px #fff2a1;pointer-events:none}
 .game-cell.drag-source{opacity:.34}
 .game-item{display:block;width:82%;height:82%;max-width:82%;max-height:82%;padding:0;box-sizing:border-box;object-fit:contain;object-position:center;flex:0 0 auto;pointer-events:none;filter:drop-shadow(0 2px 2px #713d1e80);animation:item-arrive .18s ease-out}
-.producer-item{position:relative;width:88%;height:88%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 2px #63351f88);animation:item-arrive .18s ease-out}
+.producer-item{position:relative;width:90%;height:90%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 2px #63351f88);animation:item-arrive .18s ease-out}
 .producer-item>svg{display:block;width:100%;height:100%;overflow:visible}
 .producer-charge{position:absolute;right:1%;bottom:1%;display:flex;align-items:center;gap:2px;padding:1px 5px;border:1px solid #f4d18a;border-radius:9px;background:linear-gradient(#8a4c24,#4c2417);color:#fff1b7;font:900 clamp(8px,2.1vw,11px) Arial,sans-serif;box-shadow:0 1px 2px #3a1c12}.producer-charge svg{width:8px;height:12px;fill:#ffd83f;stroke:#a76b14;stroke-width:.7}
 .game-emoji{font-family:system-ui,sans-serif;font-size:clamp(16px,4.9vw,25px);line-height:1;max-width:82%;max-height:82%;display:grid;place-items:center;filter:drop-shadow(0 2px 2px #713d1e80);pointer-events:none;animation:item-arrive .18s ease-out}
@@ -324,7 +324,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       <path d="M24 67Q60 75 96 67" fill="none" stroke="#f6d08b" stroke-width="3"/> `
     ];
     const labels = ['Maiskorb-Erzeuger', 'Gemüsekiste-Erzeuger', 'Getränkekiste-Erzeuger'];
-    return '<span class="producer-item" role="img" aria-label="' + labels[chain] + '"><svg viewBox="0 0 120 120" aria-hidden="true">' + illustrations[chain] + '</svg><span class="producer-charge"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M7 1 2 9h4l-1 6 5-9H6l1-5Z"/></svg>1</span></span>';
+    return '<span class="producer-item" role="img" aria-label="' + labels[chain] + '"><svg viewBox="8 0 104 118" aria-hidden="true">' + illustrations[chain] + '</svg><span class="producer-charge"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M7 1 2 9h4l-1 6 5-9H6l1-5Z"/></svg>1</span></span>';
   }
 
   function itemVisual(item) {
