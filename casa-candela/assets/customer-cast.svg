@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+<defs>
+ <radialGradient id="skin"><stop stop-color="#ffd9ad"/><stop offset=".65" stop-color="#d99465"/><stop offset="1" stop-color="#a95e42"/></radialGradient>
+ <radialGradient id="skin2"><stop stop-color="#ffdfb4"/><stop offset=".7" stop-color="#c77c52"/><stop offset="1" stop-color="#87452f"/></radialGradient>
+ <linearGradient id="hair" x2="0" y2="1"><stop stop-color="#59301f"/><stop offset=".55" stop-color="#241713"/><stop offset="1" stop-color="#120d0b"/></linearGradient>
+ <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#aaaeb1"/><stop offset="1" stop-color="#51545a"/></linearGradient>
+ <linearGradient id="redDress" x2="0" y2="1"><stop stop-color="#ff7760"/><stop offset="1" stop-color="#a51f2b"/></linearGradient>
+ <linearGradient id="purple" x2="0" y2="1"><stop stop-color="#9d55a7"/><stop offset="1" stop-color="#4a245c"/></linearGradient>
+ <linearGradient id="teal" x2="0" y2="1"><stop stop-color="#48b7a5"/><stop offset="1" stop-color="#155b5c"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#4b8fc1"/><stop offset="1" stop-color="#1b426e"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe39b"/><stop offset="1" stop-color="#b77a25"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <g id="flower"><g fill="#e52c54" stroke="#a51b3b" stroke-width="2"><ellipse cy="-13" rx="8" ry="15"/><ellipse cy="-13" rx="8" ry="15" transform="rotate(72)"/><ellipse cy="-13" rx="8" ry="15" transform="rotate(144)"/><ellipse cy="-13" rx="8" ry="15" transform="rotate(216)"/><ellipse cy="-13" rx="8" ry="15" transform="rotate(288)"/></g><circle r="5" fill="#ffdc70"/></g>
+ <g id="eyes"><ellipse cx="-18" cy="0" rx="10" ry="6" fill="#fff"/><ellipse cx="18" cy="0" rx="10" ry="6" fill="#fff"/><ellipse cx="-18" cy="0" rx="4" ry="5" fill="#55311e"/><ellipse cx="18" cy="0" rx="4" ry="5" fill="#55311e"/><circle cx="-19" cy="-2" r="1.8" fill="#fff"/><circle cx="17" cy="-2" r="1.8" fill="#fff"/><path d="M-29 -7q11 -8 21 -1M8 -8q11 -7 21 1" fill="none" stroke="#382018" stroke-width="4" stroke-linecap="round"/></g>
+</defs>
+<!-- Doña Rosa -->
+<g transform="translate(0 0)" filter="url(#shadow)">
+ <path d="M35 300Q44 210 77 191Q150 152 225 191Q268 219 278 300Z" fill="url(#purple)" stroke="#f1d39a" stroke-width="5"/>
+ <path d="M52 300Q58 210 83 165Q104 118 150 126Q204 115 239 168Q262 209 260 300Z" fill="url(#silver)" stroke="#68656a" stroke-width="5"/>
+ <ellipse cx="150" cy="178" rx="73" ry="87" fill="url(#skin2)"/>
+ <path d="M78 174Q66 90 145 87Q223 89 225 171Q197 135 166 130Q120 139 78 174Z" fill="url(#silver)"/>
+ <path d="M79 164Q59 204 91 239M220 161Q242 203 207 245" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+ <use href="#eyes" transform="translate(150 177)"/>
+ <path d="M150 181q-10 23 0 25" stroke="#9d563d" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M124 221q26 26 53 0" fill="#8e2731" stroke="#74322a" stroke-width="3"/><path d="M132 222q18 8 37 0" stroke="#fff1d9" stroke-width="5"/>
+ <path d="M89 266Q150 244 211 266L232 300H68Z" fill="#fff1d7" stroke="#cfb17b" stroke-width="4"/>
+ <path d="M92 276l14 12 13-12 13 12 15-12 14 12 15-12 14 12 15-12" fill="none" stroke="#c8373f" stroke-width="6"/>
+ <use href="#flower" transform="translate(72 151) scale(1.35)"/>
+ <circle cx="91" cy="235" r="9" fill="url(#gold)" stroke="#9d651d" stroke-width="3"/>
+</g>
+<!-- Valentina -->
+<g transform="translate(300 0)" filter="url(#shadow)">
+ <path d="M28 300Q38 216 85 194Q150 158 218 192Q267 219 273 300Z" fill="url(#redDress)" stroke="#f3c778" stroke-width="4"/>
+ <path d="M54 193Q34 93 120 76Q222 65 247 160Q259 221 221 261L204 214Q170 242 123 217Q90 253 72 265Z" fill="url(#hair)"/>
+ <ellipse cx="150" cy="172" rx="66" ry="84" fill="url(#skin)"/>
+ <path d="M83 164Q72 88 146 84Q219 83 218 162Q190 119 153 126Q111 119 83 164Z" fill="url(#hair)"/>
+ <path d="M87 143Q61 183 85 231M215 145Q241 195 215 235" fill="none" stroke="#2b1711" stroke-width="16" stroke-linecap="round"/>
+ <use href="#eyes" transform="translate(150 170)"/>
+ <path d="M150 174q-8 20 1 23" stroke="#9d563d" stroke-width="3" fill="none"/>
+ <path d="M128 212q22 22 45 0" fill="#a82932" stroke="#7b252a" stroke-width="3"/><path d="M135 214q15 7 31 0" stroke="#fff0df" stroke-width="4"/>
+ <path d="M91 270Q150 246 209 270L235 300H65Z" fill="#b92637"/>
+ <path d="M70 274Q150 300 230 274" fill="none" stroke="#ffb28d" stroke-width="9"/>
+ <use href="#flower" transform="translate(91 128) scale(1.45)"/>
+ <path d="M102 240l-8 29M198 240l8 29" stroke="#f6ca69" stroke-width="5"/>
+ <circle cx="95" cy="234" r="7" fill="url(#gold)"/><circle cx="205" cy="234" r="7" fill="url(#gold)"/>
+</g>
+<!-- Beto -->
+<g transform="translate(600 0)" filter="url(#shadow)">
+ <path d="M28 300Q36 224 80 201Q150 167 222 201Q267 225 276 300Z" fill="#fff0d6" stroke="#c94c35" stroke-width="5"/>
+ <path d="M50 131Q52 32 150 30Q247 32 250 131Q206 102 150 100Q93 100 50 131Z" fill="#d89a43" stroke="#87451f" stroke-width="7"/>
+ <path d="M35 127Q150 94 265 127" fill="none" stroke="#f4d18c" stroke-width="13"/>
+ <path d="M72 126Q150 103 228 126" fill="none" stroke="#a74728" stroke-width="6"/>
+ <ellipse cx="150" cy="171" rx="67" ry="79" fill="url(#skin2)"/>
+ <path d="M86 147Q86 91 150 93Q215 91 216 149Q189 125 150 127Q110 125 86 147Z" fill="url(#hair)"/>
+ <use href="#eyes" transform="translate(150 167)"/>
+ <path d="M150 174q-12 17 0 20" stroke="#8c4a34" stroke-width="4" fill="none"/>
+ <path d="M107 203q43 66 86 0Q181 247 150 246Q118 243 107 203Z" fill="#261712"/>
+ <path d="M118 207q32 23 64 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+ <path d="M82 267Q150 248 218 267L242 300H58Z" fill="#fff5df"/>
+ <path d="M81 273l18 13 18-13 18 13 18-13 18 13 18-13 18 13 18-13" fill="none" stroke="#c13a32" stroke-width="6"/>
+ <path d="M225 214q36 8 43 47l-16 5q-13-24-36-25Z" fill="#a85a28" stroke="#66351f" stroke-width="4"/>
+</g>
+<!-- Camila -->
+<g transform="translate(900 0)" filter="url(#shadow)">
+ <path d="M28 300Q40 218 82 197Q150 164 221 198Q265 220 275 300Z" fill="url(#teal)" stroke="#f3d28b" stroke-width="5"/>
+ <path d="M57 190Q36 89 119 71Q219 65 246 164Q257 216 220 254L208 203Q172 234 125 214Q92 247 71 256Z" fill="url(#hair)"/>
+ <ellipse cx="150" cy="171" rx="66" ry="82" fill="url(#skin)"/>
+ <path d="M84 160Q77 90 148 83Q217 82 218 159Q185 121 150 125Q112 121 84 160Z" fill="url(#hair)"/>
+ <path d="M87 150Q63 190 88 231M216 148Q242 190 214 231" fill="none" stroke="#21140f" stroke-width="15"/>
+ <use href="#eyes" transform="translate(150 169)"/>
+ <path d="M150 176q-8 17 0 21" stroke="#9d563d" stroke-width="3" fill="none"/>
+ <path d="M127 215q23 22 47 0" fill="#a72b37" stroke="#74212b" stroke-width="3"/><path d="M135 216q15 7 30 0" stroke="#fff1de" stroke-width="4"/>
+ <path d="M84 269Q150 244 216 269L238 300H62Z" fill="#2a887e"/>
+ <path d="M79 274Q150 299 221 274" stroke="#f1d18b" stroke-width="7" fill="none"/>
+ <use href="#flower" transform="translate(205 129) scale(1.4)"/>
+ <path d="M103 237l-7 28M197 237l7 28" stroke="url(#gold)" stroke-width="5"/>
+</g>
+<!-- Mateo -->
+<g transform="translate(0 300)" filter="url(#shadow)">
+ <path d="M25 300Q34 218 82 196Q150 166 220 198Q265 221 275 300Z" fill="url(#blue)" stroke="#f1d49a" stroke-width="5"/>
+ <path d="M72 146Q72 78 149 77Q225 80 229 149L212 207Q188 227 150 220Q107 225 87 199Z" fill="url(#hair)"/>
+ <ellipse cx="150" cy="168" rx="65" ry="78" fill="url(#skin2)"/>
+ <path d="M87 145Q88 83 151 85Q211 85 215 144Q182 120 151 125Q113 119 87 145Z" fill="url(#hair)"/>
+ <use href="#eyes" transform="translate(150 166)"/>
+ <path d="M150 175q-10 19 0 20" stroke="#8b4b34" stroke-width="4" fill="none"/>
+ <path d="M108 204Q150 244 192 204Q180 258 150 258Q120 255 108 204Z" fill="#291b16"/>
+ <path d="M87 268Q150 246 213 268L240 300H60Z" fill="#f3e5c9"/>
+ <path d="M88 275l18 12 18-12 18 12 18-12 18 12 18-12 18 12" stroke="#e0a33d" stroke-width="6" fill="none"/>
+ <path d="M112 238l-5 27M188 238l5 27" stroke="url(#gold)" stroke-width="5"/>
+</g>
+<!-- Lucia -->
+<g transform="translate(300 300)" filter="url(#shadow)">
+ <path d="M26 300Q34 218 81 197Q150 165 221 198Q265 220 276 300Z" fill="#d94b55" stroke="#f4d28e" stroke-width="5"/>
+ <path d="M55 188Q38 83 122 70Q220 66 246 164Q255 219 218 260L207 208Q171 234 123 214Q91 248 69 258Z" fill="#7a321d"/>
+ <ellipse cx="150" cy="171" rx="65" ry="82" fill="url(#skin)"/>
+ <path d="M85 160Q78 88 148 82Q218 83 218 158Q186 123 150 125Q112 120 85 160Z" fill="#8e3c20"/>
+ <path d="M88 151Q63 194 87 235M215 150Q241 194 215 234" stroke="#78311d" stroke-width="15" fill="none"/>
+ <use href="#eyes" transform="translate(150 169)"/>
+ <path d="M150 175q-8 18 0 21" stroke="#9d563d" stroke-width="3" fill="none"/>
+ <path d="M127 214q23 22 47 0" fill="#9e2734" stroke="#74212b" stroke-width="3"/><path d="M135 216q15 7 30 0" stroke="#fff1de" stroke-width="4"/>
+ <path d="M85 270Q150 245 215 270L239 300H61Z" fill="#e64f5a"/>
+ <use href="#flower" transform="translate(91 130) scale(1.35)"/>
+ <path d="M85 276Q150 298 215 276" stroke="#f7cf82" stroke-width="7" fill="none"/>
+</g>
+<!-- Diego -->
+<g transform="translate(600 300)" filter="url(#shadow)">
+ <path d="M25 300Q35 218 80 197Q150 165 221 198Q267 222 276 300Z" fill="#c47b36" stroke="#f1d49a" stroke-width="5"/>
+ <path d="M52 129Q53 28 150 29Q247 30 249 129Q208 100 150 99Q92 99 52 129Z" fill="#d99d4e" stroke="#8a4b20" stroke-width="7"/>
+ <path d="M36 129Q150 94 264 129" stroke="#f3d18a" stroke-width="13" fill="none"/>
+ <ellipse cx="150" cy="171" rx="66" ry="80" fill="url(#skin2)"/>
+ <path d="M86 148Q85 89 150 91Q213 90 215 148Q181 123 150 127Q115 122 86 148Z" fill="url(#hair)"/>
+ <use href="#eyes" transform="translate(150 167)"/>
+ <path d="M150 175q-9 17 0 20" stroke="#8b4b34" stroke-width="4" fill="none"/>
+ <path d="M108 204Q150 247 192 204Q182 264 150 264Q117 261 108 204Z" fill="#291711"/>
+ <path d="M87 268Q150 246 213 268L240 300H60Z" fill="#f6e8cd"/>
+ <path d="M90 274l18 13 18-13 18 13 18-13 18 13 18-13 18 13" stroke="#bd3930" stroke-width="6" fill="none"/>
+</g>
+<!-- Sofia -->
+<g transform="translate(900 300)" filter="url(#shadow)">
+ <path d="M26 300Q36 218 81 197Q150 165 221 198Q266 222 276 300Z" fill="#225c89" stroke="#f3d28b" stroke-width="5"/>
+ <path d="M55 188Q38 83 121 70Q220 66 246 164Q255 219 218 260L207 208Q171 234 123 214Q91 248 69 258Z" fill="url(#hair)"/>
+ <ellipse cx="150" cy="171" rx="65" ry="82" fill="url(#skin)"/>
+ <path d="M85 160Q78 88 148 82Q218 83 218 158Q186 123 150 125Q112 120 85 160Z" fill="url(#hair)"/>
+ <path d="M87 151Q63 194 87 235M215 150Q241 194 215 234" stroke="#25150f" stroke-width="15" fill="none"/>
+ <use href="#eyes" transform="translate(150 169)"/>
+ <path d="M150 175q-8 18 0 21" stroke="#9d563d" stroke-width="3" fill="none"/>
+ <path d="M127 214q23 22 47 0" fill="#9e2734" stroke="#74212b" stroke-width="3"/><path d="M135 216q15 7 30 0" stroke="#fff1de" stroke-width="4"/>
+ <path d="M85 270Q150 245 215 270L239 300H61Z" fill="#2a5c8b"/>
+ <path d="M80 276Q150 299 220 276" stroke="#f7cf82" stroke-width="7" fill="none"/>
+ <use href="#flower" transform="translate(205 128) scale(1.4)"/>
+</g>
+</svg>
