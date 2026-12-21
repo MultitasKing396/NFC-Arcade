@@ -56,15 +56,32 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .guest-portrait[data-portrait='mateo']{background-position:0% 100%}.guest-portrait[data-portrait='lucia']{background-position:33.333% 100%}.guest-portrait[data-portrait='diego']{background-position:66.666% 100%}.guest-portrait[data-portrait='sofia']{background-position:100% 100%}
 .guest-portrait.arriving{animation:guest-arrive .6s cubic-bezier(.2,.8,.25,1)}
 
-/* Hochwertige, freigestellte Kundenporträts aus dem 4x2-Cast-Spritesheet. */
+/* Portraits: eigenständiges, browserfestes SVG-Spritesheet mit acht Figuren. */
 .guest-portrait{
-  background-image:url('assets/customer-cast.webp?v=2')!important;
-  background-repeat:no-repeat!important;
-  background-size:400% 200%!important;
-  display:block!important;
-  overflow:visible;
-  filter:drop-shadow(0 6px 5px #32170f99);
+ position:absolute!important;
+ top:17.2%!important;
+ height:17.2%!important;
+ width:30%!important;
+ display:block!important;
+ background-image:url('assets/customer-cast.svg?v=1')!important;
+ background-repeat:no-repeat!important;
+ background-size:400% 200%!important;
+ background-position:0 0;
+ filter:drop-shadow(0 6px 5px #32170f99);
+ z-index:4;
+ overflow:visible;
 }
+.guest-portrait.guest-slot-0{left:3%!important}
+.guest-portrait.guest-slot-1{left:35%!important}
+.guest-portrait.guest-slot-2{left:67%!important}
+.guest-portrait[data-portrait='dona-rosa']{background-position:0% 0%!important}
+.guest-portrait[data-portrait='valentina']{background-position:33.333% 0%!important}
+.guest-portrait[data-portrait='beto']{background-position:66.666% 0%!important}
+.guest-portrait[data-portrait='camila']{background-position:100% 0%!important}
+.guest-portrait[data-portrait='mateo']{background-position:0% 100%!important}
+.guest-portrait[data-portrait='lucia']{background-position:33.333% 100%!important}
+.guest-portrait[data-portrait='diego']{background-position:66.666% 100%!important}
+.guest-portrait[data-portrait='sofia']{background-position:100% 100%!important}
 @keyframes guest-arrive{0%{opacity:0;transform:translateY(12px) scale(.93)}70%{opacity:1;transform:translateY(-3px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .guest-names{position:absolute;inset:0;z-index:6;pointer-events:none}
 .guest-name{position:absolute;top:31.3%;height:3.2%;display:flex;align-items:center;justify-content:center;padding:0 10px;border:2px solid #d6a45e;border-radius:11px;background:linear-gradient(180deg,#fff1ce 0%,#f0d39a 54%,#dba45e 100%);box-shadow:inset 0 1px 2px #fff9e7,0 2px 4px #442016aa;color:#5a2e1b;font:900 clamp(10px,2.7vw,14px)/1 Georgia,serif;text-shadow:0 1px #fff6db;white-space:nowrap;overflow:visible}
