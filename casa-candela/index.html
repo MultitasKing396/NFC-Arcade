@@ -465,19 +465,25 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     const order = state.orders[orderIndex];
     if (!item || item.type === 'producer' || !order) return;
     if (item.chain !== order.chain || item.level !== order.level) {
-      return notify(`Dieser Gast wartet auf ${chains[order.chain].levels[order.level].name}.`);
+      return notify('Dieser Gast wartet auf ' + chains[order.chain].levels[order.level].name + '.');
     }
+    const oldGuestName = guests[order.guest].name;
     const reward = rewards[order.level] || rewards[0];
     state.board[itemIndex] = null;
     state.coins += reward;
     state.reputation += 1;
     state.served += 1;
-    state.orders[orderIndex] = createOrder(order.guest);
+    const incomingGuest = nextGuestForSlot(orderIndex);
+    state.orders[orderIndex] = createOrder(incomingGuest);
     selected = -1;
     render();
-    notify(`Bestellung serviert! +${reward} Münzen · +1 Ruf`);
+    const card = guestNamesEl.children[orderIndex];
+    if (card) {
+      card.classList.add('happy');
+      window.setTimeout(() => card.classList.remove('happy'), 850);
+    }
+    notify(oldGuestName + ' bedankt sich! ' + guests[incomingGuest].name + ' ist angekommen. +' + reward + ' Münzen');
   }
-
   function createOrder(guestIndex) {
     const maxLevel = state.served > 10 ? 2 : state.served > 4 ? 1 : 0;
     return {
@@ -487,6 +493,19 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     };
   }
 
+  function nextGuestForSlot(slot) {
+    const active = new Set(state.orders.filter((order, index) => index !== slot).map(order => order.guest));
+    for (let step = 0; step < guests.length; step += 1) {
+      const candidate = (state.nextGuestIndex + step) % guests.length;
+      if (!active.has(candidate)) {
+        state.nextGuestIndex = (candidate + 1) % guests.length;
+        return candidate;
+      }
+    }
+    const fallback = state.nextGuestIndex % guests.length;
+    state.nextGuestIndex = (fallback + 1) % guests.length;
+    return fallback;
+  }
   function generatorFromTarget(target) {
     const button = target?.closest('[data-generator]');
     if (!button) return false;
