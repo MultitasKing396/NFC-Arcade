@@ -214,3 +214,19 @@ Ein Asset ist erst produktionsreif, wenn:
 - es im Spielscreen nicht mit UI oder Hintergrund konkurriert.
 
 **Status:** Die visuelle Richtung ist als SVG-Spriteatlas in `assets/food-sprites.svg` umgesetzt: 30 Zutatenillustrationen (5×6) und fünf Generatorillustrationen. Die verbindliche Freigabe der endgültigen Optik erfolgt nach Sichtprüfung auf einem echten iPhone.
+
+
+## 14. Verbindliches Screen-Layout
+
+Die Hauptansicht folgt dem Drei-Zonen-Konzept der neuen Zielgestaltung:
+
+1. Kopfbereich mit Markenname und Ressourcenanzeigen.
+2. Kompakte Gästebühne mit drei Porträts.
+3. Linke Produktionsleiste mit fünf feststehenden Generator-Karten.
+4. Zentrales 6×7-Spielfeld mit 42 frei nutzbaren Merge-Zellen.
+5. Rechte Bestellleiste mit drei Rezeptkarten und sichtbaren Zutaten-/Fortschrittsindikatoren.
+6. Untere Navigation für Ausbau, Rezepte und Missionen.
+
+Seitenleisten müssen auf einem iPhone lesbar bleiben, dürfen aber nicht die Spielfläche verdrängen. Die Mitte erhält den größten Flächenanteil. Generatoren werden nicht als Board-Items gerendert; sie sind eigenständige UI-Steuerelemente. Rezeptkarten sind Drop-Ziele für Zutaten und bleiben zugleich antippbar, um die vollständige Zutatenliste zu öffnen.
+
+**Mobile Priorität:** Touch-Ziele, Schärfe der kleinen Zutatenbilder und die Lesbarkeit der Karten sind in der tatsächlichen iPhone-Darstellung zu prüfen. Das Konzeptbild ist die Layout-Referenz, keine statische Hintergrundgrafik.
