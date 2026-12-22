@@ -1,0 +1,133 @@
+# Läster-Schwestern – Produktionskonzept 1.0
+
+Stand: 22. Dezember 2026  
+Projekt: Casa Candela · Heidelberg  
+Ziel: Aus dem spielbaren Prototyp ein eigenständiges, hochwertiges Mobile-Merge-Spiel entwickeln.
+
+## 1. Produktziel
+
+Läster-Schwestern soll ein eigenständiges, erzählerisches Merge-Spiel mit Restaurant-Ausbau werden. Gossip Harbor dient als Qualitäts- und Genre-Referenz, nicht als Vorlage zum Kopieren. Das Spiel braucht eine eigene Bildsprache, Figuren, Handlung, Levelstruktur und Benutzeroberfläche.
+
+**Leitprinzip:** Erst einen kleinen Abschnitt in echter Zielqualität fertigstellen (Vertical Slice), dann die Produktion auf weitere Level ausweiten. Keine 100 Level auf einem instabilen oder optisch unfertigen Fundament.
+
+## 2. Bereits bekannte Projektentscheidungen
+
+- Schauplatz: Restaurant Casa Candela in Heidelberg.
+- Hauptfiguren: Magdalena und Alp.
+- Genre: klassisches Merge-Spiel mit Restaurantentwicklung und erzählerischen Elementen.
+- Geplanter Umfang: Kampagne mit zunächst 100 Leveln.
+- Energie: Obergrenze 50; bisherige Designentscheidung war eine Regeneration alle 10 Sekunden.
+- Plattform: Web-Spiel, zuerst konsequent für iPhone/Safari optimieren.
+- Bedienung: Touch-first, Drag-and-Drop muss zuverlässig sein; kein versehentliches Scrollen oder Zoomen während des Spiels.
+- Spielstand: automatisches lokales Speichern und Wiederaufnehmen.
+- Der aktuelle Prototyp hat bereits Merge-Feld, Generatoren, Bestellungen, Währung/Energie, Figuren und grundlegende Navigation.
+
+## 3. Was der aktuelle Stand technisch zeigt
+
+Der veröffentlichte Prototyp liegt unter `casa-candela/`. Der Einstieg und nahezu die gesamte Implementierung stecken derzeit in einer einzelnen großen `index.html` (rund 780 KB). Ein Teil der Hintergrundgrafik ist direkt als Base64 in CSS eingebettet. Daneben existieren bereits einzelne Assets, unter anderem Food-Sprites als SVG und separate Figurenporträts.
+
+Das ist für einen schnellen Prototyp praktikabel, wird für die geplante Weiterentwicklung aber schwer wartbar. Änderungen an Grafik, Spiellogik und Oberfläche sind zu stark miteinander gekoppelt. Die sichtbaren Qualitätsunterschiede zwischen den Screenshots unterstreichen, dass wir eine verbindliche Asset-Pipeline und eine zentrale visuelle Spezifikation brauchen.
+
+**Wichtig:** Der jüngste Drag-and-Drop-Fix ist im Quellcode eingepflegt. Ein echter iPhone-Safari-Abnahmetest ist noch offen. Er gilt daher nicht als abschließend gerätegetestet.
+
+## 4. Qualitätsziele
+
+### Grafik und Art Direction
+- Einheitlicher hochwertiger 2D-/2.5D-Illustrationsstil.
+- Zutaten, Merge-Stufen, Generatoren, Figuren, Bestellkarten und Umgebungen folgen derselben Licht-, Perspektiv-, Material- und Detailwelt.
+- Keine Emoji- oder Unicode-Ersatzgrafiken für zentrale Spielobjekte.
+- Assets werden in ausreichender Auflösung exportiert; keine unscharfen Vergrößerungen oder Sprite-Crops mit sichtbaren Qualitätsverlusten.
+- Generatoren müssen wie echte Spielobjekte gestaltet sein – nicht wie einfache Platzhalter-Kästchen.
+- Figuren erhalten konsistente, wiedererkennbare Porträts und passende Zustände/Animationen.
+
+### Spielgefühl
+- Drag, Drop, Tauschen, Merge, Produzieren und Bestellen müssen auf Touch zuverlässig und unmittelbar reagieren.
+- Visuelles Feedback für gültige/ungültige Züge, Merge-Ketten, Belohnungen und Generator-Aktionen.
+- Animationen sind flüssig, kurz und dürfen Eingaben nicht blockieren.
+- Das Spiel bleibt auf typischen iPhone-Displays vollständig bedienbar.
+
+### Produktqualität
+- Stabiler Spielstand mit Versionierung und sicherer Migration.
+- Klare Trennung von Spiellogik, Daten, Darstellung und Assets.
+- Keine Regressionen: Kernfunktionen erhalten automatisierte Prüfungen, soweit technisch sinnvoll.
+- Performance und Ladezeiten werden auf realen Mobilgeräten geprüft.
+
+## 5. Empfohlene Produktionsphasen
+
+### Phase A – Fundament und Spezifikation
+1. Prototyp vollständig inventarisieren: Spielfunktionen, Datenmodell, Screens, Assets und bekannte Fehler.
+2. Spielregeln verbindlich definieren: Merge-Ketten, Generator-Verhalten, Bestelllogik, Belohnungen, Energie und Fortschritt.
+3. Visuelle Referenz festlegen: Farbwelt, Konturen, Perspektive, Licht, Materialität, Detailgrad, UI-Komponenten.
+4. Technische Zielarchitektur und Asset-Formate festlegen.
+5. Widersprüche zwischen früheren Designentscheidungen und aktuellem Prototyp auflösen.
+
+**Ergebnis:** Abgenommenes Produktionsbriefing und klare Definition of Done.
+
+### Phase B – Technisches Fundament
+1. Die monolithische HTML-Datei schrittweise in nachvollziehbare Module aufteilen.
+2. Spielzustand und Spieldaten von der Darstellung trennen.
+3. Speichern/Laden, Versionierung und Migration absichern.
+4. Eingabe- und Drag-and-Drop-System auf Pointer-/Touch-Ereignisse vereinheitlichen.
+5. Tests für Merge-Regeln, Bestellungen, Generatoren und Save/Load ergänzen.
+
+**Ergebnis:** Wartbarer Kern, ohne das bestehende Spielgefühl unnötig zu verändern.
+
+### Phase C – Art Bible und Asset-Produktion
+1. Art Bible mit verbindlichen visuellen Regeln erstellen.
+2. Ein kleines repräsentatives Asset-Set als Qualitätsmuster produzieren.
+3. Zutatenketten mit allen Merge-Stufen gestalten.
+4. Generatoren und ihre Produktionszustände gestalten.
+5. Figuren, Bestellkarten, Restaurant-Hintergrund und UI-Elemente vereinheitlichen.
+6. Assets in der echten iPhone-Spielgröße prüfen – nicht nur in Einzelansichten.
+
+**Ergebnis:** Ein abgenommener Grafikstandard, an dem alle weiteren Inhalte gemessen werden.
+
+### Phase D – Vertical Slice
+Einen vollständigen, kurzen Spielabschnitt mit etwa drei aufeinander aufbauenden Leveln fertigstellen:
+- Einstieg und kurze Einführung
+- Generatoren mit nachvollziehbarer Produktion
+- mehrere Merge-Ketten und Bestellungen
+- Belohnungen und Level-Fortschritt
+- Figuren-Dialoge und ein sichtbarer Story-Moment
+- erste Restaurant-Verbesserung
+- vollständiges Speichern und Wiederaufnehmen
+
+**Abnahmekriterien:** Die Slice sieht konsistent aus, spielt sich auf dem iPhone zuverlässig, ist verständlich und macht auch ohne Erklärung Spaß.
+
+### Phase E – Skalierung
+Erst nach erfolgreicher Abnahme:
+- Level- und Quest-Produktion auf 100 Level ausweiten.
+- Weitere Zutatenketten, Generatoren, Figuren und Restaurantbereiche hinzufügen.
+- Story-Kapitel, Events und Langzeitziele ergänzen.
+- Balancing, Performance, Zugänglichkeit und Qualität fortlaufend prüfen.
+
+## 6. Definition of Done für die Vertical Slice
+
+Die Slice gilt erst als fertig, wenn alle Punkte erfüllt sind:
+
+- [ ] Keine Platzhalter-Emojis oder sichtbar provisorischen Kern-Assets.
+- [ ] Zutaten und Generatoren sind scharf, konsistent und bei echter iPhone-Größe gut erkennbar.
+- [ ] Drag-and-Drop funktioniert auf iPhone Safari einschließlich Abbruch und ungültigem Drop.
+- [ ] Merge-Regeln und Bestellungen funktionieren reproduzierbar.
+- [ ] Generatoren produzieren korrekt und zeigen verständliches Feedback.
+- [ ] Energie, Währung und Belohnungen sind konsistent.
+- [ ] Spielstand überlebt Neuladen und erneutes Öffnen.
+- [ ] Die ersten Level haben klare Ziele und eine erkennbare Progression.
+- [ ] Keine kritischen Layout-, Lade- oder Konsolenfehler im getesteten Zielgerät.
+- [ ] Ein vollständiger Durchlauf wurde auf einem echten iPhone durchgeführt.
+
+## 7. Offene Entscheidungen / Prüfpunkte
+
+Diese Punkte dürfen nicht stillschweigend geraten werden:
+
+1. **Spielfeldgröße:** Ein früherer Wunsch nannte 6×7 Felder; der aktuelle Code und die jüngsten Screenshots zeigen 6×6. Vor dem Umbau muss die verbindliche Größe festgelegt werden.
+2. **Energie-Regeneration:** Frühere Vorgabe: 10 Sekunden pro Energiepunkt; aktueller Code: 15 Sekunden. Die gewünschte Regel muss bestätigt und dann zentral konfiguriert werden.
+3. **Story-Kanon:** Magdalena und Alp sind als Hauptfiguren notiert. Ihre Rollen, Beziehungen und der genaue Einstieg der Geschichte müssen als verbindlicher Kanon ausgearbeitet werden.
+4. **Art Direction:** Die neue hochwertige Bildsprache muss anhand weniger Muster-Assets abgenommen werden, bevor die gesamte Bibliothek produziert wird.
+5. **Offline-Umfang:** Lokales Speichern ist vorgesehen. Ob das gesamte Spiel nach dem ersten Laden ohne Internet spielbar sein muss, ist separat festzulegen.
+
+## 8. Nächster konkreter Arbeitsschritt
+
+Nicht sofort die ganze Oberfläche neu gestalten. Zuerst eine kurze Bestandsaufnahme der bestehenden Spiellogik und ein verbindliches Art-Direction-Muster erstellen. Parallel die zwei widersprüchlichen Gameplay-Werte (Spielfeldgröße und Energietakt) klären. Danach wird die technische Struktur so vorbereitet, dass Grafik und Spiellogik unabhängig weiterentwickelt werden können.
+
+**Arbeitsregel:** Änderungen direkt auf dem bestehenden Hauptbranch veröffentlichen, keine Pull Requests anlegen. Vor jeder sichtbaren Überarbeitung den aktuellen Stand sichern und nach Änderungen den veröffentlichten Build sowie die Kernmechaniken prüfen.
