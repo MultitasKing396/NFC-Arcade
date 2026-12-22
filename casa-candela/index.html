@@ -663,6 +663,11 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     const a = state.board[from];
     const b = state.board[to];
     if (!a || from === to) return;
+    if (b?.type === 'producer') {
+      selected = -1;
+      renderBoard();
+      return notify('Generatoren bleiben fest an ihrem Platz.');
+    }
     if (!b) {
       state.board[to] = a;
       state.board[from] = null;
@@ -890,13 +895,16 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     const index = Number(cell.dataset.cell);
     if (!Number.isInteger(index) || index < 0 || index >= SIZE) return;
     event.preventDefault();
+    // Generatoren sind fest auf dem Feld verankert: Antippen produziert,
+    // Ziehen verschiebt sie nicht.
+    const isProducer = state.board[index]?.type === 'producer';
     // Kein Pointer-Capture auf einzelnen Spielfeld-Buttons: iOS Safari kann
     // sonst beim Verlassen des Buttons Pointer-Events abbrechen oder umleiten.
-    drag = { index, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    drag = { index, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false, isProducer };
   }
 
   function onPointerMove(event) {
-    if (!drag || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
+    if (!drag || drag.isProducer || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
     if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 7) {
       const item = state.board[drag.index];
       if (!item) return;
@@ -919,6 +927,10 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     ghostEl.hidden = true;
     ghostEl.innerHTML = '';
     boardEl.children[move.index]?.classList.remove('drag-source');
+    if (move.isProducer) {
+      tapCell(move.index);
+      return;
+    }
     const target = document.elementFromPoint(event.clientX, event.clientY) || event.target;
     if (!move.moved) {
       tapCell(move.index);
