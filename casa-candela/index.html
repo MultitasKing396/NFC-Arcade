@@ -243,7 +243,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     radial-gradient(circle at 94% 74%,#f5cb7b 0 1px,transparent 2px);
   background-size:41px 43px,53px 47px,59px 61px,67px 57px;
 }
-.stage-art{display:none!important}
+.stage-art{display:block!important;opacity:.48!important;mix-blend-mode:normal}
 .game-header{
   position:relative;z-index:5;flex:0 0 14%;min-height:0;
   display:flex;flex-direction:column;justify-content:space-between;
@@ -935,10 +935,18 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   }
 
   function render() {
-    renderHud();
-    renderOrders();
-    renderGenerators();
-    renderBoard();
+    // Jede Ansicht wird isoliert gerendert: Ein Fehler in Bestellungen darf
+    // weder Generatoren noch das 6×7-Spielfeld unsichtbar machen.
+    const sections = [
+      ['HUD', renderHud],
+      ['Gäste und Bestellungen', renderOrders],
+      ['Produktionsketten', renderGenerators],
+      ['Merge-Spielfeld', renderBoard]
+    ];
+    for (const [name, draw] of sections) {
+      try { draw(); }
+      catch (error) { console.error('Casa Candela – Renderfehler (' + name + '):', error); }
+    }
     save();
   }
 
@@ -1328,9 +1336,27 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 
   function start() {
     load();
-    if (!state.boardInitialized) seedBoard();
-    bindEvents();
+
+    // Alte/unterbrochene Starts können einen formal gültigen 42er-Spielstand
+    // mit ausschließlich leeren Zellen hinterlassen. Nur wenn keinerlei
+    // Fortschritt existiert, wird das Startbrett sicher wiederhergestellt.
+    const hasBoardItems = Array.isArray(state.board) &&
+      state.board.some(item => item && item.type !== 'producer');
+    const untouchedEmptySave = !hasBoardItems &&
+      Number(state.merges || 0) === 0 &&
+      Number(state.served || 0) === 0 &&
+      Number(state.coins || 0) === 0 &&
+      Number(state.reputation || 0) === 0;
+    if (!state.boardInitialized || untouchedEmptySave) seedBoard();
+
+    // Erst Inhalte zeichnen, danach Events binden. So bleibt der Screen
+    // sichtbar, falls eine optionale Interaktion künftig einen Fehler hat.
     render();
+    try { bindEvents(); }
+    catch (error) {
+      console.error('Casa Candela – Fehler beim Binden der Eingaben:', error);
+      notify('Ein Bedienelement konnte nicht initialisiert werden. Bitte Seite neu laden.');
+    }
     window.setInterval(() => { tickEnergy(); renderHud(); save(); }, 1000);
   }
 
