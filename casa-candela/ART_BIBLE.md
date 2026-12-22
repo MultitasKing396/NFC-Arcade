@@ -83,6 +83,20 @@ Jede Kette wird als zusammengehörige Familie entworfen:
 - Keine verlustbehaftete Verkleinerung und anschließende Hochskalierung.
 - Dateinamen mit stabilen IDs, z. B. `food_tomato_t1.webp`, nicht mit wechselnden Anzeigenamen.
 
+## 4a. Verbindliche Produktionsfamilien
+
+Die fünf Produktionsfamilien verwenden jeweils sechs Stufen und eine eigene Generatorillustration:
+
+| Familie | Stufen 1 bis 6 |
+|---|---|
+| Gemüse & Frische Zutaten | Tomate, Gemüsekorb, geschnittenes Gemüse, marinierte Mischung, gegrilltes Gemüse, Verduras a la Parrilla |
+| Fleisch & Geflügel | Hähnchenbrust, Fleischauswahl, Fleischspieße, Chili con Carne, gegrilltes Hähnchen, Grillplatte Mixta |
+| Tortillas, Teig & Getreide | Maismehl, Mehl & Milch, Teigkugel, Tortilla, geröstete Tortilla, Tortilla-Stapel |
+| Fisch & Meeresfrüchte | Garnele, Meeresfrüchtekorb, geschälte Garnelen, Garnelen-Schale, Gambas al Ajillo, Gambas-Platte |
+| Käse, Saucen & Dips | Feta, Aioli, geriebener Käse, Queso-Dip, Guacamole, Salsa & Dips |
+
+Die Stufen sind bewusst so angelegt, dass Speisen aus der Candela-Karte mehrere Familien verbinden. Die Spielbestellungen verwenden Zutaten aus unterschiedlichen Ketten und zeigen den Lieferfortschritt einzeln an.
+
 ## 5. Generatoren
 
 Generatoren sind wichtige, wiederkehrende Spielobjekte und müssen besonders hochwertig sein.
@@ -199,4 +213,4 @@ Ein Asset ist erst produktionsreif, wenn:
 - es nicht wie ein Platzhalter oder Emoji wirkt,
 - es im Spielscreen nicht mit UI oder Hintergrund konkurriert.
 
-**Status:** Diese Art Bible definiert die vorgeschlagene visuelle Richtung. Die endgültige Freigabe erfolgt nach Erstellung und Sichtprüfung des ersten Musterpakets.
+**Status:** Die visuelle Richtung ist als SVG-Spriteatlas in `assets/food-sprites.svg` umgesetzt: 30 Zutatenillustrationen (5×6) und fünf Generatorillustrationen. Die verbindliche Freigabe der endgültigen Optik erfolgt nach Sichtprüfung auf einem echten iPhone.
