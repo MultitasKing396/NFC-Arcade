@@ -1324,7 +1324,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       }
     }));
     $('#settings').addEventListener('click', openSettings);
-    $('#energy-plus').addEventListener('click', () => showModal('Energie', '<p>Jeder Einsatz eines Erzeugers kostet 1 Energiepunkt. Ein Punkt lädt sich alle 15 Sekunden automatisch wieder auf – bis maximal 50.</p>'));
+    $('#energy-plus').addEventListener('click', () => showModal('Energie', '<p>Jeder Einsatz eines Erzeugers kostet 1 Energiepunkt. Ein Punkt lädt sich alle 10 Sekunden automatisch wieder auf – bis maximal 50.</p>'));
     $('#coins-plus').addEventListener('click', () => showModal('Münzen verdienen', '<p>Verschmelze Zutaten und bediene die Bestellungen deiner Gäste. Je höher das Gericht, desto größer die Belohnung.</p>'));
     $('#modal-close').addEventListener('click', closeModal);
     modalEl.addEventListener('click', event => { if (event.target === modalEl) closeModal(); });
