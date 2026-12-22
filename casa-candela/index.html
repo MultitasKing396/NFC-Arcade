@@ -213,28 +213,330 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .guest-portrait[data-portrait='diego']{background-position:66.666% 100%!important}
 .guest-portrait[data-portrait='sofia']{background-position:100% 100%!important}
 
+
+
+/* Casa Candela – full production layout (left chains / central 6×7 board / right orders). */
+.stage{
+  width:min(100vw,56.28dvh)!important;
+  height:auto!important;
+  aspect-ratio:941/1672!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  background:
+    radial-gradient(ellipse at 50% 4%,#8d4a36 0%,transparent 34%),
+    radial-gradient(ellipse at 3% 45%,#7d3b2b 0%,transparent 38%),
+    radial-gradient(ellipse at 100% 80%,#813c2c 0%,transparent 35%),
+    linear-gradient(160deg,#542a27 0%,#3b1e1d 55%,#281312 100%)!important;
+  border:1px solid #bc8751;
+  box-shadow:0 0 0 3px #311712,0 12px 45px #000b!important;
+  isolation:isolate;
+}
+.stage:before{
+  content:"";
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  opacity:.22;
+  background-image:
+    radial-gradient(circle at 8% 8%,#f5cb7b 0 1px,transparent 2px),
+    radial-gradient(circle at 88% 22%,#f5cb7b 0 1px,transparent 2px),
+    radial-gradient(circle at 14% 82%,#f5cb7b 0 1px,transparent 2px),
+    radial-gradient(circle at 94% 74%,#f5cb7b 0 1px,transparent 2px);
+  background-size:41px 43px,53px 47px,59px 61px,67px 57px;
+}
+.stage-art{display:none!important}
+.game-header{
+  position:relative;z-index:5;flex:0 0 14%;min-height:0;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:2.2% 2.5% 1.2%;
+  background:linear-gradient(180deg,#66362e 0%,#4a2521 100%);
+  border-bottom:2px solid #d2a15a;
+  box-shadow:0 3px 8px #17080588,inset 0 1px #f1d08a55;
+}
+.brandline{height:56%;display:flex;align-items:center;justify-content:center;position:relative;gap:7px}
+.brand-flower{
+  color:#f07c9a;font-size:clamp(22px,6.8vw,34px);line-height:1;
+  text-shadow:0 2px 0 #57212a,0 0 9px #f3b2a1;
+  filter:drop-shadow(0 2px 2px #1c0b09);
+}
+.brand-copy{text-align:center;min-width:0}
+.brand-copy h1{
+  margin:0;color:#ffe8b5;font:900 clamp(18px,5.25vw,28px)/1 Georgia,serif;
+  letter-spacing:-.04em;text-shadow:0 2px 0 #6d3823,0 3px 5px #1b0c08;
+  white-space:nowrap;
+}
+.brand-copy p{
+  margin:4px 0 0;color:#f2c77c;font:900 clamp(7px,2.05vw,10px)/1 Arial,sans-serif;
+  letter-spacing:.28em;white-space:nowrap;
+}
+.brand-copy p span{color:#fff0c8;padding:0 2px}
+.settings-hit{
+  position:absolute!important;right:1%;top:50%!important;transform:translateY(-50%);
+  width:33px!important;height:33px!important;border-radius:50%;
+  border:2px solid #e8bd72;background:linear-gradient(145deg,#fff1cc,#c68b4c);
+  color:#63351e;font-size:19px;font-weight:900;box-shadow:0 2px 0 #421e17,inset 0 0 0 1px #fff8df;
+  display:grid;place-items:center;z-index:10;
+}
+.resource-bar{height:38%;display:grid;grid-template-columns:1fr 1fr .78fr;gap:5px;align-items:center}
+.resource-pill{
+  min-width:0;height:29px;display:grid;grid-template-columns:18px minmax(0,1fr) auto;grid-template-rows:1fr 1fr;
+  align-items:center;column-gap:3px;padding:2px 5px;
+  border:1.5px solid #e1b466;border-radius:12px;
+  background:linear-gradient(180deg,#82432e 0%,#54291f 100%);
+  box-shadow:inset 0 1px 2px #fff2ca77,0 2px 0 #27100c;
+  color:#fff0c8;
+}
+.resource-icon{grid-row:1/3;grid-column:1;font-size:17px;font-weight:900;text-align:center;color:#ffd45e;text-shadow:0 1px 2px #38150d}
+.coins-pill .resource-icon{color:#e2e4df}
+.rep-pill .resource-icon{color:#ffdc62}
+.resource-label{grid-column:2;grid-row:1;font:900 6px/1 Arial,sans-serif;letter-spacing:.12em;color:#e8c68b;white-space:nowrap}
+.resource-pill .value{position:static!important;grid-column:2;grid-row:2;width:auto!important;height:auto!important;padding:0!important;
+  display:block;font:900 11px/1 Arial,sans-serif;color:#fff4d7;text-shadow:0 1px 2px #260d08;white-space:nowrap}
+.resource-plus{
+  grid-column:3;grid-row:1/3;width:19px;height:19px;border:1px solid #d0e7af;border-radius:50%;
+  background:linear-gradient(#8fc66e,#39834c);color:white;font:900 16px/16px Arial,sans-serif;
+  text-shadow:0 1px 1px #28532e;box-shadow:0 1px 2px #190b07;
+}
+.rep-pill{grid-template-columns:18px 1fr;grid-template-rows:1fr 1fr}
+.rep-pill .resource-label,.rep-pill .value{grid-column:2}
+.customer-zone{
+  position:relative;z-index:4;flex:0 0 14%;min-height:0;padding:1.1% 2% .8%;
+  display:flex;flex-direction:column;gap:3px;
+  background:linear-gradient(180deg,#4b2520cc,#68372acc);
+  border-bottom:1px solid #d4a35e;
+}
+.section-caption{
+  height:11px;display:flex;align-items:center;gap:6px;
+  color:#f7d99b;font:900 7px/1 Arial,sans-serif;letter-spacing:.2em;
+}
+.caption-rule{height:1px;flex:1;background:linear-gradient(90deg,#d9af6b66,#d9af6bcc,#d9af6b22)}
+.guest-cardrail{
+  position:relative;flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+}
+.guest-showcase{
+  position:absolute;inset:0;display:block!important;pointer-events:none;
+  border:1px solid #d7a65e;border-radius:12px;
+  background:linear-gradient(180deg,#b8794a55,#57291fbb);
+  box-shadow:inset 0 0 0 1px #fff0c455,0 2px 4px #160a08aa;
+}
+.guest-portraits{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  pointer-events:none!important;overflow:hidden!important;
+}
+.guest-portrait{
+  position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:100%!important;
+  display:block!important;border:1px solid #d6a15b;border-radius:10px 10px 5px 5px;
+  background-color:#75402d!important;background-image:url('assets/customer-portraits-11.webp?v=11')!important;
+  background-size:400% 200%!important;background-repeat:no-repeat!important;
+  filter:drop-shadow(0 2px 3px #1b0a08aa);overflow:hidden;
+}
+.guest-names{
+  position:absolute!important;inset:auto 0 0!important;height:21px!important;z-index:4!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;pointer-events:none!important;
+}
+.guest-name{
+  position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:100%!important;
+  display:flex;align-items:center;justify-content:center;padding:0 2px;
+  border:1px solid #d2a15d;border-radius:7px;
+  background:linear-gradient(180deg,#fff0c8,#e5b975);
+  color:#59301e;font:900 clamp(8px,2.3vw,11px)/1 Georgia,serif;
+  box-shadow:0 2px 3px #250e09aa,inset 0 1px #fff9e6;white-space:nowrap;overflow:hidden;
+}
+.guest-name-text{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-content{
+  position:relative;z-index:3;flex:1 1 auto;min-height:0;min-width:0;
+  display:grid;grid-template-columns:19% minmax(0,1fr) 23%;gap:1%;
+  padding:1.1% 1.5% .8%;
+  background:linear-gradient(180deg,#552a22aa,#3d1e1bcc);
+}
+.production-panel,.orders-panel{
+  min-width:0;min-height:0;display:flex;flex-direction:column;gap:5px;
+  padding:4px 3px;border:1px solid #d09a55;border-radius:12px;
+  background:linear-gradient(160deg,#7a402be8,#4b241eeF);
+  box-shadow:inset 0 0 0 1px #ffe2a233,0 3px 6px #16090677;
+}
+.side-heading{
+  flex:0 0 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
+  color:#f8d89a;font:900 clamp(6px,1.65vw,8px)/1 Arial,sans-serif;letter-spacing:.08em;text-align:center;
+}
+.side-heading small{font-size:5px;letter-spacing:.16em;color:#d9b780}
+.generator-list{
+  flex:1;min-height:0;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:5px;
+}
+.generator-card{
+  min-width:0;min-height:0;width:100%;padding:3px 1px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:1px;
+  border:1px solid #e0b56d;border-radius:9px;
+  background:linear-gradient(145deg,#ffe9b8 0%,#eac17f 60%,#c88a4d 100%);
+  color:#57301e;box-shadow:inset 0 0 0 1px #fff6d8,0 2px 2px #2c110c88;
+  touch-action:manipulation;
+}
+.generator-card:active{transform:translateY(1px);filter:brightness(1.08)}
+.generator-illustration{
+  display:block;width:78%;flex:1;min-height:0;
+  background-image:url('assets/food-sprites.svg');background-repeat:no-repeat;background-size:600% 600%;
+  filter:drop-shadow(0 2px 2px #58321f55);
+}
+.generator-name{display:block;width:100%;font:900 clamp(6px,1.65vw,8px)/1.05 Arial,sans-serif;text-align:center;overflow:hidden;text-overflow:clip}
+.generator-level{display:block;font:900 clamp(5px,1.35vw,6px)/1 Arial,sans-serif;color:#81502a;white-space:nowrap}
+.merge-panel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:4px}
+.panel-heading{
+  flex:0 0 19px;display:flex;align-items:center;justify-content:space-between;gap:3px;
+  color:#ffdf9e;font:900 clamp(7px,1.8vw,9px)/1 Arial,sans-serif;letter-spacing:.12em;
+  text-shadow:0 1px 2px #1e0b07;white-space:nowrap;
+}
+.level-chip{
+  padding:4px 5px;border:1px solid #d6a458;border-radius:20px;
+  background:linear-gradient(#733c2c,#44211d);color:#ffe8b5;
+  font-size:5px;letter-spacing:.06em;
+}
+.board-backdrop{
+  position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important;
+  flex:1;min-height:0;padding:6px;
+  border:3px solid #d5a35b;border-radius:13px;
+  background:linear-gradient(145deg,#bd7840,#884a2b 55%,#683620)!important;
+  box-shadow:inset 0 0 0 2px #f6d58f,inset 0 0 0 5px #794326,0 4px 7px #1b0a07aa!important;
+}
+.board-backdrop:after{inset:4px!important;border:1px solid #e7bf7b!important;border-radius:7px!important}
+.cells-layer{
+  position:relative!important;left:auto!important;top:auto!important;inset:auto!important;
+  width:100%!important;height:100%!important;
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-template-rows:repeat(7,minmax(0,1fr))!important;
+  gap:4px!important;padding:0!important;margin:0!important;
+  touch-action:none!important;
+}
+.game-cell{
+  min-width:0;min-height:0;aspect-ratio:auto!important;
+  border:1px solid #bd8247!important;border-radius:7px!important;
+  background:linear-gradient(145deg,#ffedc5 0%,#f2d49d 52%,#e8c184 100%)!important;
+  box-shadow:inset 0 0 0 1px #fff7db,inset 0 -2px 3px #b9793b44,0 1px 2px #48241566!important;
+}
+.game-item.game-sprite{width:94%!important;height:94%!important;max-width:94%!important;max-height:94%!important;background-size:600% 600%!important}
+.board-footnote{
+  flex:0 0 10px;text-align:center;color:#e9c78e;
+  font:900 5px/1 Arial,sans-serif;letter-spacing:.11em;text-shadow:0 1px 2px #240e08;
+}
+.orders-panel{gap:5px}
+.orders-layer{
+  position:relative!important;inset:auto!important;left:auto!important;top:auto!important;width:100%;height:auto;
+  flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;pointer-events:auto!important;
+}
+.order-bubble{
+  position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important;
+  min-height:0;flex:1 1 0;padding:5px 3px!important;
+  display:grid!important;grid-template-columns:22px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 18px;
+  align-items:center;gap:2px 3px;overflow:hidden!important;
+  border:1px solid #dfb16c!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#fff0ca,#e5b973)!important;
+  box-shadow:inset 0 0 0 1px #fff8de,0 2px 3px #2b110c99!important;
+  color:#57301e!important;text-shadow:none!important;
+}
+.order-bubble:after{display:none!important}
+.order-main-icon{grid-column:1;grid-row:1;display:block;width:21px;height:21px;background-image:url('assets/food-sprites.svg');background-size:600% 600%;filter:drop-shadow(0 2px 2px #63351f55)}
+.order-info{grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;overflow:hidden}
+.order-title{font:900 clamp(7px,1.9vw,9px)/1.05 Georgia,serif;color:#5a2e1b;white-space:nowrap;overflow:hidden;max-width:100%}
+.order-progress{font:800 clamp(5px,1.45vw,7px)/1 Arial,sans-serif;color:#895b31;white-space:nowrap}
+.order-reward{font:900 clamp(5px,1.35vw,6px)/1 Arial,sans-serif;color:#936025;white-space:nowrap}
+.order-ingredients{grid-column:1/3;grid-row:2;display:flex;align-items:center;justify-content:space-around;gap:2px;width:100%;height:17px}
+.order-ingredient{display:block;width:16px;height:16px;background-image:url('assets/food-sprites.svg');background-size:600% 600%;border-radius:4px;filter:drop-shadow(0 1px 1px #58311f55);opacity:.85}
+.order-ingredient.delivered{opacity:.35;filter:grayscale(1)}
+.recipe-shortcut{
+  flex:0 0 24px;width:100%;border:1px solid #e1b56c;border-radius:8px;
+  background:linear-gradient(#fce6b8,#dda65d);color:#5d321e;
+  font:900 clamp(6px,1.6vw,8px)/1 Arial,sans-serif;letter-spacing:.06em;
+  box-shadow:inset 0 1px #fff5d5,0 2px 3px #260e08;
+}
+.recipe-shortcut span{font-size:12px;margin-left:2px}
+.screen-actions{
+  position:relative!important;left:auto!important;right:auto!important;top:auto!important;
+  flex:0 0 10%;height:auto!important;min-height:50px;z-index:6;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:7px;
+  padding:1.2% 4%;margin:0;
+  border-top:2px solid #d7a35b;
+  background:linear-gradient(180deg,#693a2d 0%,#3c1e19 100%);
+  box-shadow:inset 0 2px 0 #f4d18a55,0 -3px 9px #1b0907aa;
+}
+.screen-actions button{
+  height:88%;min-height:0;gap:3px;border:1px solid #dba85f;border-radius:11px;
+  background:linear-gradient(180deg,#89502f,#4a241b);
+  box-shadow:inset 0 0 0 1px #f4d18a55,0 2px 0 #230e09;
+}
+.nav-icon{width:clamp(19px,5.2vw,27px);height:clamp(19px,5.2vw,27px)}
+.nav-label{font-size:clamp(9px,2.5vw,12px);color:#ffe9b8}
+.value{font-variant-numeric:tabular-nums}
+.drag-ghost{width:53px;height:53px}
+.modal-backdrop{z-index:80}
+.toast{z-index:90}
+@media(min-width:700px){
+  .stage{width:min(78vw,52dvh)!important}
+  .game-content{grid-template-columns:20% minmax(0,1fr) 23%}
+  .generator-name{font-size:10px}
+  .order-title{font-size:11px}
+  .order-progress,.order-reward{font-size:8px}
+}
+@media(max-width:360px){
+  .game-content{grid-template-columns:18% minmax(0,1fr) 23%;gap:.7%;padding-left:1%;padding-right:1%}
+  .board-backdrop{padding:4px}
+  .cells-layer{gap:3px!important}
+  .order-bubble{grid-template-columns:19px minmax(0,1fr)}
+  .order-main-icon{width:18px;height:18px}
+  .order-ingredient{width:14px;height:14px}
+  .side-heading{font-size:5px}
+  .brand-copy h1{font-size:18px}
+}
 </style>
 </head>
 <body>
 <main class="viewport" aria-label="Läster-Schwestern – Casa Candela">
   <section class="stage" id="stage">
-    <div class="stage-art" role="img" aria-label="Mexikanischer Restaurant-Innenhof von Casa Candela"></div>
+    <div class="stage-art" aria-hidden="true"></div>
 
-    <div class="live-values" aria-label="Spielstand">
-      <span class="value energy-value" id="energy-value">50/50</span>
-      <span class="value coins-value" id="coins-value">0</span>
-      <span class="value rep-value" id="rep-value">0</span>
-    </div>
-    <button class="stat-plus-hit energy-plus-hit" id="energy-plus" aria-label="Energie-Information"></button>
-    <button class="stat-plus-hit coins-plus-hit" id="coins-plus" aria-label="Münz-Information"></button>
+    <header class="game-header">
+      <div class="brandline">
+        <div class="brand-flower" aria-hidden="true">✿</div>
+        <div class="brand-copy">
+          <h1>Läster-Schwestern</h1>
+          <p>CASA CANDELA <span>·</span> HEIDELBERG</p>
+        </div>
+        <button class="settings-hit" id="settings" aria-label="Einstellungen öffnen">⚙</button>
+      </div>
+      <div class="resource-bar" aria-label="Spielressourcen">
+        <div class="resource-pill energy-pill"><span class="resource-icon">ϟ</span><span class="resource-label">ENERGIE</span><strong class="value" id="energy-value">50/50</strong><button class="resource-plus" id="energy-plus" aria-label="Energie-Information">+</button></div>
+        <div class="resource-pill coins-pill"><span class="resource-icon">◉</span><span class="resource-label">MÜNZEN</span><strong class="value" id="coins-value">0</strong><button class="resource-plus" id="coins-plus" aria-label="Münz-Information">+</button></div>
+        <div class="resource-pill rep-pill"><span class="resource-icon">★</span><span class="resource-label">RUF</span><strong class="value" id="rep-value">0</strong></div>
+      </div>
+    </header>
 
-    <div class="star-art-cover" aria-hidden="true"><svg viewBox="0 0 260 90" preserveAspectRatio="none"><defs><linearGradient id="candelaLeaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9fbd53"/><stop offset=".45" stop-color="#4f8d3e"/><stop offset="1" stop-color="#285b31"/></linearGradient><radialGradient id="candelaPetal"><stop stop-color="#ff9bb2"/><stop offset=".58" stop-color="#ec4d7b"/><stop offset="1" stop-color="#b92d58"/></radialGradient></defs><path class="bush" d="M4 42Q8 23 30 22Q43 8 62 20Q80 5 102 20Q120 9 139 24Q162 7 181 22Q204 11 222 29Q249 32 255 50Q254 70 232 72Q210 88 189 72Q168 87 148 70Q126 88 107 69Q82 87 63 68Q39 83 21 68Q3 63 4 42Z"/><path class="vine" d="M8 55Q37 34 62 49T112 49T163 49T211 46T252 52"/><g class="leaf"><path d="M18 45Q2 20 17 10Q38 22 30 46Z"/><path d="M21 43Q29 15 47 17Q48 38 27 48Z"/><path d="M52 50Q39 25 55 15Q73 25 65 51Z"/><path d="M82 42Q65 15 81 8Q100 19 95 45Z"/><path d="M105 54Q94 29 111 19Q128 31 119 56Z"/><path d="M139 46Q125 19 143 10Q160 23 153 49Z"/><path d="M171 50Q155 24 173 15Q191 26 184 53Z"/><path d="M204 44Q193 20 209 12Q227 26 220 49Z"/><path d="M229 60Q220 35 238 28Q256 43 245 64Z"/></g><g class="vein"><path d="M21 43 17 14M27 44 42 21M62 48 56 19M89 42 83 12M115 53 112 22M147 46 145 14M176 49 174 19M212 43 210 16M239 58 239 34"/></g><g transform="translate(39 36)"><ellipse class="petal" cx="0" cy="-12" rx="8" ry="14"/><ellipse class="petal" cx="11" cy="-4" rx="8" ry="14" transform="rotate(72 11 -4)"/><ellipse class="petal" cx="7" cy="10" rx="8" ry="14" transform="rotate(144 7 10)"/><ellipse class="petal" cx="-7" cy="10" rx="8" ry="14" transform="rotate(216 -7 10)"/><ellipse class="petal" cx="-11" cy="-4" rx="8" ry="14" transform="rotate(288 -11 -4)"/><circle class="center" r="6"/></g><g transform="translate(119 35)"><ellipse class="petal" cx="0" cy="-13" rx="8" ry="14"/><ellipse class="petal" cx="12" cy="-4" rx="8" ry="14" transform="rotate(72 12 -4)"/><ellipse class="petal" cx="7" cy="10" rx="8" ry="14" transform="rotate(144 7 10)"/><ellipse class="petal" cx="-7" cy="10" rx="8" ry="14" transform="rotate(216 -7 10)"/><ellipse class="petal" cx="-12" cy="-4" rx="8" ry="14" transform="rotate(288 -12 -4)"/><circle class="center" r="6"/></g><g transform="translate(196 34)"><ellipse class="petal" cx="0" cy="-12" rx="8" ry="14"/><ellipse class="petal" cx="11" cy="-4" rx="8" ry="14" transform="rotate(72 11 -4)"/><ellipse class="petal" cx="7" cy="10" rx="8" ry="14" transform="rotate(144 7 10)"/><ellipse class="petal" cx="-7" cy="10" rx="8" ry="14" transform="rotate(216 -7 10)"/><ellipse class="petal" cx="-11" cy="-4" rx="8" ry="14" transform="rotate(288 -11 -4)"/><circle class="center" r="6"/></g><circle class="bud" cx="74" cy="62" r="5"/><circle class="bud" cx="154" cy="61" r="5"/><circle class="bud" cx="225" cy="55" r="4"/></svg></div>
-    <div class="guest-showcase" aria-hidden="true"></div>
-    <section class="orders-layer" id="orders-layer" aria-label="Gäste-Bestellungen"></section>
-    <section class="guest-portraits" id="guest-portraits" aria-label="Aktuelle Kunden"></section>
-    <section class="guest-names" id="guest-names" aria-label="Aktuelle Gäste"></section>
-    <div class="board-backdrop" aria-hidden="true"></div>
-    <section class="cells-layer" id="cells-layer" aria-label="Merge-Spielfeld mit 42 Feldern"></section>
+    <section class="customer-zone" aria-label="Aktuelle Gäste">
+      <div class="section-caption"><span>GÄSTE IM CANDELA</span><span class="caption-rule"></span><span>WÜNSCHE</span></div>
+      <div class="guest-cardrail">
+        <div class="guest-showcase" aria-hidden="true"></div>
+        <section class="guest-portraits" id="guest-portraits" aria-label="Kundenporträts"></section>
+        <section class="guest-names" id="guest-names" aria-label="Namen der Gäste"></section>
+      </div>
+    </section>
+
+    <section class="game-content" aria-label="Spielbereich">
+      <aside class="production-panel">
+        <div class="side-heading"><span>PRODUKTION</span><small>5 KETTEN</small></div>
+        <div class="generator-list" id="generator-list" aria-label="Produktionsketten"></div>
+      </aside>
+
+      <section class="merge-panel">
+        <div class="panel-heading"><span>MERGE-SPIELFELD</span><span class="level-chip">RESTAURANT · LV 1</span></div>
+        <div class="board-backdrop">
+          <section class="cells-layer" id="cells-layer" aria-label="Merge-Spielfeld mit 42 Feldern"></section>
+        </div>
+        <div class="board-footnote">GLEICHE ZUTATEN VERSCHMELZEN</div>
+      </section>
+
+      <aside class="orders-panel">
+        <div class="side-heading"><span>BESTELLUNGEN</span><small>GÄSTE</small></div>
+        <section class="orders-layer" id="orders-layer" aria-label="Gäste-Bestellungen"></section>
+        <button class="recipe-shortcut" data-tab="recipes">REZEPTBUCH <span>›</span></button>
+      </aside>
+    </section>
 
     <section class="screen-actions" aria-label="Spielmenü">
       <button data-tab="shop" aria-label="Ausbau öffnen"><span class="nav-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14.5 16 4l12 10.5"/><path d="M7.5 13v14h17V13M13 27v-8h6v8"/><path d="M22 5.5v5"/></svg></span><span class="nav-label">Ausbau</span></button>
@@ -267,6 +569,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   const LEGACY_SAVE_KEY = 'candela-merge-v6';
   const STAGE = $('#stage');
   const boardEl = $('#cells-layer');
+  const generatorListEl = $('#generator-list');
   const ordersEl = $('#orders-layer');
   const guestNamesEl = $('#guest-names');
   const guestPortraitsEl = $('#guest-portraits');
@@ -382,7 +685,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     { name:'Sofía', portrait:'sofia', skin:'#e7b08b', hair:'#70452c', outfit:'#6c79b6', flower:'#e64c69', beard:false, hat:false }
   ];
   const rewards = [10, 25, 50, 90, 150];
-  const producerSlots = [0, 1, 2, 3, 4];
   const seedItems = [
     [6, 0, 0], [7, 0, 0],
     [12, 1, 0], [13, 1, 0],
@@ -397,6 +699,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     coins: 0,
     reputation: 0,
     board: Array(SIZE).fill(null),
+    producers: chains.map((_, chain) => ({ chain, level: 0 })),
     boardInitialized: false,
     merges: 0,
     orders: [
@@ -424,18 +727,27 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 
       const board = Array(SIZE).fill(null);
       const legacyChainMap = [2, 0, 4]; // Mais → Tortillas, Tomate → Gemüse, Limette → Saucen/Dips
+      const migratedProducerChains = new Set();
       saved.board.forEach((item, index) => {
         if (!item) return;
-        const oldChain = clamp(Number(item.chain) || 0, 0, 2);
-        const chain = migrating ? legacyChainMap[oldChain] : clamp(Number(item.chain) || 0, 0, 4);
-        board[index] = {
-          ...(item.type === 'producer' ? { type: 'producer' } : {}),
-          chain,
-          level: clamp(Number(item.level) || 0, 0, 5)
-        };
+        const oldChain = clamp(Number(item.chain) || 0, 0, migrating ? 2 : 4);
+        const chain = migrating ? legacyChainMap[oldChain] : oldChain;
+        if (item.type === 'producer') {
+          migratedProducerChains.add(chain);
+          return;
+        }
+        board[index] = { chain, level: clamp(Number(item.level) || 0, 0, 5) };
       });
 
       state = { ...freshState(), ...saved, board };
+      const savedProducers = Array.isArray(saved.producers) ? saved.producers : [];
+      state.producers = chains.map((_, chain) => ({
+        chain,
+        level: clamp(Number(savedProducers.find(item => item && item.chain === chain)?.level) || 0, 0, 5)
+      }));
+      migratedProducerChains.forEach(chain => {
+        if (!state.producers.some(item => item.chain === chain)) state.producers.push({ chain, level: 0 });
+      });
       state.energy = clamp(Number(state.energy) || 0, 0, MAX_ENERGY);
       state.coins = Math.max(0, Number(state.coins) || 0);
       state.reputation = Math.max(0, Number(state.reputation) || 0);
@@ -470,12 +782,13 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
 
   function ensureProducers() {
+    if (!Array.isArray(state.producers)) state.producers = [];
     for (let chain = 0; chain < chains.length; chain += 1) {
-      if (state.board.some(item => item?.type === 'producer' && item.chain === chain)) continue;
-      const preferred = producerSlots[chain];
-      const slot = state.board[preferred] === null ? preferred : state.board.findIndex(item => !item);
-      if (slot >= 0) state.board[slot] = { type: 'producer', chain, level: 0 };
+      if (!state.producers.some(item => item && item.chain === chain)) {
+        state.producers.push({ chain, level: 0 });
+      }
     }
+    state.producers.sort((a, b) => a.chain - b.chain);
   }
 
   function seedBoard() {
@@ -557,14 +870,33 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     const delivered = progress.filter(Boolean).length;
     const nextIndex = recipe.ingredients.findIndex((_, i) => !progress[i]);
     const feature = recipe.ingredients[nextIndex >= 0 ? nextIndex : 0];
-    const ready = delivered === recipe.ingredients.length;
+    const guest = guests[order.guest] || guests[index];
+    const icons = recipe.ingredients.map((ingredient, ingredientIndex) =>
+      '<span class="order-ingredient' + (progress[ingredientIndex] ? ' delivered' : '') + ' game-sprite" aria-hidden="true" style="' +
+      spritePosition(ingredient.chain, ingredient.level) + '"></span>'
+    ).join('');
     return '<button class="order-bubble order-' + index + (matchingItemIndex(order) >= 0 ? ' order-ready' : '') +
-      '" data-order="' + index + '" aria-label="' + guests[order.guest].name + ': ' + recipe.name + ', ' +
+      '" data-order="' + index + '" aria-label="' + guest.name + ': ' + recipe.name + ', ' +
       delivered + ' von ' + recipe.ingredients.length + ' Zutaten geliefert. Bestellung öffnen.">' +
-      '<span class="order-food game-sprite" aria-hidden="true" style="' + spritePosition(feature.chain, feature.level) + '"></span>' +
+      '<span class="order-main-icon game-sprite" aria-hidden="true" style="' + spritePosition(feature.chain, feature.level) + '"></span>' +
       '<span class="order-info"><span class="order-title">' + recipe.short + '</span>' +
-      '<span class="order-progress">' + delivered + '/' + recipe.ingredients.length + '</span></span>' +
-      '<span class="order-reward">+' + recipe.reward + '</span></button>';
+      '<span class="order-progress">' + guest.name + ' · ' + delivered + '/' + recipe.ingredients.length + '</span>' +
+      '<span class="order-reward">+' + recipe.reward + ' Münzen</span></span>' +
+      '<span class="order-ingredients">' + icons + '</span></button>';
+  }
+
+  function generatorVisual(chain) {
+    const definition = chains[chain];
+    const producer = state.producers?.find(item => item.chain === chain);
+    const level = Math.max(1, (producer?.level || 0) + 1);
+    return '<button class="generator-card" type="button" data-generator="' + chain + '" aria-label="' + definition.name + ' Generator, Stufe ' + level + ', eine Zutat produzieren">' +
+      '<span class="generator-illustration" style="' + generatorSpritePosition(chain) + '"></span>' +
+      '<span class="generator-name">' + definition.shortName + '</span>' +
+      '<span class="generator-level">LV ' + level + ' · ϟ 1</span></button>';
+  }
+
+  function renderGenerators() {
+    generatorListEl.innerHTML = chains.map((_, chain) => generatorVisual(chain)).join('');
   }
 
   function renderGuestPortraits() {
@@ -592,7 +924,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       const matching = item && item.type !== 'producer' &&
         state.orders.some(order => orderIngredientIndex(order, item) >= 0);
       const matchingClass = matching ? ' order-match' : '';
-      return `<button class="game-cell${selectedClass}${matchingClass}" data-cell="${index}" aria-label="Spielfeld ${index + 1}" type="button">${item ? itemVisual(item) : ''}</button>`;
+      return `<button class="game-cell${selectedClass}${matchingClass}" data-cell="${index}" aria-label="Spielfeld ${index + 1}" type="button">${item && item.type !== 'producer' ? itemVisual(item) : ''}</button>`;
     }).join('');
   }
 
@@ -606,6 +938,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   function render() {
     renderHud();
     renderOrders();
+    renderGenerators();
     renderBoard();
     save();
   }
@@ -856,7 +1189,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   }
 
   function openKitchen() {
-    showModal('Küche von Casa Candela', '<p>Fünf Generatoren liefern Gemüse, Fleisch, Tortillas, Meeresfrüchte sowie Käse und Dips. Jeder Einsatz kostet 1 Energiepunkt.</p><p>Verschmelze zwei gleiche Zutaten derselben Stufe. Die Gäste bestellen Gerichte, für die Zutaten aus mehreren Produktionsketten benötigt werden. Tippe auf eine Bestellung, um die Zutatenliste zu sehen, und ziehe die passenden Zutaten auf den Gast.</p>');
+    showModal('Küche von Casa Candela', '<p>Die fünf Generatoren links liefern Gemüse, Fleisch, Tortillas, Meeresfrüchte sowie Käse und Dips. Jeder Einsatz kostet 1 Energiepunkt.</p><p>Verschmelze zwei gleiche Zutaten derselben Stufe. Die Gäste bestellen Gerichte, für die Zutaten aus mehreren Produktionsketten benötigt werden. Tippe auf eine Bestellung, um die Zutatenliste zu sehen, und ziehe die passenden Zutaten auf den Gast.</p>');
   }
 
   function openSettings() {
@@ -963,6 +1296,10 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
         renderBoard();
       }
     });
+    generatorListEl.addEventListener('click', event => {
+      const button = event.target.closest('[data-generator]');
+      if (button) produce(Number(button.dataset.generator));
+    });
     ordersEl.addEventListener('click', event => {
       const orderIndex = orderFromTarget(event.target);
       if (orderIndex < 0) return;
@@ -972,7 +1309,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
         showOrderDetails(orderIndex);
       }
     });
-    $$('.screen-actions [data-tab]').forEach(button => button.addEventListener('click', () => {
+    $('[data-tab]').forEach(button => button.addEventListener('click', () => {
       switch (button.dataset.tab) {
         case 'shop': openShop(); break;
         case 'recipes': openRecipes(); break;
