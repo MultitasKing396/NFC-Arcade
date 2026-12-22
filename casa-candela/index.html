@@ -243,7 +243,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     radial-gradient(circle at 94% 74%,#f5cb7b 0 1px,transparent 2px);
   background-size:41px 43px,53px 47px,59px 61px,67px 57px;
 }
-.stage-art{display:block!important;opacity:.34!important;filter:blur(6px) brightness(.48) saturate(.85);transform:scale(1.035);mix-blend-mode:normal}
+.stage-art{display:block!important;opacity:.62!important;filter:blur(12px) brightness(.72) saturate(1.02);transform:scale(1.045);mix-blend-mode:normal}
 .game-header{
   position:relative;z-index:5;flex:0 0 14%;min-height:0;
   display:flex;flex-direction:column;justify-content:space-between;
@@ -347,7 +347,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   position:relative;z-index:3;flex:1 1 auto;min-height:0;min-width:0;
   display:grid;grid-template-columns:19% minmax(0,1fr) 23%;gap:1%;
   padding:1.1% 1.5% .8%;
-  background:linear-gradient(180deg,#552a22aa,#3d1e1bcc);
+  background:linear-gradient(180deg,#552a2266,#3d1e1b77);
 }
 .production-panel,.orders-panel{
   min-width:0;min-height:0;display:flex;flex-direction:column;gap:5px;
@@ -485,6 +485,69 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   .side-heading{font-size:5px}
   .brand-copy h1{font-size:18px}
 }
+
+/* Mobile portrait grid fix: legacy slot offsets must not move each grid item. */
+.guest-portraits > .guest-portrait.guest-slot-0,
+.guest-portraits > .guest-portrait.guest-slot-1,
+.guest-portraits > .guest-portrait.guest-slot-2 {
+  position:relative!important;
+  left:0!important;top:0!important;right:auto!important;bottom:auto!important;
+  width:100%!important;height:100%!important;min-width:0!important;
+  margin:0!important;transform:none!important;
+  background-color:transparent!important;
+}
+.guest-portraits > .guest-portrait.guest-slot-0 {background-position:0% 0%!important}
+.guest-portraits > .guest-portrait.guest-slot-1 {background-position:33.333% 0%!important}
+.guest-portraits > .guest-portrait.guest-slot-2 {background-position:66.666% 0%!important}
+
+/* Order cards: compact dish header, explicit fulfilment and readable ingredients. */
+.order-bubble {
+  grid-template-columns:27px minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) 22px!important;
+  align-items:start!important;
+  gap:3px 4px!important;
+  padding:7px 5px!important;
+}
+.order-main-icon {
+  grid-column:1!important;grid-row:1!important;
+  width:25px!important;height:25px!important;
+  align-self:start!important;margin-top:3px;
+}
+.order-info {
+  grid-column:2!important;grid-row:1!important;
+  align-items:flex-start!important;justify-content:flex-start!important;
+  gap:3px!important;padding-top:2px;min-width:0;
+}
+.order-progress-track {
+  display:block;width:100%;height:5px;flex:0 0 5px;
+  margin-top:1px;border-radius:8px;overflow:hidden;
+  background:#9a693d44;border:1px solid #a76b354d;
+  box-shadow:inset 0 1px 2px #62371e22;
+}
+.order-progress-fill {
+  display:block;height:100%;min-width:0;border-radius:inherit;
+  background:linear-gradient(90deg,#a4c76d,#568d46);
+  box-shadow:inset 0 1px 1px #f4ffd0aa;
+  transition:width .2s ease-out;
+}
+.order-ingredients {
+  grid-column:1/3!important;grid-row:2!important;
+  height:20px!important;align-self:end!important;
+}
+.order-ingredient {width:18px!important;height:18px!important}
+.order-progress {font-size:clamp(5.5px,1.5vw,7px)!important}
+.order-reward {font-size:clamp(5px,1.35vw,6px)!important}
+@media(max-width:360px) {
+  .order-bubble {
+    grid-template-columns:24px minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) 19px!important;
+    padding:5px 3px!important;gap:2px 3px!important;
+  }
+  .order-main-icon {width:22px!important;height:22px!important}
+  .order-ingredients {height:18px!important}
+  .order-ingredient {width:16px!important;height:16px!important}
+}
+
 </style>
 </head>
 <body>
@@ -880,6 +943,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       '<span class="order-main-icon game-sprite" aria-hidden="true" style="' + spritePosition(feature.chain, feature.level) + '"></span>' +
       '<span class="order-info"><span class="order-title">' + recipe.short + '</span>' +
       '<span class="order-progress">' + guest.name + ' · ' + delivered + '/' + recipe.ingredients.length + '</span>' +
+      '<span class="order-progress-track" aria-hidden="true"><span class="order-progress-fill" style="width:' + Math.round(delivered / recipe.ingredients.length * 100) + '%"></span></span>' +
       '<span class="order-reward">+' + recipe.reward + ' Münzen</span></span>' +
       '<span class="order-ingredients">' + icons + '</span></button>';
   }
