@@ -151,3 +151,19 @@ Jede Familie besitzt einen festen Generator. Die Generatoren sind nicht verschie
 Die Bestelllogik wurde auf Mehr-Zutaten-Aufträge umgestellt. Ein Gast kann mehrere Zutaten aus unterschiedlichen Familien verlangen. Die gelieferte Zutat wird einzeln abgehakt; erst bei vollständiger Lieferung gibt es Münzen und Ruf. Bestellungen umfassen unter anderem Fajita de Pollo, Nachos con Queso, Gambas al Ajillo, Burrito de Ternera, Ensalada Mixta und Croquetas de Jamón.
 
 **Speicherkompatibilität:** Der bisherige lokale Spielstand mit 36 Zellen wird beim Laden auf 42 Zellen migriert. Münzen, Energie, Ruf, Ausbauten und vorhandene Feldobjekte werden soweit möglich übernommen; alte Einzel-Zutatenbestellungen werden durch neue Rezeptbestellungen ersetzt.
+
+
+## 10. Redesign der Hauptoberfläche
+
+Die Hauptansicht wurde auf das neue Drei-Zonen-Konzept umgestellt:
+
+- **Kopfbereich:** Markenbanner, Energie, Münzen, Ruf und Einstellungen.
+- **Gästeleiste:** Drei aktive Gäste mit Porträts und Namensschildern.
+- **Linke Seitenleiste:** Fünf eigenständige Generator-Karten für die Produktionsfamilien.
+- **Mitte:** Das freie 6×7-Merge-Spielfeld mit 42 Zellen.
+- **Rechte Seitenleiste:** Drei Rezeptbestellungen mit Gastname, Fortschritt, Belohnung und Zutaten-Symbolen.
+- **Fußnavigation:** Ausbau, Rezepte und Missionen.
+
+Generatoren sind jetzt vom Merge-Raster entkoppelt und belegen keine Zellen mehr. Die Generator-Aktionen laufen über eigene Touch-Buttons in der Produktionsleiste. Bestehende Spielstände werden beim Laden migriert: Generatorobjekte werden aus alten Rasterpositionen herausgelöst und in die separate Generatorliste übernommen.
+
+Die Gestaltung ist für schmale iPhone-Displays optimiert. Der vollständige iPhone-Safari-Abnahmetest bleibt erforderlich; eine erfolgreiche JavaScript- und Strukturprüfung ersetzt diesen Gerätetest nicht.
