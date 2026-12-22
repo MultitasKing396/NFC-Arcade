@@ -1163,7 +1163,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     ];
     const html = `<p>Mach aus Candela wieder den schönsten Treffpunkt der Stadt. Deine Münzen bleiben auf diesem Gerät gespeichert.</p>${choices.map((item, index) => { const bought = state.upgrades.includes(index); return `<div class="shop-row"><b>${item.icon}</b><span>${item.name}<br><small>${bought ? 'Bereits freigeschaltet' : item.cost + ' Münzen'}</small></span><button class="modal-button" data-buy="${index}" ${bought ? 'disabled' : ''}>${bought ? 'Gekauft' : 'Kaufen'}</button></div>`; }).join('')}`;
     showModal('Candela ausbauen', html, [{ label: 'Zurück ins Spiel', action: closeModal }]);
-    $$$('#modal-content [data-buy]').forEach(button => button.addEventListener('click', () => {
+    $$('#modal-content [data-buy]').forEach(button => button.addEventListener('click', () => {
       const item = choices[Number(button.dataset.buy)];
       if (state.coins < item.cost) return notify(`Dir fehlen noch ${item.cost - state.coins} Münzen.`);
       if (state.upgrades.includes(Number(button.dataset.buy))) return notify('Dieser Ausbau ist bereits gekauft.');
