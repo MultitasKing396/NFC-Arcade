@@ -881,7 +881,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     if (generatorFromTarget(target)) return;
     const orderIndex = orderFromTarget(target);
     if (orderIndex >= 0) {
-      if (selected < 0) return notify('Wähle zuerst ein passendes Gericht auf dem Brett.');
+      if (selected < 0) return showOrderDetails(orderIndex);
       return serveOrder(selected, orderIndex);
     }
     const cell = target?.closest('[data-cell]');
