@@ -20,6 +20,7 @@ Läster-Schwestern soll ein eigenständiges, erzählerisches Merge-Spiel mit Res
 - Plattform: Web-Spiel, zuerst konsequent für iPhone/Safari optimieren.
 - Bedienung: Touch-first, Drag-and-Drop muss zuverlässig sein; kein versehentliches Scrollen oder Zoomen während des Spiels.
 - Spielstand: automatisches lokales Speichern und Wiederaufnehmen.
+- Verbindliche Spielfeldgröße: 6 Spalten × 7 Reihen (42 Felder).
 - Der aktuelle Prototyp hat bereits Merge-Feld, Generatoren, Bestellungen, Währung/Energie, Figuren und grundlegende Navigation.
 
 ## 3. Was der aktuelle Stand technisch zeigt
@@ -120,7 +121,7 @@ Die Slice gilt erst als fertig, wenn alle Punkte erfüllt sind:
 
 Diese Punkte dürfen nicht stillschweigend geraten werden:
 
-1. **Spielfeldgröße:** Ein früherer Wunsch nannte 6×7 Felder; der aktuelle Code und die jüngsten Screenshots zeigen 6×6. Vor dem Umbau muss die verbindliche Größe festgelegt werden.
+1. **Spielfeldgröße – entschieden:** 6×7 Felder (6 Spalten × 7 Reihen, insgesamt 42 Felder). Der aktuelle Prototyp muss auf diese verbindliche Größe angepasst werden.
 2. **Energie-Regeneration:** Frühere Vorgabe: 10 Sekunden pro Energiepunkt; aktueller Code: 15 Sekunden. Die gewünschte Regel muss bestätigt und dann zentral konfiguriert werden.
 3. **Story-Kanon:** Magdalena und Alp sind als Hauptfiguren notiert. Ihre Rollen, Beziehungen und der genaue Einstieg der Geschichte müssen als verbindlicher Kanon ausgearbeitet werden.
 4. **Art Direction:** Die neue hochwertige Bildsprache muss anhand weniger Muster-Assets abgenommen werden, bevor die gesamte Bibliothek produziert wird.
@@ -128,6 +129,6 @@ Diese Punkte dürfen nicht stillschweigend geraten werden:
 
 ## 8. Nächster konkreter Arbeitsschritt
 
-Nicht sofort die ganze Oberfläche neu gestalten. Zuerst eine kurze Bestandsaufnahme der bestehenden Spiellogik und ein verbindliches Art-Direction-Muster erstellen. Parallel die zwei widersprüchlichen Gameplay-Werte (Spielfeldgröße und Energietakt) klären. Danach wird die technische Struktur so vorbereitet, dass Grafik und Spiellogik unabhängig weiterentwickelt werden können.
+Nicht sofort die ganze Oberfläche neu gestalten. Zuerst eine kurze Bestandsaufnahme der bestehenden Spiellogik und ein verbindliches Art-Direction-Muster erstellen. Die Spielfeldgröße ist verbindlich auf 6×7 festgelegt; offen bleibt nur noch der Energietakt. Danach wird die technische Struktur so vorbereitet, dass Grafik und Spiellogik unabhängig weiterentwickelt werden können.
 
 **Arbeitsregel:** Änderungen direkt auf dem bestehenden Hauptbranch veröffentlichen, keine Pull Requests anlegen. Vor jeder sichtbaren Überarbeitung den aktuellen Stand sichern und nach Änderungen den veröffentlichten Build sowie die Kernmechaniken prüfen.
