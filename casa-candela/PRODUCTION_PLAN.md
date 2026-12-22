@@ -16,6 +16,8 @@ Läster-Schwestern soll ein eigenständiges, erzählerisches Merge-Spiel mit Res
 - Hauptfiguren: Magdalena und Alp.
 - Genre: klassisches Merge-Spiel mit Restaurantentwicklung und erzählerischen Elementen.
 - Geplanter Umfang: Kampagne mit zunächst 100 Leveln.
+- Verbindliche Merge-Ökonomie: fünf Produktionsketten mit je sechs Stufen (Gemüse, Fleisch, Tortillas/Getreide, Meeresfrüchte, Käse/Saucen/Dips).
+- Bestellungen sind Mehr-Zutaten-Rezepte: Gäste verlangen Kombinationen aus verschiedenen Produktionsketten; zusätzliche Rezepte werden mit dem Spielfortschritt freigeschaltet.
 - Energie: Obergrenze 50; bisherige Designentscheidung war eine Regeneration alle 10 Sekunden.
 - Plattform: Web-Spiel, zuerst konsequent für iPhone/Safari optimieren.
 - Bedienung: Touch-first, Drag-and-Drop muss zuverlässig sein; kein versehentliches Scrollen oder Zoomen während des Spiels.
@@ -121,10 +123,10 @@ Die Slice gilt erst als fertig, wenn alle Punkte erfüllt sind:
 
 Diese Punkte dürfen nicht stillschweigend geraten werden:
 
-1. **Spielfeldgröße – entschieden:** 6×7 Felder (6 Spalten × 7 Reihen, insgesamt 42 Felder). Der aktuelle Prototyp muss auf diese verbindliche Größe angepasst werden.
+1. **Spielfeldgröße – umgesetzt:** 6×7 Felder (6 Spalten × 7 Reihen, insgesamt 42 Felder).
 2. **Energie-Regeneration:** Frühere Vorgabe: 10 Sekunden pro Energiepunkt; aktueller Code: 15 Sekunden. Die gewünschte Regel muss bestätigt und dann zentral konfiguriert werden.
 3. **Story-Kanon:** Magdalena und Alp sind als Hauptfiguren notiert. Ihre Rollen, Beziehungen und der genaue Einstieg der Geschichte müssen als verbindlicher Kanon ausgearbeitet werden.
-4. **Art Direction:** Die neue hochwertige Bildsprache muss anhand weniger Muster-Assets abgenommen werden, bevor die gesamte Bibliothek produziert wird.
+4. **Art Direction:** Eine eigene SVG-Spritebibliothek mit 30 Zutatenstufen und fünf Generatorillustrationen ist integriert. Der Stil muss weiterhin auf dem echten iPhone visuell abgenommen werden.
 5. **Offline-Umfang:** Lokales Speichern ist vorgesehen. Ob das gesamte Spiel nach dem ersten Laden ohne Internet spielbar sein muss, ist separat festzulegen.
 
 ## 8. Nächster konkreter Arbeitsschritt
@@ -132,3 +134,20 @@ Diese Punkte dürfen nicht stillschweigend geraten werden:
 Nicht sofort die ganze Oberfläche neu gestalten. Zuerst eine kurze Bestandsaufnahme der bestehenden Spiellogik und ein verbindliches Art-Direction-Muster erstellen. Die Spielfeldgröße ist verbindlich auf 6×7 festgelegt; offen bleibt nur noch der Energietakt. Danach wird die technische Struktur so vorbereitet, dass Grafik und Spiellogik unabhängig weiterentwickelt werden können.
 
 **Arbeitsregel:** Änderungen direkt auf dem bestehenden Hauptbranch veröffentlichen, keine Pull Requests anlegen. Vor jeder sichtbaren Überarbeitung den aktuellen Stand sichern und nach Änderungen den veröffentlichten Build sowie die Kernmechaniken prüfen.
+
+
+## 9. Implementierungsstand – Produktionsketten
+
+Im Prototyp sind nun fünf Produktionsketten mit je sechs Merge-Stufen angelegt:
+
+1. **Gemüse & Frische Zutaten:** Tomate → Gemüsekorb → geschnittenes Gemüse → marinierte Mischung → gegrilltes Gemüse → Verduras a la Parrilla.
+2. **Fleisch & Geflügel:** Hähnchenbrust → Fleischauswahl → Fleischspieße → Chili con Carne → gegrilltes Hähnchen → Grillplatte Mixta.
+3. **Tortillas, Teig & Getreide:** Maismehl → Mehl & Milch → Teigkugel → Tortilla → geröstete Tortilla → Tortilla-Stapel.
+4. **Fisch & Meeresfrüchte:** Garnele → Meeresfrüchtekorb → geschälte Garnelen → Garnelen-Schale → Gambas al Ajillo → Gambas-Platte.
+5. **Käse, Saucen & Dips:** Feta → Aioli → geriebener Käse → Queso-Dip → Guacamole → Salsa & Dips.
+
+Jede Familie besitzt einen festen Generator. Die Generatoren sind nicht verschiebbar und erzeugen gegen Energieverbrauch ihre Basiszutat. Das Spielfeld umfasst 42 Zellen.
+
+Die Bestelllogik wurde auf Mehr-Zutaten-Aufträge umgestellt. Ein Gast kann mehrere Zutaten aus unterschiedlichen Familien verlangen. Die gelieferte Zutat wird einzeln abgehakt; erst bei vollständiger Lieferung gibt es Münzen und Ruf. Bestellungen umfassen unter anderem Fajita de Pollo, Nachos con Queso, Gambas al Ajillo, Burrito de Ternera, Ensalada Mixta und Croquetas de Jamón.
+
+**Speicherkompatibilität:** Der bisherige lokale Spielstand mit 36 Zellen wird beim Laden auf 42 Zellen migriert. Münzen, Energie, Ruf, Ausbauten und vorhandene Feldobjekte werden soweit möglich übernommen; alte Einzel-Zutatenbestellungen werden durch neue Rezeptbestellungen ersetzt.
