@@ -345,19 +345,19 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 
   const recipes = [
     { id: 'fajita-pollo', name: 'Fajita de Pollo', short: 'Fajita', reward: 34, ingredients: [
-      { chain: 1, level: 2 }, { chain: 0, level: 2 }, { chain: 2, level: 3 }
+      { chain: 1, level: 1 }, { chain: 0, level: 1 }, { chain: 2, level: 2 }
     ]},
-    { id: 'nachos-queso', name: 'Nachos con Queso', short: 'Nachos', reward: 30, ingredients: [
+    { id: 'nachos-queso', name: 'Nachos con Queso', short: 'Nachos', reward: 30, unlockAt: 3, ingredients: [
       { chain: 2, level: 4 }, { chain: 4, level: 3 }, { chain: 0, level: 1 }
     ]},
     { id: 'gambas-ajillo', name: 'Gambas al Ajillo', short: 'Gambas', reward: 42, ingredients: [
-      { chain: 3, level: 3 }, { chain: 4, level: 1 }, { chain: 0, level: 1 }
+      { chain: 3, level: 2 }, { chain: 4, level: 1 }, { chain: 0, level: 0 }
     ]},
     { id: 'burrito-ternera', name: 'Burrito de Ternera', short: 'Burrito', reward: 48, unlockAt: 3, ingredients: [
       { chain: 1, level: 2 }, { chain: 2, level: 4 }, { chain: 0, level: 2 }
     ]},
     { id: 'ensalada-mixta', name: 'Ensalada Mixta', short: 'Salat', reward: 28, ingredients: [
-      { chain: 0, level: 2 }, { chain: 4, level: 0 }, { chain: 4, level: 1 }
+      { chain: 0, level: 1 }, { chain: 4, level: 0 }, { chain: 4, level: 1 }
     ]},
     { id: 'croquetas-jamon', name: 'Croquetas de Jamón', short: 'Croquetas', reward: 38, unlockAt: 2, ingredients: [
       { chain: 1, level: 1 }, { chain: 2, level: 1 }, { chain: 4, level: 2 }
@@ -401,8 +401,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     merges: 0,
     orders: [
       { guest: 0, recipeId: 'fajita-pollo', progress: [false, false, false] },
-      { guest: 1, recipeId: 'nachos-queso', progress: [false, false, false] },
-      { guest: 2, recipeId: 'ensalada-mixta', progress: [false, false, false] }
+      { guest: 1, recipeId: 'ensalada-mixta', progress: [false, false, false] },
+      { guest: 2, recipeId: 'gambas-ajillo', progress: [false, false, false] }
     ],
     nextGuestIndex: 3,
     served: 0,
@@ -590,7 +590,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     boardEl.innerHTML = state.board.map((item, index) => {
       const selectedClass = index === selected ? ' selected' : '';
       const matching = item && item.type !== 'producer' &&
-        state.orders.some(order => order.chain === item.chain && order.level === item.level);
+        state.orders.some(order => orderIngredientIndex(order, item) >= 0);
       const matchingClass = matching ? ' order-match' : '';
       return `<button class="game-cell${selectedClass}${matchingClass}" data-cell="${index}" aria-label="Spielfeld ${index + 1}" type="button">${item ? itemVisual(item) : ''}</button>`;
     }).join('');
