@@ -738,28 +738,31 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   }
 
   function onPointerDown(event) {
-    const cell = event.target.closest('[data-cell]');
-    if (!cell) return;
-    event.preventDefault();
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const cell = target?.closest('[data-cell]');
+    if (!cell || event.button > 0) return;
     const index = Number(cell.dataset.cell);
+    if (!Number.isInteger(index) || index < 0 || index >= SIZE) return;
+    event.preventDefault();
+    // Kein Pointer-Capture auf einzelnen Spielfeld-Buttons: iOS Safari kann
+    // sonst beim Verlassen des Buttons Pointer-Events abbrechen oder umleiten.
     drag = { index, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-    try { cell.setPointerCapture(event.pointerId); } catch (_) {}
   }
 
   function onPointerMove(event) {
-    if (!drag) return;
-    if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 8) {
+    if (!drag || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 7) {
       const item = state.board[drag.index];
       if (!item) return;
       drag.moved = true;
       ghostEl.innerHTML = itemVisual(item);
       ghostEl.hidden = false;
+      boardEl.children[drag.index]?.classList.add('drag-source');
     }
     if (drag.moved) {
       event.preventDefault();
       ghostEl.style.left = `${event.clientX}px`;
       ghostEl.style.top = `${event.clientY}px`;
-      boardEl.children[drag.index]?.classList.add('drag-source');
     }
   }
 
@@ -786,7 +789,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       }
       return;
     }
-    const cell = target?.closest('[data-cell]');
+    const cell = target instanceof Element ? target.closest('[data-cell]') : null;
     if (cell) {
       moveItem(move.index, Number(cell.dataset.cell));
       return;
@@ -796,10 +799,11 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   }
 
   function bindEvents() {
-    boardEl.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('pointermove', onPointerMove, { passive: false });
-    document.addEventListener('pointerup', onPointerUp);
-    document.addEventListener('pointercancel', event => {
+    boardEl.addEventListener('pointerdown', onPointerDown, { passive: false });
+    // Window capture keeps the gesture alive even when the finger leaves the grid.
+    window.addEventListener('pointermove', onPointerMove, { passive: false, capture: true });
+    window.addEventListener('pointerup', onPointerUp, true);
+    window.addEventListener('pointercancel', event => {
       if (drag && (drag.pointerId == null || event.pointerId == null || drag.pointerId === event.pointerId)) {
         drag = null;
         ghostEl.hidden = true;
