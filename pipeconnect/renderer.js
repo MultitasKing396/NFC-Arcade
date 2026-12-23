@@ -19,8 +19,20 @@ function line(mask,r){
  return p=>{p.moveTo(a[0]*r,a[1]*r);p.lineTo(a[0]*r*.56,a[1]*r*.56);p.quadraticCurveTo(0,0,b[0]*r*.56,b[1]*r*.56);p.lineTo(b[0]*r,b[1]*r)};
  }return p=>{for(let d of ds){p.moveTo(0,0);p.lineTo(d[0]*r,d[1]*r)}};
 }
+// A polished cylinder is shaded along its local cross-section, not with flat concentric strokes.
+// The normal field follows the centerline around elbows, so the highlight turns naturally.
+const rgb=hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
+function tubeCurves(mask,s){let dirs=D.map((_,i)=>i).filter(i=>mask&(1<<i));if(dirs.length===2)return[F.segment(dirs[0],dirs[1],'pipe').points.map(p=>[p[0]*s*.984,p[1]*s*.984])];return dirs.map(d=>[[0,0],[D[d][0]*s*.492,D[d][1]*s*.492]])}
+function tubeNormal(points,i){let a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1;return[-dy/m,dx/m]}
+function cylinder(c,mask,s,w,colors){const paths=tubeCurves(mask,s),base=rgb(colors[2]),r=w*.48,st=19,light=[-.42,-.57,.707],half=[-.229,-.311,.922];
+ for(let pts of paths){let norms=pts.map((_,i)=>tubeNormal(pts,i));for(let j=1;j<pts.length;j++){let a=pts[j-1],b=pts[j],na=norms[j-1],nb=norms[j],nm=[(na[0]+nb[0])/2,(na[1]+nb[1])/2];for(let k=0;k<st;k++){let u0=k/st*2-1,u1=(k+1)/st*2-1,u=(u0+u1)/2,z=Math.sqrt(Math.max(0,1-u*u)),nx=nm[0]*u,ny=nm[1]*u,lam=Math.max(0,nx*light[0]+ny*light[1]+z*light[2]),spec=Math.pow(Math.max(0,nx*half[0]+ny*half[1]+z*half[2]),22)*.45,shade=.27+lam*.83;
+ const col='rgb('+base.map(v=>Math.max(0,Math.min(255,Math.round(v*shade+spec*(255-v)+spec*65)))).join(',')+')';
+ // A tiny overlap between adjacent shaded faces avoids Raster seams at high DPR.
+ let l=u0*r-.13,h=u1*r+.13;c.beginPath();c.moveTo(a[0]+na[0]*l,a[1]+na[1]*l);c.lineTo(b[0]+nb[0]*l,b[1]+nb[1]*l);c.lineTo(b[0]+nb[0]*h,b[1]+nb[1]*h);c.lineTo(a[0]+na[0]*h,a[1]+na[1]*h);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=col;c.lineWidth=.25;c.stroke()}
+ }}
+}
 class Board{
- constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d');this.state=null;this.analysis=null;this.snapshot=new Map();this.animations=new Map();this.spriteCache=new Map();this.selected=-1;this.highlight=-1;this.paused=true;this.frame=0;this.last=0;this.drag=null;this.celebrate=0;this.flowPlans=[];this.wetTimes=new Map();this.lastWet=new Set();this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);canvas.addEventListener('pointerdown',e=>this.down(e));canvas.addEventListener('pointermove',e=>this.move(e));canvas.addEventListener('pointerup',e=>this.up(e));canvas.addEventListener('pointercancel',()=>this.cancelDrag());}
+ constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d');this.state=null;this.analysis=null;this.snapshot=new Map();this.animations=new Map();this.spriteCache=new Map();this.selected=-1;this.highlight=-1;this.paused=true;this.frame=0;this.last=0;this.drag=null;this.celebrate=0;this.interactive=true;this.flowPlans=[];this.wetTimes=new Map();this.lastWet=new Set();this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);canvas.addEventListener('pointerdown',e=>this.down(e));canvas.addEventListener('pointermove',e=>this.move(e));canvas.addEventListener('pointerup',e=>this.up(e));canvas.addEventListener('pointercancel',()=>this.cancelDrag());}
  resume(){this.paused=false;this.resize();if(!this.frame)this.loop(performance.now())}
  pause(){this.paused=true;cancelAnimationFrame(this.frame);this.frame=0;this.drag=null}
  loop(t){this.frame=0;if(this.paused)return;if(t-this.last>22&&(!reduce()||this.animations.size)){this.last=t;this.draw(t/1000)}this.frame=requestAnimationFrame(n=>this.loop(n))}
@@ -31,12 +43,12 @@ class Board{
  this.releaseFrom=null;this.draw(now)}
  setSelected(i){this.selected=i;this.draw()}
  setHint(i){this.highlight=i;this.draw()}
- clearFlow(){this.analysis=null;this.snapshot.clear();this.animations.clear();this.wetTimes.clear();this.lastWet.clear();this.celebrate=0}
+ clearFlow(){this.analysis=null;this.snapshot.clear();this.animations.clear();this.wetTimes.clear();this.lastWet.clear();this.celebrate=0;this.celebrateStart=0}
  geometry(){const n=this.state.size,s=Math.min((this.w-40)/n,(this.h-66)/n),ox=(this.w-n*s)/2,oy=(this.h-n*s)/2-1;return{n,s,ox,oy}}
  center(i,g){return[g.ox+(i%g.n+.5)*g.s,g.oy+(Math.floor(i/g.n)+.5)*g.s]}
  point(e){let r=this.canvas.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
  hit(p){if(!this.state)return-1;let{n,s,ox,oy}=this.geometry(),x=Math.floor((p[0]-ox)/s),y=Math.floor((p[1]-oy)/s);return x>=0&&x<n&&y>=0&&y<n?y*n+x:-1}
- down(e){if(!this.state||this.paused||!e.isPrimary)return;const p=this.point(e),i=this.hit(p);if(i<0||!this.state.board[i])return;this.drag={i,p,xy:p,target:i,moved:false};this.canvas.setPointerCapture?.(e.pointerId);e.preventDefault()}
+ down(e){if(!this.state||this.paused||!this.interactive||!e.isPrimary)return;const p=this.point(e),i=this.hit(p);if(i<0||!this.state.board[i])return;this.drag={i,p,xy:p,target:i,moved:false};this.canvas.setPointerCapture?.(e.pointerId);e.preventDefault()}
  move(e){if(!this.drag)return;let p=this.point(e),d=this.drag;if(Math.hypot(p[0]-d.p[0],p[1]-d.p[1])>7&&this.state.board[d.i]?.movable&&!this.state.board[d.i]?.fixed)d.moved=true;d.xy=p;d.target=this.hit(p);this.draw()}
  cancelDrag(){if(this.drag?.moved&&!reduce()){let d=this.drag,t=this.state.board[d.i];this.animations.set(t.uid,{start:performance.now()/1000,duration:.22,fromIndex:d.i,to:d.i,fromPoint:d.xy,angle:0})}this.drag=null;this.draw()}
  up(e){if(!this.drag)return;let d=this.drag,target=this.hit(this.point(e));if(d.moved){if(target>=0&&target!==d.i&&!this.state.board[target]){this.releaseFrom={i:d.i,xy:d.xy};this.drag=null;this.onDrag?.(d.i,target);this.releaseFrom=null}else{this.cancelDrag();if(target!==d.i)this.onInvalidDrop?.()}}else{this.drag=null;this.onTap?.(d.i)}}
@@ -64,10 +76,9 @@ class Board{
  let path=line(mask,r);
  // Shadow and shaded cylindrical body, built from nested, offset highlights.
  c.shadowColor='#000b';c.shadowBlur=s*.085;c.shadowOffsetY=s*.09;stroke(c,path,w+s*.045,'#02080c');c.shadowBlur=0;c.shadowOffsetY=0;
- stroke(c,path,w+s*.012,dark);stroke(c,path,w*.89,mid);stroke(c,path,w*.82,br);c.save();c.translate(s*.021,s*.023);stroke(c,path,w*.69,mid);c.restore();
- c.save();c.translate(-s*.018,-s*.035);stroke(c,path,w*.62,br);c.translate(-s*.016,-s*.024);stroke(c,path,w*.23,light);stroke(c,path,w*.07,'#ffffff95');c.restore();
+ stroke(c,path,w+s*.018,dark);stroke(c,path,w*.94,mid);cylinder(c,mask,s,w,palette[type]);
  // Two-sided tapered pipe flanges with single bright bevel, dark inner seam, visible round opening.
- for(let v of ds){let px=v[0]*r*.88,py=v[1]*r*.88;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));let fw=s*.12,fh=w*1.25;rr(c,-fw*.5,-fh*.5,fw,fh,s*.033);c.fillStyle=grad(c,0,-fh/2,0,fh/2,[[0,light],[.18,br],[.46,mid],[.83,dark],[1,mid]]);c.fill();c.strokeStyle=dark;c.lineWidth=Math.max(.6,s*.014);c.stroke();stroke(c,p=>{p.moveTo(-fw*.27,-fh*.41);p.lineTo(-fw*.27,fh*.38)},Math.max(.6,s*.015),light,'butt');stroke(c,p=>{p.moveTo(fw*.31,-fh*.36);p.lineTo(fw*.31,fh*.37)},Math.max(.7,s*.019),dark,'butt');c.restore()}
+ for(let v of ds){let px=v[0]*r*.88,py=v[1]*r*.88;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));let fw=s*.12,fh=w*1.25;rr(c,-fw*.5,-fh*.5,fw,fh,s*.033);c.fillStyle=grad(c,0,-fh/2,0,fh/2,[[0,light],[.18,br],[.46,mid],[.83,dark],[1,mid]]);c.fill();c.strokeStyle=dark;c.lineWidth=Math.max(.6,s*.014);c.stroke();stroke(c,p=>{p.moveTo(-fw*.27,-fh*.41);p.lineTo(-fw*.27,fh*.38)},Math.max(.6,s*.015),light,'butt');stroke(c,p=>{p.moveTo(fw*.31,-fh*.36);p.lineTo(fw*.31,fh*.37)},Math.max(.7,s*.019),dark,'butt');rr(c,-fw*.16,-fh*.48,fw*.32,fh*.96,s*.017);c.fillStyle=grad(c,0,-fh*.48,0,fh*.48,[[0,'#f8f6df'],[.16,light],[.35,br],[.64,mid],[.95,dark],[1,light]]);c.fill();if(s>42){screw(c,-fw*.07,-fh*.41,s*.024);screw(c,-fw*.07,fh*.41,s*.024)}c.restore()}
  if(type==='source'||type==='goal'){let rad=s*.28;circ(c,0,s*.035,rad,'#050a0d');circ(c,0,0,rad,metal(c,0,0,rad,dark,mid,light),dark);circ(c,0,0,rad*.77,grad(c,-rad,-rad,rad,rad,[[0,dark],[.7,mid],[1,br]]),light);circ(c,0,0,rad*.62,dark);c.fillStyle=light;c.font='900 '+Math.max(9,s*.19)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(type==='source'?'S':'Z',0,.5);for(let a of [PI/4,PI*1.25])screw(c,Math.cos(a)*rad*.88,Math.sin(a)*rad*.88,s*.033)}
  else if(type==='cap'){circ(c,0,0,s*.225,metal(c,0,0,s*.225,dark,mid,light),dark);circ(c,0,0,s*.12,mid,dark)}
  else if(type==='cross'||type==='tee'){circ(c,0,0,s*.18,metal(c,0,0,s*.18,dark,mid,light),dark);circ(c,0,0,s*.095,mid)}
@@ -77,8 +88,8 @@ class Board{
  drawTile(t,x,y,s,alpha=1,angle=0){const c=this.c,sp=this.sprite(t,s),box=s*1.35;c.save();c.globalAlpha=alpha;c.translate(x,y);if(angle)c.rotate(angle);c.drawImage(sp,-box/2,-box/2,box,box);c.restore()}
  arrow(x,y,dx,dy,a,col){stroke(this.c,p=>{p.moveTo(x-dx*a-dy*a*.7,y-dy*a+dx*a*.7);p.lineTo(x,y);p.lineTo(x-dx*a+dy*a*.7,y-dy*a-dx*a*.7)},Math.max(1,a*.32),col)}
  drawPorts(g,blocked){const c=this.c,{n,s}=g,b=this.state.board;for(let i=0;i<b.length;i++){let t=b[i];if(!t||t.kind==='block'||blocked(i))continue;let [x,y]=this.center(i,g),mask=E.tileMask(t);for(let d=0;d<4;d++){if(!(mask&(1<<d)))continue;let v=D[d],rr0=Math.floor(i/n)+v[1],cc=i%n+v[0],j=rr0>=0&&rr0<n&&cc>=0&&cc<n?rr0*n+cc:-1,next=j>=0?b[j]:null,aligned=next&&next.kind!=='block'&&!blocked(j)&&(E.tileMask(next)&(1<<((d+2)%4))),same=aligned&&next.color===t.color;
- if(same){if(i>j)continue;let px=x+v[0]*s*.5,py=y+v[1]*s*.5;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));rr(c,-s*.045,-s*.19,s*.09,s*.38,s*.027);c.fillStyle=grad(c,0,-s*.19,0,s*.19,[[0,'#e1e9e9'],[.2,'#9bafb4'],[.5,'#48606a'],[.85,'#233640'],[1,'#798b8e']]);c.fill();c.strokeStyle='#1f2c34';c.lineWidth=Math.max(.65,s*.011);c.stroke();c.restore();continue}
- let px=x+v[0]*s*.493,py=y+v[1]*s*.493;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));c.beginPath();c.ellipse(0,0,s*.047,s*.139,0,0,TAU);c.fillStyle=grad(c,-s*.04,-s*.13,s*.04,s*.13,[[0,'#091117'],[.47,'#15242c'],[1,'#04080c']]);c.fill();c.strokeStyle=aligned?'#ff8b67':palette[kind(t)][2];c.lineWidth=Math.max(.7,s*.019);c.stroke();c.restore();
+ if(same){if(i>j)continue;let px=x+v[0]*s*.5,py=y+v[1]*s*.5;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));rr(c,-s*.052,-s*.205,s*.104,s*.41,s*.027);c.fillStyle=grad(c,0,-s*.19,0,s*.19,[[0,'#e1e9e9'],[.2,'#9bafb4'],[.5,'#48606a'],[.85,'#233640'],[1,'#798b8e']]);c.fill();c.strokeStyle='#1f2c34';c.lineWidth=Math.max(.65,s*.011);c.stroke();stroke(c,p=>{p.moveTo(-s*.019,-s*.183);p.lineTo(-s*.019,s*.177)},Math.max(.65,s*.018),'#e9eee5b5','butt');if(s>42){screw(c,0,-s*.175,s*.025);screw(c,0,s*.175,s*.025)}c.restore();continue}
+ let px=x+v[0]*s*.493,py=y+v[1]*s*.493;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));c.beginPath();c.ellipse(0,0,s*.063,s*.146,0,0,TAU);c.fillStyle=grad(c,-s*.04,-s*.13,s*.04,s*.13,[[0,'#091117'],[.47,'#15242c'],[1,'#04080c']]);c.fill();c.strokeStyle=aligned?'#ff8b67':palette[kind(t)][2];c.lineWidth=Math.max(.7,s*.019);c.stroke();c.beginPath();c.ellipse(0,0,s*.039,s*.113,0,0,TAU);c.strokeStyle='#060b0e';c.lineWidth=Math.max(.6,s*.016);c.stroke();c.beginPath();c.ellipse(0,0,s*.057,s*.138,0,PI*.78,PI*1.35);c.strokeStyle='#f0f8e9a6';c.lineWidth=Math.max(.6,s*.018);c.stroke();c.restore();
  }}}
  drawLiquidSegment(node,seg,g,progress,time,col){let c=this.c,{s}=g,[x,y]=this.center(node.index,g),path=seg.path;if(progress<=0||path.total<=0)return;const world=p=>[x+p[0]*s,y+p[1]*s],drawPart=p=>{let [X,Y]=world(path.points[0]);p.moveTo(X,Y);let len=path.total*progress;for(let j=1;j<path.points.length&&path.lens[j]<=len;j++){let [a,b]=world(path.points[j]);p.lineTo(a,b)}let[a,b]=world(F.pointAt(path,progress));p.lineTo(a,b)};
  // Dark transparent channel and moving water, confined to its actual curved path.
@@ -95,6 +106,10 @@ class Board{
  // A lifted pipe temporarily disconnects everything downstream. Spray only at its still-pressurized upstream mouth.
  for(let[a,b,d] of plan.directed)if(seen.has(a)&&blocked(b))this.spray(a,d,g,time,col,a*.19);
  }for(let k of this.wetTimes.keys())if(!nowWet.has(k))this.wetTimes.delete(k);this.lastWet=nowWet}
+  drawSuccessWave(g,time){if(!this.celebrateStart||time>this.celebrateStart+1.62||!this.analysis?.solved)return;const c=this.c,s=g.s,t=clamp((time-this.celebrateStart)/1.45,0,1);for(let plan of this.flowPlans){let nodes=[...plan.nodes.values()],max=Math.max(1,...nodes.map(n=>n.depth)),col=streamColor(plan.route);for(let node of nodes){let front=t*(max+2)-node.depth,amp=Math.max(0,1-Math.abs(front-.55)/1.35);if(amp<=0)continue;let [x,y]=this.center(node.index,g);c.save();c.globalAlpha=amp*.78;c.shadowColor=col;c.shadowBlur=s*.17;for(let seg of node.segments){let path=seg.path,lo=clamp(front-.26,0,1),hi=clamp(front+.18,0,1);if(hi<=lo)continue;stroke(c,p=>{let a=F.pointAt(path,lo);p.moveTo(x+a[0]*s,y+a[1]*s);for(let j=1;j<=7;j++){let b=F.pointAt(path,lo+(hi-lo)*j/7);p.lineTo(x+b[0]*s,y+b[1]*s)}},s*.16,col);stroke(c,p=>{let a=F.pointAt(path,lo);p.moveTo(x+a[0]*s,y+a[1]*s);for(let j=1;j<=7;j++){let b=F.pointAt(path,lo+(hi-lo)*j/7);p.lineTo(x+b[0]*s,y+b[1]*s)}},s*.055,'#fffef1')}c.restore();
+ // Goals ring out like a pressure lock engaging: a bright brass rim, concentric ripple and tiny water sparks.
+ if(node.tile.kind==='goal'&&front>.12){let r=clamp(front/.95,0,1),fade=1-r;c.save();c.shadowColor='#ffe6a3';c.shadowBlur=s*.25;c.globalAlpha=fade*.9;c.beginPath();c.arc(x,y,s*(.29+r*.24),0,TAU);c.strokeStyle='#fff0bb';c.lineWidth=Math.max(1,s*.045*(1-r*.7));c.stroke();c.shadowBlur=0;for(let j=0;j<7;j++){let angle=j*TAU/7+node.index*.71,rad=s*(.25+r*.31);circ(c,x+Math.cos(angle)*rad,y+Math.sin(angle)*rad,s*.042*(1-r*.6),'#fff3cf')}c.restore()}
+ }}}
   draw(time=performance.now()/1000){if(!this.state||!this.w||!this.h)return;let c=this.c,g=this.geometry(),{n,s}=g;c.clearRect(0,0,this.w,this.h);c.drawImage(this.background(g),0,0,this.w,this.h);let active=this.drag?.moved?this.drag.target:this.selected;
  if(active>=0){let[x,y]=this.center(active,g),valid=this.drag?.moved?!this.state.board[active]:true;rr(c,x-s*.452,y-s*.452,s*.904,s*.904,s*.09);c.fillStyle=valid?'#79ded12c':'#f77d4928';c.fill();c.strokeStyle=valid?'#9ae6d5':'#e5a078';c.lineWidth=1.5;c.stroke()}
  if(this.highlight>=0){let[x,y]=this.center(this.highlight,g);rr(c,x-s*.44,y-s*.44,s*.88,s*.88,s*.08);c.strokeStyle='#ffdc87';c.lineWidth=2;c.setLineDash([5,4]);c.stroke();c.setLineDash([])}
@@ -105,9 +120,9 @@ class Board{
   // Source/goal direction remains visible whether water is connected or not.
  this.state.board.forEach((t,i)=>{if(!t||!['source','goal'].includes(t.kind))return;let[x,y]=this.center(i,g),v=D.find((_,j)=>E.tileMask(t)&(1<<j));if(v){let f=t.kind==='source'?1:-1;this.arrow(x+v[0]*s*.36,y+v[1]*s*.36,v[0]*f,v[1]*f,s*.08,palette[t.kind][3])}});
  if(this.drag?.moved){let d=this.drag,t=this.state.board[d.i];c.save();c.globalAlpha=.5;c.beginPath();c.ellipse(d.xy[0],d.xy[1]+s*.11,s*.33,s*.18,0,0,TAU);c.fillStyle='#061017';c.shadowColor='#000';c.shadowBlur=s*.16;c.fill();c.restore();this.drawTile(t,d.xy[0],d.xy[1]-s*.1,s*1.08,.97)}
- if(this.celebrate>time){let a=clamp((this.celebrate-time)/.7,0,1);c.globalAlpha=a*.35;c.fillStyle='#a6ffe3';rr(c,g.ox-3,g.oy-3,n*s+6,n*s+6,10);c.fill();c.globalAlpha=1}
+ this.drawSuccessWave(g,time);
  }
- playCelebration(){this.celebrate=performance.now()/1000+.7;return new Promise(r=>setTimeout(r,reduce()?0:720))}
+ playCelebration(){this.interactive=false;this.drag=null;this.selected=-1;this.highlight=-1;this.celebrateStart=reduce()?0:performance.now()/1000;return new Promise(r=>setTimeout(r,reduce()?0:1650))}
 }
 class Hero extends Board{
  constructor(c){super(c);const n=5,b=Array(n*n).fill(null),path=[10,11,6,7,8,13,14],mask=[2,9,6,10,12,3,8];path.forEach((i,j)=>b[i]={uid:'h'+i,kind:j===0?'source':j===path.length-1?'goal':'pipe',baseMask:mask[j],rotation:0,color:'aqua'});[0,1,3,4,16,17,19,21,23,24].forEach((i,j)=>b[i]={uid:'h'+i,kind:'pipe',baseMask:[5,3,7,15,10,6,11][j%7],rotation:j%4,color:'aqua'});this.renderBoard({size:n,board:b},{routes:[{hex:'#53e9ff',color:'aqua',flowEdges:path.slice(1).map((i,j)=>[path[j],i]),leaks:[]}]})}down(){}move(){}up(){}

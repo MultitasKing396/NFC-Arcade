@@ -178,3 +178,22 @@ select,input{width:100%;min-width:0;background:#111f22;border:1px solid #6b7774;
 .cover-token{position:absolute;right:9%;bottom:17%;width:37px;height:37px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 25% 15%,#f3d9a1,#b58d50);border:4px double #6b4525;box-shadow:0 4px 0 #61432a,0 7px 9px #0008;color:#82513a;transform:rotate(20deg);font:20px Georgia}
 @media(max-height:700px){.cover-token{width:29px;height:29px;bottom:17%;font-size:15px}.cover-chip{width:35px;height:35px}}
 @media(prefers-reduced-motion:reduce){.cover-card{animation:none!important}}
+
+/* V4 bespoke classical engraved cards. Only card artwork/material; table and movement unchanged. */
+.playing-card{background:linear-gradient(135deg,#fffefa,#f9f2df 72%,#eadbc0);border-color:#b7a484;color:#202b31}
+.playing-card.red{color:#a82d38}
+.playing-card::after{inset:3.2%;border:1px solid #bca47a59;border-radius:4%;box-shadow:inset 0 0 0 1px #fff3}
+.playing-card::before{content:"";position:absolute;inset:5%;border:1px solid #c8b39424;border-radius:3%;pointer-events:none}
+.card-corner{gap:0;line-height:.98;font-variant-numeric:lining-nums;color:inherit}
+.card-corner b{font-size:clamp(8px,20cqw,20px);font-weight:700;letter-spacing:-.08em}
+.card-corner svg{width:clamp(6px,14cqw,14px)}
+.card-center{inset:12% 18%}
+.court-card .card-center{inset:10% 18%}
+.court-engraving{width:100%;height:100%;filter:drop-shadow(0 .3px .1px #774c2930)}
+.ace-engraving{width:100%;height:100%}
+.pips svg{transform:rotate(var(--pip-turn,0deg))}
+.pips span{width:32%;height:20%;filter:drop-shadow(0 .3px 0 #0001)}
+:is(.mini-deck,.cover-deck,.cover-discard,.physical-back).card-back-classic,.opponent-fan.card-back-classic i{background-image:url("./card-back.svg"),radial-gradient(ellipse at 30% 20%,#45716c,#153b3e 74%)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+:is(.mini-deck,.cover-deck,.cover-discard,.physical-back).card-back-gold,.opponent-fan.card-back-gold i{background-image:url("./card-back.svg"),radial-gradient(ellipse at 30% 20%,#a37b45,#51351e 75%)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+:is(.mini-deck,.cover-deck,.cover-discard,.physical-back).card-back-ruby,.opponent-fan.card-back-ruby i{background-image:url("./card-back.svg"),radial-gradient(ellipse at 30% 20%,#a44b55,#512033 75%)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+.cover-deck>b,.cover-deck>i,.cover-deck>span{display:none}

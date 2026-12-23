@@ -29,7 +29,13 @@ function wheelArt(prefix,outer=true,rotor=true){
 }
 function drawMenuWheel(){$('menuWheel').innerHTML=wheelArt('menu',true,true)}
 function drawWheel(){const outer=document.createElementNS('http://www.w3.org/2000/svg','svg');outer.setAttribute('viewBox','0 0 240 240');outer.setAttribute('aria-hidden','true');outer.classList.add('wheel-outer');outer.innerHTML=wheelArt('outer',true,false);$('wheelFrame').prepend(outer);$('wheel').innerHTML=wheelArt('rotor',false,true)}
-function buildBoard(){const board=$('board');board.innerHTML='<button class="zero" data-num="0">0</button>';for(let r=0;r<12;r++){for(let c=0;c<3;c++){const n=r*3+c+1,e=document.createElement('button');e.className='num '+color(n);e.textContent=n;e.dataset.num=n;e.style.gridColumn=String(c+1);e.style.gridRow=String(r+2);board.append(e)}}for(let c=0;c<3;c++){const e=document.createElement('button');e.className='column-bet';e.textContent='2:1';e.dataset.bet='column';e.dataset.value=String(c+1);e.style.gridColumn=String(c+1);board.append(e)}}
+function buildBoard(){
+ const board=$('board');board.innerHTML='<button class="zero" data-num="0">0</button>';
+ for(let r=0;r<6;r++)for(let panel=0;panel<2;panel++)for(let c=0;c<3;c++){
+ const n=panel*18+r*3+c+1,e=document.createElement('button');e.className='num '+color(n)+(panel===1&&c===0?' fold-start':'');e.textContent=n;e.dataset.num=n;e.style.gridColumn=String(panel*3+c+1);e.style.gridRow=String(r+2);board.append(e)
+ }
+ for(let c=0;c<3;c++){const e=document.createElement('button');e.className='column-bet';e.textContent='K'+(c+1)+' · 2:1';e.setAttribute('aria-label','Kolonne '+(c+1)+' mit Auszahlung 2 zu 1');e.dataset.bet='column';e.dataset.value=String(c+1);e.style.gridColumn=String(c+4);board.append(e)}
+}
 function persist(){localStorage.setItem('rouletteV2',JSON.stringify({startBalance,balance,selected,mode,bets,round,history,rotation,ballAngle,lastWin,lastResult,removeMode}));localStorage.setItem('rouletteHistoryV2',JSON.stringify(history));updateContinueButton()}
 function readSave(){try{const raw=localStorage.getItem('rouletteV2');if(!raw)return null;const d=JSON.parse(raw);if(!d||!Number.isFinite(d.balance)||!Array.isArray(d.bets))return null;return d}catch{return null}}
 function updateContinueButton(){const d=readSave(),b=$('continueGame');if(!b)return;const valid=!!d&&Number.isFinite(d.balance)&&d.balance>=0;b.classList.toggle('hidden',!valid);if(valid)$('continueCredits').textContent=fmt(d.balance)}

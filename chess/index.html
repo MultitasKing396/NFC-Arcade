@@ -3,8 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#191817"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Schach. – NFC Arcade</title>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="app.css?v=atelier28"><link rel="stylesheet" href="assets/pieces.css?v=atelier28">
-<script src="../vendor/chess.js"></script><script src="../vendor/three.min.js"></script><script defer src="scene.js?v=atelier28"></script><script defer src="app.js?v=atelier28"></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="app.css?v=atelier29"><link rel="stylesheet" href="assets/pieces.css?v=atelier29">
+<script src="../vendor/chess.js"></script><script src="../vendor/three.min.js"></script><script defer src="scene.js?v=atelier29"></script><script defer src="app.js?v=atelier29"></script>
 </head><body data-theme="classic" data-pieces="heritage">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol>
@@ -15,6 +15,8 @@
 <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8m-2-8V4m0 6h6"/></symbol>
 <symbol id="i-light" viewBox="0 0 24 24"><path d="M9 19h6m-5 3h4M8 16c0-3-3-3-3-7a7 7 0 1 1 14 0c0 4-3 4-3 7"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-top" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol>
+<symbol id="i-perspective" viewBox="0 0 24 24"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Zm-8 4.5v9L12 21l8-4.5v-9M12 12v9"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></symbol>
 </defs></svg>
 <main id="app">
@@ -37,8 +39,15 @@
   <div class="board-stage"><div id="board-frame" class="board-frame"><div id="board-fallback" class="board" aria-label="Schachbrett" role="group"></div><div id="board3d" class="board3d hidden" aria-label="3D-Schachbrett" role="group"></div><div id="coords" class="coords" aria-hidden="true"></div></div></div>
   <div class="player" id="you"><span class="player-avatar" id="youAvatar"></span><div class="player-text"><strong id="youName"></strong><small id="youSub"></small></div><div class="captures" id="youCaptured"></div><span class="turn-dot"></span></div>
   <div id="status" class="status" role="status" aria-live="polite"></div>
-  <div class="viewbar"><div class="segmented" role="group" aria-label="Brettansicht"><button id="view2d" aria-pressed="true">2D</button><button id="view3d" aria-pressed="false">3D</button></div><button id="flip" class="small-action"><svg><use href="#i-flip"/></svg> Drehen</button><button id="cameraReset" class="small-action hidden"><svg><use href="#i-camera"/></svg> Kamera</button><button id="hint" class="small-action"><svg><use href="#i-light"/></svg> Hinweis</button></div>
-  <div class="actions"><button id="restart" class="button secondary"><svg><use href="#i-restart"/></svg> Neu starten</button><button id="undo" class="button secondary"><svg><use href="#i-undo"/></svg> Zug zurück</button></div>
+  <div class="control-deck" aria-label="Schach-Bedienleiste">
+   <div class="viewbar">
+    <div class="segmented" role="group" aria-label="Brettansicht"><button id="view2d" aria-pressed="true" aria-label="2D-Draufsicht"><svg><use href="#i-top"/></svg><span>2D</span></button><button id="view3d" aria-pressed="false" aria-label="3D-Perspektive"><svg><use href="#i-perspective"/></svg><span>3D</span></button></div>
+    <button id="flip" class="small-action" aria-label="Brett drehen"><svg><use href="#i-flip"/></svg><span>Drehen</span></button>
+    <button id="cameraReset" class="small-action" disabled aria-label="3D-Kamera zurücksetzen"><svg><use href="#i-camera"/></svg><span>Kamera</span></button>
+    <button id="hint" class="small-action" aria-label="Hinweis"><svg><use href="#i-light"/></svg><span>Hinweis</span></button>
+   </div>
+   <div class="actions"><button id="undo" class="button secondary"><svg><use href="#i-undo"/></svg><span>Zug zurück</span></button><button id="restart" class="button secondary"><svg><use href="#i-restart"/></svg><span>Neu starten</span></button></div>
+  </div>
  </div>
 </section>
 </main>

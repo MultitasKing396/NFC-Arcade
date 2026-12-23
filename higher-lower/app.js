@@ -1,3 +1,4 @@
+import {decoCourt,decoAce,decoJoker} from "./card-art.js?v=402";
 import {makeDeck,judge,cardName} from "./engine.js";
 const $=id=>document.getElementById(id);
 $('openSetup').onclick=()=>$('setupSheet').hidden=false;$('closeSetup').onclick=()=>$('setupSheet').hidden=true;
@@ -57,16 +58,15 @@ function setButtons(on){els.higher.disabled=!on;els.lower.disabled=!on;if(twoPla
 const symbols={"♠":"M50 10C32 31 12 41 12 60Q12 84 39 80L34 96H66L61 80Q88 84 88 60C88 41 68 31 50 10Z","♥":"M50 92C14 63 5 45 12 26Q25 4 50 28Q75 4 88 26C95 45 86 63 50 92Z","♦":"M50 3L85 50L50 97L15 50Z","♣":"M50 14C28 14 25 36 35 47C5 35 1 77 25 80Q37 83 44 72L35 96H65L56 72Q65 83 77 80C101 77 95 35 65 47C75 36 72 14 50 14Z"};
 function suit(s,cls=""){return '<svg class="'+cls+'" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="'+symbols[s]+'"/></svg>';}
 function cardMarkup(c){
- if(c.joker)return '<span class="corner"><b>J</b><i>★</i></span><span class="joker-face"><svg viewBox="0 0 100 140"><path d="M50 5L62 46L95 55L62 63L50 104L38 63L5 55L38 46Z" fill="#c99544" stroke="#674b29" stroke-width="2"/><circle cx="50" cy="55" r="13" fill="#293d64" stroke="#f8dca6" stroke-width="3"/><path d="M20 120h60M28 126h44" stroke="#b48b4f" stroke-width="2"/></svg><b>JOKER</b></span><span class="corner bottom"><b>J</b><i>★</i></span>';
+ if(c.joker)return '<span class="corner"><b>J</b><i>★</i></span><span class="joker-face">'+decoJoker()+'<b>JOKER</b></span><span class="corner bottom"><b>J</b><i>★</i></span>';
  const n=c.value,coords={2:[[50,20],[50,80]],3:[[50,20],[50,50],[50,80]],4:[[23,20],[77,20],[23,80],[77,80]],5:[[23,20],[77,20],[50,50],[23,80],[77,80]],6:[[23,20],[77,20],[23,50],[77,50],[23,80],[77,80]],7:[[23,20],[77,20],[23,50],[77,50],[23,80],[77,80],[50,35]],8:[[23,20],[77,20],[23,50],[77,50],[23,80],[77,80],[50,35],[50,65]],9:[[23,15],[77,15],[23,37],[77,37],[23,63],[77,63],[23,85],[77,85],[50,50]],10:[[23,15],[77,15],[23,37],[77,37],[23,63],[77,63],[23,85],[77,85],[50,24],[50,76]]};
- const court=n===13?'M12 28L24 42L50 12L76 42L88 28L80 57H20Z':n===12?'M16 35L30 19L50 33L70 19L84 35L78 57H22Z':'M19 30L34 16H66L81 30L76 52H24Z';
- const face=n===1?suit(c.suit,"ace-mark"):n>=11?'<svg class="court-mark" viewBox="0 0 100 140"><rect x="4" y="4" width="92" height="132" rx="8" fill="#f3e5cb" stroke="#c49d57" stroke-width="1.5"/><path d="M10 136V92L30 71H70L90 92V136" fill="#385571" stroke="#243449" stroke-width="2"/><path d="M20 136L34 71L50 105L66 71L80 136" fill="#a43d50"/><path d="M32 73L50 92L68 73" fill="none" stroke="#e0b66a" stroke-width="5"/><path d="M30 50Q28 78 50 82Q72 78 70 50" fill="#eac091" stroke="#71543b" stroke-width="1.5"/><path d="'+court+'" fill="#d2a24d" stroke="#76522f" stroke-width="2"/><path d="M39 61h5m12 0h5M44 70q6 5 12 0" fill="none" stroke="#574435" stroke-width="2"/><path d="M17 133L83 100M20 99L79 133" fill="none" stroke="#dfb96d" stroke-width="2"/></svg>':'<span class="pips">'+coords[n].map(([x,y])=>'<span style="left:'+x+'%;top:'+y+'%">'+suit(c.suit)+'</span>').join('')+'</span>';
+ const face=n===1?decoAce(symbols[c.suit]):n>=11?decoCourt(n,c.suit,symbols[c.suit]):'<span class="pips">'+coords[n].map(([x,y])=>'<span style="left:'+x+'%;top:'+y+'%;--pip-turn:'+(y>57?'180deg':'0deg')+'">'+suit(c.suit)+'</span>').join('')+'</span>';
  return '<span class="corner"><b>'+c.label+'</b>'+suit(c.suit)+'</span><span class="face">'+face+'</span><span class="corner bottom"><b>'+c.label+'</b>'+suit(c.suit)+'</span>';
 }
 function renderCard(el,c,back=false){
- el.classList.remove('card-back','joker-card','red','black','correct','wrong');
+ el.classList.remove('card-back','joker-card','red','black','correct','wrong','court-card','ace-card','number-card');
  if(back){el.classList.add('card-back');el.innerHTML='<span class="back-emblem">✦</span>';}
- else{el.classList.add(c.joker?'joker-card':c.suitClass);el.innerHTML=cardMarkup(c);}
+ else{el.classList.add(c.joker?'joker-card':c.suitClass);if(!c.joker)el.classList.add(c.value===1?'ace-card':c.value>10?'court-card':'number-card');el.innerHTML=cardMarkup(c);}
 }
 function renderCover(){
  let saved=null;for(const btn of document.querySelectorAll('[data-mode]')){try{const v=JSON.parse(localStorage.getItem('guessCardState_'+btn.dataset.mode));if(v?.current&&!v.finished){saved=v.current;break}}catch{}}

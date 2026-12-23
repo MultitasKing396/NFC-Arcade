@@ -158,3 +158,22 @@ body[data-theme="cosmic"] .cover-stage,body[data-theme="cosmic"] .table{backgrou
 @media(max-height:700px){.deck-stack{height:36%;max-height:115px}.discard-stack{height:34%;max-height:104px}.deck-caption{font-size:8px}.cover-card[style="--i:1"]{top:11%}}
 .deck-stack{grid-template-rows:minmax(0,1fr) 24px}
 .deck-stack .deck-caption{padding-top:12px}
+
+/* V4 custom Art-Deco card set; only card faces/materials and backs are changed. */
+.playing-card:not(.card-back):not(.empty-discard){background:linear-gradient(140deg,#fffdfa 1%,var(--paper) 60%,#ebdec3);border-color:#bca16f}
+.playing-card:not(.card-back):not(.empty-discard)::after{inset:3.2%;border:1px solid #c2a16a72;border-radius:4%;box-shadow:inset 0 0 0 1px #fff3}
+.playing-card:not(.card-back):not(.empty-discard)::before{content:"";position:absolute;inset:5%;border:1px solid #c3a4752b;border-radius:3%;pointer-events:none}
+.corner{font-variant-numeric:lining-nums;letter-spacing:-.05em;line-height:.96;gap:2px}
+.corner b{font-weight:700;font-size:clamp(13px,19cqw,35px)}
+.corner svg{width:clamp(9px,13cqw,23px)}
+.face{inset:12% 18%}
+.court-card .face{inset:9% 17%}
+.deco-court,.deco-ace{width:100%;height:100%;filter:drop-shadow(0 .3px .1px #7f5a311e)}
+.pips svg{transform:rotate(var(--pip-turn,0deg))}
+.pips span{width:32%;height:21%;filter:drop-shadow(0 .3px 0 #0001)}
+.joker-face{inset:11% 13%;gap:3px}
+.joker-card{background:radial-gradient(ellipse,#fdf7df,#ecd4a0)!important}
+.deck-top:not(.empty-deck),.card-back:not(.empty-deck){background-image:url("./card-back.svg"),radial-gradient(ellipse at 30% 20%,var(--bg2),var(--cardback) 70%)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+.back-emblem{display:none}
+body[data-theme="cyber"] .deck-top:not(.empty-deck),body[data-theme="cyber"] .card-back:not(.empty-deck){background-image:url("./card-back.svg"),radial-gradient(ellipse at 25% 20%,#7458a5,#312c68 75%)!important}
+body[data-theme="cosmic"] .deck-top:not(.empty-deck),body[data-theme="cosmic"] .card-back:not(.empty-deck){background-image:url("./card-back.svg"),radial-gradient(ellipse at 25% 20%,#89607c,#452b57 75%)!important}

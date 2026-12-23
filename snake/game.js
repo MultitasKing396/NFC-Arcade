@@ -12,6 +12,7 @@ let snake=[],food=null,particles=[],score=0,best=0,difficulty='normal',wallMode=
 let direction={x:1,y:0},queued={x:1,y:0},running=false,paused=false,over=false,started=false;
 let lastFrame=0,acc=0,stepMs=speeds.normal,moveProgress=0,previousSnake=[],toastUntil=0,foodPulse=0,countdown=0,countdownAt=0;
 let raf=0,deathAnimAt=0,deathOverlayShown=false,deathPoint=null,foodImpact=null,headAngle=0,headTime=0;
+let slitherSteps=0;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -32,7 +33,7 @@ function randomFood(){
  return p;
 }
 function reset(){
- snake=[{x:8,y:11},{x:7,y:11},{x:6,y:11}];previousSnake=snake.map(s=>({...s}));
+ slitherSteps=0;snake=[{x:8,y:11},{x:7,y:11},{x:6,y:11}];previousSnake=snake.map(s=>({...s}));
  direction={x:1,y:0};queued={x:1,y:0};score=0;food=randomFood();particles=[];
  running=false;paused=false;over=false;started=false;countdown=0;acc=0;moveProgress=0;stepMs=speeds[difficulty];deathAnimAt=0;deathOverlayShown=false;deathPoint=null;foodImpact=null;headAngle=0;headTime=0;$('boardShell').classList.remove('death-shake');
  best=record();updateMetrics();$('pauseBtn').textContent='Ⅱ';hideOverlay();draw(0);save();
@@ -56,7 +57,7 @@ function move(){
  const grows=h.x===food.x&&h.y===food.y;
  const body=grows?snake:snake.slice(0,-1);
  if(body.some(s=>s.x===h.x&&s.y===h.y)){deathPoint={x:(h.x+.5)*CELL,y:(h.y+.5)*CELL};finish();return}
- previousSnake=snake.map(s=>({...s}));snake.unshift(h);
+ previousSnake=snake.map(s=>({...s}));snake.unshift(h);slitherSteps++;
  if(grows){
   const eaten={...food};foodImpact={x:(food.x+.5)*CELL,y:(food.y+.5)*CELL,at:performance.now(),type:food.type};const scoreEl=$('score');scoreEl.classList.remove('score-pulse');void scoreEl.offsetWidth;scoreEl.classList.add('score-pulse');score+=eaten.type==='gold'?3:eaten.type==='frost'?2:1;
   if(score>best){best=score;setRecord()}
@@ -144,6 +145,77 @@ function drawSnake(t,now){
  const h=pts[0],death=deathAnimAt?clamp((now-deathAnimAt)/920,0,1):0,targetAngle=Math.atan2(direction.y,direction.x);const da=Math.atan2(Math.sin(targetAngle-headAngle),Math.cos(targetAngle-headAngle));headAngle+=da*(reduceMotion?1:1-Math.exp(-Math.max(0,Math.min(70,now-headTime))/45));headTime=now;const angle=headAngle+Math.PI*death;
  for(const {x,y} of copies(h)){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.beginPath();ctx.ellipse(1,4,16,12,0,0,Math.PI*2);ctx.fillStyle='#001008aa';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;ctx.beginPath();ctx.moveTo(-14,-8);ctx.bezierCurveTo(-9,-16,11,-14,17,-6);ctx.bezierCurveTo(22,0,16,10,7,12);ctx.bezierCurveTo(-4,15,-14,10,-16,3);ctx.closePath();const hg=ctx.createLinearGradient(0,-14,0,13);hg.addColorStop(0,pal[1]);hg.addColorStop(.3,pal[0]);hg.addColorStop(.55,pal[2]);hg.addColorStop(1,pal[3]);ctx.fillStyle=hg;ctx.fill();ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(0,-8,7.5,2.1,-.15,0,Math.PI*2);ctx.fill();ctx.strokeStyle=pal[0]+'99';ctx.stroke();ctx.strokeStyle='#274b2acc';ctx.beginPath();ctx.moveTo(-9,-4);ctx.quadraticCurveTo(0,-8,12,-4);ctx.moveTo(-9,4);ctx.quadraticCurveTo(0,8,12,4);ctx.stroke();for(const ey of [-6.6,6.6]){ctx.beginPath();ctx.ellipse(7,ey,4,3.8,0,0,Math.PI*2);ctx.fillStyle='#e7c566';ctx.fill();ctx.beginPath();ctx.ellipse(8,ey,1.15,3.1,0,0,Math.PI*2);ctx.fillStyle='#101a10';ctx.fill();ctx.fillStyle='#fff4c9';ctx.beginPath();ctx.arc(7,ey-1,.8,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#284329';for(const ey of [-2,2]){ctx.beginPath();ctx.arc(15,ey,1,0,Math.PI*2);ctx.fill()}if(!death&&!reduceMotion&&now%2300<330){const n=Math.sin(now%2300/330*Math.PI)*8;ctx.strokeStyle='#d56a83';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(16+n,0);ctx.lineTo(19+n,-2);ctx.moveTo(16+n,0);ctx.lineTo(19+n,2);ctx.stroke()}ctx.restore()}
 }
+/* Gameplay-only articulated slither. The existing animated home uses drawSnake unchanged.
+ * The path interpolates real collision cells but never feeds back into the rules. */
+function slitherCurve(t,now){
+ const raw=smoothPoints(t);if(!raw.length)return [];
+ // Unwrap neighboring tile centers before spline generation; the finished ribbon is duplicated
+ // across only the required screen edges. This prevents a false diagonal through a wormhole.
+ const knots=[{...raw[0]}];for(let i=1;i<raw.length;i++){
+  let dx=raw[i].x-raw[i-1].x,dy=raw[i].y-raw[i-1].y;
+  if(wallMode==='wormhole'){dx-=Math.round(dx/SIZE)*SIZE;dy-=Math.round(dy/SIZE)*SIZE}
+  knots.push({x:knots[i-1].x+dx,y:knots[i-1].y+dy});
+ }
+ if(knots.length===1)return [{...knots[0],nx:0,ny:1,tx:-1,ty:0,w:12,arc:0}];
+ const sub=knots.length>160?3:knots.length>65?5:9,base=[];
+ // Centripetal-style restrained cubic tangents round the grid corners without flattening
+ // the curve or overshooting a turn into another logical cell.
+ const at=i=>knots[Math.max(0,Math.min(knots.length-1,i))];
+ for(let i=0;i<knots.length-1;i++){const a=at(i-1),b=at(i),c=at(i+1),d=at(i+2);
+  const k=.42;const m1={x:(c.x-a.x)*k,y:(c.y-a.y)*k},m2={x:(d.x-b.x)*k,y:(d.y-b.y)*k};
+  for(let j=0;j<sub;j++){const u=j/sub,u2=u*u,u3=u2*u,h00=2*u3-3*u2+1,h10=u3-2*u2+u,h01=-2*u3+3*u2,h11=u3-u2;
+   base.push({x:h00*b.x+h10*m1.x+h01*c.x+h11*m2.x,y:h00*b.y+h10*m1.y+h01*c.y+h11*m2.y})}
+ }
+ const tail=knots[knots.length-1],prev=knots[knots.length-2],tx=tail.x-prev.x,ty=tail.y-prev.y,norm=Math.hypot(tx,ty)||1;base.push({...tail});base.push({x:tail.x+tx/norm*9,y:tail.y+ty/norm*9});
+ let total=0;const dist=[0];for(let i=1;i<base.length;i++){total+=Math.hypot(base[i].x-base[i-1].x,base[i].y-base[i-1].y);dist.push(total)}
+ const travel=slitherSteps+t;const death=deathAnimAt?clamp((now-deathAnimAt)/950,0,1):0;const phase=travel*Math.PI*2*.42+.35;
+ const curve=base.map((p,i)=>{const a=base[Math.max(0,i-1)],b=base[Math.min(base.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy)||1;
+  const u=dist[i]/Math.max(1,total),normalX=-dy/n,normalY=dx/n;
+  // A traveling wave is applied along arclength, not just rotating the sprite. Its head
+  // has smaller sway, the middle sweeps visibly, and the light tail follows through.
+  const amp=reduceMotion?0:(3.0+5.8*Math.sin(Math.PI*Math.min(1,u*.90)))*(1-.68*death);
+  const bend=amp*Math.sin(phase-dist[i]/CELL*Math.PI*2/2.75);
+  const w=(12.0-9.6*Math.pow(u,3.8))* (1+.045*Math.sin(phase-dist[i]*.05));
+  return{x:p.x+normalX*bend,y:p.y+normalY*bend,w,arc:dist[i]}
+ });
+ // Recompute tangents on the displaced curve: each scale and head genuinely articulates.
+ for(let i=0;i<curve.length;i++){const a=curve[Math.max(0,i-1)],b=curve[Math.min(curve.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy)||1;Object.assign(curve[i],{tx:dx/n,ty:dy/n,nx:-dy/n,ny:dx/n})}
+ return curve;
+}
+function drawGameSnake(t,now){
+ const q=slitherCurve(t,now);if(!q.length)return;const pal=[['#f0ffd0','#b3dc61','#4c9436','#184524'],['#dcf4ea','#79cbd5','#367a92','#153b52'],['#fff2bb','#e2b85d','#a56a37','#593a22'],['#f5dfed','#caa0d7','#8166b0','#412f63']][Math.floor(score/5)%4];
+ const extent={minX:Math.min(...q.map(p=>p.x))-21,maxX:Math.max(...q.map(p=>p.x))+21,minY:Math.min(...q.map(p=>p.y))-21,maxY:Math.max(...q.map(p=>p.y))+21};
+ const copies=[];if(wallMode==='wormhole'){for(let x=Math.ceil(-extent.maxX/SIZE);x<=Math.floor((SIZE-extent.minX)/SIZE);x++)for(let y=Math.ceil(-extent.maxY/SIZE);y<=Math.floor((SIZE-extent.minY)/SIZE);y++)copies.push([x*SIZE,y*SIZE])}else copies.push([0,0]);
+ function ribbon(scale=1){const p=new Path2D();q.forEach((v,i)=>{const x=v.x+v.nx*v.w*scale,y=v.y+v.ny*v.w*scale;i?p.lineTo(x,y):p.moveTo(x,y)});for(let i=q.length-1;i>=0;i--){const v=q[i];p.lineTo(v.x-v.nx*v.w*scale,v.y-v.ny*v.w*scale)}p.closePath();return p}
+ const shape=ribbon(),surface=ribbon(.96);const death=deathAnimAt?clamp((now-deathAnimAt)/920,0,1):0;
+ for(const [ox,oy] of copies){ctx.save();ctx.translate(ox,oy);
+  // One uninterrupted shaded ribbon instead of isolated capsule sprites.
+  ctx.save();ctx.translate(1.7,4.2);ctx.fillStyle='#061409b8';ctx.shadowColor='#030c05';ctx.shadowBlur=6;ctx.fill(shape);ctx.restore();
+  ctx.fillStyle=pal[3];ctx.fill(shape);
+  ctx.save();ctx.clip(surface);
+  // Overlapping narrow cross-sections use directional light, so highlights follow every bend.
+  for(let i=0;i<q.length-1;i++){
+   const a=q[i],b=q[i+1],pa={x:a.x+a.nx*a.w,y:a.y+a.ny*a.w},na={x:a.x-a.nx*a.w,y:a.y-a.ny*a.w};
+   const light=ctx.createLinearGradient(pa.x,pa.y,na.x,na.y);const shine=.42+.10*(a.ny*-1+a.nx*-.55);
+   light.addColorStop(0,pal[3]);light.addColorStop(.15,pal[2]);light.addColorStop(Math.max(.24,Math.min(.59,shine)),pal[1]);light.addColorStop(.54,pal[0]);light.addColorStop(.72,pal[2]);light.addColorStop(1,pal[3]);ctx.fillStyle=light;
+   ctx.beginPath();ctx.moveTo(pa.x-a.tx*.8,pa.y-a.ty*.8);ctx.lineTo(b.x+b.nx*b.w+b.tx*.8,b.y+b.ny*b.w+b.ty*.8);ctx.lineTo(b.x-b.nx*b.w+b.tx*.8,b.y-b.ny*b.w+b.ty*.8);ctx.lineTo(na.x-a.tx*.8,na.y-a.ty*.8);ctx.closePath();ctx.fill();
+  }
+  // Small offset scales run along the continuous skin and turn naturally with the spline.
+  let last=-20;for(let i=2;i<q.length-2;i++){const v=q[i];if(v.arc-last<7.2)continue;last=v.arc;ctx.save();ctx.translate(v.x,v.y);ctx.rotate(Math.atan2(v.ty,v.tx));ctx.strokeStyle='#193d2366';ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(-2,-v.w*.84);ctx.quadraticCurveTo(5,-v.w*.48,1,0);ctx.quadraticCurveTo(5,v.w*.48,-2,v.w*.84);ctx.stroke();ctx.strokeStyle='#f6ffd35c';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-1,-v.w*.55);ctx.quadraticCurveTo(2,-v.w*.34,1,-v.w*.14);ctx.stroke();ctx.restore()}
+  ctx.restore();ctx.strokeStyle=pal[0]+'44';ctx.lineWidth=.6;ctx.stroke(shape);
+  // The head is a shaped, directional part of that same wave, not a rigid leading square.
+  const h=q[0],dirAngle=Math.atan2(direction.y,direction.x),tangent=Math.atan2(-h.ty,-h.tx),yaw=clamp(Math.atan2(Math.sin(tangent-dirAngle),Math.cos(tangent-dirAngle)),-.62,.62);
+  ctx.save();ctx.translate(h.x,h.y);ctx.rotate(dirAngle+yaw+(death?Math.PI*death:0));
+  const skull=new Path2D();skull.moveTo(-13,-7.8);skull.bezierCurveTo(-8,-13.6,6,-14,14,-8);skull.bezierCurveTo(20,-3,19,4,13,9);skull.bezierCurveTo(4,14,-8,12.7,-14,7);skull.quadraticCurveTo(-17,0,-13,-7.8);
+  ctx.save();ctx.translate(1.5,4);ctx.fillStyle='#08120cb9';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fill(skull);ctx.restore();
+  const g=ctx.createLinearGradient(0,-14,0,13);g.addColorStop(0,pal[2]);g.addColorStop(.22,pal[1]);g.addColorStop(.42,pal[0]);g.addColorStop(.69,pal[2]);g.addColorStop(1,pal[3]);ctx.fillStyle=g;ctx.fill(skull);ctx.strokeStyle=pal[0]+'88';ctx.lineWidth=.7;ctx.stroke(skull);
+  ctx.strokeStyle='#173e2990';ctx.beginPath();ctx.moveTo(-8,-5);ctx.quadraticCurveTo(0,-9,12,-4);ctx.moveTo(-8,5);ctx.quadraticCurveTo(0,9,12,4);ctx.stroke();ctx.fillStyle='#ffffff45';ctx.beginPath();ctx.ellipse(0,-7.5,7.2,1.8,-.1,0,Math.PI*2);ctx.fill();
+  for(const ey of [-6.5,6.5]){ctx.beginPath();ctx.ellipse(7,ey,4,3.5,0,0,Math.PI*2);ctx.fillStyle='#f6d174';ctx.fill();ctx.beginPath();ctx.ellipse(8.3,ey,1.3,2.9,0,0,Math.PI*2);ctx.fillStyle='#18210d';ctx.fill();ctx.fillStyle='#fff9d9';ctx.beginPath();ctx.arc(7.5,ey-1,.8,0,Math.PI*2);ctx.fill()}
+  ctx.fillStyle='#24432b';for(const e of [-2,2]){ctx.beginPath();ctx.arc(15,e,1,0,Math.PI*2);ctx.fill()}
+  if(!death&&!reduceMotion&&now%2400<350){const n=Math.sin(now%2400/350*Math.PI)*8;ctx.lineWidth=1.5;ctx.strokeStyle='#e08191';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(16+n,0);ctx.lineTo(19+n,-2);ctx.moveTo(16+n,0);ctx.lineTo(19+n,2);ctx.stroke()}
+  ctx.restore();ctx.restore();
+ }
+}
 function drawFruit(now){
  if(!food)return;
  const x=(food.x+.5)*CELL,y=(food.y+.5)*CELL;
@@ -166,7 +238,7 @@ function drawParticles(dt){
 }
 function draw(dt=0,now=performance.now()){
  ctx.setTransform(canvas.width/SIZE,0,0,canvas.height/SIZE,0,0);
- drawBoard();drawFruit(now);if(foodImpact){const a=(now-foodImpact.at)/550;if(a<1){const tint=foodImpact.type==='gold'?'#ffcd70':foodImpact.type==='frost'?'#a0e9ff':'#b8efa0';ctx.save();ctx.globalAlpha=(1-a)*.75;ctx.strokeStyle=tint;ctx.lineWidth=2;ctx.beginPath();ctx.arc(foodImpact.x,foodImpact.y,9+36*a,0,Math.PI*2);ctx.stroke();ctx.restore()}else foodImpact=null}drawSnake(moveProgress,now);drawParticles(dt);
+ drawBoard();drawFruit(now);if(foodImpact){const a=(now-foodImpact.at)/550;if(a<1){const tint=foodImpact.type==='gold'?'#ffcd70':foodImpact.type==='frost'?'#a0e9ff':'#b8efa0';ctx.save();ctx.globalAlpha=(1-a)*.75;ctx.strokeStyle=tint;ctx.lineWidth=2;ctx.beginPath();ctx.arc(foodImpact.x,foodImpact.y,9+36*a,0,Math.PI*2);ctx.stroke();ctx.restore()}else foodImpact=null}drawGameSnake(moveProgress,now);drawParticles(dt);
  if(deathAnimAt){const p=clamp((now-deathAnimAt)/1350,0,1);if(deathPoint&&p<.8){ctx.save();ctx.globalAlpha=(1-p/.8)*.72;ctx.strokeStyle='#ffae87';ctx.lineWidth=2.3;ctx.shadowColor='#ff603a';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(deathPoint.x,deathPoint.y,5+p*55,0,Math.PI*2);ctx.stroke();ctx.restore()}const vg=ctx.createRadialGradient(SIZE/2,SIZE/2,SIZE*.16,SIZE/2,SIZE/2,SIZE*.76);vg.addColorStop(0,'#1b080600');vg.addColorStop(1,`rgba(76,14,16,${.48*p})`);ctx.fillStyle=vg;ctx.fillRect(0,0,SIZE,SIZE)}
  if(!started&&!over){ctx.fillStyle='#e8f2d4';ctx.font='800 12px system-ui';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText('BEREIT?',SIZE/2,SIZE-22);ctx.shadowBlur=0}
  if(countdown>0){ctx.fillStyle='#07130dcc';ctx.fillRect(0,0,SIZE,SIZE);ctx.fillStyle='#eff8d9';ctx.font='900 100px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#9bdb6b';ctx.shadowBlur=25;ctx.fillText(String(countdown),SIZE/2,SIZE/2);ctx.shadowBlur=0;ctx.textBaseline='alphabetic'}
@@ -192,7 +264,7 @@ function startNew(){
  reset();setView('game');begin();
 }
 function loadSaved(){
- const s=readSave();if(!s)return;
+ const s=readSave();if(!s)return;slitherSteps=0;
  difficulty=s.difficulty||'normal';wallMode=s.wallMode||'classic';$('difficulty').value=difficulty;$('wallMode').value=wallMode;
  snake=s.snake;food=s.food;score=Number(s.score)||0;best=record();direction=s.direction||{x:1,y:0};queued=s.queued||direction;
  previousSnake=snake.map(p=>({...p}));running=true;paused=false;over=false;started=true;countdown=0;acc=0;moveProgress=0;stepMs=Math.max(66,speeds[difficulty]-Math.floor(score/5)*3);lastFrame=performance.now();

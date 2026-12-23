@@ -81,7 +81,7 @@ function renderLevelGrid(world){
  }
 }
 function beginLevel(id,resume){
- try{
+ try{$('game').classList.remove('is-complete');$('completion-panel').classList.add('hidden');$('game-back').setAttribute('aria-label','Pause');
   currentLevel=PipeEngine.getLevel(id);document.body.dataset.world=currentLevel.world;document.documentElement.style.setProperty('--world-accent',PipeEngine.WORLDS[currentLevel.world-1].accent);
   if(resume&&data.session&&data.session.id===id&&Array.isArray(data.session.board)&&data.session.board.length===currentLevel.size*currentLevel.size){
    session=clone(data.session);session.size=currentLevel.size;session.history=Array.isArray(session.history)?session.history:[];
@@ -89,7 +89,7 @@ function beginLevel(id,resume){
   selectedIndex=-1;busy=false;finishing=false;
   const analysis=PipeEngine.inspect(session.board,currentLevel.size,currentLevel.streamInfo);
   if(!boardRenderer){boardRenderer=new PipeVisuals.Board($('game-canvas'));boardRenderer.onTap=handleTap;boardRenderer.onDrag=handleDrag;boardRenderer.onInvalidDrop=()=>setStatus('Dieses Feld ist belegt. Wähle ein freies Feld.','warning')}
-  boardRenderer.clearFlow&&boardRenderer.clearFlow();
+  boardRenderer.clearFlow&&boardRenderer.clearFlow();boardRenderer.interactive=true;
   boardRenderer.renderBoard({...session,multi:currentLevel.streams>1},analysis);boardRenderer.setSelected(-1);
   setScreen('game');requestAnimationFrame(()=>boardRenderer.resize());
   updateGameUI(analysis);persist();if(analysis.solved&&!finishing)finishLevel(analysis);return true;
@@ -119,7 +119,7 @@ function updateGameUI(analysis){
  $('instruction-text').textContent=selectedIndex>=0&&session.board[selectedIndex]&&session.board[selectedIndex].kind==='block'
   ?'Dieses Feld ist fest. Greife ein farbiges Rohr.'
   :'Antippen dreht ein Rohr. Gedrückt halten und auf ein beliebiges freies Feld ziehen.';
- $('undo-button').disabled=!session.history.length;$('hint-button').disabled=busy;$('restart-button').disabled=busy;
+ $('undo-button').disabled=busy||!session.history.length;$('hint-button').disabled=busy;$('restart-button').disabled=busy;
  $('pause-button').disabled=busy;$('game-back').disabled=busy;
  if(boardRenderer)boardRenderer.setSelected(selectedIndex);
 }
@@ -161,7 +161,7 @@ function restartLevel(){
  if(!session||busy)return;
  openModal({eyebrow:'LEVEL RESET',title:'Neu beginnen?',message:'Die aktuelle Rohrstellung wird zurückgesetzt. Dein Kampagnenfortschritt bleibt erhalten.',actions:[
   {label:'Weiter spielen',quiet:true},
-  {label:'Level neu starten',primary:true,run:()=>{session=PipeEngine.newSession(currentLevel);selectedIndex=-1;commitState()}}
+  {label:'Level neu starten',primary:true,run:()=>{session=PipeEngine.newSession(currentLevel);selectedIndex=-1;boardRenderer.interactive=true;commitState()}}
  ]});
 }
 function finishLevel(result){
@@ -170,21 +170,24 @@ function finishLevel(result){
  Promise.resolve(boardRenderer.playCelebration(result.routes)).then(actions).catch(actions);
 }
 function completeLevel(result){
- const id=currentLevel.id,stars=PipeEngine.starsFor(session.moves,currentLevel.par),wasDone=!!data.progress.completed[id],moves=session.moves;
+ const oldUnlocked=data.progress.unlockedWorld,id=currentLevel.id,stars=PipeEngine.starsFor(session.moves,currentLevel.par),wasDone=!!data.progress.completed[id],moves=session.moves;
  data.progress.completed[id]=true;data.progress.stars[id]=Math.max(Number(data.progress.stars[id]||0),stars);
  data.progress.bestMoves[id]=Math.min(Number(data.progress.bestMoves[id]||9999),moves);
  if(!wasDone){data.progress.totalMoves=(data.progress.totalMoves||0)+moves;data.progress.totalHints=(data.progress.totalHints||0)+(session.hints||0);data.progress.attempts=(data.progress.attempts||0)+1}
  for(let w=1;w<5;w++)if(data.progress.unlockedWorld===w&&progressCount(w)>=15)data.progress.unlockedWorld=w+1;
- const newly=data.progress.unlockedWorld>currentLevel.world,next=id<100?id+1:null,canNext=!!(next&&Math.ceil(next/20)<=data.progress.unlockedWorld);
+ const newly=data.progress.unlockedWorld>oldUnlocked,next=id<100?id+1:null,canNext=!!(next&&Math.ceil(next/20)<=data.progress.unlockedWorld);
  session=null;data.session=null;busy=false;finishing=false;persist();updateHome();
- const msg=id===100?'Du hast alle 100 Level gemeistert. Das Netzwerk ist vollständig.':'Level '+String(id).padStart(2,'0')+' abgeschlossen – '+moves+' Züge.';
- openModal({eyebrow:newly?'NEUE WELT FREIGESCHALTET':'SYSTEM VOLLSTÄNDIG',title:id===100?'The Core bezwungen':'Leitung geschlossen',message:msg,
-  extra:'<div class="result-stars">'+'★'.repeat(stars)+'<span>'+'☆'.repeat(3-stars)+'</span></div><div class="result-data"><span>'+moves+' ZÜGE</span><span>PAR '+currentLevel.par+'</span></div>',
-  actions:[
-   ...(canNext?[{label:'Nächstes Level',primary:true,run:()=>startLevel(next,false)}]:[]),
-   {label:'Welten',run:showWorlds},
-   {label:'Erneut spielen',quiet:true,run:()=>startLevel(id,false)}
-  ]});
+ const all=completedCount()===100;
+ $('completion-title').textContent=all?'Alle 100 Level geschafft':id===100?'The Core bezwungen':'Leitung geschlossen';
+ $('completion-subtitle').textContent=(newly?'Neue Welt freigeschaltet · ':all?'Kampagne vollständig · ':'')+moves+' Züge · Kein Leck';
+ const starEl=$('completion-stars');starEl.setAttribute('aria-label',stars+' von 3 Sternen');Array.from(starEl.children).forEach((el,i)=>el.classList.toggle('earned',i<stars));
+ $('completion-next').querySelector('span').textContent=canNext?'Nächstes Level':'Welten ansehen';
+ $('completion-next').onclick=canNext?()=>startLevel(next,false):showWorlds;
+ $('completion-worlds').onclick=showWorlds;$('completion-retry').onclick=()=>startLevel(id,false);
+ $('completion-panel').classList.remove('hidden');$('game').classList.add('is-complete');
+ $('game-back').disabled=false;$('game-back').setAttribute('aria-label','Zur Karte');$('pause-button').disabled=true;
+ requestAnimationFrame(()=>boardRenderer.resize());
+
 }
 function pauseGame(){
  if(!session)return;persist();
@@ -211,7 +214,7 @@ $('campaign-button').addEventListener('click',showWorlds);
 $('stats-button').addEventListener('click',showStats);
 $('settings-button').addEventListener('click',showSettings);
 $('worlds-back').addEventListener('click',()=>setScreen('home'));
-$('game-back').addEventListener('click',pauseGame);$('pause-button').addEventListener('click',pauseGame);
+$('game-back').addEventListener('click',()=>session?pauseGame():showWorlds());$('pause-button').addEventListener('click',pauseGame);
 $('undo-button').addEventListener('click',undo);$('hint-button').addEventListener('click',hint);$('restart-button').addEventListener('click',restartLevel);
 document.addEventListener('keydown',e=>{
  if($('game').classList.contains('hidden')||!$('modal').classList.contains('hidden')||!session||busy)return;

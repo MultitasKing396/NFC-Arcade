@@ -1,3 +1,4 @@
+import {royalCourt,engravedAce} from "./card-art.js?v=401";
 import * as Engine from "./engine.js";
 import {chooseAction} from "./ai.js";
 import {loadProfile,saveProfile,loadGame,saveGame,clearGame,loadSeries,saveSeries} from "./storage.js";
@@ -69,17 +70,13 @@ function renderHome() {
 const symbolPaths={"♠":"M50 10C32 31 12 41 12 60Q12 84 39 80L34 96H66L61 80Q88 84 88 60C88 41 68 31 50 10Z","♥":"M50 92C14 63 5 45 12 26Q25 4 50 28Q75 4 88 26C95 45 86 63 50 92Z","♦":"M50 3L85 50L50 97L15 50Z","♣":"M50 14C28 14 25 36 35 47C5 35 1 77 25 80Q37 83 44 72L35 96H65L56 72Q65 83 77 80C101 77 95 35 65 47C75 36 72 14 50 14Z"};
 function suitMark(suit,cls=""){return '<svg class="'+cls+'" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="'+symbolPaths[suit]+'"/></svg>';}
 function pips(rank,suit){
- const n=Number(rank); if(n===14)return suitMark(suit,"single-pip");
- if(n>10){
-  const crown=n===13?'M15 23L24 35L40 19L55 35L64 23L58 43H21Z':n===12?'M14 30L23 22L37 33L52 22L63 30L57 43H20Z':'M18 33L29 21L52 21L62 33L56 40H24Z';
-  return '<svg class="court-art" viewBox="0 0 80 100" aria-hidden="true"><defs><pattern id="courtPattern" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 6L6 0L12 6L6 12Z" fill="none" stroke="#d6b66e" stroke-width="1"/></pattern></defs><rect x="3" y="3" width="74" height="94" rx="3" fill="#efe9d2" stroke="#bfa471"/><g stroke="#293b3b" stroke-width="1.5"><path d="M9 96V62L25 48H55L70 62V96Z" fill="#365b64"/><path d="M17 96L28 50L40 76L52 50L63 96Z" fill="#a33b37"/><path d="M25 51L40 68L55 51" fill="none" stroke="#d5aa4a" stroke-width="4"/><path d="M26 41Q21 61 39 65Q58 60 54 41" fill="#f3cb9b"/><path d="'+crown+'" fill="#d2a84d"/><path d="M29 49H34M45 49H50M37 56Q40 59 44 56" fill="none"/><path d="M11 92L68 62M15 70L56 93" stroke="#d6b66e" stroke-width="2"/><path d="M31 96V82H49V96" fill="#d6b66e"/></g></svg>';
- }
+ const n=Number(rank);if(n===14)return engravedAce(symbolPaths[suit]);if(n>10)return royalCourt(n,suit,symbolPaths[suit]);
  const coords={6:[[22,20],[78,20],[22,50],[78,50],[22,80],[78,80]],7:[[22,20],[78,20],[22,50],[78,50],[22,80],[78,80],[50,35]],8:[[22,20],[78,20],[22,50],[78,50],[22,80],[78,80],[50,35],[50,65]],9:[[22,15],[78,15],[22,37],[78,37],[22,63],[78,63],[22,85],[78,85],[50,50]],10:[[22,15],[78,15],[22,37],[78,37],[22,63],[78,63],[22,85],[78,85],[50,24],[50,76]]};
- return '<span class="pips">'+(coords[n]||[[50,50]]).map(([x,y])=>'<span style="left:'+x+'%;top:'+y+'%">'+suitMark(suit)+'</span>').join('')+'</span>';
+ return '<span class="pips">'+(coords[n]||[[50,50]]).map(([x,y])=>'<span style="left:'+x+'%;top:'+y+'%;--pip-turn:'+(y>57?'180deg':'0deg')+'">'+suitMark(suit)+'</span>').join('')+'</span>';
 }
 function cardFace(card,extraClass=""){
  const red=card.suit==="♥"||card.suit==="♦", rank=Engine.rankText(card.rank);
- return '<span class="playing-card '+(red?'red ':'')+extraClass+'"><span class="card-corner card-top"><b>'+rank+'</b>'+suitMark(card.suit)+'</span><span class="card-center">'+pips(card.rank,card.suit)+'</span><span class="card-corner card-bottom"><b>'+rank+'</b>'+suitMark(card.suit)+'</span></span>';
+ return '<span class="playing-card '+(red?'red ':'')+(card.rank>10&&card.rank<14?'court-card ':card.rank===14?'ace-card ':'number-card ')+extraClass+'"><span class="card-corner card-top"><b>'+rank+'</b>'+suitMark(card.suit)+'</span><span class="card-center">'+pips(card.rank,card.suit)+'</span><span class="card-corner card-bottom"><b>'+rank+'</b>'+suitMark(card.suit)+'</span></span>';
 }
 function renderCover(){
  const saved=loadGame()?.game;const fallback=[{rank:13,suit:"♥"},{rank:14,suit:"♠"},{rank:10,suit:"♦"}];

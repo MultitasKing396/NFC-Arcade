@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" fill="none">
+<defs>
+ <pattern id="arches" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V10A10 10 0 0 1 20 10V20M4 20V10A6 6 0 0 1 16 10V20M8 20V10A2 2 0 0 1 12 10V20" stroke="#f0d7a1" stroke-opacity=".26" stroke-width=".65"/><path d="M0 0H20" stroke="#f0d7a1" stroke-opacity=".25" stroke-width=".5"/></pattern>
+ <g id="sun"><path d="M0-29V-13M0 29V13M-29 0H-13M29 0H13M-21-21L-9-9M21 21L9 9M-21 21L-9 9M21-21L9-9M-11-27L-5-13M11 27L5 13M-27 11L-13 5M27-11L13-5M11-27L5-13M-11 27L-5 13M-27-11L-13-5M27 11L13 5" stroke="#e5c889" stroke-width=".9"/><circle r="14" stroke="#f1d8a1" stroke-width="1.3"/><path d="M0-10L10 0L0 10L-10 0Z" fill="#ddbb7d" stroke="#f2d8a5" stroke-width="1"/><path d="M0-6L6 0L0 6L-6 0Z" fill="#344052"/></g></defs>
+ <rect x="4" y="4" width="92" height="142" rx="6" stroke="#eed5a2" stroke-width="1.2"/>
+ <rect x="8" y="8" width="84" height="134" rx="4" stroke="#c1a06b" stroke-width=".75"/>
+ <rect x="11" y="11" width="78" height="128" rx="3" fill="url(#arches)"/>
+ <path d="M50 15L90 50V100L50 135L10 100V50Z" fill="#253b59" fill-opacity=".56" stroke="#e5c483" stroke-width="1.2"/><path d="M50 21L84 52V98L50 129L16 98V52Z" stroke="#d2ae6c" stroke-width=".6"/><path d="M50 30L80 75L50 120L20 75Z" stroke="#e5c483" stroke-width="1"/>
+ <g transform="translate(50 75)"><use href="#sun"/></g>
+ <path d="M13 16H22V19H16V28H13ZM87 16H78V19H84V28H87ZM13 134H22V131H16V122H13ZM87 134H78V131H84V122H87Z" fill="#e7c98e"/>
+ <path d="M50 18 55 24 50 30 45 24ZM50 120 55 126 50 132 45 126Z" fill="#eaca8c"/>
+</svg>

@@ -109,3 +109,37 @@ body[data-theme=emerald] .square.dark,body[data-theme=royale] .square.dark{backg
 .hero-scene{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 14%,#000 86%,transparent 100%)}
 .capture-arrival{animation:arrival .16s cubic-bezier(.15,.8,.24,1.3) 355ms both}
 @keyframes arrival{from{opacity:0;transform:scale(.6) translateY(-4px)}to{opacity:1;transform:scale(1) translateY(0)}}
+/* V4: tactile chess control console. One inset deck with matching mechanical keys. */
+:root{--console:#261b15;--console-rim:#ae8a5a;--console-edge:#59412e;--key-top:#443329;--key-bottom:#211913;--key-border:#b89a714c;--key-ink:#f4e8d5;--key-metal:#f0d9aa;--key-metal-deep:#ba8d53}
+body[data-theme=emerald]{--console:#172c23;--console-rim:#a3b18a;--console-edge:#42634c;--key-top:#365548;--key-bottom:#192d24;--key-border:#a1c9a253}
+body[data-theme=royale]{--console:#2a2233;--console-rim:#b6a0be;--console-edge:#5b4666;--key-top:#4a3e55;--key-bottom:#2a2233;--key-border:#c6afce53}
+.match{grid-template-rows:auto auto auto auto auto;gap:8px}
+.control-deck{position:relative;display:grid;grid-template-rows:auto auto;gap:8px;padding:9px;border-radius:15px;background:var(--tile-grain),linear-gradient(150deg,var(--console-edge),var(--console) 24%,var(--console) 75%,var(--console-edge));border:1px solid var(--console-rim);box-shadow:inset 0 0 0 2px #12100d9a,inset 0 1px 5px #f4d2a52c,0 4px 0 #0b0807,0 8px 18px #0006}
+.control-deck:before{content:"";position:absolute;inset:4px;border:1px solid #e8c58920;border-radius:11px;pointer-events:none}
+.control-deck .viewbar{display:grid;grid-template-columns:1.55fr repeat(3,1fr);gap:7px;align-items:stretch}
+.control-deck .segmented{min-width:0;display:grid;grid-template-columns:1fr 1fr;padding:2px;gap:2px;border-radius:9px;background:#0e0a07b8;border:1px solid #c5a27032;box-shadow:inset 0 2px 6px #0008}
+.control-deck .segmented button,.control-deck .small-action,.control-deck .actions .button{border-radius:8px;background:linear-gradient(180deg,var(--key-top),var(--key-bottom));color:var(--key-ink);border:1px solid var(--key-border);box-shadow:inset 0 1px 0 #fef5d82c,inset 0 -2px 3px #0007,0 2px 0 #070504;transition:transform .10s,box-shadow .10s}
+.control-deck .segmented button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:4px 2px;min-height:44px;font-size:10px;font-weight:800;letter-spacing:.04em}
+.control-deck .segmented button svg{width:18px;height:18px;stroke-width:1.65}
+.control-deck .segmented button[aria-pressed=true]{color:#362a1b;background:linear-gradient(170deg,#ffecd2,var(--key-metal) 42%,var(--key-metal-deep));border-color:#f6dfa3;box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 2px #7f5a2a57,0 2px 0 #6d4c25}
+.control-deck .small-action{min-width:0;min-height:50px;padding:5px 3px;display:flex;flex-direction:column;gap:3px;justify-content:center;align-items:center;font-size:10px;font-weight:680;white-space:nowrap;letter-spacing:.015em}
+.control-deck .small-action svg{width:19px;height:19px;stroke-width:1.65;color:var(--key-metal)}
+.control-deck .small-action:disabled,.control-deck .actions .button:disabled{opacity:.55;color:#b9aa96;box-shadow:inset 0 2px 4px #0005,0 1px 0 #0a0705}
+.control-deck .small-action:disabled svg{color:#8e7c66}
+.control-deck .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.control-deck .actions .button{min-height:47px;font-size:13px;font-weight:680;display:flex;gap:8px;align-items:center;justify-content:center;padding:7px 4px;box-shadow:inset 0 1px 0 #fff2,inset 0 -2px 3px #0005,0 2px 0 #0b0805}
+.control-deck .actions .button svg{width:20px;height:20px;color:var(--key-metal);stroke-width:1.8}
+.control-deck .segmented button:active,.control-deck .small-action:active:not(:disabled),.control-deck .actions .button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 5px #0008,0 0 0 #000}
+.gamebar .icon,.home-header .icon,.sheet header .icon{border-radius:10px;border:1px solid var(--console-rim);background:var(--tile-grain),linear-gradient(145deg,var(--key-top),var(--key-bottom));color:var(--key-metal);box-shadow:inset 0 0 0 2px #0907066e,inset 0 1px 0 #f9ddb149,0 3px 0 #080605,0 5px 10px #0004}
+.gamebar .icon svg,.home-header .icon svg,.sheet header .icon svg{width:21px;height:21px}
+.home-buttons{gap:10px}.home-buttons .mode,.home-buttons .button,.sheet .button,.sheet .option,.sheet .promotion{border-radius:10px;border-color:var(--key-border);background:linear-gradient(180deg,var(--key-top),var(--key-bottom));box-shadow:inset 0 1px 0 #f5d9af3c,inset 0 -2px 4px #0007,0 3px 0 #090605,0 5px 10px #0004}
+.home-buttons .button.primary,.sheet .button.primary{color:#372712;background:linear-gradient(170deg,#fff1d2,var(--key-metal) 42%,var(--key-metal-deep));border:1px solid #f6dfa3;box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #7f5a2a69,0 3px 0 #72502d}
+.home-buttons .button.ghost{color:var(--key-metal);min-height:46px;box-shadow:inset 0 1px 0 #f5d9af2e,0 2px 0 #0b0805}
+.sheet .option[aria-pressed=true]{border-color:var(--key-metal);box-shadow:inset 0 0 0 1px #dec18b50,inset 0 0 14px #dec18b12,0 2px 0 #090605}
+.board{touch-action:none}.board .square{touch-action:none;cursor:default}.board .square.own-piece{cursor:grab}.board.dragging,.board.dragging .square{cursor:grabbing}
+.board .drag-source>.piece{opacity:.2;transform:scale(.92)}
+.board .square.drop-valid{box-shadow:inset 0 0 0 3px #9ff0ae,inset 0 0 0 60px #7aca8a46,0 0 9px #a0ffae52;z-index:4}
+.board .square.drop-invalid{box-shadow:inset 0 0 0 3px #fa988b,inset 0 0 0 60px #e75d4b28;z-index:4}
+.drag-float{position:fixed;z-index:35;pointer-events:none;transform:translate(-50%,-55%) scale(1.05);filter:drop-shadow(3px 10px 5px #100a07ad);opacity:1;will-change:left,top}
+@media(max-height:700px){.match{gap:5px}.control-deck{padding:7px;gap:6px;border-radius:12px}.control-deck .viewbar,.control-deck .actions{gap:5px}.control-deck .small-action{min-height:44px;font-size:9px;gap:1px}.control-deck .small-action svg,.control-deck .segmented button svg{width:17px;height:17px}.control-deck .segmented button{min-height:38px;gap:1px;font-size:9px}.control-deck .actions .button{min-height:40px;font-size:12px}.board-stage{height:min(calc(100vw - 24px),46dvh,588px)}}
+@media(max-width:350px){.control-deck .viewbar{grid-template-columns:1.5fr repeat(3,1fr);gap:4px}.control-deck .small-action{font-size:9px}.control-deck .actions .button{font-size:11px}.control-deck .actions .button svg{width:17px;height:17px}}

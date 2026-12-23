@@ -245,7 +245,7 @@ function showResult(){
   $("resultMedal").classList.toggle("draw",winner===0);
   $("resultSeriesScore").hidden=series.bestOf<=1;
   $("resultSeriesScore").textContent=series.complete?(seriesWinner()===1?"TURNIERSIEG · ":"TURNIER VERLOREN · ")+series.wins[0]+" : "+series.wins[1]:"SERIENSTAND · "+series.wins[0]+" : "+series.wins[1];
-  $("resultAgain").querySelector("span").textContent=series.active?"NÄCHSTE RUNDE":"REVANCHE";
+  $("resultAgain").querySelector(".action-label").textContent=series.active?"NÄCHSTE RUNDE":"REVANCHE";
   $("turnPanel").hidden=true;$("resultModal").hidden=false;document.querySelector(".result-inline-actions").hidden=false;document.querySelector(".game-actions").hidden=true;$("resultAgain").focus();
 }
 function handleResultAction(){

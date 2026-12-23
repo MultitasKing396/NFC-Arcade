@@ -143,12 +143,12 @@ ChessScene.prototype.setBoard=function(matrix,opts={}){
  for(let r=0;r<8;r++)for(let f=0;f<8;f++){
   const p=matrix[r][f];if(!p)continue;const sq=String.fromCharCode(97+f)+(8-r),from=moveMap[sq],origin=from||sq;
   let mesh=old[origin];if(mesh&&mesh.userData.type===p.type&&mesh.userData.color===p.color){delete old[origin]}else mesh=this.makePiece(p.type,p.color);
-  delete mesh.userData.motion;mesh.userData.square=sq;const target=at(sq);mesh.position.copy(from?at(from):target);
-  if(from)mesh.userData.motion={from:mesh.position.clone(),to:target,start:now,duration:opts.last.captured?330:300,lift:opts.last.piece==='n'?.34:.105,baseRotation:mesh.rotation.clone(),baseScale:mesh.scale.clone()};
+  delete mesh.userData.motion;mesh.userData.square=sq;const target=at(sq),dropped=from&&this.pendingDrop?.from===from&&this.pendingDrop?.to===sq;mesh.position.copy(dropped?this.pendingDrop.position:from?at(from):target);
+  if(from)mesh.userData.motion={from:mesh.position.clone(),to:target,start:now,duration:dropped?160:opts.last.captured?330:300,lift:dropped ? .02 :opts.last.piece==='n'?.34:.105,baseRotation:mesh.rotation.clone(),baseScale:mesh.scale.clone()};
   if(mesh.parent!==this.pieceGroup)this.pieceGroup.add(mesh);next[sq]=mesh
  }
  for(const mesh of Object.values(old))this.pieceGroup.remove(mesh);
- this.pieces=next;this.applyMarkers(opts)
+ this.pieces=next;this.pendingDrop=null;this.applyMarkers(opts)
 };
 ChessScene.prototype.applyMarkers=function(opts){this.dirty=true;this.last=opts.last||null;this.selected=opts.selected||null;this.targets=opts.targets||[];this.captureTargets=opts.captureTargets||[];this.hintFrom=opts.hintFrom||null;this.hintTo=opts.hintTo||null;this.checkKing=opts.checkKing||null;this.checkers=opts.checkers||[];this.renderMarkers()};
 ChessScene.prototype.renderMarkers=function(){
@@ -162,17 +162,58 @@ ChessScene.prototype.renderMarkers=function(){
  this.checkers.forEach(redRing);
  if(this.checkKing){redRing(this.checkKing);const f=this.checkKing.charCodeAt(0)-97,r=8-Number(this.checkKing[1]),dot=new T.Mesh(new T.CircleGeometry(.105,32),new T.MeshBasicMaterial({color:0xff263d,transparent:false,depthWrite:false}));dot.rotation.x=-Math.PI/2;dot.position.set(f-3.5,.115,r-3.5+.32);this.markerGroup.add(dot)}
 };
-ChessScene.prototype.pickSquare=function(e){const rect=this.renderer.domElement.getBoundingClientRect();this.pointer.x=((e.clientX-rect.left)/rect.width)*2-1;this.pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;this.ray.setFromCamera(this.pointer,this.camera);const hits=this.ray.intersectObjects(this.hitTargets,false);return hits.length?hits[0].object.userData.square:null};
+// Board ray and real figure hit testing are deliberately separate. A raised head is not the square behind it.
+ChessScene.prototype.setRay=function(e){const rect=this.renderer.domElement.getBoundingClientRect();this.pointer.x=(e.clientX-rect.left)/rect.width*2-1;this.pointer.y=-(e.clientY-rect.top)/rect.height*2+1;this.ray.setFromCamera(this.pointer,this.camera)};
+ChessScene.prototype.pickSquare=function(e){this.setRay(e);const hits=this.ray.intersectObjects(this.hitTargets,false);return hits.length?hits[0].object.userData.square:null};
+ChessScene.prototype.pickFigure=function(e,exclude=null){
+ this.setRay(e);const hits=this.ray.intersectObjects(this.pieceGroup.children,true);
+ for(const hit of hits){let o=hit.object;while(o&&o!==this.pieceGroup){if(o.userData?.square&&this.pieces[o.userData.square]===o){if(o!==exclude)return o.userData.square;break}o=o.parent}}
+ return null
+};
+ChessScene.prototype.nearSquareCenter=function(e,square){
+ if(!square)return false;const a=new T.Vector3(square.charCodeAt(0)-97-3.5,.087,8-Number(square[1])-3.5);this.root.localToWorld(a);a.project(this.camera);const r=this.renderer.domElement.getBoundingClientRect(),x=r.left+(a.x+1)*r.width/2,y=r.top+(1-a.y)*r.height/2;return Math.hypot(e.clientX-x,e.clientY-y)<Math.max(5,Math.min(9,r.width*.021))
+};
+ChessScene.prototype.boardPoint=function(e){
+ this.setRay(e);const point=new T.Vector3();if(!this.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.087),point))return null;this.root.worldToLocal(point);return point
+};
+ChessScene.prototype.setDropHover=function(square,valid){
+ if(!this.dropMarker){this.dropMarker=new T.Mesh(new T.RingGeometry(.34,.48,40),new T.MeshBasicMaterial({color:0x9fe0a2,transparent:true,opacity:.93,depthTest:false,side:T.DoubleSide}));this.dropMarker.rotation.x=-Math.PI/2;this.dropMarker.renderOrder=12;this.root.add(this.dropMarker)}
+ this.dropMarker.visible=!!square;if(square){this.dropMarker.position.set(square.charCodeAt(0)-97-3.5,.12,8-Number(square[1])-3.5);this.dropMarker.material.color.setHex(valid?0x84e4a6:0xf29280)}this.dirty=true
+};
 ChessScene.prototype.bind=function(){
- const el=this.renderer.domElement;const pointers=new Map();let pinch=null;
+ const el=this.renderer.domElement,pointers=new Map();let pinch=null;
  const notify=()=>{this.dirty=true;this.opts.onCamera?.()};
- const resetDrag=()=>{if(this.drag?.piece&&this.drag.pieceStart)this.drag.piece.position.copy(this.drag.pieceStart);this.drag=null};
+ const resetDrag=(notifyApp=false)=>{const d=this.drag;if(d?.piece&&d.pieceStart)d.piece.position.copy(d.pieceStart);this.drag=null;this.pendingDrop=null;this.setDropHover(null,false);this.renderer.shadowMap.needsUpdate=true;this.dirty=true;if(notifyApp&&d?.moved&&d.piece)this.opts.onDragCancel?.()};
+ this.cancelGesture=()=>{resetDrag(false);pointers.clear();pinch=null};
  const pair=()=>{const p=[...pointers.values()];if(p.length<2)return null;return{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}};
  el.addEventListener('contextmenu',e=>e.preventDefault());
- el.addEventListener('pointerdown',e=>{if(!this.opts.interactive)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});el.setPointerCapture(e.pointerId);if(pointers.size>=2){resetDrag();pinch=pair();return}const square=this.pickSquare(e),orbit=e.button===2||e.shiftKey||!this.pieces[square],piece=!orbit&&square&&this.pieces[square];this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,square,piece,pieceStart:piece?piece.position.clone():null,to:square,orbit}});
- el.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2){const next=pair();if(pinch&&next){this.targetOrbitYaw-=(next.x-pinch.x)*.008;this.targetOrbitPitch=Math.max(.18,Math.min(1.48,this.targetOrbitPitch+(next.y-pinch.y)*.007));if(pinch.d>4)this.targetZoom=Math.max(.72,Math.min(1.45,this.targetZoom*(next.d/pinch.d)));this.userRotated=true;notify()}pinch=next;return}if(!this.drag||this.drag.id!==e.pointerId)return;const d=this.drag,dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>5)d.moved=true;if(!d.moved)return;if(d.piece){const target=this.pickSquare(e);if(target){d.to=target;d.piece.position.set(target.charCodeAt(0)-97-3.5,1.05,8-Number(target[1])-3.5);this.dirty=true;this.renderer.shadowMap.needsUpdate=true}}else if(this.viewMode!=='top'){this.userRotated=true;this.targetOrbitYaw-=dx*.009;this.targetOrbitPitch=Math.max(.18,Math.min(1.48,this.targetOrbitPitch+dy*.008));d.x=e.clientX;d.y=e.clientY;notify()}});
- const end=e=>{this.dirty=true;pointers.delete(e.pointerId);if(pinch){if(pointers.size===0)pinch=null;resetDrag();notify();return}if(!this.drag||this.drag.id!==e.pointerId)return;const d=this.drag;this.drag=null;if(e.type==='pointercancel'){if(d.piece&&d.pieceStart)d.piece.position.copy(d.pieceStart);return}if(d.piece&&d.pieceStart)d.piece.position.copy(d.pieceStart);if(d.moved&&d.piece&&d.to&&d.to!==d.square&&this.opts.onDrag){this.opts.onDrag(d.square,d.to);return}if(!d.moved&&d.square&&this.opts.onSquare)this.opts.onSquare(d.square);notify()};
- el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('wheel',e=>{if(!this.opts.interactive)return;e.preventDefault();this.targetZoom=Math.max(.72,Math.min(1.45,this.targetZoom-e.deltaY*.001));notify()},{passive:false});
+ el.addEventListener('pointerdown',e=>{
+  if(!this.opts.interactive)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId)}catch{}
+  if(pointers.size>=2){resetDrag(true);pinch=pair();return}
+  const boardSquare=this.pickSquare(e),figureSquare=this.pickFigure(e),square=boardSquare&&this.pieces[boardSquare]&&this.nearSquareCenter(e,boardSquare)?boardSquare:figureSquare||boardSquare,isFigure=!!(square&&this.pieces[square]),forceOrbit=e.button===2||e.shiftKey;
+  // Actual own, legally movable figures can be dragged. Opponent/blocked pieces never orbit or move under one finger.
+  const legal=!forceOrbit&&isFigure?(this.opts.legalFrom?.(square)||[]):[],piece=legal.length?this.pieces[square]:null,orbit=forceOrbit||!isFigure;
+  this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,originX:e.clientX,originY:e.clientY,moved:false,square,boardSquare,figureSquare,piece,pieceStart:piece?piece.position.clone():null,to:square,orbit,legal}
+ });
+ el.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size>=2){const next=pair();if(pinch&&next){this.targetOrbitYaw-=(next.x-pinch.x)*.008;this.targetOrbitPitch=Math.max(.18,Math.min(1.48,this.targetOrbitPitch+(next.y-pinch.y)*.007));if(pinch.d>4)this.targetZoom=Math.max(.72,Math.min(1.45,this.targetZoom*(next.d/pinch.d)));this.userRotated=true;notify()}pinch=next;return}
+  const d=this.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.moved&&Math.hypot(e.clientX-d.originX,e.clientY-d.originY)>=6){d.moved=true;if(d.piece){const confirmed=this.opts.onDragStart?.(d.square)||[];if(!confirmed.length){resetDrag();return}d.legal=confirmed}}
+  if(!d.moved)return;
+  if(d.piece){const point=this.boardPoint(e),boardTarget=this.pickSquare(e),figureTarget=this.pickFigure(e,d.piece),target=d.legal.some(m=>m.to===boardTarget)?boardTarget:d.legal.some(m=>m.to===figureTarget)?figureTarget:boardTarget;d.to=target;this.setDropHover(target&&target!==d.square?target:null,d.legal.some(m=>m.to===target));if(point){d.piece.position.set(Math.max(-4.15,Math.min(4.15,point.x)),.39,Math.max(-4.15,Math.min(4.15,point.z)));this.dirty=true;this.renderer.shadowMap.needsUpdate=true}}
+  else if(d.orbit&&this.viewMode!=='top'){this.userRotated=true;this.targetOrbitYaw-=dx*.009;this.targetOrbitPitch=Math.max(.18,Math.min(1.48,this.targetOrbitPitch+dy*.008));d.x=e.clientX;d.y=e.clientY;notify()}
+ });
+ const end=e=>{
+  this.dirty=true;pointers.delete(e.pointerId);
+  if(pinch){if(pointers.size===0)pinch=null;resetDrag(false);notify();return}
+  const d=this.drag;if(!d||d.id!==e.pointerId)return;this.drag=null;this.setDropHover(null,false);
+  if(e.type==='pointercancel'||e.type==='lostpointercapture'){if(d.piece&&d.pieceStart)d.piece.position.copy(d.pieceStart);this.renderer.shadowMap.needsUpdate=true;if(d.piece&&d.moved)this.opts.onDragCancel?.();return}
+  if(d.moved&&d.piece){const boardTarget=this.pickSquare(e),figureTarget=this.pickFigure(e,d.piece),to=d.legal.some(m=>m.to===boardTarget)?boardTarget:d.legal.some(m=>m.to===figureTarget)?figureTarget:boardTarget;if(to&&to!==d.square&&d.legal.some(m=>m.to===to)){this.pendingDrop={from:d.square,to,position:d.piece.position.clone()};const result=this.opts.onDrag?.(d.square,to);if(result==='move'){notify();return}}
+   this.pendingDrop=null;d.piece.position.copy(d.pieceStart);this.renderer.shadowMap.needsUpdate=true;this.opts.onDragCancel?.();notify();return}
+  if(!d.moved&&d.square&&this.opts.onSquare&&e.button===0){const target=this.opts.isLegalTarget?.(d.figureSquare)?d.figureSquare:this.opts.isLegalTarget?.(d.boardSquare)?d.boardSquare:d.square;this.opts.onSquare(target)}notify()
+ };
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);el.addEventListener('wheel',e=>{if(!this.opts.interactive)return;e.preventDefault();this.targetZoom=Math.max(.72,Math.min(1.45,this.targetZoom-e.deltaY*.001));notify()},{passive:false})
 };
 ChessScene.prototype.getCamera=function(){return{yaw:this.targetOrbitYaw,pitch:this.targetOrbitPitch,zoom:this.targetZoom}};
 ChessScene.prototype.setCamera=function(p){this.targetOrbitYaw=this.orbitYaw=Number.isFinite(p?.yaw)?p.yaw:.62;this.targetOrbitPitch=this.orbitPitch=Number.isFinite(p?.pitch)?Math.max(.18,Math.min(1.48,p.pitch)):.68;this.targetZoom=Number.isFinite(p?.zoom)?Math.max(.72,Math.min(1.45,p.zoom)):1;this.userRotated=true;const z=1/this.targetZoom,cp=Math.cos(this.orbitPitch),r=this.orbitRadius*z;this.camera.position.set(Math.sin(this.orbitYaw)*cp*r,Math.sin(this.orbitPitch)*r,Math.cos(this.orbitYaw)*cp*r);this.camera.lookAt(0,0,0);this.dirty=true;this.opts.onCamera?.()};
