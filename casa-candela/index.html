@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="assets/candela-ui.css?v=5">
 <link rel="stylesheet" href="assets/renovation-visuals.css?v=2">
 <link rel="stylesheet" href="assets/premium-motion.css?v=1">
-<link rel="stylesheet" href="assets/story-ui.css?v=11">
+<link rel="stylesheet" href="assets/story-ui.css?v=13">
 </head>
 <body>
 <main class="viewport" aria-label="Läster-Schwestern – Casa Candela">
@@ -39,7 +39,7 @@
         <button class="settings-hit" id="settings" aria-label="Einstellungen öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.7 2.4 2 .9L19 5l2 3.5-1.6 1.8v2.3l1.6 1.8-2 3.5-2.3-.9-2 .9L14 21h-4l-.7-3.1-2-.9L5 18l-2-3.5 1.6-1.8v-2.3L3 8.6 5 5l2.3 1.3 2-.9L10 3Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
       </div>
       <div class="resource-bar" aria-label="Spielressourcen">
-        <div class="resource-pill energy-pill"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg></span><span class="resource-label energy-label">ENERGIE <span id="energy-countdown" hidden></span></span><strong class="value" id="energy-value">50/50</strong></div>
+        <div class="resource-pill energy-pill"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg></span><span class="resource-label energy-label">ENERGIE <span id="energy-countdown" hidden></span></span><strong class="value" id="energy-value">67/67</strong></div>
         <button class="resource-pill coins-pill header-action" data-tab="shop" aria-label="Münzen und Ausbau öffnen"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2.5"/><path d="M12 5.5 14 9l4 .7-3 2.9.9 4.1-3.9-2-3.9 2 .9-4.1-3-2.9L10 9Z"/></svg></span><span class="resource-label">AUSBAU <span aria-hidden="true">›</span></span><strong class="value" id="coins-value">0</strong><span class="nav-icon shop-mini" aria-hidden="true"></span></button>
         <button class="resource-pill recipes-pill header-action" data-tab="recipes" aria-label="Rezepte öffnen"><span class="nav-icon" aria-hidden="true"></span><span class="recipe-header-label">Rezepte <span aria-hidden="true">›</span></span></button>
       </div>
@@ -91,8 +91,8 @@
 <script src="assets/upgrade-art.js?v=1"></script>
 <script src="assets/renovation-visuals.js?v=2"></script>
 <script src="assets/premium-motion.js?v=1"></script>
-<script src="assets/story-campaign.js?v=11"></script>
-<script src="assets/story-ui.js?v=11"></script>
+<script src="assets/story-campaign.js?v=13"></script>
+<script src="assets/story-ui.js?v=13"></script>
 <script>
 (() => {
   'use strict';
@@ -102,7 +102,7 @@
   const COLS = 8;
   const ROWS = 8;
   const SIZE = COLS * ROWS;
-  const MAX_ENERGY = 50;
+  const MAX_ENERGY = 67;
   const DRINK_CHAIN = 5, DRINK_UNLOCK_LEVEL = 5, CAMPAIGN_FINAL_RUF = 380;
   const REGEN_MS = 10_000;
   const SAVE_KEY = 'candela-merge-v8';
@@ -173,7 +173,6 @@
   const FREE_DECLINE_COOLDOWN = 60*60*1000;
   let activeUpgradeCategory = 'plants';
   let lastRenderedRestaurantLevel = 0;
-  let scenePreviewTimer;
   function recipeForFresh(index) {
     const pool=recipes.filter(recipe=>recipe.unlockLevel===1);
     const recipe=pool[index % pool.length] || recipes[0];
@@ -208,7 +207,6 @@
     const slug = guest?.portrait || String(id).replace(/[^a-z0-9-]/gi,'');
     return 'assets/portraits/' + slug + (guest && !guest.unlockLevel ? '.png' : '.svg');
   }
-  const rewards = [10, 25, 50, 90, 150];
   const seedItems = [
     [8, 0, 0], [9, 0, 0],
     [16, 1, 0], [17, 1, 0],
@@ -244,12 +242,46 @@
 
   let state = freshState();
   let selected = -1;
+  let observedSaveRaw = null;
+  let savedFingerprint = '';
+  let staleSession = false;
+
+  function parseSavedBoard(raw) {
+    try {
+      const candidate = JSON.parse(raw || 'null');
+      return candidate && Array.isArray(candidate.board) && [36,42,56,SIZE].includes(candidate.board.length) ? candidate : null;
+    } catch { return null; }
+  }
+
+  function finiteNumber(value, fallback = 0) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+  }
+
+  function lockOutdatedSession() {
+    if (staleSession) return;
+    staleSession = true;
+    // Do not write an older in-memory board over a newer tab or installed view.
+    // The full-screen confirmation cannot be dismissed into the stale game.
+    STAGE.inert = true;
+    const overlay = document.createElement('div');
+    overlay.setAttribute('role','alertdialog');
+    overlay.setAttribute('aria-modal','true');
+    overlay.setAttribute('aria-labelledby','save-conflict-title');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(22,42,34,.84);color:#553720;font-family:inherit';
+    overlay.innerHTML = '<section style="max-width:340px;width:100%;padding:22px;border:2px solid #d5aa67;border-radius:20px;background:#fff2d6;box-shadow:0 12px 30px #152b24a3;text-align:center"><h2 id="save-conflict-title" style="font-size:20px;margin:0 0 12px;color:#176e64">Neuerer Spielstand verfügbar</h2><p style="font-size:15px;line-height:1.45;margin:0 0 18px">Casa Candela wurde in einer anderen Ansicht weitergespielt. Lade den aktuellen Spielstand, bevor du hier weiterspielst. So bleibt dein Fortschritt erhalten.</p><button id="save-conflict-reload" type="button" style="padding:13px 15px;border:0;border-radius:12px;background:#176e64;color:white;font:inherit;font-weight:700;min-height:44px">Aktuellen Spielstand laden</button></section>';
+    document.body.append(overlay);
+    const button = overlay.querySelector('button');
+    button.addEventListener('click', () => location.reload());
+    if (!document.hidden) button.focus();
+  }
 
   function load() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY) || 'null';
-      const saved = JSON.parse(raw);
-      if (!saved || !Array.isArray(saved.board)) return;
+      observedSaveRaw = localStorage.getItem(SAVE_KEY);
+      const currentSave = parseSavedBoard(observedSaveRaw);
+      const saved = currentSave || parseSavedBoard(localStorage.getItem(LEGACY_SAVE_KEY));
+      if (!saved) return;
 
       const legacy = saved.board.length === 36;
       const migrating = saved.board.length === 56 || saved.board.length === 42 || legacy;
@@ -260,7 +292,7 @@
       const legacyChainMap = [2, 0, 4]; // Mais → Tortillas, Tomate → Gemüse, Limette → Saucen/Dips
       const migratedProducerChains = new Set();
       saved.board.forEach((item, index) => {
-        if (!item) return;
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return;
         const oldChain = clamp(Math.floor(Number(item.chain) || 0), 0, legacy ? 2 : chains.length - 1);
         const chain = legacy ? legacyChainMap[oldChain] : oldChain;
         const position = Math.floor(index / oldCols) * COLS + index % oldCols;
@@ -275,20 +307,22 @@
       });
 
       state = { ...freshState(), ...saved, board, boardCols: COLS, boardRows: ROWS };
-      state.restaurantLevel = saved.progressionVersion ? clamp(Math.floor(Number(saved.restaurantLevel)||1),1,10) : 1;
+      state.restaurantLevel = saved.progressionVersion ? clamp(Math.floor(finiteNumber(saved.restaurantLevel,1)),1,10) : 1;
       const savedProducers = Array.isArray(saved.producers) ? saved.producers : [];
       state.producers = chains.slice(0,activeChainCount()).map((_, chain) => ({
         chain,
-        level: clamp(Number(savedProducers.find(item => item && item.chain === chain)?.level) || 0, 0, 5)
+        level: clamp(Math.floor(finiteNumber(savedProducers.find(item => item && item.chain === chain)?.level)), 0, 5)
       }));
       migratedProducerChains.forEach(chain => {
         if (!state.producers.some(item => item.chain === chain)) state.producers.push({ chain, level: 0 });
       });
-      state.energy = clamp(Number(state.energy) || 0, 0, MAX_ENERGY);
-      state.coins = Math.trunc(Number(state.coins) || 0);
+      state.energy = clamp(Math.floor(finiteNumber(state.energy, MAX_ENERGY)), 0, MAX_ENERGY);
+      const savedEnergyAt = finiteNumber(state.energyAt);
+      state.energyAt = savedEnergyAt > 0 ? Math.min(Date.now(), savedEnergyAt) : Date.now();
+      state.coins = Math.trunc(finiteNumber(state.coins)); // intentional negative discard debt is preserved
       state.renovations = {};
       if (saved.progressionVersion && saved.renovations && typeof saved.renovations === 'object') {
-        upgradeCategories.forEach(c=>state.renovations[c.id]=clamp(Math.floor(Number(saved.renovations[c.id])||0),0,10));
+        upgradeCategories.forEach(c=>state.renovations[c.id]=clamp(Math.floor(finiteNumber(saved.renovations[c.id])),0,10));
       } else if (Array.isArray(saved.upgrades)) {
         const migration=['decor','lamps','plants','bar'];
         saved.upgrades.forEach(n=>{if(migration[n])state.renovations[migration[n]]=1;});
@@ -297,8 +331,8 @@
       state.campaignCompleted = Boolean(saved.campaignCompleted) && state.restaurantLevel === 10 && state.reputation >= CAMPAIGN_FINAL_RUF;
       state.nextFreeDeclineAt = Math.max(0,Math.min(Date.now()+FREE_DECLINE_COOLDOWN,Number(saved.nextFreeDeclineAt)||0));
       state.progressionVersion=1;
-      state.served = Math.max(0, Number(state.served) || 0);
-      state.merges = Math.max(0, Number(state.merges) || 0);
+      state.served = Math.max(0, Math.floor(finiteNumber(state.served)));
+      state.merges = Math.max(0, Math.floor(finiteNumber(state.merges)));
       const ordersValid = Boolean(saved.progressionVersion) && !legacy && Array.isArray(saved.orders) && saved.orders.length === 3 &&
         saved.orders.every(order => order && recipes.some(recipe => recipe.id === order.recipeId && recipe.unlockLevel <= state.restaurantLevel) && Array.isArray(order.progress));
       if (ordersValid) {
@@ -328,7 +362,7 @@
       const guestPointer = Number(state.nextGuestIndex);
       state.nextGuestIndex = Number.isInteger(guestPointer) ? clamp(guestPointer, 0, guests.length - 1) : 3;
       selected = -1;
-      if (migrating || !localStorage.getItem(SAVE_KEY)) save();
+      if (migrating || !currentSave) save();
     } catch (error) {
       console.warn('Candela-Spielstand konnte nicht geladen werden:', error);
     }
@@ -372,10 +406,46 @@
     state.boardInitialized = true;
   }
 
+  function checkSaveOwnership() {
+    if (staleSession) return false;
+    try {
+      if (localStorage.getItem(SAVE_KEY) !== observedSaveRaw) {
+        lockOutdatedSession();
+        return false;
+      }
+    } catch { /* Storage restrictions should not prevent playing. */ }
+    return true;
+  }
+
+  function showStorageWarning() {
+    if (document.getElementById('save-storage-warning')) return;
+    const warning = document.createElement('div');
+    warning.id = 'save-storage-warning';
+    warning.setAttribute('role','alert');
+    warning.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 10px);z-index:2147483645;padding:10px 12px;border:1px solid #d5aa67;border-radius:12px;background:#fff2d6;color:#633f22;box-shadow:0 6px 16px #152b2477;text-align:center;font-size:13px;font-weight:650;pointer-events:none';
+    warning.textContent = 'Speichern nicht möglich. Prüfe den Gerätespeicher; dein Fortschritt kann verloren gehen.';
+    document.body.append(warning);
+  }
+
   function save() {
-    state.lastSaved = Date.now();
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
-    catch (error) { console.warn('Candela-Spielstand konnte nicht gespeichert werden:', error); }
+    if (!checkSaveOwnership()) return false;
+    try {
+      // No write for an idle max-energy save: energyAt changes every requested HUD redraw.
+      // Compare only durable gameplay state, not the presentation timestamp.
+      const fingerprint = JSON.stringify({ ...state, lastSaved: 0, energyAt: state.energy >= MAX_ENERGY ? 0 : state.energyAt });
+      if (fingerprint === savedFingerprint) return true;
+      state.lastSaved = Date.now();
+      const raw = JSON.stringify(state);
+      localStorage.setItem(SAVE_KEY, raw);
+      observedSaveRaw = raw;
+      savedFingerprint = fingerprint;
+      document.getElementById('save-storage-warning')?.remove();
+      return true;
+    } catch (error) {
+      console.warn('Candela-Spielstand konnte nicht gespeichert werden:', error);
+      showStorageWarning();
+      return false;
+    }
   }
 
   function tickEnergy() {
@@ -393,10 +463,15 @@
     }
   }
 
+  let visualFeedbackTimer;
   function notify(message) {
-    // Keep accessible feedback without obscuring the playing field.
+    // All feedback is announced; only failures and useful correction hints need a visual pill.
     toastEl.textContent = message;
+    clearTimeout(visualFeedbackTimer);
+    const important=/^(Keine Energie|Das Spielfeld ist voll|Für .* wird noch |Ein Bedienelement konnte nicht|Spielstand konnte nicht)/i.test(String(message));
+    toastEl.classList.toggle('ui-feedback-visible',important && modalEl.hidden);
     if (!modalEl.hidden) $('#modal-status').textContent = message;
+    if (important && modalEl.hidden) visualFeedbackTimer=setTimeout(()=>toastEl.classList.remove('ui-feedback-visible'),3400);
   }
 
   function animateChange(element, kind = 'produce') { window.CANDELA_MOTION?.change(element, kind); }
@@ -553,11 +628,14 @@
         cell.dataset.itemKey = key;
         if (occupied) cell.dataset.chain = String(item.chain);
         else delete cell.dataset.chain;
-        cell.setAttribute('aria-label', producer ? chains[item.chain].shortName + ' Erzeuger, Energie 1, antippen oder verschieben' : 'Spielfeld ' + (index + 1));
+        cell.setAttribute('aria-label', producer ? chains[item.chain].shortName + ' Erzeuger, Energie 1, antippen oder verschieben' :
+          occupied ? 'Feld ' + (index + 1) + ': ' + chains[item.chain].levels[item.level].name + ', Stufe ' + (item.level + 1) : 'Spielfeld ' + (index + 1) + ', frei');
       }
       cell.classList.toggle('occupied', occupied);
       cell.classList.toggle('producer-cell', producer);
       cell.classList.toggle('selected', index === selected && occupied && !producer);
+      if (occupied && !producer) cell.setAttribute('aria-pressed', String(index === selected));
+      else cell.removeAttribute('aria-pressed');
     });
   }
 
@@ -873,7 +951,17 @@
     return button ? Number(button.dataset.order) : -1;
   }
 
+  let modalReturnFocus = null;
+  function syncModalInert() {
+    const modalOpen=!modalEl.hidden, renovationOpen=!$('#renovation-view').hidden;
+    $('.game-header').inert=modalOpen||renovationOpen;
+    $('.play-area').inert=modalOpen||renovationOpen;
+    $('#renovation-view').inert=modalOpen;
+  }
   function showModal(title, html, buttons = [{ label: 'Schließen', action: closeModal }]) {
+    if(modalEl.hidden)modalReturnFocus=document.activeElement;
+    hideIngredientInfo();
+    toastEl.classList.remove('ui-feedback-visible');
     $('#modal-title').textContent = title;
     $('#modal-content').innerHTML = html;
     $('#modal-status').textContent = '';
@@ -881,6 +969,7 @@
     target.innerHTML = '';
     buttons.forEach(entry => {
       const button = document.createElement('button');
+      button.type='button';
       button.className = 'modal-button';
       button.textContent = entry.label;
       button.addEventListener('click', () => {
@@ -890,9 +979,27 @@
       target.appendChild(button);
     });
     modalEl.hidden = false;
+    syncModalInert();
+    $('.modal',modalEl).scrollTop=0;
+    $('#modal-close').focus({preventScroll:true});
   }
-
-  function closeModal() { modalEl.hidden = true; }
+  function closeModal() {
+    if(modalEl.hidden)return;
+    modalEl.hidden = true;
+    syncModalInert();
+    const previous=modalReturnFocus;modalReturnFocus=null;
+    if(previous?.isConnected&&!previous.closest('[hidden],[inert]')&&previous!==document.body)previous.focus({preventScroll:true});
+  }
+  document.addEventListener('keydown',event=>{
+    if(modalEl.hidden||STAGE.inert)return;
+    if(event.key==='Escape'){event.preventDefault();closeModal();return;}
+    if(event.key!=='Tab')return;
+    const items=$$('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])',modalEl).filter(el=>el.getClientRects().length&&!el.closest('[hidden],[inert]'));
+    if(!items.length){event.preventDefault();return;}
+    const first=items[0],last=items[items.length-1],inside=items.includes(document.activeElement);
+    if(event.shiftKey&&(!inside||document.activeElement===first)){event.preventDefault();last.focus();}
+    else if(!event.shiftKey&&(!inside||document.activeElement===last)){event.preventDefault();first.focus();}
+  });
 
   function sceneForLevel(level) { return window.CANDELA_RESTAURANT_SCENES?.[level-1] || null; }
   function renderMilestone() {
@@ -1009,16 +1116,18 @@
     if(window.CandelaStoryUI)window.CandelaStoryUI.openJournal(bookHtml);else showModal('Rezeptbuch von Abuela',bookHtml);
   }
 
-  function openMissions() {
-    showModal('Tagesmissionen', `<p>⭐ Bediene 5 Gäste: <b>${Math.min(5, state.served)}/5</b></p><p>🥘 Stelle 10 Merge-Kombinationen her: <b>${Math.min(10, state.merges || 0)}/10</b></p><p>🪙 Sammle 100 Münzen: <b>${Math.min(100, state.coins)}/100</b></p>`);
-  }
-
   function openKitchen() {
-    showModal('Küche von Casa Candela', '<p>Die '+(chainUnlocked(DRINK_CHAIN)?'sechs':'fünf')+' beweglichen Erzeuger auf dem Spielfeld liefern Gemüse, Fleisch, Tortillas, Meeresfrüchte sowie Käse und Dips'+(chainUnlocked(DRINK_CHAIN)?' und Getränke':'')+'. Jeder Einsatz kostet 1 Energiepunkt.</p><p>Verschmelze zwei gleiche Zutaten derselben Stufe. Die Gäste bestellen Gerichte, für die Zutaten aus mehreren Produktionsketten benötigt werden. Tippe auf eine Bestellung, um die Zutatenliste zu sehen, und ziehe die passenden Zutaten auf den Gast.</p>');
+    const drinks=chainUnlocked(DRINK_CHAIN);
+    showModal('Spielanleitung', '<p><b>Zutaten herstellen</b> – Tippe auf einen der '+(drinks?'sechs':'fünf')+' Erzeuger auf dem Spielfeld. Jeder Einsatz kostet 1 Energiepunkt. Du kannst bis zu '+MAX_ENERGY+' Energie speichern; alle 10 Sekunden lädt 1 Punkt nach.</p>'+
+      '<p><b>Verschmelzen</b> – Ziehe zwei gleiche Zutaten derselben Stufe aufeinander oder tippe erst die eine, dann die andere an. Erzeuger selbst werden nicht verschmolzen.</p>'+
+      '<p><b>Bestellungen</b> – Ziehe eine passende Zutat auf den Gast oder wähle sie an und tippe den Gast an. Bei langen Bestellungen wische horizontal durch die Zutaten. Tippe auf den Gast ohne gewählte Zutat, um alle Details und die Ablehnung zu sehen.</p>'+
+      '<p><b>Restaurant</b> – Verdiene Münzen mit Bestellungen, kaufe Ausbauten für Ruf und tippe bewusst auf „Restaurantstufe erhöhen“, wenn genug Ruf erreicht ist. Wische durch die Ausbaukategorien; neue Rezepte und Gäste folgen mit den Stufen'+(drinks?'.':', die Getränkestation ab Stufe 5.')+'</p>'+
+      '<p><b>Klatsch & Tratsch</b> – Geschichten sind freiwillig. Öffne den Balken, antworte oder archiviere und lies später im Rezeptbuch unter Geschichte.</p>');
   }
 
   function openSettings() {
     showModal('Spieloptionen', `<p>Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><p>Spielstand: ${state.served} servierte Bestellungen · ${Object.values(state.renovations).reduce((a,b)=>a+b,0)} Ausbauten · Restaurantstufe ${state.restaurantLevel}.</p>`+(window.CANDELA_MOTION?.settingsHTML()||''), [
+      { label: 'Spielanleitung', action: openKitchen },
       { label: 'Spielstand zurücksetzen', action: () => showModal('Wirklich neu starten?', '<p>Alle Münzen, Zutaten und Bestellungen auf diesem Gerät werden zurückgesetzt.</p>', [
         { label: 'Ja, neu starten', action: resetGame }, { label: 'Abbrechen', action: closeModal }
       ]) },
@@ -1033,6 +1142,8 @@
     seedBoard();
     selected = -1;
     render();
+    // A confirmed reset must not resurrect the older v7 snapshot if v8 is later damaged.
+    if (save()) { try { localStorage.removeItem(LEGACY_SAVE_KEY); } catch {} }
     closeModal();
     notify('Ein neuer Tag bei Casa Candela beginnt!');
   }
@@ -1111,9 +1222,9 @@
 
     if (!drag.moved && distance > 8) {
       hideIngredientInfo();
+      drag.moved = true;
       const item = activeDragItem();
       if (!item) return;
-      drag.moved = true;
       drag.item = { ...item };
       ghostEl.innerHTML = itemVisual(drag.item);
       ghostEl.hidden = false;
@@ -1155,6 +1266,7 @@
       tapCell(move.index);
       return;
     }
+    if (!move.item) return;
 
     const orderIndex = orderFromTarget(target);
     const cell = target instanceof Element ? target.closest('[data-cell]') : null;
@@ -1245,7 +1357,15 @@
     });
     $('#modal-close').addEventListener('click', closeModal);
     modalEl.addEventListener('click', event => { if (event.target === modalEl) closeModal(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { tickEnergy(); renderHud(); } });
+    window.addEventListener('storage', event => {
+      if (event.key === SAVE_KEY || event.key === null) checkSaveOwnership();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!checkSaveOwnership()) return;
+      if (document.hidden) save();
+      else { tickEnergy(); renderHud(); save(); }
+    });
+    window.addEventListener('pagehide', () => { if (!staleSession) save(); });
     document.addEventListener('dblclick', event => event.preventDefault(), { passive: false });
     for (const type of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(type, event => event.preventDefault(), { passive: false });
     $$('.value').forEach(value => value.addEventListener('click', () => {}));
@@ -1276,7 +1396,7 @@
       console.error('Casa Candela – Fehler beim Binden der Eingaben:', error);
       notify('Ein Bedienelement konnte nicht initialisiert werden. Bitte Seite neu laden.');
     }
-    window.setInterval(() => { tickEnergy(); renderHud(); save(); }, 1000);
+    window.setInterval(() => { if (document.hidden || !checkSaveOwnership()) return; tickEnergy(); renderHud(); save(); }, 1000);
   }
 
   start();

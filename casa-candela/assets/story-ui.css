@@ -36,3 +36,16 @@
 .journal-guest-story{display:inline-block;margin-top:3px;padding:2px 4px;border-radius:4px;background:#e8c99a;color:#866044;font-size:9px;font-weight:800;line-height:1.15}
 /* Chain 5: Getränkebar retains its own recognizable aqua ingredient tint. */
 [data-chain="5"]{--producer-light:#c2f0e2;--producer-soft:#8fd7c6;--ingredient-light:color-mix(in srgb,#258f86 25%,#fff5dc);--ingredient-soft:color-mix(in srgb,#258f86 25%,#e0cba7);--chain-border:#4caaa0;--chain-badge:#267c73}
+/* V13: keep in-app warnings in the title strip, never on a guest, resource or playable tile. */
+:root{--candela-safe-top:env(safe-area-inset-top,0px);--candela-safe-bottom:env(safe-area-inset-bottom,0px)}
+.stage{padding-top:max(6px,var(--candela-safe-top));padding-bottom:max(12px,var(--candela-safe-bottom))}
+#toast.ui-feedback-visible{position:absolute;z-index:9;left:8px;right:47px;top:max(6px,var(--candela-safe-top));width:auto;height:auto;max-height:34px;padding:4px 6px;margin:0;clip:auto;white-space:normal;overflow:hidden;border:1px solid #f4d29a;border-radius:8px;background:linear-gradient(145deg,#fff1ce,#f3d09a);box-shadow:0 2px 6px #40271f55;color:#7a482c;font-size:10px;font-weight:800;line-height:1.15;text-align:center;pointer-events:none;display:flex;align-items:center;justify-content:center}
+@media(min-height:701px){#toast.ui-feedback-visible{max-height:38px;font-size:11px}}
+/* Long recipe and chronological journal lists retain their close affordance. */
+.modal .modal-close{position:sticky;float:right;top:0;right:auto;margin:-8px -4px 3px 7px;z-index:20}
+.modal h2{margin-right:0}
+.modal .candela-journal .journal-tabs{top:33px}
+/* Raised category rail cue is purposefully unobtrusive and doesn't intercept swipes. */
+.renovation-categories{scrollbar-width:thin;scrollbar-color:#b78e58 transparent}
+.renovation-categories::-webkit-scrollbar{display:block;height:3px}
+.renovation-categories::-webkit-scrollbar-thumb{background:#b78e58;border-radius:3px}

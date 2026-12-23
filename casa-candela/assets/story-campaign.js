@@ -296,21 +296,35 @@
   const copy=value=>JSON.parse(JSON.stringify(value));
   const cloneLines=lines=>lines.map(x=>({...x}));
 
+  function orderedNarrative(ids){
+    // Repair corrupted arrival order without reordering independent guest conversations.
+    const queuedChapters=ids.filter(id=>id.startsWith('chapter-')).sort((a,b)=>Number(a.slice(8))-Number(b.slice(8)));
+    const ordered=ids.map(id=>id.startsWith('chapter-')?queuedChapters.shift():id);
+    const finaleIndex=ordered.indexOf(FINALE.id),lastChapterIndex=ordered.reduce((last,id,i)=>id.startsWith('chapter-')?i:last,-1);
+    if(finaleIndex>=0&&finaleIndex<lastChapterIndex){ordered.splice(finaleIndex,1);ordered.splice(lastChapterIndex,0,FINALE.id)}
+    return ordered;
+  }
   function create(saved){
     const src=saved&&typeof saved==='object'?saved:{};
-    const unlocked=uniqueKnown(src.unlocked),read=uniqueKnown(src.read),pending=uniqueKnown(src.pending).filter(id=>!read.includes(id));
+    let unlocked=uniqueKnown(src.unlocked),read=uniqueKnown(src.read),pending=uniqueKnown(src.pending).filter(id=>!read.includes(id));
     for(const id of [...read,...pending])if(!unlocked.includes(id))unlocked.push(id);
-    const choices={},echoes={},met={};
+    const choices={},echoes={},met={},servedCount=integer(src.served);
     for(const g of GOSSIP){
       const recorded=src.choices&&src.choices[g.id];
       if(g.choices.some(c=>c.id===recorded))choices[g.id]=recorded;
-      const echo=src.echoes&&src.echoes[g.guestId];
-      const selected=g.choices.find(c=>c.id===choices[g.id]);
-      if(echo&&selected?.echo){echoes[g.guestId]={dueAt:integer(echo.dueAt),queued:!!echo.queued}}
+      const echo=src.echoes&&src.echoes[g.guestId],selected=g.choices.find(c=>c.id===choices[g.id]),eid=echoId(g.guestId);
+      if(selected?.echo){
+        // Repair interrupted/older saves that kept the answer but lost the scheduling entry.
+        // An already discovered echo remains one-time, even if its flag vanished.
+        echoes[g.guestId]={dueAt:echo?.dueAt==null?servedCount+5:integer(echo.dueAt,servedCount+5),queued:unlocked.includes(eid)};
+      }else{
+        // A malformed echo without its triggering answer must never be shown.
+        unlocked=unlocked.filter(id=>id!==eid);read=read.filter(id=>id!==eid);pending=pending.filter(id=>id!==eid);
+      }
       if(src.met&&src.met[g.guestId])met[g.guestId]=true;
       if(unlocked.includes(g.id)||choices[g.id])met[g.guestId]=true;
     }
-    const servedCount=integer(src.served);
+    pending=orderedNarrative(pending);
     return {
       version:VERSION,served:servedCount,nextGuestAt:Math.max(FIRST_GOSSIP,integer(src.nextGuestAt,FIRST_GOSSIP)),
       unlocked,read,pending,choices,echoes,met,
@@ -323,23 +337,29 @@
     story.unlocked.push(id);story.pending.push(id);return true;
   }
   function sync(story,progress={}){
-    const level=Math.min(10,Math.max(1,integer(progress.level,1)));
-    story.level=Math.max(story.level,level);
-    for(let n=1;n<=story.level;n++)enqueue(story,'chapter-'+n);
+    // Use the actual restaurant rank as authority. A repaired or migrated save
+    // must not queue future chapters merely because a stale nested rank was higher.
+    const level=Math.min(10,Math.max(1,integer(progress.level,story.level||1)));
+    story.level=level;
+    for(let n=1;n<=level;n++)enqueue(story,'chapter-'+n);
     // Never auto-finish on entering level 10, or just reaching the Ruf goal.
-    if(level===10&&integer(progress.reputation)>=FINALE_REPUTATION&&progress.campaignCompleted===true){
-      enqueue(story,FINALE.id);story.finaleUnlocked=story.unlocked.includes(FINALE.id);
-    }
+    const finalEligible=level===10&&integer(progress.reputation)>=FINALE_REPUTATION&&progress.campaignCompleted===true;
+    if(finalEligible){enqueue(story,FINALE.id);story.finaleUnlocked=story.unlocked.includes(FINALE.id)}
+    else if(Object.prototype.hasOwnProperty.call(progress,'campaignCompleted'))story.finaleUnlocked=false;
+    story.pending=orderedNarrative(story.pending);
+    // Keep historical archive entries rather than deleting players' read progress;
+    // next/journal/replay suppress anything beyond the actual repaired rank.
     return story;
   }
   function served(story,progress={}){
     sync(story,progress);const g=guestById.get(progress.guestId);
     // Numerical guest indices are deliberately not accepted: core supplies stable IDs.
     // Unknown or locked guest IDs cannot introduce or advance narrative cadence.
-    if(!g||g.unlockLevel>Math.max(1,integer(progress.level,story.level)))return story;
+    if(!g||g.unlockLevel>story.level)return story;
     story.served++;story.met[g.id]=true;
-    // After the campaign finale, free play continues without new story obligations.
-    if(story.finaleUnlocked)return story;
+    // Free play after the one-time finale is still free: optional existing guest
+    // conversations and their echoes remain discoverable, never new main chapters.
+    // The UI queues them for voluntary reading; they do not create obligations.
     const echo=story.echoes[g.id],gossipId='guest-'+g.id;
     if(story.served<story.nextGuestAt)return story;
     // Echoes are rare, tied to the same returning guest and never interrupt a chapter.
@@ -357,6 +377,13 @@
     }
     return null;
   }
+  function accessible(story,id){
+    const def=sceneDefinition(story,id);if(!def)return false;
+    if(def.kind==='finale')return story.finaleUnlocked;
+    if(def.kind==='chapter')return def.chapter<=story.level;
+    if(def.guestId)return (guestById.get(def.guestId)?.unlockLevel||99)<=story.level;
+    return false;
+  }
   function view(story,id){
     const def=sceneDefinition(story,id);if(!def)return null;
     const result={id:def.id,kind:def.kind,title:def.title,lines:cloneLines(def.lines),read:story.read.includes(id)};
@@ -367,11 +394,11 @@
   }
   function next(story){
     // Find the next unresolved scene, with chronological order preserved.
-    const id=story.pending.find(id=>story.unlocked.includes(id)&&!story.read.includes(id)&&sceneDefinition(story,id));
+    const id=story.pending.find(id=>story.unlocked.includes(id)&&!story.read.includes(id)&&accessible(story,id));
     return id?view(story,id):null;
   }
   function choose(story,id,choiceId){
-    if(!story.pending.includes(id))return null;
+    if(!story.pending.includes(id)||!accessible(story,id))return null;
     const def=byId.get(id);if(def?.kind!=='guest')return null;
     const prior=story.choices[id],selected=def.choices.find(c=>c.id===(prior||choiceId));
     if(!selected)return null;
@@ -381,7 +408,7 @@
     return {choiceId:selected.id,lines:cloneLines(selected.reply)};
   }
   function markRead(story,id){
-    if(!story.unlocked.includes(id)||!sceneDefinition(story,id))return false;
+    if(!story.unlocked.includes(id)||!accessible(story,id))return false;
     if(!story.read.includes(id))story.read.push(id);story.pending=story.pending.filter(p=>p!==id);
     if(id===FINALE.id)story.completed=true;
     return true;
@@ -389,22 +416,29 @@
   function finish(story,id){if(!story.pending.includes(id))return false;return markRead(story,id)}
   function skip(story,id){
     // Skipped scenes are still available in the journal and are NOT counted as read.
-    if(!story.pending.includes(id))return false;
+    if(!story.pending.includes(id)||!accessible(story,id))return false;
     story.pending=story.pending.filter(p=>p!==id);
     if(id===FINALE.id)story.completed=true;
     return true;
   }
-  function replay(story,id){return story.unlocked.includes(id)?view(story,id):null}
+  function replay(story,id){return story.unlocked.includes(id)&&accessible(story,id)?view(story,id):null}
   function journal(story){
     // Main plot remains in rank order; optional conversations retain arrival order.
-    return story.unlocked.map(id=>view(story,id)).filter(Boolean);
+    return orderedNarrative(story.unlocked.filter(id=>accessible(story,id))).map(id=>view(story,id)).filter(Boolean);
   }
   function guests(story,level=story.level){
     level=Math.min(10,Math.max(1,integer(level,story.level)));
     return GUESTS.map(g=>({...g,unlocked:g.unlockLevel<=level,met:!!story.met[g.id],
       sceneUnlocked:story.unlocked.includes('guest-'+g.id),sceneRead:story.read.includes('guest-'+g.id)}));
   }
-  function pendingCount(story){return story.pending.filter(id=>!story.read.includes(id)&&sceneDefinition(story,id)).length}
+  function pendingCount(story){return story.pending.filter(id=>!story.read.includes(id)&&accessible(story,id)).length}
+  function remainingOptional(story,level=story.level){
+    level=Math.min(10,Math.max(1,integer(level,story.level||1)));
+    return GUESTS.filter(g=>g.unlockLevel<=level).reduce((count,g)=>{
+      const guestId='guest-'+g.id,eid=echoId(g.id),echo=story.echoes[g.id];
+      return count+(!story.unlocked.includes(guestId)?1:0)+(echo&&story.read.includes(guestId)&&!story.unlocked.includes(eid)?1:0);
+    },0);
+  }
   // Return independent copies for display data; state and internal definitions do not leak.
-  return Object.freeze({VERSION,FINALE_REPUTATION,GUESTS:copy(GUESTS),CHAPTERS:copy(CHAPTERS),FINALE:copy(FINALE),create,sync,served,next,choose,finish,skip,markRead,replay,journal,guests,pendingCount});
+  return Object.freeze({VERSION,FINALE_REPUTATION,GUESTS:copy(GUESTS),CHAPTERS:copy(CHAPTERS),FINALE:copy(FINALE),create,sync,served,next,choose,finish,skip,markRead,replay,journal,guests,pendingCount,remainingOptional});
 });
