@@ -170,7 +170,7 @@ function calculate(){
   const cells=getLineCoords(line,cols);let first=null,count=0;
   for(const [r,c] of cells){let id=grid[r][c];if(freeSpinActive&&state.freeSymbol&&grid.some(row=>row[c]===state.freeSymbol))id=state.freeSymbol;if(id===SCAT)break;if(id===WILD){count++;continue}if(!first)first=id;if(id===first)count++;else break}
   if(!first){const firstWild=cells.find(([r,c])=>grid[r][c]===WILD);if(firstWild)first=WILD}
-  if(count>=3&&first){const sym=first===WILD?S[0]:symbol(first);const multiplier=sym.pay[Math.min(4,count-1)]||0;const amount=Math.max(1,Math.floor((state.bet/Number(state.lines))*multiplier*payout));if(amount){total+=amount;wins.push({line:index+1,cells:cells.slice(0,count),amount})}}
+  if(count>=3&&first){const sym=first===WILD?S[0]:(S.find(x=>x.id===first)||S[0]);const multiplier=sym.pay[Math.min(4,count-1)]||0;const amount=Math.max(1,Math.floor((state.bet/Number(state.lines))*multiplier*payout));if(amount){total+=amount;wins.push({line:index+1,cells:cells.slice(0,count),amount})}}
  });
  const scatters=grid.flat().filter(x=>x===SCAT).length;
  return {total,wins,scatters};
@@ -182,12 +182,34 @@ function cellMarkup(id,r,c,expanded=false,win=false){
  const art=symbol(id),special=id===SCAT?'SCATTER':id===WILD?'WILD':'';
  return '<div class="reel-cell '+(id===WILD?'wild ':id===SCAT?'scatter ':'')+(expanded?'expanded ':'')+(win?'win':'')+'" data-symbol="'+id+'" data-special="'+special+'" data-cell="'+r+'-'+c+'"><span class="sym">'+art.e+'</span></div>';
 }
+function ornamentSVG(skin,prefix){
+ const palettes={bookofra:['#f8e0a1','#b47a3c','#e7c576','#294f61'],greek:['#e8e4d8','#9b9fb0','#d3c7b1','#3d5e85'],fantasy:['#edc3f6','#8059a0','#d0b1df','#503465'],fruit:['#ffe9a4','#b26947','#eac476','#863e51']};
+ const [light,dark,mid,inlay]=palettes[skin]||palettes.bookofra,g='url(#'+prefix+'metal)';
+ let art='<svg viewBox="0 0 320 66" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+prefix+'metal" x1="0" x2="0" y1="0" y2="1"><stop stop-color="'+light+'"/><stop offset=".35" stop-color="'+mid+'"/><stop offset=".64" stop-color="'+dark+'"/><stop offset="1" stop-color="'+light+'"/></linearGradient><radialGradient id="'+prefix+'disc" cx=".35" cy=".25"><stop stop-color="'+light+'"/><stop offset=".65" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></radialGradient></defs>';
+ if(skin==='bookofra'){
+  const wing='<path d="M149 27 Q106 5 7 11 L30 20 12 23 45 34 19 36 67 48 48 51 115 56 149 42Z" fill="'+g+'" stroke="'+dark+'" stroke-width="1"/>';
+  let feathers='';for(let i=0;i<11;i++){const x=17+i*11,y=14+i*.75;feathers+='<path d="M'+x+' '+y+' Q'+(x+9)+' '+(y+12)+' '+(x+19)+' '+(y+25)+'" fill="none" stroke="'+dark+'" stroke-width="1.1"/><path d="M'+(x+2)+' '+(y+1)+' Q'+(x+10)+' '+(y+11)+' '+(x+20)+' '+(y+23)+'" fill="none" stroke="'+light+'" stroke-opacity=".7" stroke-width=".7"/>'}
+  art+='<g>'+wing+feathers+'</g><g transform="translate(320 0) scale(-1 1)">'+wing+feathers+'</g><circle cx="160" cy="31" r="26" fill="'+g+'" stroke="'+light+'" stroke-width="1.5"/><circle cx="160" cy="31" r="21" fill="url(#'+prefix+'disc)" stroke="'+dark+'" stroke-width="2"/><circle cx="160" cy="31" r="16" fill="none" stroke="'+light+'" stroke-width=".8"/><path d="M160 18a6 6 0 1 0 .01 0M160 30v17M151 35h18" fill="none" stroke="'+dark+'" stroke-width="2.5"/>';
+ }else if(skin==='greek'){
+  art+='<path d="M18 45 160 4 302 45Z" fill="'+g+'" stroke="'+dark+'" stroke-width="2"/><path d="M48 40 160 13 272 40Z" fill="'+inlay+'" stroke="'+light+'"/><rect x="15" y="46" width="290" height="10" rx="1" fill="'+g+'"/><g fill="'+light+'" font-family="Georgia" font-size="17" text-anchor="middle"><text x="160" y="36">Ω</text></g><path d="M28 52H292" stroke="'+dark+'" stroke-width="2" stroke-dasharray="9 3 2 3"/>'
+ }else if(skin==='fantasy'){
+  art+='<path d="M15 49 45 18 105 27 160 5 215 27 275 18 305 49 220 45 160 62 100 45Z" fill="'+g+'" stroke="'+dark+'" stroke-width="2"/><path d="M160 10 183 32 160 54 137 32Z" fill="'+inlay+'" stroke="'+light+'" stroke-width="2"/><path d="M160 17 176 32 160 47 144 32Z" fill="'+light+'" opacity=".65"/><g fill="'+inlay+'"><circle cx="45" cy="33" r="5"/><circle cx="275" cy="33" r="5"/><circle cx="90" cy="34" r="4"/><circle cx="230" cy="34" r="4"/></g>'
+ }else{
+  art+='<rect x="16" y="14" width="288" height="43" rx="20" fill="'+g+'" stroke="'+dark+'" stroke-width="2"/><rect x="24" y="21" width="272" height="29" rx="14" fill="'+inlay+'" stroke="'+light+'"/><g fill="'+light+'">';for(let i=0;i<15;i++)art+='<circle cx="'+(29+i*18.7)+'" cy="17" r="2"/>';art+='<text x="160" y="42" font-size="18" text-anchor="middle">◆ ◆ ◆</text></g>';
+ }
+ return art+'</svg>';
+}
+let renderedSkin=null;
+function refreshScene(){
+ const skin=state.skin||'bookofra';document.body.dataset.skin=skin;
+ if(renderedSkin!==skin){$('heroOrnament').innerHTML=ornamentSVG(skin,'hero');$('gameOrnament').innerHTML=ornamentSVG(skin,'game');renderedSkin=skin;const sign=skin==='greek'?'Ω':skin==='fantasy'?'◇':skin==='fruit'?'◆':'☥';document.querySelectorAll('.temple-pier b,.title-lockup>i').forEach(el=>el.textContent=sign)}
+}
 function drawHero(){
- const preview=state.game?.grid||[['pharaoh','eye','mask','book','scarab'],['gold','book','pharaoh','eye','ankh'],['scarab','mask','ankh','wild','pharaoh']];
+ refreshScene();const preview=state.game?.grid||[['pharaoh','eye','mask','book','scarab'],['gold','book','pharaoh','eye','ankh'],['scarab','mask','ankh','wild','pharaoh']];
  $('heroReels').innerHTML=preview.slice(0,3).flat().slice(0,15).map((id,i)=>cellMarkup(id,Math.floor(i/5),i%5)).join('');
 }
 function renderGrid(){
- if(spinning&&rollingAnimations.length)return;
+ refreshScene();if(spinning&&rollingAnimations.length)return;
  $('game').dataset.skin=state.skin||'bookofra';
  const [cols,rows]=SIZES[state.size]||SIZES['5x3'];
  if(!Array.isArray(grid)||grid.length!==rows||grid.some(row=>!Array.isArray(row)||row.length!==cols)){grid=makeGrid();save()}
@@ -199,13 +221,13 @@ function renderGrid(){
 function render(){
  if(!spinning&&!state.pending&&!state.freeSpins&&state.bet>state.balance)state.bet=affordableBet(state.balance);
  $('balance').textContent=fmt(state.balance)+' Punkte';$('betInfo').textContent=fmt(state.bet)+' Punkte';$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;
- $('themeName').textContent=themeNames[state.skin];$('lineInfo').textContent=state.lines;$('lineBadge').textContent=state.lines+' Linien';$('speedInfo').textContent=speedNames[state.speed];
+ $('themeName').textContent=themeNames[state.skin];$('roundType').textContent=bonusActive?'SCHATZKAMMER':spinning?(freeSpinActive?'FREISPIEL':'DREHUNG LÄUFT'):state.lastRoundKind==='free'?'FREISPIEL':state.lastRoundKind==='paid'?'RUNDE BEENDET':'BEREIT';$('lineInfo').textContent=state.lines;$('lineBadge').textContent=state.lines+' Linien';$('speedInfo').textContent=speedNames[state.speed];
  $('betPicker').disabled=spinning||state.freeSpins>0||bonusActive;$('linePicker').disabled=spinning||state.freeSpins>0||bonusActive;$('speedPicker').disabled=spinning||bonusActive;$('themePicker').disabled=spinning||bonusActive;$('paytableBtn').disabled=spinning||bonusActive;$('paytableAlt').disabled=spinning||bonusActive;$('paylinesToggle').disabled=spinning;
  $('spinBtn').disabled=bonusActive||(!spinning&&!state.freeSpins&&state.balance<state.bet);$('spinBtn').innerHTML=spinning?'Stoppen <span>■</span>':'Drehen <span>↻</span>';$('autoBtn').disabled=spinning||bonusActive||state.balance<state.bet&&state.freeSpins===0;$('stopBtn').disabled=!state.auto&&!spinning;$('autoBtn').textContent=state.auto?'Auto an':'Auto';$('status').textContent='';
  renderGrid();
 }
 function configure(){
- clearTimeout(autoTimer);state.auto=false;displayExpansion=null;highlighted=[];state.size="5x3";state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(10,Math.min(5000,Math.floor(Number($('stackInput').value)||100)));state.speed=$('speedSelect').value||'normal';state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.pending=null;state.pendingBonus=false;state.freeSymbol=null;state.lastWin=0;grid=makeGrid();save();showGame();render();
+ clearTimeout(autoTimer);state.auto=false;displayExpansion=null;highlighted=[];state.size="5x3";state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(10,Math.min(5000,Math.floor(Number($('stackInput').value)||100)));state.speed=$('speedSelect').value||'normal';state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.pending=null;state.pendingBonus=false;state.freeSymbol=null;state.lastWin=0;state.lastRoundKind=null;grid=makeGrid();save();showGame();render();
 }
 function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add('hidden');$('resumeBtn').classList.toggle('hidden',!state.game);$('resumeBtn').textContent='Fortsetzen · '+fmt(state.balance)+' Punkte';drawHero()}
 function showGame(){$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
@@ -222,11 +244,20 @@ async function spin(){
  $('message').textContent=free?'Freispiel · '+symbol(state.freeSymbol).name:'Die Walzen drehen sich …';
  const cols=Array.from($('reels').querySelectorAll('.reel-column')),ids=[...S.map(x=>x.id),SCAT,WILD],factor=matchMedia('(prefers-reduced-motion: reduce)').matches?.18:state.speed==='turbo'?.34:state.speed==='fast'?.62:1;
  const promises=cols.map((column,c)=>{
-  const track=column.firstElementChild,cellHeight=column.clientHeight/3, filler=6+c*2;
+  const track=column.firstElementChild,cellHeight=column.clientHeight/3, filler=10+c*3;
   const symbols=[...grid.map(row=>row[c]),...Array.from({length:filler},(_,i)=>ids[(i*3+c*2+state.spins)%ids.length]),...next.map(row=>row[c])];
   column.classList.add('spinning');column.style.setProperty('--cell-height',cellHeight+'px');track.innerHTML=symbols.map((id,i)=>cellMarkup(id,i,c)).join('');
   const travel=(symbols.length-3)*cellHeight;
-  const animation=track.animate([{transform:'translateY(0)'},{offset:.12,transform:'translateY(-'+(travel*.16)+'px)'},{offset:.83,transform:'translateY(-'+(travel-2.2)+'px)'},{offset:.95,transform:'translateY(-'+(travel+cellHeight*.09)+'px)'},{transform:'translateY(-'+travel+'px)'}],{duration:(1300+c*380)*factor,easing:'linear',fill:'forwards'});
+  const at=v=>'translate3d(0,'+(-v)+'px,0)',motionBlur=matchMedia('(prefers-reduced-motion: reduce)').matches?'blur(0px)':'blur(1.2px)';
+  const frames=[
+   {transform:at(0),filter:'blur(0px)',easing:'cubic-bezier(.45,.05,.8,.55)'},
+   {offset:.14,transform:at(travel*.13),filter:motionBlur,easing:'linear'},
+   {offset:.63,transform:at(travel*.78),filter:motionBlur,easing:'cubic-bezier(.12,.65,.25,1)'},
+   {offset:.87,transform:at(travel-cellHeight*.08),filter:'blur(.2px)',easing:'ease-out'},
+   {offset:.94,transform:at(travel+cellHeight*.065),filter:'blur(0px)',easing:'ease-in-out'},
+   {transform:at(travel),filter:'blur(0px)'}
+  ];
+  const animation=track.animate(frames,{duration:(1450+c*385)*factor,delay:c*38*factor,easing:'linear',fill:'both'});
   rollingAnimations.push(animation);
   return animation.finished.then(()=>{animation.cancel();column.classList.remove('spinning');track.innerHTML=next.map((row,r)=>cellMarkup(row[c],r,c)).join('');track.animate([{transform:'translateY(-3px)'},{transform:'translateY(0)'}],{duration:130,easing:'ease-out'});if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){/* no haptic permission required; no vibration by default */}},()=>{});
  });
@@ -237,8 +268,8 @@ async function spin(){
  else if(win>0)$('message').textContent=result.wins.length+' Gewinnlinie'+(result.wins.length===1?'':'n')+' · '+fmt(win)+' Punkte';
  else $('message').textContent='Diesmal kein Gewinn.';
  if(win>0){state.balance+=win;state.wins++}
- state.lastWin=win;state.spins++;freeSpinActive=false;state.pending=null;state.pendingBonus=result.scatters>=4;state.bonusBet=state.bet;save();render();
- $('winInfo').parentElement.classList.toggle('winning',win>0);
+ state.lastWin=win;state.lastRoundKind=free?'free':'paid';state.spins++;freeSpinActive=false;state.pending=null;state.pendingBonus=result.scatters>=4;state.bonusBet=state.bet;save();render();
+ $('winInfo').closest('.win-panel').classList.toggle('winning',win>0);
  if(result.scatters>=4)await openTreasureBonus();
  if(state.auto&&!stopping&&(state.freeSpins>0||state.balance>=state.bet))autoTimer=setTimeout(()=>{if(state.auto)spin()},800);
  else if(state.auto)stopAuto();
@@ -301,7 +332,7 @@ $('linesSelect').addEventListener('change',()=>{if(!state.freeSpins)state.lines=
 $('skinSelect').addEventListener('change',()=>{state.skin=$('skinSelect').value;drawHero();save()});
 $('speedSelect').addEventListener('change',()=>{state.speed=$('speedSelect').value;save()});
 $('sizeSelect').value=state.size;$('linesSelect').value=String(state.lines);$('skinSelect').value=state.skin||'bookofra';$('speedSelect').value=state.speed||'normal';state.startBalance=Math.max(10,Math.min(5000,Number(state.startBalance)||100));$('stackInput').value=state.startBalance;$('resumeBtn').disabled=!localStorage.getItem(KEY);
-if(state.pending){grid=state.pending.grid;freeSpinActive=state.pending.free;const result=calculate();state.balance+=result.total;state.lastWin=result.total;state.spins++;if(result.total>0)state.wins++;if(result.scatters>=3){state.freeSpins+=result.scatters>=5?12:result.scatters===4?8:6;state.freeSymbol=S[Math.floor(Math.random()*S.length)].id}state.pendingBonus=result.scatters>=4;state.bonusBet=state.bet;state.pending=null;freeSpinActive=false;save()}render();
+if(state.pending){grid=state.pending.grid;freeSpinActive=state.pending.free;const result=calculate();state.balance+=result.total;state.lastWin=result.total;state.spins++;if(result.total>0)state.wins++;if(result.scatters>=3){state.freeSpins+=result.scatters>=5?12:result.scatters===4?8:6;state.freeSymbol=S[Math.floor(Math.random()*S.length)].id}state.pendingBonus=result.scatters>=4;state.bonusBet=state.bet;state.lastRoundKind=state.pending.free?'free':'paid';state.pending=null;freeSpinActive=false;save()}render();
 if(state.game){showMenu()}else showMenu();
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});

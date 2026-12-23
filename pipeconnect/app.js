@@ -26,7 +26,7 @@ function toast(message){
 }
 function setScreen(id){
  ['home','worlds','game'].forEach(name=>$(name).classList.toggle('hidden',name!==id));
- document.body.dataset.screen=id;
+ document.body.dataset.screen=id;if(id==='home')updateHome();
  if(heroRenderer){if(id==='home')heroRenderer.resume();else heroRenderer.pause()}
  if(boardRenderer){if(id==='game'){boardRenderer.resume();requestAnimationFrame(()=>boardRenderer.resize())}else boardRenderer.pause()}
 }
@@ -82,7 +82,7 @@ function renderLevelGrid(world){
 }
 function beginLevel(id,resume){
  try{
-  currentLevel=PipeEngine.getLevel(id);
+  currentLevel=PipeEngine.getLevel(id);document.body.dataset.world=currentLevel.world;document.documentElement.style.setProperty('--world-accent',PipeEngine.WORLDS[currentLevel.world-1].accent);
   if(resume&&data.session&&data.session.id===id&&Array.isArray(data.session.board)&&data.session.board.length===currentLevel.size*currentLevel.size){
    session=clone(data.session);session.size=currentLevel.size;session.history=Array.isArray(session.history)?session.history:[];
   }else session=PipeEngine.newSession(currentLevel);
@@ -92,7 +92,7 @@ function beginLevel(id,resume){
   boardRenderer.clearFlow&&boardRenderer.clearFlow();
   boardRenderer.renderBoard({...session,multi:currentLevel.streams>1},analysis);boardRenderer.setSelected(-1);
   setScreen('game');requestAnimationFrame(()=>boardRenderer.resize());
-  updateGameUI(analysis);persist();return true;
+  updateGameUI(analysis);persist();if(analysis.solved&&!finishing)finishLevel(analysis);return true;
  }catch(error){console.error('PipeConnect level start:',error);toast('Das Level konnte nicht gestartet werden.');setScreen('home');return false}
 }
 function startLevel(id,resume){
@@ -113,9 +113,9 @@ function updateGameUI(analysis){
  $('world-progress').textContent='WELT '+currentLevel.world+' / 5';
  const visited=analysis.streams.reduce((n,s)=>n+s.visited,0),total=analysis.streams.reduce((n,s)=>n+s.total,0);
  $('progress-bar').style.width=(total?visited/total*100:0)+'%';
- $('flow-title').textContent=analysis.solved?'SYSTEM GESCHLOSSEN':analysis.activeTiles>1?'WASSER FLIESST':'QUELLE BEREIT';
+ $('flow-title').textContent=analysis.solved?'NETZ GESCHLOSSEN':analysis.mixing?'STRÖME VERMISCHT':analysis.leaks.length?'WASSER TRITT AUS':analysis.activeTiles>1?'WASSER FLIESST':'QUELLE BEREIT';$('flow-label').textContent=analysis.streams.filter(s=>s.connected).length+' / '+analysis.streams.length+' Ziele';
  $('flow-count').textContent=analysis.solved?'100%':Math.round(total?visited/total*100:0)+'%';
- setStatus(analysis.message,analysis.solved?'success':analysis.leaks.length?'leak':'idle');
+ setStatus(analysis.message,analysis.solved?'success':analysis.mixing?'warning':analysis.leaks.length?'leak':'idle');
  $('instruction-text').textContent=selectedIndex>=0&&session.board[selectedIndex]&&session.board[selectedIndex].kind==='block'
   ?'Dieses Feld ist fest. Greife ein farbiges Rohr.'
   :'Antippen dreht ein Rohr. Gedrückt halten und auf ein beliebiges freies Feld ziehen.';
@@ -165,7 +165,7 @@ function restartLevel(){
  ]});
 }
 function finishLevel(result){
- if(finishing)return;finishing=true;busy=true;updateGameUI(result);setStatus('Der Fluss ist geschlossen. Alles läuft.','success');
+ if(finishing)return;finishing=true;busy=true;updateGameUI(result);setStatus('Alle Quellen erreichen ihre Ziele. Kein Leck.','success');
  const actions=()=>completeLevel(result);
  Promise.resolve(boardRenderer.playCelebration(result.routes)).then(actions).catch(actions);
 }

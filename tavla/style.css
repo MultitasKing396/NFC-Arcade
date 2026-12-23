@@ -107,3 +107,51 @@ select,input{appearance:auto;width:100%;min-width:0;height:41px;border-radius:8p
 .trophy{font:55px Georgia;color:#d8af6a}.result-actions{display:grid;gap:10px;margin-top:15px}
 @media(max-height:700px){#menu{gap:17px}.hero-board{height:clamp(200px,42vh,300px)}.game{padding:5px 7px;grid-template-rows:32px 38px minmax(0,1fr) 45px 22px auto 19px 36px;gap:5px}.board-frame{border-width:5px;padding:5px;grid-template-rows:minmax(0,1fr) 44px minmax(0,1fr) 37px}.board-dice{top:calc((100% - 40px)/2)}.dice-panel{height:45px}.player-card{padding:4px}.stone{width:17px}.message,.move-help,.dice-log{font-size:9px}.checker-stack{padding-top:8px}.point.bottom .checker-stack{padding-bottom:8px}.checker{width:min(25px,94%)}.board-top,.board-bottom{grid-template-columns:1fr 19px 1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* V3 – six-faced dice with the actual outcome oriented toward the player */
+.board-die{--die-size:clamp(31px,8.5vw,43px);position:relative;width:var(--die-size);height:var(--die-size);padding:0;gap:0;display:block;background:none;border:none;box-shadow:none;perspective:400px;filter:drop-shadow(0 4px 2px #0007)}
+.die-cube{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));will-change:transform}
+.die-face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:6px;border-radius:6px;background:linear-gradient(145deg,#fffef0,#e1cba5);border:1px solid #fff4d8;box-shadow:inset 0 1px 2px #fff9,inset 0 -1px 1px #87663c66;backface-visibility:hidden}
+.die-face.front{transform:translateZ(calc(var(--die-size)/2))}
+.die-face.back{transform:rotateY(180deg) translateZ(calc(var(--die-size)/2))}
+.die-face.right{transform:rotateY(90deg) translateZ(calc(var(--die-size)/2))}
+.die-face.left{transform:rotateY(-90deg) translateZ(calc(var(--die-size)/2))}
+.die-face.top{transform:rotateX(90deg) translateZ(calc(var(--die-size)/2))}
+.die-face.bottom{transform:rotateX(-90deg) translateZ(calc(var(--die-size)/2))}
+.die-face .pip{background:radial-gradient(circle at 40% 40%,#4a4034,#2c241d);box-shadow:inset 0 1px 1px #0008,0 1px 0 #ffefbf91}
+.board-die.rolling{animation:diceRollV3 .69s cubic-bezier(.17,.61,.22,1) both;animation-delay:var(--die-delay)}
+.board-die.rolling .die-cube{animation:cubeRoll .69s cubic-bezier(.12,.55,.24,1) both;animation-delay:var(--die-delay)}
+@keyframes diceRollV3{0%{translate:-30px var(--die-from);scale:.5;opacity:.05;filter:drop-shadow(0 16px 8px #0006)}34%{translate:13px -13px;scale:1.04;opacity:1}55%{translate:-5px 5px;scale:.96}72%{translate:3px -4px;scale:1.03}100%{translate:0;scale:1;opacity:1;filter:drop-shadow(0 4px 2px #0007)}}
+@keyframes cubeRoll{0%{transform:rotateX(calc(var(--rx) + 540deg)) rotateY(calc(var(--ry) - 450deg)) rotateZ(-150deg)}70%{transform:rotateX(calc(var(--rx) + 20deg)) rotateY(calc(var(--ry) - 22deg)) rotateZ(9deg)}100%{transform:rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(0)}}
+.checker-await{opacity:0!important}
+.checker,.stone{box-shadow:inset 0 1px 2px #fff5,inset 0 -2px 3px #0007,0 2px 0 #70503a,0 4px 4px #0008}
+.checker.ivory,.stone.ivory{background:radial-gradient(circle at 32% 22%,#fffef1,#ebddbd 50%,#b5a27e 92%);box-shadow:inset 0 1px 2px #fff8,inset 0 -2px 2px #9f865944,0 2px 0 #9e855d,0 4px 4px #0008}
+.checker:after,.stone:after{inset:14%;border:1px solid #e1d0b672;box-shadow:inset 0 1px 2px #0007,0 1px 0 #fff2}
+.point.legal-source:not(.selected):not(.destination) .checker:last-of-type{box-shadow:inset 0 1px 2px #fff5,0 2px 0 #70503a,0 0 0 1px #f4df9caa,0 3px 4px #0008}
+.point.destination:after{background:radial-gradient(circle at 50% 30%,#fff1b145,transparent 58%);border-color:#ffe8b5;box-shadow:inset 0 0 13px #fff1b133}
+.board-frame{background:repeating-linear-gradient(3deg,#51301f 0 2px,#8c5f3d 3px 5px,#9b6b46 6px,#633b27 7px 9px);box-shadow:inset 0 0 0 2px #e2b984,inset 0 0 0 4px #4e3221,0 0 0 1px #d3a379,0 5px 0 #382319,0 9px 0 #271a13,0 17px 23px #000a}
+.board-top,.board-bottom{background:radial-gradient(ellipse at 30% 20%,#fff0c72c,transparent 54%),linear-gradient(135deg,#d1b28b,#a9825e);box-shadow:inset 0 0 9px #624127a8}
+.board-middle{background:linear-gradient(90deg,#4e2f20,#765139,#4e2f20);box-shadow:inset 0 3px 8px #20130cbb,inset 0 -1px #d0a6755a}
+.hero-inset{box-shadow:inset 0 0 0 2px #d5ac71,0 0 0 2px #bb905e,0 13px 0 #342015,0 16px 0 #231811,0 27px 38px #000b}
+.hero-grid{background:radial-gradient(ellipse at 35% 20%,#fff2ce55,transparent 57%),linear-gradient(135deg,#d9ba8e,#a97f54);box-shadow:inset 0 0 8px #69402188}
+.gold-button:not(:disabled),.quiet:not(:disabled){transition:transform .12s,filter .15s;box-shadow:inset 0 1px #fff3,0 3px 0 #503722,0 6px 9px #0007}
+.gold-button:active:not(:disabled),.quiet:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 2px #0007,0 1px 0 #503722}
+#menu:not(.hidden) .hero-inset{animation:boardArrival .65s cubic-bezier(.15,.72,.24,1) both}
+@keyframes boardArrival{from{opacity:.5;translate:0 12px;scale:.96}to{opacity:1;translate:0;scale:1}}
+@media(max-height:700px){.die-face{gap:2px;padding:5px}}
+@media(prefers-reduced-motion:reduce){.board-die.rolling,.board-die.rolling .die-cube,#menu .hero-inset{animation:none!important}}
+.hero-board{position:relative;perspective:860px}
+.hero-shadow{position:absolute;inset:23% 4% 4%;border-radius:24px;transform:rotateZ(-11deg) rotateX(10deg);background:#090705;filter:blur(20px);opacity:.7}
+.hero-inset{transform:rotateX(29deg) rotateZ(-11deg);border-width:12px;box-shadow:inset 0 0 0 2px #e3b985,inset 0 0 0 4px #57341f,0 0 0 2px #b58b5c,0 15px 0 #3f291b,0 19px 0 #241911,0 32px 38px #000b}
+.hero-grid{inset:4px;box-shadow:inset 0 0 0 2px #d1ab79,inset 0 0 12px #50351b8a;gap:1px}
+.hero-grid::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#fff1ce2b,transparent 46%,#43240f22);border-radius:4px}
+.hero-hinge{width:9px;left:calc(50% - 4.5px);background:linear-gradient(90deg,#4b2d1f,#bd8854,#52331e);box-shadow:0 0 0 1px #8e603d,0 2px 6px #0008;z-index:4}
+.hero-hinge i{position:absolute;left:-3px;right:-3px;height:20px;top:7%;border-radius:3px;border:1px solid #e0b46f;background:linear-gradient(90deg,#6a4b2a,#d9af72,#8c6036);box-shadow:0 2px 4px #0007}
+.hero-hinge i+i{top:auto;bottom:7%}
+.hero-clasps{position:absolute;inset:auto 0 -18px;display:flex;justify-content:space-around;z-index:6}
+.hero-clasps i{width:22px;height:13px;border:1px solid #e3bd7e;background:linear-gradient(145deg,#d7b17b,#876039);border-radius:3px;box-shadow:0 2px 3px #0007,inset 0 1px #fff3}
+.hero-dice{top:43%;left:44%;gap:8px;z-index:8;transform:rotate(8deg);filter:none}
+.hero-dice .board-die{--die-size:clamp(25px,8vw,33px);display:block;background:none;filter:drop-shadow(0 4px 3px #0008)}
+.hero-dice .die-face{font-size:0;gap:2px;padding:5px}
+.hero-inset{width:91%;height:90%;transform:rotateX(29deg) rotateZ(-9deg)}
+.spent-die{position:fixed;z-index:90;pointer-events:none}

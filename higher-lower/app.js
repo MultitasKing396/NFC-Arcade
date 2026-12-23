@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 $('openSetup').onclick=()=>$('setupSheet').hidden=false;$('closeSetup').onclick=()=>$('setupSheet').hidden=true;
 const els={score:$('score'),best:$('best'),theme:$('theme'),gameTitle:$('gameTitle'),controls:$('controls'),duelControls:$('duelControls'),current:$('currentCard'),next:$('nextCard'),area:document.querySelector('.card-area'),label:$('cardLabel'),message:$('message'),higher:$('higher'),lower:$('lower'),joker:$('jokerStatus'),deck:$('deckCount'),start:$('start'),overlay:$('overlay'),dialogTitle:$('dialogTitle'),dialogText:$('dialogText')};
 function setMode(next){twoPlayer=next.endsWith('2');endless=next.endsWith('E');mode=twoPlayer?next.slice(0,-1):(endless?next.slice(0,-1):next);document.querySelector('.app').classList.toggle('duel-mode',twoPlayer);els.duelControls.classList.toggle('hidden',!twoPlayer);els.gameTitle.textContent='Guess the Card.';$('modeLabel').textContent=twoPlayer?'Duell':endless?'Endlos':mode==='color'?'Rot / Schwarz':'Hoch / Tief';els.higher.textContent=mode==='higher'?'↑ HÖHER':'ROT';els.lower.textContent=mode==='higher'?'↓ NIEDRIGER':'SCHWARZ';els.higher.classList.toggle('red-choice',mode==='color');els.lower.classList.toggle('black-choice',mode==='color');els.controls.classList.toggle('color-mode',mode==='color');configureDuelButtons();try{best=Number(localStorage.getItem(bestKey())||0)}catch(e){best=0}els.best.textContent=best;els.message.textContent=endless?(mode==='higher'?'Endlos-Modus: Sammle Punkte bis alle 54 Karten durchgespielt sind.':'Endlos-Modus: Tippe Rot oder Schwarz und sammle Punkte bis zum Deckende.'):(mode==='higher'?'Tippe auf Start und rate die nächste Karte.':'Tippe auf Start und rate, ob die nächste Karte rot oder schwarz ist.');}
-let deck=[],current=null,score=0,best=0,jokerCharges=[0,0],started=false,finished=false,guess=null,waiting=false,freeRetry=false,restartArmed=false,mode='higher',twoPlayer=false,endless=false,activePlayer=1,playerScores=[0,0],shootout=false,shootoutFirst=null,shootoutOpener=1,shootoutFirstPlayer=1;
+let deck=[],current=null,discardCard=null,discardCount=0,score=0,best=0,jokerCharges=[0,0],started=false,finished=false,guess=null,waiting=false,freeRetry=false,restartArmed=false,mode='higher',twoPlayer=false,endless=false,activePlayer=1,playerScores=[0,0],shootout=false,shootoutFirst=null,shootoutOpener=1,shootoutFirstPlayer=1;
 const BEST_KEYS={higher:'higherLowerBest',color:'redBlackBest',higherE:'higherLowerEndlessBest',colorE:'redBlackEndlessBest'};
 function bestKey(){return twoPlayer?null:(mode+(endless?'E':'') in BEST_KEYS?BEST_KEYS[mode+(endless?'E':'')]:BEST_KEYS[mode])}
 function modeId(){return mode+(twoPlayer?'2':(endless?'E':''))}
@@ -19,14 +19,14 @@ function updateHomeStatuses(){
 
 function saveGameState(){
   if(!started||(!finished&&(waiting||!current)))return;
-  const state={deck,current,score,best,jokerCharges,started,finished,guess,waiting,freeRetry,restartArmed,mode,twoPlayer,endless,activePlayer,playerScores,shootout,shootoutFirst,shootoutOpener,shootoutFirstPlayer};
+  const state={deck,current,discardCard,discardCount,score,best,jokerCharges,started,finished,guess,waiting,freeRetry,restartArmed,mode,twoPlayer,endless,activePlayer,playerScores,shootout,shootoutFirst,shootoutOpener,shootoutFirstPlayer};
   try{localStorage.setItem('guessCardState_'+modeId(),JSON.stringify(state))}catch(e){}
 }
 function restoreGameState(id){
   let state;try{state=JSON.parse(localStorage.getItem('guessCardState_'+id)||'null')}catch(e){state=null}
   if(!state||!state.started||state.finished||!state.current||state.waiting||!Array.isArray(state.deck))return false;
   mode=state.mode;twoPlayer=!!state.twoPlayer;endless=!!state.endless;
-  deck=state.deck;current=state.current;score=state.score||0;best=state.best||0;jokerCharges=state.jokerCharges||[0,0];started=!!state.started;finished=!!state.finished;guess=state.guess;waiting=false;freeRetry=!!state.freeRetry;restartArmed=false;activePlayer=state.activePlayer||1;playerScores=state.playerScores||[0,0];shootout=!!state.shootout;shootoutFirst=state.shootoutFirst??null;shootoutOpener=state.shootoutOpener||1;shootoutFirstPlayer=state.shootoutFirstPlayer||1;
+  deck=state.deck;current=state.current;discardCard=state.discardCard||null;discardCount=state.discardCount||0;score=state.score||0;best=state.best||0;jokerCharges=state.jokerCharges||[0,0];started=!!state.started;finished=!!state.finished;guess=state.guess;waiting=false;freeRetry=!!state.freeRetry;restartArmed=false;activePlayer=state.activePlayer||1;playerScores=state.playerScores||[0,0];shootout=!!state.shootout;shootoutFirst=state.shootoutFirst??null;shootoutOpener=state.shootoutOpener||1;shootoutFirstPlayer=state.shootoutFirstPlayer||1;
   setMode(id);document.querySelector('.app').classList.add('playing');
   els.score.textContent=score;els.best.textContent=best;$('scoreOne').textContent=playerScores[0];$('scoreTwo').textContent=playerScores[1];
   updateJoker();updateDeck();renderCard(els.current,current,current==null);els.next.classList.add('hidden');
@@ -44,12 +44,16 @@ function configureDuelButtons(){const labels=mode==='higher'?['↑ HÖHER','↓ 
 function updatePlayerTurn(){if(!twoPlayer)return;['playerOne','playerTwo'].forEach((id,i)=>{$(id).classList.toggle('active',activePlayer===i+1);$(id).classList.toggle('inactive',activePlayer!==i+1)});['p1a','p1b','p2a','p2b'].forEach(id=>$(id).disabled=!started||finished||waiting||(activePlayer===1?!id.startsWith('p1'):!id.startsWith('p2')))}
 function setPlayerButtons(on){if(!twoPlayer)return;['p1a','p1b','p2a','p2b'].forEach(id=>$(id).disabled=!on||(activePlayer===1?!id.startsWith('p1'):!id.startsWith('p2')))}
 function finishPlayerTurn(){if(twoPlayer){activePlayer=activePlayer===1?2:1;updatePlayerTurn()}}
-function updateDeck(){els.deck.textContent=deck.length+' Karten im Deck';const badge=document.querySelector('.deck-top .deck-remaining');if(badge)badge.textContent=deck.length}
+function updateDiscard(){
+ const node=$("discardCard");if(!discardCard){node.className="playing-card empty-discard";node.innerHTML='<span class="discard-mark">×</span>';}else{node.className="playing-card";renderCard(node,discardCard);}
+ node.style.setProperty("--discard-depth",Math.min(8,Math.ceil(discardCount/4))+"px");$("discardLabel").textContent=discardCount?"Ablage · "+discardCount:"Ablage";
+}
+function updateDeck(){els.deck.textContent=deck.length+' Karten im Deck';const badge=document.querySelector('.deck-top .deck-remaining'),pile=document.querySelector(".deck-top");if(badge)badge.textContent=deck.length;if(pile){pile.style.setProperty("--deck-depth",Math.min(13,Math.ceil(deck.length/4))+"px");pile.classList.toggle("empty-deck",deck.length===0);}updateDiscard();}
 function jokerOwner(){return twoPlayer?activePlayer-1:0}
 function updateJoker(){if(twoPlayer){$('jokerOne').textContent=jokerCharges[0]+'/2 Joker';$('jokerTwo').textContent=jokerCharges[1]+'/2 Joker';els.joker.textContent='Joker: '+jokerCharges[0]+' / '+jokerCharges[1]}else{els.joker.textContent=jokerCharges[0]+'/2 geladen'}}
 function chargeJoker(){const i=jokerOwner();jokerCharges[i]=Math.min(2,jokerCharges[i]+1);updateJoker();const counter=twoPlayer?$('joker'+(i===0?'One':'Two')):els.joker;counter.classList.remove('joker-counter-pop');void counter.offsetWidth;counter.classList.add('joker-counter-pop');counter.addEventListener('animationend',()=>counter.classList.remove('joker-counter-pop'),{once:true})}
 function spendJoker(){const i=jokerOwner();if(jokerCharges[i]<=0)return false;jokerCharges[i]--;updateJoker();return true}
-function setButtons(on){els.higher.disabled=!on;els.lower.disabled=!on;if(twoPlayer)setPlayerButtons(on)}
+function setButtons(on){els.higher.disabled=!on;els.lower.disabled=!on;if(twoPlayer)setPlayerButtons(on);if(on)document.querySelectorAll(".guess-selected").forEach(n=>n.classList.remove("guess-selected"));}
 const symbols={"♠":"M50 10C32 31 12 41 12 60Q12 84 39 80L34 96H66L61 80Q88 84 88 60C88 41 68 31 50 10Z","♥":"M50 92C14 63 5 45 12 26Q25 4 50 28Q75 4 88 26C95 45 86 63 50 92Z","♦":"M50 3L85 50L50 97L15 50Z","♣":"M50 14C28 14 25 36 35 47C5 35 1 77 25 80Q37 83 44 72L35 96H65L56 72Q65 83 77 80C101 77 95 35 65 47C75 36 72 14 50 14Z"};
 function suit(s,cls=""){return '<svg class="'+cls+'" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="'+symbols[s]+'"/></svg>';}
 function cardMarkup(c){
@@ -71,21 +75,48 @@ function renderCover(){
 }
 function drawNext(){if(deck.length===0){endGame();return}dealNext()}
 let generation=0,flight=null;
-function animateCard(c,onDone,joker=false){
- const g=generation,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- flight?.cancel();renderCard(els.next,null,true);els.next.classList.remove('hidden','dealing','joker-reveal');
- els.next.style.cssText='';
- const d=document.querySelector('.deck-top').getBoundingClientRect(),t=els.next.getBoundingClientRect(),dx=d.left+d.width/2-t.left-t.width/2,dy=d.top+d.height/2-t.top-t.height/2;
- const duration=reduced?10:570;
- flight=els.next.animate([{transform:'translate('+dx+'px,'+dy+'px) rotateZ(-8deg) rotateY(0deg) scale(.72)',opacity:1},{transform:'translate('+dx*.35+'px,'+(dy*.35-14)+'px) rotateY(90deg) scale(.94)',offset:.48},{transform:'translate(0,-4px) rotateY(0deg) scale(1.02)',offset:.86},{transform:'translate(0,0) rotateY(0) scale(1)',opacity:1}],{duration,easing:'cubic-bezier(.15,.55,.3,1)',fill:'both'});
- let finished=false;const settle=()=>{if(finished)return;finished=true;if(g!==generation)return;els.next.classList.add('hidden');flight?.cancel();flight=null;if(!joker){renderCard(els.current,c);current=c;}else{chargeJoker();}if(onDone)onDone();saveGameState();};
- setTimeout(()=>{if(g===generation&&!finished)renderCard(els.next,c)},Math.round(duration*.48));
- setTimeout(settle,duration+(joker?360:0));
+const flights=new Set(),motionReduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function clearFlights(){for(const item of flights){item.animation?.cancel();item.remove();}flights.clear();els.current.classList.remove("card-pending");els.next.classList.add("hidden");}
+function rect(node){if(!node)return null;const r=node.getBoundingClientRect();return r.width&&r.height?r:null;}
+function midpoint(r){return {x:r.left+r.width/2,y:r.top+r.height/2};}
+function createPhysical(card,from,to,{flip=false,duration=550,delay=0,tilt=-8,faceDown=false}={}){
+ if(!from||!to||motionReduced)return Promise.resolve();
+ return new Promise(resolve=>{
+  const a=midpoint(from),b=midpoint(to),x=b.x-a.x,y=b.y-a.y,w=to.width,h=to.height,sx=from.width/w,sy=from.height/h,ghost=document.createElement("div");
+  ghost.className="flying-card";Object.assign(ghost.style,{left:(a.x-w/2)+"px",top:(a.y-h/2)+"px",width:w+"px",height:h+"px"});
+  const inner=document.createElement("div");inner.className="flying-card-inner";
+  const front=document.createElement("div"),back=document.createElement("div");front.className="playing-card flying-face";back.className="playing-card flying-back";renderCard(front,card);renderCard(back,null,true);inner.append(front,back);ghost.append(inner);document.body.append(ghost);flights.add(ghost);
+  if(faceDown||flip)inner.style.transform="rotateY(180deg)";
+  const lift=Math.min(36,Math.hypot(x,y)*.16+9);
+  const a1=ghost.animate([{transform:'translate(0,0) rotateZ('+tilt+'deg) scale('+sx+','+sy+')',filter:'drop-shadow(0 3px 4px #0007)'},{transform:'translate('+x*.32+'px,'+(y*.32-lift)+'px) rotateZ('+(-tilt*.6)+'deg) scale(1.02)',filter:'drop-shadow(0 15px 9px #0007)',offset:.38},{transform:'translate('+x*.93+'px,'+(y*.93-5)+'px) rotateZ(2deg) scale(1.03)',filter:'drop-shadow(0 5px 5px #0007)',offset:.83},{transform:'translate('+x+'px,'+y+'px) rotateZ(0deg) scale(1)',filter:'drop-shadow(0 2px 2px #0005)'}],{duration,delay,easing:"cubic-bezier(.15,.55,.24,1)",fill:"both"});
+  ghost.animation=a1;
+  if(flip)inner.animate([{transform:"rotateY(180deg)"},{transform:"rotateY(180deg)",offset:.21},{transform:"rotateY(0deg)",offset:.78},{transform:"rotateY(0deg)"}],{duration,delay,easing:"ease-in-out",fill:"both"});
+  let done=false;const settle=()=>{if(done)return;done=true;ghost.remove();flights.delete(ghost);resolve();};a1.onfinish=a1.oncancel=settle;
+ });
+}
+async function animateCard(c,onDone,joker=false){
+ const g=generation,deckRect=rect(document.querySelector(".deck-top")),currentRect=rect(els.current),discardRect=rect($("discardCard"));
+ if(!joker&&current){const old=current;els.current.classList.add("card-pending");
+  createPhysical(old,currentRect,discardRect,{duration:340,tilt:9}).then(()=>{if(g===generation){discardCard=old;discardCount++;updateDiscard();}});
+ }else if(!joker)els.current.classList.add("card-pending");
+ const centerRect=joker&&currentRect?{left:currentRect.left-30,top:currentRect.top-6,width:currentRect.width,height:currentRect.height}:currentRect;
+ await createPhysical(c,deckRect,centerRect,{duration:520,delay:!joker&&current?110:0,flip:true,tilt:-12});
+ if(g!==generation)return;
+ if(joker){
+  // The revealed Joker remains visible on the table briefly, then flies to the owning player's counter.
+  const owner=twoPlayer?$("joker"+(activePlayer===1?"One":"Two")):document.querySelector(".joker-mini");
+  const marker=document.createElement("div");marker.className="playing-card joker-reveal-marker";renderCard(marker,c);if(centerRect){Object.assign(marker.style,{left:centerRect.left+"px",top:centerRect.top+"px",width:centerRect.width+"px",height:centerRect.height+"px"});document.body.append(marker);flights.add(marker);}
+  if(!motionReduced)await new Promise(r=>setTimeout(r,150));if(g!==generation){marker.remove();return;}marker.remove();flights.delete(marker);
+  const end=rect(owner);const target=end?{left:end.left+end.width/2-14,top:end.top+end.height/2-20,width:28,height:40}:currentRect;
+  await createPhysical(c,centerRect,target,{duration:300,tilt:3});
+  if(g!==generation)return;chargeJoker();
+ }else{renderCard(els.current,c);els.current.classList.remove("card-pending");current=c;els.current.animate([{scale:"1.035",filter:"brightness(1.12)"},{scale:"1",filter:"brightness(1)"}],{duration:140,easing:"ease-out"});}
+ if(g!==generation)return;onDone?.();saveGameState();
 }
 function animateDeal(c,onDone){animateCard(c,onDone);}
 function animateJokerReveal(onDone){els.message.textContent='Joker gesammelt!';animateCard({joker:true,label:'JOKER'},onDone,true);}
 function dealNext(){if(!deck.length)return;const c=drawDistinctCard();if(!c)return;updateDeck();if(c.joker){animateJokerReveal(()=>{if(deck.length===0){endGame();return}dealNext()});return}animateDeal(c,()=>{waiting=false;setButtons(true);els.label.textContent='AKTUELLE KARTE · '+cardName(current);els.message.textContent=twoPlayer?'Spieler '+activePlayer+' beginnt.':mode==='color'?'Welche Farbe hat die nächste Karte?':'Ist die nächste Karte höher oder niedriger?';})}
-function start(){generation++;flight?.cancel();flight=null;els.next.classList.add('hidden');try{localStorage.removeItem("guessCardState_"+modeId())}catch(e){}closeDialog();restartArmed=false;shootout=false;shootoutFirst=null;shootoutOpener=1;shootoutFirstPlayer=1;activePlayer=1;playerScores=[0,0];$('scoreOne').textContent='0';$('scoreTwo').textContent='0';els.start.classList.remove('confirm');els.start.textContent='Neustarten';deck=makeDeck();current=null;score=0;jokerCharges=[0,0];started=true;finished=false;guess=null;waiting=true;freeRetry=false;els.score.textContent='0';updateJoker();updatePlayerTurn();updateDeck();setButtons(false);els.start.textContent='Neustarten';els.message.textContent='Die erste Karte wird aufgedeckt …';renderCard(els.current,null,true);els.label.textContent='DEINE STARTKARTE';drawNext()}
+function start(){generation++;clearFlights();discardCard=null;discardCount=0;try{localStorage.removeItem("guessCardState_"+modeId())}catch(e){}closeDialog();restartArmed=false;shootout=false;shootoutFirst=null;shootoutOpener=1;shootoutFirstPlayer=1;activePlayer=1;playerScores=[0,0];$('scoreOne').textContent='0';$('scoreTwo').textContent='0';els.start.classList.remove('confirm');els.start.textContent='Neustarten';deck=makeDeck();current=null;score=0;jokerCharges=[0,0];started=true;finished=false;guess=null;waiting=true;freeRetry=false;els.score.textContent='0';updateJoker();updatePlayerTurn();updateDeck();setButtons(false);els.start.textContent='Neustarten';els.message.textContent='Die erste Karte wird aufgedeckt …';renderCard(els.current,null,true);els.label.textContent='DEINE STARTKARTE';drawNext()}
 function applyDuelOutcome(ok){
   if(twoPlayer&&shootout){finishShootoutAttempt(ok);return}
   if(ok===null){
@@ -100,8 +131,8 @@ function applyDuelOutcome(ok){
     return;
   }
   if(ok===true){
-    if(twoPlayer){playerScores[activePlayer-1]++;$('score'+(activePlayer===1?'One':'Two')).textContent=playerScores[activePlayer-1];els.message.textContent='Richtig! +1 Punkt.'}
-    else{score++;els.score.textContent=score;if(score>best){best=score;els.best.textContent=best;try{localStorage.setItem(bestKey(),String(best))}catch(e){}}els.message.textContent='Richtig! +1 Punkt.'}
+    if(twoPlayer){playerScores[activePlayer-1]++;const scoreNode=$('score'+(activePlayer===1?'One':'Two'));scoreNode.textContent=playerScores[activePlayer-1];scoreNode.animate([{scale:'1.21',color:'#f9e9c7'},{scale:'1'}],{duration:260});els.message.textContent='Richtig! +1 Punkt.'}
+    else{score++;els.score.textContent=score;els.score.animate([{scale:'1.21',color:'#fff8e4'},{scale:'1'}],{duration:260});if(score>best){best=score;els.best.textContent=best;try{localStorage.setItem(bestKey(),String(best))}catch(e){}}els.message.textContent='Richtig! +1 Punkt.'}
   }else{
     const rescued=spendJoker();
     els.message.textContent=rescued?'Leider falsch – dein Joker wurde eingesetzt. Kein Punkt; der andere Spieler ist an der Reihe.':'Leider falsch! Kein Punkt – der andere Spieler ist an der Reihe.';
@@ -118,7 +149,7 @@ function applyDuelOutcome(ok){
 }
 function beginShootout(){
   finished=false;
-  shootout=true;shootoutFirst=null;shootoutOpener=1;shootoutFirstPlayer=1;activePlayer=shootoutOpener;deck=makeDeck();updateDeck();waiting=false;guess=null;
+  shootout=true;shootoutFirst=null;shootoutOpener=1;shootoutFirstPlayer=1;activePlayer=shootoutOpener;deck=makeDeck();discardCard=null;discardCount=0;updateDeck();waiting=false;guess=null;
   els.message.textContent='STECHEN! Sudden Death – Spieler 1 beginnt. Beide Spieler bekommen je einen Versuch.';
   els.label.textContent='STECHEN · SPIELER 1';
   updatePlayerTurn();setButtons(true);
@@ -161,7 +192,7 @@ function retrySameValue(direction){
 }
 function choose(direction){
   if(!started||finished||waiting||!current)return;
-  guess=direction;waiting=true;setButtons(false);
+  guess=direction;waiting=true;setButtons(false);const isUp=direction==="higher"||direction==="red";const chosen=twoPlayer?$("p"+activePlayer+(isUp?"a":"b")):isUp?els.higher:els.lower;chosen?.classList.add("guess-selected");
   if(deck.length===0){if(shootout){deck=makeDeck();updateDeck()}else{endGame();return}}
   const next=drawDistinctCard();if(!next){endGame();return}updateDeck();
   if(next.joker){animateJokerReveal(()=>resolveWithReplacement(direction));return}
@@ -208,7 +239,7 @@ function requestStartOrRestart(){
 els.higher.addEventListener('click',()=>choose(mode==='color'?'red':'higher'));els.lower.addEventListener('click',()=>choose(mode==='color'?'black':'lower'));$('p1a').addEventListener('click',()=>{if(twoPlayer&&activePlayer===1)choose(mode==='color'?'red':'higher')});$('p1b').addEventListener('click',()=>{if(twoPlayer&&activePlayer===1)choose(mode==='color'?'black':'lower')});$('p2a').addEventListener('click',()=>{if(twoPlayer&&activePlayer===2)choose(mode==='color'?'red':'higher')});$('p2b').addEventListener('click',()=>{if(twoPlayer&&activePlayer===2)choose(mode==='color'?'black':'lower')});els.start.addEventListener('click',requestStartOrRestart);
 document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{$('setupSheet').hidden=true;setMode(btn.dataset.mode);$('home').classList.add('hidden');document.querySelector('.app').classList.add('playing');if(!restoreGameState(btn.dataset.mode))start()}));
 $('backHome').addEventListener('click',returnHome);$('duelBackHome').addEventListener('click',returnHome);
-function returnHome(){saveGameState();generation++;flight?.cancel();flight=null;els.next.classList.add('hidden');closeDialog();started=false;finished=false;document.querySelector('.app').classList.remove('playing','duel-mode');$('home').classList.remove('hidden');updateHomeStatuses();}
+function returnHome(){saveGameState();generation++;clearFlights();closeDialog();started=false;finished=false;document.querySelector('.app').classList.remove('playing','duel-mode');$('home').classList.remove('hidden');updateHomeStatuses();}
 $('again').addEventListener('click',()=>{start();$('again').textContent='Nochmal spielen';$('close').textContent='Schließen'});
 $('close').addEventListener('click',()=>{closeDialog();$('again').textContent='Nochmal spielen';$('close').textContent='Schließen'});
 els.theme.addEventListener('change',()=>{document.body.dataset.theme=els.theme.value;try{localStorage.setItem('higherLowerTheme',els.theme.value)}catch(e){}});

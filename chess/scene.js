@@ -5,16 +5,17 @@ const PALETTES={classic:{background:0x191513,floor:0x191513,dark:0x5e3424,light:
 if(!T){window.Chess3D=null;return;}
 
 function ChessScene(host,opts={}){
- this.host=host;this.opts=opts;this.theme=opts.theme||'classic';this.pieceSet=['heritage','imperial','obsidian'].includes(opts.pieceSet)?opts.pieceSet:'heritage';this.palette=PALETTES[this.theme]||PALETTES.classic;this.scene=new T.Scene();this.scene.background=new T.Color(this.palette.background);
+ this.host=host;this.opts=opts;this.theme=opts.theme||'classic';this.pieceSet=['heritage','imperial','obsidian'].includes(opts.pieceSet)?opts.pieceSet:'heritage';this.palette=PALETTES[this.theme]||PALETTES.classic;this.scene=new T.Scene();this.scene.background=new T.Color(this.palette.background).convertSRGBToLinear();this.templates={};this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;this.lastFrame=performance.now();
  this.camera=new T.PerspectiveCamera(35,1,.1,100);this.camera.position.set(8.7,10.6,12.4);
  this.renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
  this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));this.renderer.setSize(host.clientWidth,host.clientHeight);
  this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;this.renderer.shadowMap.type=T.PCFSoftShadowMap;
- this.renderer.outputEncoding=T.sRGBEncoding;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.72;
+ this.renderer.outputEncoding=T.sRGBEncoding;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.87;
  this.renderer.domElement.className='chess-canvas';host.appendChild(this.renderer.domElement);
  this.scene.add(new T.HemisphereLight(this.palette.ambient||0xc9d1dc,this.palette.floor,.42));
- const key=new T.DirectionalLight(0xffedda,1.35);key.position.set(-5,13,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=9;key.shadow.camera.bottom=-9;this.scene.add(key);
- const rim=new T.PointLight(this.palette.rim||0xb6ccdf,.85,22);rim.position.set(5,5,-5);this.scene.add(rim);
+ const key=new T.DirectionalLight(0xffedda,1.65);key.position.set(-5,13,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=3;key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=9;key.shadow.camera.bottom=-9;this.scene.add(key);
+ this.studioEnvironment();
+ const rim=new T.PointLight(this.palette.rim||0xb6ccdf,1.1,22);rim.position.set(5,5,-5);this.scene.add(rim);
  const warm=new T.PointLight(this.theme==='emerald'?0xd7b56f:0xd78e62,.65,19);warm.position.set(-6,4,-3);this.scene.add(warm);
  const fill=new T.DirectionalLight(0x9ebee8,.36);fill.position.set(7,8,6);this.scene.add(fill);
  const boardGlow=new T.PointLight(this.palette.accent,.35,12);boardGlow.position.set(0,3,0);this.scene.add(boardGlow);
@@ -25,67 +26,129 @@ function ChessScene(host,opts={}){
  this.buildBoard();this.bind();this.resize();this.animate=this.animate.bind(this);this.frame=requestAnimationFrame(this.animate);
  this.resizeHandler=()=>this.resize();window.addEventListener('resize',this.resizeHandler);
 }
-ChessScene.prototype.material=function(color,roughness,metalness){return new T.MeshStandardMaterial({color,roughness,metalness})};
-ChessScene.prototype.buildBoard=function(){
- const p=this.palette,dark=this.material(new T.Color(p.dark).convertSRGBToLinear(),.48,.08),light=this.material(new T.Color(p.light).convertSRGBToLinear(),.55,.02),edge=this.material(new T.Color(p.edge).convertSRGBToLinear(),.42,.36),black=this.material(new T.Color(p.under).convertSRGBToLinear(),.34,.42),white=this.material(p.white,.52,.06);
- const base=new T.Mesh(new T.BoxGeometry(8.45,.38,8.45),edge);base.position.y=-.22;base.receiveShadow=true;base.castShadow=true;this.boardGroup.add(base);
- const under=new T.Mesh(new T.BoxGeometry(8.62,.12,8.62),black);under.position.y=-.43;under.receiveShadow=true;this.boardGroup.add(under);
- for(let r=0;r<8;r++)for(let f=0;f<8;f++){
-  const m=new T.Mesh(new T.BoxGeometry(.99,.1,.99),(r+f)%2?dark:light);m.position.set(f-3.5,.015,r-3.5);m.receiveShadow=true;m.castShadow=true;m.userData.square=String.fromCharCode(97+f)+(8-r);this.boardGroup.add(m);this.squares.push(m);this.hitTargets.push(m);
+// The board is a piece of furniture, not a flat grid: texture, inlay, bevel and ground shadow.
+ChessScene.prototype.material=function(color,roughness,metalness,extra={}){
+ return new T.MeshStandardMaterial({color,roughness,metalness,...extra})
+};
+ChessScene.prototype.surfaceTexture=function(kind,seed=1){
+ const n=128,c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d'),im=ctx.createImageData(n,n);
+ let a=seed*1619+17;const rand=()=>{a=(a*1664525+1013904223)>>>0;return a/4294967296};
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const i=(y*n+x)*4,noise=rand()-.5;let v;
+  if(kind==='wood'){
+   const grain=Math.sin(y*.78+Math.sin(x*.021+seed)*2.1+Math.sin(y*.054+x*.016)*1.6)+.52*Math.sin(y*2.15+Math.sin(x*.04)*2.8)+.22*Math.sin(y*4.3+x*.01);
+   v=222+grain*13+noise*15;const vein=Math.pow(Math.max(0,Math.sin(y*.22+Math.sin(x*.024)*2.7)),13);v-=vein*19
+  }else{
+   const veins=Math.sin((x+y)*.09+Math.sin(x*.052)*2.3+Math.sin(y*.072)*1.8);
+   v=233-30*Math.pow(Math.max(0,veins),15)+noise*11+6*Math.sin(x*.04-y*.05)
+  }
+  im.data[i]=im.data[i+1]=im.data[i+2]=Math.max(145,Math.min(255,v));im.data[i+3]=255
  }
- const trim=new T.Mesh(new T.BoxGeometry(8.72,.05,8.72),edge);trim.position.y=-.49;this.boardGroup.add(trim);
- const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshBasicMaterial({color:new T.Color(this.palette.floor).convertSRGBToLinear(),toneMapped:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-.56;floor.receiveShadow=true;this.scene.add(floor);
- this.makeCoordinates();
+ ctx.putImageData(im,0,0);const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=Math.min(4,this.renderer.capabilities.getMaxAnisotropy());return tex
+};
+ChessScene.prototype.studioEnvironment=function(){
+ const c=document.createElement('canvas');c.width=128;c.height=64;const ctx=c.getContext('2d');
+ const grad=ctx.createLinearGradient(0,0,0,64);grad.addColorStop(0,'#5d6772');grad.addColorStop(.4,'#95928a');grad.addColorStop(.57,'#2f2928');grad.addColorStop(1,'#171613');ctx.fillStyle=grad;ctx.fillRect(0,0,128,64);
+ ctx.fillStyle='#f6ead9';ctx.fillRect(12,9,24,16);ctx.fillStyle='#e3eefc';ctx.fillRect(80,16,12,24);ctx.fillStyle='#aead9e';ctx.fillRect(56,7,9,15);
+ const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.mapping=T.EquirectangularReflectionMapping;this.envSource=tex;
+ try{const pmrem=new T.PMREMGenerator(this.renderer);this.envTarget=pmrem.fromEquirectangular(tex);this.scene.environment=this.envTarget.texture;pmrem.dispose()}catch(e){this.scene.environment=null}
+};
+ChessScene.prototype.buildBoard=function(){
+ const p=this.palette,kind=this.theme==='classic'?'wood':'stone',paletteColor=c=>new T.Color(c).convertSRGBToLinear(),surface=(c,i)=>{const tex=this.surfaceTexture(kind,i);return this.material(paletteColor(c),.42,.04,{map:tex,bumpMap:tex,bumpScale:.018,envMapIntensity:.22})};
+ const lights=[surface(p.light,1),surface(p.light,2)],darks=[surface(p.dark,3),surface(p.dark,4)];
+ const frameTex=this.surfaceTexture('wood',6),edge=this.material(paletteColor(p.edge),.32,.06,{map:frameTex,bumpMap:frameTex,bumpScale:.024,envMapIntensity:.32}),black=this.material(paletteColor(p.under),.35,.2,{envMapIntensity:.38}),brass=this.material(0xb78b49,.24,.68,{envMapIntensity:.7});
+ const layer=(w,h,y,mat)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,w),mat);m.position.y=y;m.receiveShadow=true;m.castShadow=true;this.boardGroup.add(m);return m};
+ layer(8.76,.11,-.54,black);layer(8.92,.1,-.455,brass);layer(8.95,.32,-.245,edge);layer(8.91,.045,-.065,brass);layer(8.83,.07,-.015,edge);
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+  const m=new T.Mesh(new T.BoxGeometry(.993,.085,.993),((r+f)%2?darks:lights)[(r*3+f)%2]);m.position.set(f-3.5,.04,r-3.5);m.rotation.y=((r+f*3)%2)*Math.PI/2;m.receiveShadow=true;m.castShadow=true;m.userData.square=String.fromCharCode(97+f)+(8-r);this.boardGroup.add(m);this.squares.push(m);this.hitTargets.push(m)
+ }
+ const fine=this.material(0xc29d5e,.32,.5,{envMapIntensity:.5});
+ for(const sign of [-1,1]){const a=new T.Mesh(new T.BoxGeometry(8.14,.022,.035),fine),b=new T.Mesh(new T.BoxGeometry(.035,.022,8.14),fine);a.position.set(0,.034,sign*4.075);b.position.set(sign*4.075,.034,0);this.boardGroup.add(a,b)}
+ const gc=document.createElement('canvas');gc.width=gc.height=256;const ctx=gc.getContext('2d'),g=ctx.createRadialGradient(105,100,14,128,128,176);const color=this.theme==='classic'?'#392c22':this.theme==='emerald'?'#203c31':'#352a42';g.addColorStop(0,color);g.addColorStop(1,this.theme==='classic'?'#100e0c':this.theme==='emerald'?'#101813':'#151019');ctx.fillStyle=g;ctx.fillRect(0,0,256,256);const tex=new T.CanvasTexture(gc);tex.encoding=T.sRGBEncoding;
+ const floor=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshBasicMaterial({map:tex,toneMapped:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-.63;this.scene.add(floor);
+ const shadow=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.40}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.625;shadow.receiveShadow=true;this.scene.add(shadow);
+ this.makeCoordinates()
 };
 ChessScene.prototype.makeCoordinates=function(){
  const make=(txt,x,z)=>{const c=document.createElement('canvas');c.width=128;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,128,128);ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#d2b69a';ctx.fillText(txt,64,64);const tex=new T.CanvasTexture(c);const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});const mesh=new T.Mesh(new T.PlaneGeometry(.32,.32),mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.078,z);this.boardGroup.add(mesh)};
  for(let i=0;i<8;i++){make(String.fromCharCode(97+i),i-3.5,4.14);make(String(8-i),-4.14,i-3.5)}
 };
-ChessScene.prototype.pieceMaterial=function(color){if(this.pieceSet==='obsidian')return color==='w'?this.material(0xe4e9f0,.24,.34):this.material(0x111923,.2,.78);if(this.pieceSet==='imperial')return color==='w'?this.material(0xf1dfbd,.29,.28):this.material(0x35202b,.25,.68);if(this.theme==='emerald')return color==='w'?this.material(this.palette.white,.3,.18):this.material(this.palette.black,.2,.72);return color==='w'?this.material(this.palette.white,.44,.04):this.material(this.palette.black,.3,.48)};
-ChessScene.prototype.lathe=function(points,mat){const geo=new T.LatheGeometry(points.map(p=>new T.Vector2(p[0],p[1])),32);const mesh=new T.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh};
+ChessScene.prototype.pieceMaterial=function(color){
+ const set=this.pieceSet,isWhite=color==='w';
+ if(set==='imperial')return this.material(new T.Color(isWhite?0xd9ac63:0x601f30).convertSRGBToLinear(),isWhite?.26:.3,isWhite?.50:.22,{envMapIntensity:.63});
+ if(set==='obsidian')return this.material(new T.Color(isWhite?0xd4e1ed:0x243241).convertSRGBToLinear(),isWhite?.23:.24,.52,{envMapIntensity:.66});
+ return this.material(new T.Color(isWhite?0xf0dfc0:0x303b48).convertSRGBToLinear(),isWhite?.27:.24,isWhite?.07:.32,{envMapIntensity:.48})
+};
+ChessScene.prototype.lathe=function(points,mat,sides=40){
+ const geo=new T.LatheGeometry(points.map(p=>new T.Vector2(p[0],p[1])),sides);
+ const mesh=new T.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh
+};
 ChessScene.prototype.makePiece=function(type,color){
- const g=new T.Group(),mat=this.pieceMaterial(color),gold=this.material(this.palette.accent,.32,.55);
- const footRing=new T.Mesh(new T.TorusGeometry(.245,.018,8,40),gold);footRing.rotation.x=Math.PI/2;footRing.position.y=.095;g.add(footRing);const upperRing=new T.Mesh(new T.TorusGeometry(.155,.012,8,32),gold);upperRing.rotation.x=Math.PI/2;upperRing.position.y=.255;g.add(upperRing);
- const base=this.pieceSet==='imperial'?this.lathe([[.18,0],[.31,.04],[.32,.12],[.27,.17],[.23,.22],[.2,.3],[.17,.36]],mat):this.pieceSet==='obsidian'?new T.Mesh(new T.CylinderGeometry(.29,.34,.22,8,1),mat):this.lathe([[.19,0],[.28,.035],[.3,.09],[.25,.13],[.2,.17],[.17,.23],[.13,.27]],mat);g.add(base);
- const stem=this.pieceSet==='imperial'?this.lathe([[.17,.3],[.2,.38],[.13,.48],[.11,.65],[.14,.73],[.2,.8]],mat):this.pieceSet==='obsidian'?new T.Mesh(new T.CylinderGeometry(.105,.18,.55,6,1),mat):this.lathe([[.13,.25],[.16,.31],[.12,.39],[.09,.5],[.12,.56],[.17,.6],[.18,.64]],mat);if(this.pieceSet==='obsidian')stem.position.y=.36;g.add(stem);
- const collar=new T.Mesh(new T.TorusGeometry(.16,.025,8,32),gold);collar.rotation.x=Math.PI/2;collar.position.y=.29;g.add(collar);
- const crown=this.pieceSet==='imperial'?this.lathe([[.2,.76],[.24,.84],[.19,.94],[.15,1.04],[.19,1.12]],mat):this.pieceSet==='obsidian'?new T.Mesh(new T.OctahedronGeometry(.2,1),mat):this.lathe([[.18,.61],[.22,.67],[.17,.72],[.12,.77],[.1,.82]],mat);if(this.pieceSet==='obsidian')crown.position.y=.82;g.add(crown);
- if(type==='p'){
-  const head=new T.Mesh(new T.SphereGeometry(.14,24,20),mat);head.position.y=.91;head.castShadow=true;g.add(head);
- }else if(type==='r'){
-  const top=new T.Mesh(new T.CylinderGeometry(.19,.13,.14,8),mat);top.position.y=.89;top.castShadow=true;g.add(top);
-  for(let i=0;i<4;i++){const tooth=new T.Mesh(new T.BoxGeometry(.075,.12,.075),gold);const a=i*Math.PI/2;tooth.position.set(Math.sin(a)*.14,.99,Math.cos(a)*.14);g.add(tooth)}
- }else if(type==='n'){
-  const shape=new T.Shape();const points=[[-.28,.45],[-.25,.78],[-.13,.97],[-.16,1.12],[-.08,1.39],[.06,1.47],[.18,1.31],[.15,1.18],[.34,1.02],[.29,.87],[.15,.88],[.06,.98],[.02,.82],[.19,.62],[.23,.45]];
-  points.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
-  const geo=new T.ExtrudeGeometry(shape,{depth:.20,bevelEnabled:true,bevelThickness:.045,bevelSize:.045,bevelSegments:3,steps:1});const horse=new T.Mesh(geo,mat);horse.position.z=-.1;horse.rotation.y=color==='w'?0:Math.PI;g.add(horse);
-  const eye=new T.Mesh(new T.SphereGeometry(.027,10,10),gold);eye.position.set(color==='w'?.12:-.12,1.16,color==='w'?.135:-.135);g.add(eye);
- }else if(type==='b'){
-  const orb=new T.Mesh(new T.SphereGeometry(.12,24,24),mat);orb.position.y=1.02;g.add(orb);
-  const slash=new T.Mesh(new T.BoxGeometry(.045,.26,.055),gold);slash.position.y=1.03;slash.rotation.z=.55;g.add(slash);const finial=new T.Mesh(new T.OctahedronGeometry(.075,0),gold);finial.position.y=1.19;g.add(finial);
- }else if(type==='q'){
-  const neck=this.lathe([[.1,.8],[.13,.9],[.1,1.03],[.16,1.1]],mat);g.add(neck);
-  const crownRing=new T.Mesh(new T.TorusGeometry(.17,.035,10,32),gold);crownRing.position.y=1.12;g.add(crownRing);
-  for(let i=0;i<5;i++){const a=i*Math.PI*2/5,sp=new T.Mesh(new T.SphereGeometry(.055,12,12),gold);sp.position.set(Math.cos(a)*.17,1.18,Math.sin(a)*.17);g.add(sp)}
-  const jewel=new T.Mesh(new T.SphereGeometry(.07,16,16),gold);jewel.position.y=1.22;g.add(jewel);
- }else if(type==='k'){
-  const neck=this.lathe([[.1,.8],[.14,.9],[.12,1.04],[.18,1.1]],mat);g.add(neck);
-  const crossV=new T.Mesh(new T.BoxGeometry(.07,.38,.07),gold);crossV.position.y=1.35;g.add(crossV);
-  const crossH=new T.Mesh(new T.BoxGeometry(.28,.07,.07),gold);crossH.position.y=1.39;g.add(crossH);const crownBand=new T.Mesh(new T.TorusGeometry(.17,.025,8,32),gold);crownBand.position.y=1.12;g.add(crownBand);
+ const key=color+type;if(this.templates[key]){const clone=this.templates[key].clone(true);clone.userData={type,color};return clone}
+ const g=new T.Group(),mat=this.pieceMaterial(color),gold=this.material(new T.Color(this.pieceSet==='obsidian'?0xc2d0db:0xd9b375).convertSRGBToLinear(),.23,.61,{envMapIntensity:.68}),sides=this.pieceSet==='obsidian'?12:40;
+ const l=pts=>{const mesh=this.lathe(pts,mat,sides);g.add(mesh);return mesh};
+ const ring=(r,y,t=.016)=>{const o=new T.Mesh(new T.TorusGeometry(r,t,8,36),gold);o.rotation.x=Math.PI/2;o.position.y=y;g.add(o);return o};
+ const ball=(radius,x,y,z,material=mat,scale=null)=>{const o=new T.Mesh(new T.SphereGeometry(radius,22,16),material);o.position.set(x,y,z);if(scale)o.scale.set(...scale);g.add(o);return o};
+ const block=(x,y,z,w,h,d,material=mat)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),material);o.position.set(x,y,z);g.add(o);return o};
+ const base=this.pieceSet==='imperial'?[[.09,0],[.30,0],[.375,.04],[.38,.10],[.335,.15],[.29,.19],[.24,.23],[.21,.35]]:[[.08,0],[.305,0],[.36,.055],[.36,.105],[.33,.14],[.285,.18],[.245,.23],[.19,.3]];
+ l(base);ring(.348,.08,.013);ring(.25,.215,.011);
+ if(type==='n'){
+  l([[.18,.27],[.22,.31],[.26,.36],[.23,.42]]);
+  const shape=new T.Shape();const pts=[[-.31,.38],[-.31,.72],[-.16,.94],[-.19,1.12],[-.10,1.34],[.035,1.41],[.19,1.28],[.15,1.16],[.37,1.03],[.35,.9],[.16,.86],[.075,.96],[.015,.82],[.23,.61],[.255,.38]];
+  pts.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
+  const geo=new T.ExtrudeGeometry(shape,{depth:.235,bevelEnabled:true,bevelThickness:.045,bevelSize:.038,bevelSegments:3,steps:1});const horse=new T.Mesh(geo,mat);horse.position.z=-.117;g.add(horse);
+  ball(.026,.14,1.16,-.16,gold);ball(.026,.14,1.16,.16,gold);
+  const mane=this.lathe([[.075,.58],[.09,.75],[.068,.94],[.052,1.13]],mat,sides);mane.position.x=-.19;g.add(mane)
+ }else{
+  const h={p:.70,r:.89,b:1.04,q:1.15,k:1.22}[type];
+  l([[.19,.29],[.215,.35],[.17,.41],[.134,h-.18],[.148,h-.11],[.205,h-.065],[.216,h-.025]]);
+  ring(.201,h-.055,.013);
+  if(type==='p')ball(.17,0,h+.115,0);
+  else if(type==='r'){
+   l([[.205,h-.025],[.26,h+.018],[.269,h+.17],[.188,h+.17],[.183,h+.06]]);
+   for(let i=0;i<6;i++){const a=i*Math.PI/3,b=block(Math.cos(a)*.237,h+.218,Math.sin(a)*.237,.147,.105,.148);b.rotation.y=-a}
+  }else if(type==='b'){
+   ball(.185,0,h+.115,0,mat,[.95,1.48,.95]);
+   const slit=block(0,h+.193,-.16,.037,.24,.055,gold);slit.rotation.z=.53;ball(.052,0,h+.40,0,gold)
+  }else if(type==='q'){
+   l([[.13,h-.025],[.20,h+.045],[.265,h+.19],[.15,h+.13],[.13,h+.04]]);
+   for(let i=0;i<6;i++){const a=i*Math.PI/3;ball(.054,Math.cos(a)*.224,h+.205,Math.sin(a)*.224,gold)}
+   ball(.075,0,h+.19,0,mat)
+  }else{
+   ball(.184,0,h+.083,0,mat,[1,.65,1]);ring(.168,h+.072,.013);
+   block(0,h+.29,0,.103,.38,.103,gold);block(0,h+.319,0,.32,.091,.105,gold)
+  }
  }
- if(this.pieceSet==='imperial'){const halo=new T.Mesh(new T.TorusGeometry(type==='k'?.23:.19,.018,8,40),gold);halo.position.y=type==='k'?1.5:type==='q'?1.29:1.02;g.add(halo);if(type==='k'||type==='q'){for(let i=0;i<3;i++){const spike=new T.Mesh(new T.ConeGeometry(.045,.2,6),gold);const a=i*Math.PI*2/3;spike.position.set(Math.cos(a)*.14,1.24,Math.sin(a)*.14);g.add(spike)}}}else if(this.pieceSet==='obsidian'){const crownGem=new T.Mesh(new T.IcosahedronGeometry(type==='k'?.14:type==='q'?.12:.075,1),gold);crownGem.position.y=type==='k'?1.52:type==='q'?1.28:1.02;g.add(crownGem);const collarGlow=new T.Mesh(new T.TorusGeometry(.205,.012,6,40),gold);collarGlow.position.y=.36;g.add(collarGlow)}
- if(this.palette.style==='regal'){const crest=new T.Mesh(new T.TorusGeometry(type==='k'?.19:.14,.025,8,24),gold);crest.position.y=type==='k'?1.47:type==='q'?1.27:.98;g.add(crest)}else if(this.palette.style==='faceted'){g.rotation.y=Math.PI/8;const jewel=new T.Mesh(new T.OctahedronGeometry(type==='k'?.12:.085,0),gold);jewel.position.y=type==='k'?1.5:type==='q'?1.29:.98;g.add(jewel)}else if(this.palette.style==='botanical'){const band=new T.Mesh(new T.TorusGeometry(.235,.035,10,40),gold);band.position.y=.12;g.add(band);const leafMat=this.material(color==='w'?0x668d65:0xb5e0a4,.28,.38);for(const side of [-1,1]){const leaf=new T.Mesh(new T.SphereGeometry(1,16,12),leafMat);leaf.scale.set(.075,.19,.045);leaf.position.set(side*.16,.73,.015);leaf.rotation.z=side*-.42;g.add(leaf)}const crown=new T.Mesh(new T.OctahedronGeometry(type==='k'?.16:type==='q'?.13:.095,0),gold);crown.position.y=type==='k'?1.53:type==='q'?1.31:.99;g.add(crown)}
- g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.scale.set(1.11,1.02,1.11);return g;
+ if(this.pieceSet==='imperial')ring(.29,.146,.014);
+ if(this.pieceSet==='obsidian'){ring(.317,.115,.011);g.scale.set(.98,1,.98)}
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData={type,color};if(color==='b'&&type==='n')g.rotation.y=Math.PI;this.templates[key]=g;const clone=g.clone(true);clone.userData={type,color};return clone
 };
 ChessScene.prototype.setBoard=function(matrix,opts={}){
  const key=matrix.flat().map(p=>p?p.color+p.type:'--').join('');
  if(key===this.boardKey&&!opts.animateMove){this.applyMarkers(opts);return}
  this.boardKey=key;this.renderer.shadowMap.needsUpdate=true;
- if(opts.animateMove){this.effectsGroup.children.forEach(o=>{o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})});this.effectsGroup.clear()}
- let capturedSquare=null;if(opts.animateMove&&opts.last&&opts.last.captured){capturedSquare=String(opts.last.flags||'').includes('e')?opts.last.to[0]+(opts.last.color==='w'?'5':'4'):opts.last.to;const fallen=this.makePiece(opts.last.captured,opts.last.color==='w'?'b':'w');fallen.position.set(capturedSquare.charCodeAt(0)-97-3.5,.08,8-Number(capturedSquare[1])-3.5);fallen.userData.captureAnimation={start:performance.now()};fallen.traverse(n=>{if(n.isMesh){if(Array.isArray(n.material))n.material=n.material.map(m=>m.clone());else n.material=n.material.clone();const mats=Array.isArray(n.material)?n.material:[n.material];mats.forEach(m=>{m.transparent=true;m.opacity=1;m.depthWrite=false})}});this.effectsGroup.add(fallen)}
- this.pieceGroup.children.forEach(o=>o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}}));this.pieceGroup.clear();this.pieces={};for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=matrix[r][f];if(!p)continue;const sq=String.fromCharCode(97+f)+(8-r),mesh=this.makePiece(p.type,p.color);const moving=opts.animateMove&&opts.last&&opts.last.to===sq?opts.last.from:null;mesh.position.set(moving?moving.charCodeAt(0)-97-3.5:f-3.5,.08,moving?8-Number(moving[1])-3.5:r-3.5);if(moving){mesh.userData.motion={from:mesh.position.clone(),to:new T.Vector3(f-3.5,.08,r-3.5),start:performance.now(),duration:380};if(opts.last.promotion)mesh.scale.setScalar(.78)}mesh.userData.square=sq;this.pieceGroup.add(mesh);this.pieces[sq]=mesh}
- if(opts.animateMove&&opts.last&&opts.last.flags&&(String(opts.last.flags).includes('k')||String(opts.last.flags).includes('q'))){const rank=opts.last.color==='w'?'1':'8',from=String(opts.last.flags).includes('k')?'h'+rank:'a'+rank,to=String(opts.last.flags).includes('k')?'f'+rank:'d'+rank,rook=this.pieces[to];if(rook){rook.position.set(from.charCodeAt(0)-97-3.5,.08,8-Number(rank)-3.5);rook.userData.motion={from:rook.position.clone(),to:new T.Vector3(to.charCodeAt(0)-97-3.5,.08,8-Number(rank)-3.5),start:performance.now(),duration:340}}}
- this.applyMarkers(opts);
+ const moving=!!opts.animateMove&&!this.reduced&&opts.last,old={...this.pieces},next={},now=performance.now(),at=s=>new T.Vector3(s.charCodeAt(0)-97-3.5,.087,8-Number(s[1])-3.5);
+ const clearEffects=()=>{for(const o of this.effectsGroup.children.slice()){o.traverse(n=>{if(n.isMesh){const list=Array.isArray(n.material)?n.material:[n.material];list.forEach(m=>m.dispose())}});this.effectsGroup.remove(o)}};
+ clearEffects();
+ let cap=moving&&opts.last.captured?(String(opts.last.flags).includes('e')?opts.last.to[0]+(opts.last.color==='w'?'5':'4'):opts.last.to):null;
+ if(cap){
+  const fallen=old[cap]||this.makePiece(opts.last.captured,opts.last.color==='w'?'b':'w');delete old[cap];fallen.position.copy(at(cap));delete fallen.userData.motion;
+  const dir=new T.Vector3(Math.sign(fallen.position.x)||1,0,-.35*(opts.last.color==='w'?1:-1)).normalize();
+  fallen.userData.captureAnimation={start:now,from:fallen.position.clone(),to:fallen.position.clone().addScaledVector(dir,.88),baseScale:fallen.scale.clone(),rotation:fallen.rotation.clone()};
+  fallen.traverse(n=>{if(n.isMesh){n.material=Array.isArray(n.material)?n.material.map(m=>m.clone()):n.material.clone();const list=Array.isArray(n.material)?n.material:[n.material];list.forEach(m=>{m.transparent=true;m.opacity=1;m.depthWrite=false})}});
+  this.effectsGroup.add(fallen)
+ }
+ const moveMap={};
+ if(moving){moveMap[opts.last.to]=opts.last.from;if(String(opts.last.flags).includes('k')||String(opts.last.flags).includes('q')){const rank=opts.last.color==='w'?'1':'8',castle=String(opts.last.flags).includes('k');moveMap[(castle?'f':'d')+rank]=(castle?'h':'a')+rank}}
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+  const p=matrix[r][f];if(!p)continue;const sq=String.fromCharCode(97+f)+(8-r),from=moveMap[sq],origin=from||sq;
+  let mesh=old[origin];if(mesh&&mesh.userData.type===p.type&&mesh.userData.color===p.color){delete old[origin]}else mesh=this.makePiece(p.type,p.color);
+  delete mesh.userData.motion;mesh.userData.square=sq;const target=at(sq);mesh.position.copy(from?at(from):target);
+  if(from)mesh.userData.motion={from:mesh.position.clone(),to:target,start:now,duration:opts.last.captured?330:300,lift:opts.last.piece==='n'?.34:.105,baseRotation:mesh.rotation.clone(),baseScale:mesh.scale.clone()};
+  if(mesh.parent!==this.pieceGroup)this.pieceGroup.add(mesh);next[sq]=mesh
+ }
+ for(const mesh of Object.values(old))this.pieceGroup.remove(mesh);
+ this.pieces=next;this.applyMarkers(opts)
 };
 ChessScene.prototype.applyMarkers=function(opts){this.dirty=true;this.last=opts.last||null;this.selected=opts.selected||null;this.targets=opts.targets||[];this.captureTargets=opts.captureTargets||[];this.hintFrom=opts.hintFrom||null;this.hintTo=opts.hintTo||null;this.checkKing=opts.checkKing||null;this.checkers=opts.checkers||[];this.renderMarkers()};
 ChessScene.prototype.renderMarkers=function(){
@@ -117,20 +180,32 @@ ChessScene.prototype.resize=function(){const w=Math.max(1,this.host.clientWidth)
 ChessScene.prototype.setView=function(mode){this.mode=mode;if(mode==='game'){this.viewMode='top';this.root.rotation.y=0;this.targetAngle=0;this.camera.up.set(0,0,-1);this.camera.position.set(0,17,0.001);this.camera.lookAt(0,0,0)}else{this.viewMode='3d';this.camera.up.set(0,1,0);this.targetOrbitYaw=.62;this.orbitYaw=.62;this.targetOrbitPitch=.68;this.orbitPitch=.68;this.targetAngle=-.32}};
 ChessScene.prototype.toggleView=function(){this.viewMode=this.viewMode==='3d'?'top':'3d';if(this.viewMode==='top'){this.camera.up.set(0,0,-1);this.camera.position.set(0,17,0.001);this.camera.lookAt(0,0,0)}else{this.camera.up.set(0,1,0)}return this.viewMode};
 ChessScene.prototype.animate=function(){
- this.frame=requestAnimationFrame(this.animate);if(this.paused)return;const t=performance.now()*.001;
+ this.frame=requestAnimationFrame(this.animate);if(this.paused)return;const now=performance.now(),dt=Math.min(.07,Math.max(.001,(now-this.lastFrame)/1000));this.lastFrame=now;const ease=rate=>1-Math.exp(-rate*dt);
  const cameraMoving=Math.abs(this.targetAngle-this.root.rotation.y)>.001||Math.abs(this.targetOrbitYaw-this.orbitYaw)>.001||Math.abs(this.targetOrbitPitch-this.orbitPitch)>.001;
  const z0=1/this.targetZoom,cp0=Math.cos(this.orbitPitch),target0=this.viewMode==='top'?new T.Vector3(0,17*z0,.001):new T.Vector3(Math.sin(this.orbitYaw)*cp0*this.orbitRadius*z0,Math.sin(this.orbitPitch)*this.orbitRadius*z0,Math.cos(this.orbitYaw)*cp0*this.orbitRadius*z0);
  const moveInProgress=this.pieceGroup.children.some(o=>o.userData.motion)||this.effectsGroup.children.length>0;
- if(!this.dirty&&!cameraMoving&&this.camera.position.distanceToSquared(target0)<.00015&&!moveInProgress&&!(this.mode==='home'&&!this.userRotated))return;
+ if(!this.dirty&&!cameraMoving&&this.camera.position.distanceToSquared(target0)<.00015&&!moveInProgress)return;
  this.dirty=false;if(moveInProgress||Math.abs(this.targetAngle-this.root.rotation.y)>.001)this.renderer.shadowMap.needsUpdate=true;
- if(this.mode==='home'&&!this.userRotated)this.targetAngle=Math.sin(t*.16)*.16;
- this.root.rotation.y+=(this.targetAngle-this.root.rotation.y)*.035;
- const z=1/this.targetZoom;if(this.viewMode==='top'){const target=new T.Vector3(0,17*z,.001);this.camera.position.lerp(target,.055);this.camera.up.set(0,0,-1)}else{this.orbitYaw+=(this.targetOrbitYaw-this.orbitYaw)*.16;this.orbitPitch+=(this.targetOrbitPitch-this.orbitPitch)*.16;const radius=this.orbitRadius*z,cp=Math.cos(this.orbitPitch);const target=new T.Vector3(Math.sin(this.orbitYaw)*cp*radius,Math.sin(this.orbitPitch)*radius,Math.cos(this.orbitYaw)*cp*radius);this.camera.position.lerp(target,.12);this.camera.up.set(0,1,0)}
+ this.root.rotation.y+=(this.targetAngle-this.root.rotation.y)*ease(8);
+ const z=1/this.targetZoom;
+ if(this.viewMode==='top'){this.camera.position.lerp(new T.Vector3(0,17*z,.001),ease(12));this.camera.up.set(0,0,-1)}
+ else{this.orbitYaw+=(this.targetOrbitYaw-this.orbitYaw)*ease(13);this.orbitPitch+=(this.targetOrbitPitch-this.orbitPitch)*ease(13);const radius=this.orbitRadius*z,cp=Math.cos(this.orbitPitch);this.camera.position.lerp(new T.Vector3(Math.sin(this.orbitYaw)*cp*radius,Math.sin(this.orbitPitch)*radius,Math.cos(this.orbitYaw)*cp*radius),ease(14));this.camera.up.set(0,1,0)}
  this.camera.lookAt(0,0,0);
- this.pieceGroup.children.forEach((p,i)=>{if(p.userData.motion){const m=p.userData.motion,u=Math.min(1,(performance.now()-m.start)/(m.duration||620)),e=1-Math.pow(1-u,3);p.position.lerpVectors(m.from,m.to,e);p.position.y+=Math.sin(u*Math.PI)*.62;p.rotation.y=Math.sin(u*Math.PI)*.16; p.rotation.z=Math.sin(u*Math.PI*2)*.025;if(p.userData.motion&&p.scale.x<.99)p.scale.setScalar(.78+.22*e);if(u>=1)delete p.userData.motion}else if(this.mode==='home'){p.position.y=.08+Math.sin(t*1.1+i*.7)*.035}});
- this.effectsGroup.children.slice().forEach(p=>{const m=p.userData.captureAnimation;if(!m)return;const u=Math.min(1,(performance.now()-m.start)/370);p.scale.setScalar(1-.78*(u*u*(3-2*u)));p.rotation.y=u*Math.PI*1.35;p.rotation.z=u*.24;p.position.y=.08+.34*Math.sin(u*Math.PI)-.16*u;p.traverse(n=>{if(n.isMesh){const mats=Array.isArray(n.material)?n.material:[n.material];mats.forEach(mat=>mat.opacity=1-u)}});if(u>=1){p.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}});this.effectsGroup.remove(p)}});
+ for(const p of this.pieceGroup.children){const m=p.userData.motion;if(!m)continue;const u=Math.min(1,(now-m.start)/m.duration),e=u*u*(3-2*u);p.position.lerpVectors(m.from,m.to,e);p.position.y+=Math.sin(u*Math.PI)*m.lift;p.rotation.copy(m.baseRotation);p.rotation.z+=Math.sin(u*Math.PI)*.035;if(u>=1){p.position.copy(m.to);p.rotation.copy(m.baseRotation);p.scale.copy(m.baseScale);delete p.userData.motion}}
+ for(const p of this.effectsGroup.children.slice()){
+  const m=p.userData.captureAnimation;if(!m)continue;const u=Math.min(1,Math.max(0,(now-m.start-145)/340)),easeOut=1-Math.pow(1-u,3);
+  p.position.lerpVectors(m.from,m.to,easeOut);p.position.y=.087+Math.sin(u*Math.PI)*.16;p.rotation.copy(m.rotation);p.rotation.z+=Math.sin(u*Math.PI/2)*.55*Math.sign(m.to.x-m.from.x);p.scale.copy(m.baseScale).multiplyScalar(1-.12*u);
+  p.traverse(n=>{if(n.isMesh){const mats=Array.isArray(n.material)?n.material:[n.material];mats.forEach(mat=>mat.opacity=1-u*u)}});
+  if(u>=1){p.traverse(n=>{if(n.isMesh){const mats=Array.isArray(n.material)?n.material:[n.material];mats.forEach(x=>x.dispose())}});this.effectsGroup.remove(p)}
+ }
  this.renderer.render(this.scene,this.camera);
+ if(!this.ready){this.ready=true;this.opts.onReady?.();if(this.mode==='home')this.paused=true}
 };
-ChessScene.prototype.dispose=function(){cancelAnimationFrame(this.frame);window.removeEventListener('resize',this.resizeHandler);const g=new Set(),m=new Set(),t=new Set();this.scene.traverse(o=>{if(o.geometry)g.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{m.add(x);if(x.map)t.add(x.map)})});g.forEach(x=>x.dispose());m.forEach(x=>x.dispose());t.forEach(x=>x.dispose());const renderer=this.renderer;renderer.dispose();this.host.replaceChildren();setTimeout(()=>{try{renderer.forceContextLoss()}catch{}},50)};
+ChessScene.prototype.dispose=function(){
+ cancelAnimationFrame(this.frame);window.removeEventListener('resize',this.resizeHandler);const g=new Set(),m=new Set(),t=new Set();
+ const walk=o=>o.traverse(v=>{if(v.geometry)g.add(v.geometry);if(v.material)(Array.isArray(v.material)?v.material:[v.material]).forEach(x=>{m.add(x);if(x.map)t.add(x.map);if(x.bumpMap)t.add(x.bumpMap)})});
+ walk(this.scene);for(const tpl of Object.values(this.templates))walk(tpl);
+ g.forEach(x=>x.dispose());m.forEach(x=>x.dispose());t.forEach(x=>x.dispose());this.envTarget?.dispose();this.envSource?.dispose();const renderer=this.renderer;renderer.dispose();this.host.replaceChildren();setTimeout(()=>{try{renderer.forceContextLoss()}catch{}},50)
+};
 window.Chess3D=ChessScene;
 })();

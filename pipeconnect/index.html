@@ -8,12 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>PipeConnect — Bring den Flow zurück</title>
-<link rel="stylesheet" href="styles.css?v=310">
+<link rel="stylesheet" href="styles.css?v=320">
 
 
-<script src="engine.js?v=310" defer></script>
-<script src="renderer.js?v=310" defer></script>
-<script src="app.js?v=310" defer></script>
+<script src="engine.js?v=320" defer></script>
+<script src="flow.js?v=320" defer></script>
+<script src="renderer.js?v=320" defer></script>
+<script src="app.js?v=320" defer></script>
 </head>
 <body>
 <div id="app">
@@ -47,7 +48,7 @@
  <section id="flow-panel" class="flow-panel" data-state="idle">
   <span class="flow-indicator"><i></i></span>
   <div class="flow-copy"><strong id="flow-title">QUELLE BEREIT</strong><small id="game-status">Warte auf eine Verbindung zur Quelle.</small></div>
-  <span class="flow-percent" id="flow-label">LIVE</span>
+  <span class="flow-percent" id="flow-label">0 / 1 Ziele</span>
  </section>
  <p class="game-instruction" id="instruction-text">Antippen dreht ein Rohr. Gedrückt halten und auf ein freies Feld ziehen.</p>
  <footer class="action-dock">

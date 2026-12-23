@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#e9e3d6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="../manifest.webmanifest"><title>Mastermind.</title><link rel="stylesheet" href="style.css?v=310"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#e9e3d6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="../manifest.webmanifest"><title>Mastermind.</title><link rel="stylesheet" href="style.css?v=320"></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-set" aria-hidden="true"><symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7M7 12h13"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol><symbol id="i-erase" viewBox="0 0 24 24"><path d="m5 17 9-11 6 6-7 8H8Zm4-5 7 6M13 20h8"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></symbol></svg>
 <main class="app">
 <section id="setup" class="lobby">
  <h1>Mastermind<span>.</span></h1>
- <div class="exhibit"><div class="case preview-case"><div class="case-edge"><div class="code-cover"><span class="code-stripes"></span><svg><use href="#i-lock"/></svg><span class="code-stripes"></span></div><div id="preview" class="preview" aria-hidden="true"></div></div></div><div class="loose-peg one"></div><div class="loose-peg two"></div><div class="loose-peg three"></div></div>
+ <div class="exhibit"><div class="table-shadow" aria-hidden="true"></div><div class="case preview-case"><div class="case-edge"><div class="code-cover"><span class="code-stripes"></span><svg><use href="#i-lock"/></svg><span class="code-stripes"></span></div><div id="preview" class="preview" aria-hidden="true"></div></div></div><div class="loose-peg one"></div><div class="loose-peg two"></div><div class="loose-peg three"></div></div>
  <div class="home-actions"><button id="resumeBtn" class="btn primary hidden"><svg><use href="#i-play"/></svg>Weiterspielen</button><button id="startBtn" class="btn primary"><svg><use href="#i-play"/></svg>Spiel starten</button><button id="settingsBtn" class="settings-button"><svg><use href="#i-settings"/></svg>Spiel einstellen</button></div>
  <footer class="signature">By Alp</footer>
 </section>
 <section id="game" class="game hidden">
  <header class="gamebar"><button id="newBtn" class="icon-button" aria-label="Menü"><svg><use href="#i-back"/></svg></button><h2>Mastermind<span>.</span></h2><button id="gameSettingsBtn" class="icon-button" aria-label="Einstellungen"><svg><use href="#i-settings"/></svg></button></header>
- <section class="scoreline"><div class="stat"><span>VERSUCHE</span><b id="tries">0 / 10</b></div><div class="stat round-level"><span>SPIELSTUFE</span><strong id="roundInfo">MITTEL</strong><small id="roundPositions">4 Positionen</small></div><div class="stat"><span>BESTWERT</span><b id="best">—</b></div></section>
+ <section class="scoreline"><div class="stat"><span>VERSUCHE</span><b id="tries">0 / 10</b><div id="attemptMeter" class="attempt-meter" aria-hidden="true"></div></div><div class="stat round-level"><span>SPIELSTUFE</span><strong id="roundInfo">MITTEL</strong><small id="roundPositions">4 Positionen</small></div><div class="stat"><span>BESTWERT</span><b id="best">—</b></div></section>
  <div class="case board"><div class="case-edge board-edge">
-  <div class="code-cover"><span class="code-stripes"></span><div class="lock-inscription"><svg><use href="#i-lock"/></svg>Geheimer Code</div><span class="code-stripes"></span></div>
+  <div id="codeVault" class="code-vault"><div id="secretRack" class="secret-rack" aria-hidden="true"></div><div class="code-cover"><span class="code-stripes"></span><div class="lock-inscription"><svg><use href="#i-lock"/></svg>Geheimer Code</div><span class="code-stripes"></span></div></div>
   <div class="boardhead"><span>DEINE VERSUCHE</span><span>HINWEISE</span></div>
   <div id="guesses" class="rows" aria-label="Versuchsreihen"></div>
  </div></div>
@@ -26,5 +26,5 @@
 <section id="result" class="surface result hidden"><div class="result-medal"><svg><use href="#i-lock"/></svg></div><h2 id="resultTitle">Code geknackt!</h2><p id="resultText"></p><div id="reveal" class="reveal"></div><div class="resultstats"><div>VERSUCHE<b id="roundTries">0</b></div><div>BESTWERT<b id="roundBest">—</b></div></div><button id="againBtn" class="btn primary">Noch eine Runde</button><button id="menuBtn" class="btn secondary">Zum Menü</button></section>
 </main>
 <div id="settingsDialog" class="dialog hidden" role="dialog" aria-modal="true" aria-labelledby="settingTitle"><div class="surface dialog-card"><h2 id="settingTitle">Neue Runde</h2><div class="settings"><label class="field">Schwierigkeit<select id="difficulty"><option value="3">Leicht · 3 Positionen</option><option value="4" selected>Mittel · 4 Positionen</option><option value="5">Schwer · 5 Positionen</option></select></label><label class="field">Versuche<select id="attempts"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option><option>11</option><option>12</option></select></label></div><label class="toggle"><span>Gleiche Farben im Code erlauben</span><input id="repeats" class="switch" type="checkbox" checked></label><button id="confirmSettings" class="btn primary">Spiel starten</button><button id="cancelSettings" class="btn secondary">Zurück</button></div></div>
-<script src="game.js?v=310" defer></script><script src="../pwa-init.js" defer></script>
+<script src="game.js?v=320" defer></script><script src="../pwa-init.js" defer></script>
 </body></html>

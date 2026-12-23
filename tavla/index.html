@@ -7,7 +7,7 @@
 <meta name="description" content="TAVLA. – klassisches Backgammon in der NFC Arcade.">
 <title>TAVLA. – NFC Arcade</title>
 
-<link rel="stylesheet" href="./style.css?v=311">
+<link rel="stylesheet" href="./style.css?v=321">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,7 +20,7 @@
 <body>
 <main class="app">
 <section id="menu" class="panel menu">
-  <div class="hero-board" aria-hidden="true"><div class="hero-inset"><div class="hero-grid" id="heroBoard"></div><div class="hero-hinge"></div><div class="hero-dice"><span>⚄</span><span>⚂</span></div></div></div>
+  <div class="hero-board" aria-hidden="true"><div class="hero-shadow"></div><div class="hero-inset"><div class="hero-grid" id="heroBoard"></div><div class="hero-hinge"><i></i><i></i></div><div class="hero-dice" id="heroDice"></div><div class="hero-clasps"><i></i><i></i></div></div></div>
   <h1>TAVLA<span>.</span></h1>
   <button id="openSetup" class="gold-button">Spielen</button><div id="setupSheet" hidden><button class="quiet" id="closeSetup">Schließen</button>
   <div class="settings-grid">
@@ -91,7 +91,7 @@
 </div></div></div>
 <div id="confirmModal" class="modal hidden"><div class="modal-card"><div class="eyebrow">BESTÄTIGUNG</div><h2>Statistiken zurücksetzen?</h2><p>Siege, Niederlagen und der Partieverlauf werden gelöscht.</p><button id="confirmReset" class="gold-button wide">ZURÜCKSETZEN</button><button class="quiet wide" data-close="confirmModal">ABBRECHEN</button></div></div>
 <div id="resultModal" class="modal hidden"><div class="modal-card result-card"><div class="eyebrow">PARTIE BEENDET</div><div class="trophy">✦</div><h2 id="resultTitle">Sieg!</h2><p id="resultText"></p><div id="matchOverview" class="match-overview"></div><div class="result-actions"><button id="newMatch" class="gold-button">NEUE PARTIE</button><button id="backToMenu" class="quiet">HAUPTMENÜ</button></div></div></div>
-<script type="module" src="./app.js?v=311"></script><script>const sheet=document.getElementById("setupSheet");document.getElementById("openSetup").onclick=()=>sheet.hidden=false;document.getElementById("closeSetup").onclick=()=>sheet.hidden=true;["newGame","resume"].forEach(id=>document.getElementById(id).addEventListener("click",()=>sheet.hidden=true));</script>
+<script type="module" src="./app.js?v=321"></script><script>const sheet=document.getElementById("setupSheet");document.getElementById("openSetup").onclick=()=>sheet.hidden=false;document.getElementById("closeSetup").onclick=()=>sheet.hidden=true;["newGame","resume"].forEach(id=>document.getElementById(id).addEventListener("click",()=>sheet.hidden=true));</script>
 <script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
 <script src="../pwa-init.js" defer></script>
 </body></html>

@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111a17"><meta name="nfc-arcade-build" content="blackjack-table-v2-20261223"><title>Blackjack. · NFC Arcade</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="app">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111a17"><meta name="nfc-arcade-build" content="blackjack-club-v3-20261223"><title>Blackjack. · NFC Arcade</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="club-room" aria-hidden="true"><div class="club-arch"></div><div class="club-lamp left"></div><div class="club-lamp right"></div><div class="club-floor"></div></div><main class="app">
 <section id="menu" class="home">
- <h1>Blackjack<span>.</span></h1>
- <div class="hero-scene" aria-hidden="true"><div class="hero-felt"><div class="hero-mark">♠<small>21</small></div><div class="hero-cards" id="heroCards"></div><div class="hero-chips"><i></i><i></i><i></i><i></i></div><div class="hero-chip-2"><i></i><i></i><i></i></div></div></div>
+ <div class="title-lockup"><i aria-hidden="true">♠</i><h1>Blackjack<span>.</span></h1><div class="title-rule" aria-hidden="true"></div></div>
+ <div class="hero-scene" aria-hidden="true"><div class="hero-felt"><div class="hero-mark">♠<small>21</small></div><div class="hero-rail"></div><div class="hero-cards" id="heroCards"></div><div class="hero-chips"><i></i><i></i><i></i><i></i></div><div class="hero-chip-2"><i></i><i></i><i></i></div></div></div>
  <div class="menu-controls">
   <button class="primary" id="startBtn">Spielen <span>→</span></button>
   <button class="secondary" id="resumeBtn">Fortsetzen</button>
@@ -17,16 +17,16 @@
  <div class="scoreboard"><div><small>GUTHABEN</small><strong id="playerBankroll">1.000 Jetons</strong></div><div class="right-align"><small>KARTENSCHUH</small><strong id="shoeCount">312 Karten</strong></div></div>
  <div class="table" id="table">
   <div class="table-felt" aria-hidden="true"><div class="table-boundary"></div><div class="table-logo"><b>BLACKJACK</b><span>3 TO 2</span><i>♠</i><small>DEALER STANDS ON ALL 17</small></div></div>
-  <div class="dealer-area"><div class="seat"><span class="seat-dot"></span> DEALER <strong id="dealerScore"></strong></div><div class="dealer-row"><div class="hand" id="dealerHand"></div><div class="deck-stack" id="deckStack" aria-label="Kartenschuh"><span></span><span></span><span>♠</span></div></div></div>
+  <div class="dealer-area"><div class="dealer-discard" id="discard" aria-label="Ablagestapel"><i></i><i></i><i></i></div><div class="seat"><span class="seat-dot"></span> DEALER <strong id="dealerScore"></strong></div><div class="dealer-row"><div class="hand" id="dealerHand"></div><div class="deck-stack" id="deckStack" aria-label="Kartenschuh"><span></span><span></span><span>♠</span></div></div></div>
   <div id="opponentsArea" class="opponents-area"></div>
-  <div class="wager-lane"><div class="bet-badge" id="betBadge">0 Jetons</div><div class="table-message" id="message" aria-live="polite">Einsatz wählen</div></div>
+  <div class="wager-lane"><div class="bet-badge" id="betBadge">0 Jetons</div><div class="table-message" id="message" aria-live="polite">Einsatz wählen</div><div id="roundOutcome" class="round-outcome hidden" aria-live="polite"></div></div>
   <div class="player-area"><div class="hand-tabs" id="handTabs"></div><div class="hand" id="playerHand"></div><div class="seat player-seat"><span class="seat-dot"></span> DU <strong id="playerScore"></strong><span class="chip-stack" id="playerChipStack"></span></div></div>
  </div>
  <div class="control-panel">
   <input type="hidden" id="betSelect" value="50">
   <div class="betline"><div><small id="betPrompt">Dein Einsatz</small><strong id="activeBet">50 Jetons</strong></div><div class="bet-buttons"><button id="minusBet" aria-label="Einsatz verringern">−</button><button id="plusBet" aria-label="Einsatz erhöhen">+</button></div></div>
-  <button class="primary" id="dealBtn">Karten geben</button>
-  <div class="game-actions"><button class="primary" id="hitBtn">Karte <span>+</span></button><button class="stand" id="standBtn">Halten</button><button id="doubleBtn">Verdoppeln</button><button id="splitBtn">Teilen</button><button id="surrenderBtn">Aufgeben</button><button class="hidden" id="newRoundBtn">Nächste Hand</button></div>
+  <div class="action-stage"><button class="primary" id="dealBtn">Karten geben</button>
+  <div class="game-actions"><button class="primary" id="hitBtn">Karte <span>+</span></button><button class="stand" id="standBtn">Halten</button><button id="doubleBtn">Verdoppeln</button><button id="splitBtn">Teilen</button><button id="surrenderBtn">Aufgeben</button><button class="hidden" id="newRoundBtn">Nächste Hand</button></div></div>
   <div class="statusline" id="hint">Wähle deine Aktion.</div>
  </div><div class="virtual">Nur virtuelles Spielgeld</div>
 </section></main>

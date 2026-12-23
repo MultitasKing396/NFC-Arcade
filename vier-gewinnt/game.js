@@ -44,7 +44,8 @@ let series=readJSON(SERIES_KEY,{active:false,complete:false,bestOf:1,wins:[0,0],
 if(!series||!Array.isArray(series.wins)||series.wins.length!==2)series={active:false,complete:false,bestOf:1,wins:[0,0],draws:0,round:0};
 let board=emptyBoard(),turn=1,gameOver=false,winner=0,thinking=false,animating=false;
 let history=[],lastMove=null,winningCells=[],recorded=false;
-let aiTimer=null,moveTimer=null,resultTimer=null,historyMode="ai";
+let aiTimer=null,moveTimer=null,resultTimer=null,historyMode="ai",flightPlayer=0;
+const fallTime=r=>Math.round(275+Math.sqrt(r+1)*54);
 
 function persistConfig(){writeJSON(SETTINGS_KEY,config)}
 function persistSeries(){writeJSON(SERIES_KEY,series)}
@@ -129,6 +130,7 @@ function showScreen(name){
   $("homeView").classList.toggle("active",name==="home");
   $("gameView").classList.toggle("active",name==="game");
   $("historyView").classList.toggle("active",name==="history");
+  const screen=$(name==="home"?"homeView":name==="game"?"gameView":"historyView");screen.classList.remove("screen-arrive");void screen.offsetWidth;screen.classList.add("screen-arrive");
   if(name==="home"){updateResumeButton();renderHero()}
 }
 function renderHero(){
@@ -162,6 +164,7 @@ function setColumnPreview(column){
   root.dataset.previewColumn=String(value);
   root.querySelectorAll(".slot").forEach(slot=>slot.classList.toggle("preview-column",value>=0&&Number(slot.dataset.col)===value));
   root.querySelectorAll(".column-target").forEach(target=>target.classList.toggle("column-preview",value>=0&&Number(target.dataset.column)===value));
+  $("columnRail").querySelectorAll("i").forEach((el,i)=>el.classList.toggle("rail-active",i===value));
   const ghost=root.querySelector(".drop-preview");if(ghost){ghost.hidden=value<0;if(value>=0){ghost.style.left=(value*100/COLS)+"%";ghost.querySelector(".disc").classList.toggle("player-two",turn===2)}}
 }
 function playRoundIntro(){
@@ -197,13 +200,14 @@ function renderBoard(drop=null){
   if(drop){
     dropLayer.replaceChildren();const e=slots[drop.row*COLS+drop.col],d=makeDisc(board[drop.row][drop.col]);d.classList.add("falling-disc");
     const rootRect=root.getBoundingClientRect(),r=e.getBoundingClientRect(),size=r.width*.82,offset=(r.width-size)/2;
-    d.style.setProperty("--fall-x",(r.left-rootRect.left+offset)+"px");d.style.setProperty("--fall-end",(r.top-rootRect.top+offset)+"px");d.style.setProperty("--fall-size",size+"px");d.style.setProperty("--fall-distance",(r.top-rootRect.top+size*.8)+"px");d.style.setProperty("--fall-time","405ms");dropLayer.append(d);
-    d.addEventListener("animationend",()=>{const v=board[drop.row][drop.col];if(v&&!e.querySelector(".disc")){e.append(makeDisc(v));displayed[drop.row][drop.col]=v}d.remove();const frame=$("boardFrame");frame.classList.remove("board-impact");void frame.offsetWidth;frame.classList.add("board-impact");setTimeout(()=>frame.classList.remove("board-impact"),210)},{once:true});
+    d.style.setProperty("--fall-x",(r.left-rootRect.left+offset)+"px");d.style.setProperty("--fall-end",(r.top-rootRect.top+offset)+"px");d.style.setProperty("--fall-size",size+"px");d.style.setProperty("--fall-distance",(r.top-rootRect.top+size*.8)+"px");d.style.setProperty("--fall-time",fallTime(drop.row)+"ms");d.style.setProperty("--spin-start",(drop.col%2?7:-7)+"deg");dropLayer.append(d);
+    d.addEventListener("animationend",()=>{const v=board[drop.row][drop.col];if(v&&!e.querySelector(".disc")){e.append(makeDisc(v));displayed[drop.row][drop.col]=v}d.remove();e.classList.remove("landed");void e.offsetWidth;e.classList.add("landed");setTimeout(()=>e.classList.remove("landed"),310);const frame=$("boardFrame");frame.classList.remove("board-impact");void frame.offsetWidth;frame.classList.add("board-impact");setTimeout(()=>frame.classList.remove("board-impact"),210)},{once:true});
   }
 }
 function renderGameInfo(){
-  const currentName=turn===1?(config.playerName||"Du"):(config.mode==="ai"?"Computer":"Spieler 2");
-  $("turnDisc").classList.toggle("player-two",turn===2);
+  const displayTurn=animating&&flightPlayer?flightPlayer:turn;
+  const currentName=displayTurn===1?(config.playerName||"Du"):(config.mode==="ai"?"Computer":"Spieler 2");
+  $("turnDisc").classList.toggle("player-two",displayTurn===2);
   $("turnEyebrow").textContent=gameOver?"PARTIE BEENDET":thinking?"GEGNERZUG": "AM ZUG";
   $("turnTitle").textContent=gameOver?(winner===0?"Unentschieden":(winner===1?((config.playerName||"Du")+" gewinnt!"):(config.mode==="ai"?"Computer gewinnt!":"Spieler 2 gewinnt!"))):(thinking?"Der Computer denkt …":animating?"Stein fällt …":currentName+" ist am Zug");
   updateSeriesUI();
@@ -211,8 +215,8 @@ function renderGameInfo(){
   $("turnHint").textContent=gameOver?"FERTIG":thinking?"KI DENKT":animating?"EINWURF":"SPALTE WÄHLEN";
   $("turnPanel").classList.toggle("thinking-state",thinking);
   $("turnPanel").classList.toggle("active-turn-state",!gameOver&&!thinking&&!animating);
-  $("playerOneCard").classList.toggle("active",!gameOver&&turn===1);
-  $("playerTwoCard").classList.toggle("active",!gameOver&&turn===2);
+  $("playerOneCard").classList.toggle("active",!gameOver&&displayTurn===1);
+  $("playerTwoCard").classList.toggle("active",!gameOver&&displayTurn===2);
   $("undoMove").disabled=!history.length||thinking||animating||gameOver;
   $("newRound").disabled=thinking||animating;
 }
@@ -233,7 +237,7 @@ function finishGame(player,line){
 }
 function showResult(){
   const ownName=config.playerName||"Du";
-  const winText=winner===0?"Unentschieden. Das Brett ist voll.":winner===1?(ownName+" hat vier Steine verbunden. Stark gespielt!"):(config.mode==="ai"?"Der Computer hat vier Steine verbunden. Zeit für eine Revanche.":"Spieler 2 hat vier Steine in einer Reihe.");
+  const winText=winner===0?"Unentschieden. Das Brett ist voll.":winner===1?((ownName==="Du"?"Du hast":ownName+" hat")+" vier Steine verbunden. Stark gespielt!"):(config.mode==="ai"?"Der Computer hat vier Steine verbunden. Zeit für eine Revanche.":"Spieler 2 hat vier Steine in einer Reihe.");
   const resultLabel=winner===0?"UNENTSCHIEDEN":winner===1?ownName.toLocaleUpperCase("de-DE")+" GEWINNT":(config.mode==="ai"?"COMPUTER GEWINNT":"SPIELER 2 GEWINNT");
   const resultTitle=$("resultTitle");resultTitle.replaceChildren(document.createTextNode(resultLabel));const period=document.createElement("span");period.textContent=".";resultTitle.append(period);
   $("resultText").textContent=winText;
@@ -253,27 +257,27 @@ function startNextSeriesRound(){
   clearTimers();board=emptyBoard();turn=series.round%2?1:2;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
   $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;renderGame();playRoundIntro();removeKey(SAVE_KEY);updateResumeButton();persistSeries();scheduleAI();
 }
-function clearTimers(){clearTimeout(aiTimer);clearTimeout(moveTimer);clearTimeout(resultTimer);aiTimer=moveTimer=resultTimer=null}
+function clearTimers(){clearTimeout(aiTimer);clearTimeout(moveTimer);clearTimeout(resultTimer);aiTimer=moveTimer=resultTimer=null;flightPlayer=0}
 function playColumn(col,fromAI){
   if(gameOver||thinking||animating||(!fromAI&&config.mode==="ai"&&turn===2))return;
   if(!Number.isInteger(col)||col<0||col>=COLS)return;
   const row=landingRow(board,col);if(row<0)return;
   history.push(snapshot());
-  const player=turn;board[row][col]=player;lastMove=[row,col];winningCells=[];animating=true;
+  const player=turn;flightPlayer=player;board[row][col]=player;lastMove=[row,col];winningCells=[];animating=true;
   const line=lineFrom(board,row,col,player);
   if(line){winner=player;gameOver=true;winningCells=line;recordResult(player);removeKey(SAVE_KEY)}
   else if(isFull(board)){winner=0;gameOver=true;recordResult(0);removeKey(SAVE_KEY)}
   else turn=3-player;
   renderGame({row,col});
   if(gameOver){
-    moveTimer=setTimeout(()=>{animating=false;renderGame();if(winner!==0)$("boardFrame").classList.add("victory-board");showResult()},600);
+    moveTimer=setTimeout(()=>{animating=false;renderGame();if(winner!==0)$("boardFrame").classList.add("victory-board");showResult()},fallTime(row)+170);
     return;
   }
   saveGame();
   moveTimer=setTimeout(()=>{
     animating=false;renderGame();saveGame();
     if(config.mode==="ai"&&turn===2&&!gameOver)scheduleAI();
-  },440);
+  },fallTime(row)+35);
 }
 function scheduleAI(){
   if(config.mode!=="ai"||turn!==2||gameOver||thinking||animating||!$("settingsModal").hidden)return;

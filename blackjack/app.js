@@ -30,17 +30,29 @@ function points(cards){let total=0,aces=0;for(const c of cards){total+=value(c.r
 function natural(cards){return cards.length===2&&points(cards).total===21}
 function active(){return game?.hands?.[game.active]||null}
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function flyCardTo(targetId){
- const source=$('deckStack'),target=$(targetId),table=$('table');
- if(!source||!target||!table)return;
- const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),t=table.getBoundingClientRect();
- const card=document.createElement('div');card.className='flying-card';card.textContent='♠';
- const w=card.offsetWidth||48,h=card.offsetHeight||72;
- const sx=a.left+a.width/2-t.left-w/2,sy=a.top+a.height/2-t.top-h/2;
- const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
- table.appendChild(card);card.style.left=sx+'px';card.style.top=sy+'px';
- try{await card.animate([{transform:'translate(0,0) rotate(-7deg) scale(.92)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate(3deg) scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.15,.80,.2,1)',fill:'forwards'}).finished}catch{}
- card.remove();
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lastFlights=new Map();
+async function flyCardTo(targetId,hidden=false){
+ const source=$('deckStack'),target=$(targetId);if(!source||!target)return;
+ if(!game.deck.length)game.deck=makeShoe();const upcoming=game.deck[game.deck.length-1];
+ const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),existing=target.querySelector('.playing-card');
+ const probe=document.createElement('template');probe.innerHTML=cardHTML(upcoming,hidden);const temporary=probe.content.firstElementChild;
+ if(!existing){temporary.style.visibility='hidden';target.appendChild(temporary)}
+ const sample=(existing||temporary).getBoundingClientRect(),w=sample.width,h=sample.height;
+ if(!existing)temporary.remove();
+ const count=target.children.length,gap=count>=4?-w*.31:3,dx=(b.x+b.width/2)+(count*(w+gap)/2)-w/2,dy=b.y+(b.height-h)/2;
+ const fly=document.createElement('div');fly.className='flight-shell';fly.style.cssText='position:fixed;z-index:65;left:'+(a.x+a.width/2-w/2)+'px;top:'+(a.y+a.height/2-h/2)+'px;width:'+w+'px;height:'+h+'px;pointer-events:none;perspective:400px';
+ const inner=document.createElement('div');inner.className='flight-inner';inner.innerHTML=cardHTML(upcoming,hidden)+cardHTML(upcoming,true);fly.append(inner);document.body.append(fly);
+ const sx=parseFloat(fly.style.left),sy=parseFloat(fly.style.top),x=dx-sx,y=dy-sy,duration=reduced()?35:400;
+ const movement=fly.animate([{transform:'translate(0,0) rotate(10deg) scale(.74)',opacity:.95},{offset:.64,transform:'translate('+(x*.68)+'px,'+(y*.70-14)+'px) rotate(-5deg) scale(1.05)',opacity:1},{transform:'translate('+x+'px,'+y+'px) rotate(0) scale(1)',opacity:1}],{duration,easing:'cubic-bezier(.15,.80,.2,1)',fill:'forwards'});
+ if(!hidden)inner.animate([{transform:'rotateY(180deg)'},{offset:.44,transform:'rotateY(180deg)'},{transform:'rotateY(0deg)'}],{duration,easing:'ease-in-out',fill:'forwards'});
+ else inner.style.transform='rotateY(180deg)';
+ try{await movement.finished}catch{}fly.remove();lastFlights.set(targetId,hidden?'back':upcoming.rank+upcoming.suit);
+}
+async function collectCards(){
+ const target=$('discard'),to=target.getBoundingClientRect(),cards=Array.from($('table').querySelectorAll('.playing-card'));if(!cards.length)return;
+ const promises=cards.map((card,i)=>{const a=card.getBoundingClientRect(),ghost=card.cloneNode(true);ghost.classList.add('floating-card');ghost.style.cssText='left:'+a.x+'px;top:'+a.y+'px;width:'+a.width+'px;height:'+a.height+'px';document.body.append(ghost);card.style.opacity='0';const x=to.x+to.width/2-a.x-a.width/2,y=to.y+to.height/2-a.y-a.height/2;
+ const animation=ghost.animate([{transform:'translate(0,0)'},{transform:'translate('+x+'px,'+y+'px) rotate(-12deg) scale(.54)',opacity:.2}],{duration:reduced()?20:260,delay:reduced()?0:i*30,easing:'cubic-bezier(.25,.65,.3,1)',fill:'both'});return animation.finished.catch(()=>{}).then(()=>ghost.remove())});await Promise.all(promises);
 }
 function startRound(){
  if(game&&game.phase!=='complete')return;
@@ -51,7 +63,7 @@ function startRound(){
  showGame();render();save();
 }
 async function dealRound(){
- if(game?.phase==='complete')startRound();
+ if(game?.phase==='complete'){if(game.busy)return;game.busy=true;$('dealBtn').disabled=true;await collectCards();startRound()}
  if(!game||game.phase!=='betting'||game.busy)return;
  const bet=Number($('betSelect').value)||Number(data.bet)||50;
  if(bet<50||bet>500||bet%50){return}
@@ -65,7 +77,7 @@ async function dealRound(){
  for(let pass=0;pass<2;pass++){
   await flyCardTo('playerHand');game.hands[0].cards.push(draw());render();await wait(75);
   for(let i=0;i<game.opponents.length;i++){if(!game.opponents[i].bet)continue;await flyCardTo('opponentHand'+i);game.opponents[i].cards.push(draw());render();await wait(75)}
-  await flyCardTo('dealerHand');game.dealer.push(draw());render();await wait(75);
+  await flyCardTo('dealerHand',pass===1);game.dealer.push(draw());render();await wait(75);
  }
  game.phase='player';game.message='Alle Karten sind verteilt. Dein Zug!';
  if(natural(game.dealer)){
@@ -159,13 +171,14 @@ function renderHand(node,cards,hideSecond=false){
   if(old?.dataset.key===key)return;
   const temp=document.createElement('template');temp.innerHTML=cardHTML(c,hidden);
   const el=temp.content.firstElementChild;el.dataset.key=key;
-  if(old){old.replaceWith(el);if(old.classList.contains('back')&&!hidden)el.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0deg)'}],{duration:280,easing:'ease-out'})}
-  else {node.appendChild(el);el.animate([{transform:'translateY(-5px) scale(.96)',opacity:.55},{transform:'translateY(0) scale(1)',opacity:1}],{duration:180,easing:'ease-out'})}
+  if(old){if(old.classList.contains('back')&&!hidden&&!reduced()){const anim=old.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],{duration:145,easing:'ease-in',fill:'forwards'});anim.finished.then(()=>{if(old.isConnected&&old.dataset.key==='back'){old.replaceWith(el);el.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0deg)'}],{duration:145,easing:'ease-out'})}},()=>{})}else old.replaceWith(el)}
+  else {node.appendChild(el);if(lastFlights.get(node.id)===key)lastFlights.delete(node.id);else el.animate([{transform:'translateY(-4px) scale(.98)',opacity:.7},{transform:'translateY(0) scale(1)',opacity:1}],{duration:150,easing:'ease-out'})}
  });
  while(node.children.length>cards.length)node.lastElementChild.remove();
 }
 function render(){
  if(!game)return;
+ $('table').dataset.phase=game.phase;const outcome=$('roundOutcome');outcome.classList.toggle('hidden',game.phase!=='complete');if(game.phase==='complete'){outcome.className='round-outcome '+(game.roundResult||'push');const diff=Number.isFinite(game.resumeStack)?data.bankroll-game.resumeStack:null;outcome.textContent=diff===null?({win:'GEWONNEN',loss:'VERLOREN',push:'GLEICHSTAND'}[game.roundResult]||'RUNDE BEENDET'):(diff>0?'+':'')+fmt(diff)}
  $('roundLabel').textContent=game.phase==='complete'?'Runde abgeschlossen':game.phase==='dealing'?'Karten werden verteilt':game.phase==='settling'?'Tisch wird abgerechnet':game.phase==='betting'?'Einsatz wählen':'Dein Zug';$('message').textContent=game.message;
  renderHand($('dealerHand'),game.dealer,game.hiddenDealer);$('dealerScore').textContent=game.hiddenDealer?(game.dealer.length?points([game.dealer[0]]).total+' + ?':'') :points(game.dealer).total+' Punkte';
  (game.opponents||[]).forEach((p,i)=>{if(!Number.isFinite(p.bankroll))p.bankroll=Number(data.aiBankrolls?.[i])||Number(data.startStack)||1000;if(!Number.isFinite(p.bet))p.bet=0});

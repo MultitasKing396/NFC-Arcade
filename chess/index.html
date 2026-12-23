@@ -3,8 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#191817"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Schach. – NFC Arcade</title>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="app.css?v=atelier27"><link rel="stylesheet" href="assets/pieces.css?v=atelier27">
-<script src="../vendor/chess.js"></script><script src="../vendor/three.min.js"></script><script defer src="scene.js?v=atelier27"></script><script defer src="app.js?v=atelier27"></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="app.css?v=atelier28"><link rel="stylesheet" href="assets/pieces.css?v=atelier28">
+<script src="../vendor/chess.js"></script><script src="../vendor/three.min.js"></script><script defer src="scene.js?v=atelier28"></script><script defer src="app.js?v=atelier28"></script>
 </head><body data-theme="classic" data-pieces="heritage">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol>
@@ -20,7 +20,7 @@
 <main id="app">
 <section id="home" class="screen home active" aria-label="Startseite">
  <header class="home-header"><h1>Schach<span>.</span></h1><a href="../" class="icon" aria-label="Arcade öffnen"><svg><use href="#i-back"/></svg></a></header>
- <div class="hero"><div class="hero-light"></div><div class="hero-table"><div class="hero-frame"><div id="preview" class="preview-board" aria-hidden="true"></div></div></div></div>
+ <div class="hero" id="homeHero"><div class="hero-light"></div><div class="hero-floor"></div><div class="hero-table" id="heroTable"><div class="hero-frame"><div id="preview" class="preview-board" aria-hidden="true"></div></div></div><div id="heroScene" class="hero-scene" aria-hidden="true"></div></div>
  <div class="home-buttons">
   <button id="resume" class="button primary hidden"><span>Partie fortsetzen</span><svg><use href="#i-next"/></svg></button>
   <div class="mode-pair">
