@@ -53,6 +53,6 @@ const data=`
 10|tapas-degustacion|Degustación de tapas Candela|Tapas|45 25 14 34 05 03
 10|mesa-mexicana|La gran mesa mexicana|Gran mesa|25 15 04 45 34 42`.trim();
 const rows=data.split('\n').map(line=>{const [tier,id,name,short,items]=line.split('|');return [+tier,id,name,short,items.split(' ').map(pair=>[...pair].map(Number))]});
-window.CANDELA_RECIPES=rows.map(([unlockLevel,id,name,short,items])=>({id,name,short,unlockLevel,reward:Math.round((3*items.reduce((sum,[,level])=>sum+2**level,0)+5*items.length+2*unlockLevel)/2)*2,ingredients:items.map(([chain,level])=>({chain,level}))}));
+window.CANDELA_RECIPES=rows.map(([unlockLevel,id,name,short,items])=>({id,name,short,unlockLevel,reward:Math.max(4,Math.round(2.5*items.reduce((sum,[,level])=>sum+2**level,0)+3.5*items.length+1.5*unlockLevel)),ingredients:items.map(([chain,level])=>({chain,level}))}));
 window.CANDELA_ORDER_MIN_TIER={1:1,2:1,3:1,4:2,5:2,6:3,7:4,8:5,9:6,10:7};
 })();

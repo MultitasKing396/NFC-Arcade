@@ -1,0 +1,14 @@
+/* A real full-room view with a stable architectural coordinate plane.
+   Existing purchase menus, header and progress layout are untouched. */
+.renovation-view{grid-template-rows:auto auto minmax(0,1fr) auto}
+.renovation-scene{filter:blur(11px) brightness(.70);transform:scale(1.035)}
+.renovation-decoration{grid-row:3;container-type:size;display:grid;place-items:center;min-height:0;min-width:0;position:relative;overflow:visible}
+.renovation-room{--room-ratio:.749;position:relative;width:min(100cqw,calc(100cqh * var(--room-ratio)));aspect-ratio:var(--room-ratio);max-height:100%;isolation:isolate;overflow:hidden;background-position:center;background-size:100% 100%;background-repeat:no-repeat;border-radius:12px;box-shadow:0 0 0 1px #fff3da88,0 8px 26px #241b1880}
+.renovation-room-wallpaper{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;z-index:0;pointer-events:none}
+.renovation-room-wallpaper[hidden]{display:none}
+.renovation-room-layer{position:absolute;inset:0;pointer-events:none}
+.renovation-room-object{position:absolute;display:block;object-fit:contain;object-position:center bottom;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 2px #40291c65);pointer-events:none}
+.renovation-room-object[data-anchor="ceiling"]{transform:translate(-50%,-2%);object-position:center top;filter:drop-shadow(0 1px 2px #40291c88)}
+.renovation-room-object[data-anchor="foot"]{transform-origin:50% 100%}
+.renovation-room-layer[data-decoration="floors"] .renovation-room-object{filter:drop-shadow(0 1px 1px #30241b77)}
+@media(max-height:700px){.renovation-view{gap:4px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}.renovation-room{border-radius:8px}}

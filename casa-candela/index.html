@@ -14,6 +14,7 @@
 
 
 <link rel="stylesheet" href="assets/candela-ui.css?v=5">
+<link rel="stylesheet" href="assets/renovation-visuals.css?v=1">
 </head>
 <body>
 <main class="viewport" aria-label="Läster-Schwestern – Casa Candela">
@@ -74,9 +75,10 @@
 </main>
 <script src="assets/ingredient-art.js?v=1"></script>
 <script src="assets/generator-art.js?v=1"></script>
-<script src="assets/recipe-progression.js?v=1"></script>
+<script src="assets/recipe-progression.js?v=2"></script>
 <script src="assets/restaurant-scenes.js?v=1"></script>
 <script src="assets/upgrade-art.js?v=1"></script>
+<script src="assets/renovation-visuals.js?v=1"></script>
 <script>
 (() => {
   'use strict';
@@ -134,20 +136,20 @@
     {name:'Stadtbekanntes Candela', reputation:258}, {name:'Casa Candela – Glanzstück', reputation:345}
   ];
   const upgradeCategories = [
-    {id:'plants',name:'Pflanzen',unlock:1,cost:1,names:['Erste Topfpflanze','Zweite Pflanze','Zusätzliche Terrakottatöpfe','Kletterpflanzen','Blütenampeln','Blühende Bougainvillea','Mehr Hängepflanzen','Mediterrane Grüninsel','Pflanzenensemble','Üppiger Garten']},
+    {id:'plants',name:'Pflanzen',unlock:1,cost:1,unlocks:[1,1,1,1,1,3,4,6,8,9],names:['Erste Topfpflanze','Zweite Topfpflanze','Dritter Terrakottatopf','Vierte Pflanze','Fünfte Blütenpflanze','Blühende Bougainvillea','Üppigere Hängepflanzen','Mediterrane Grüninsel','Pflanzenensemble','Üppiger Garten']},
     {id:'walls',name:'Wände',unlock:1,cost:1.55,repBonus:1,names:['Risse ausbessern','Wände grundieren','Warmer Anstrich','Feiner Putz','Erste Bordüre','Bemalte Nische','Talavera-Muster','Handgemalte Wandornamente','Edle Wandfarben','Kunstvolle Wandgestaltung']},
     {id:'tables',name:'Tische',unlock:1,cost:1.25,names:['Erster einfacher Holztisch','Zweiter Holztisch','Tische abschleifen','Tischplatten ölen','Massivholztische','Schöne Tischdecken','Tischgruppe erweitern','Elegante Tischgruppe','Hochwertige Tischplatten','Edle Restauranttische']},
-    {id:'lamps',name:'Lampen',unlock:1,cost:1.08,names:['Erste Lampe','Zweite Lampe','Dritte Lampe','Warme Leuchtmittel','Handgefertigte Laternen','Wandbeleuchtung','Zusätzliche Pendelleuchte','Lichtensemble','Feine Lampenschirme','Designerleuchten']},
+    {id:'lamps',name:'Lampen',unlock:1,cost:1.08,unlocks:[1,1,1,1,1,3,4,6,8,9],names:['Erste Lampe','Zweite Lampe','Dritte Lampe','Vierte Leuchte','Fünfte Laterne','Warme Wandbeleuchtung','Handgefertigte Lampenschirme','Lichtensemble','Feine Leuchten','Designerleuchten']},
     {id:'chairs',name:'Stühle',unlock:2,cost:1.18,names:['Erste einfache Stühle','Mehr Sitzplätze','Stühle aufarbeiten','Holz lasieren','Bequeme Sitzgruppe','Sitzkissen','Stoffpolster','Sitzbank','Edle Polster','Hochwertige Sessel']},
     {id:'floors',name:'Boden & Teppiche',unlock:3,cost:1.65,repBonus:1,names:['Boden ausbessern','Fugen reinigen','Erster Läufer','Größerer Teppich','Bunte Teppiche','Terrakotta-Fliesen','Fliesen polieren','Handgewebter Teppich','Mosaikboden','Eleganter Boden']},
     {id:'decor',name:'Dekoration',unlock:4,cost:1.03,names:['Erste Keramik','Kleine Vasen','Tischschmuck','Wandteller','Mexikanische Deko','Handbemalte Keramik','Kunsthandwerk','Dekoensemble','Besondere Einzelstücke','Kunstsammlung']},
     {id:'bar',name:'Theke',unlock:5,cost:1.75,repBonus:1,names:['Kleine Theke','Tresen reinigen','Holz aufarbeiten','Regal ergänzen','Schöne Holztheke','Thekenbeleuchtung','Stilvolles Barregal','Ausgestattete Bar','Edle Arbeitsplatte','Premium-Bar']}
   ];
   const upgradeGains = [2,3,3,4,4,5,5,6,6,7];
-  const upgradeCosts = [10,22,45,85,150,240,385,600,900,1350];
+  const upgradeCosts = [24,42,68,105,170,260,400,600,860,1250];
   const upgradeUnlocks = [1,1,2,3,4,5,6,7,8,9];
   function upgradeCost(category, tier) { return Math.round(upgradeCosts[tier] * category.cost); }
-  function upgradeGain(c,tier){return upgradeGains[tier]+(c.repBonus||0);}
+  function upgradeGain(c,tier){return upgradeGains[tier]+(c.repBonus||0)+(c.id==='walls'&&tier===0?1:0);}
   function repForRenovations(renovations) { return upgradeCategories.reduce((total,c)=>total+Array.from({length:Number(renovations[c.id])||0},(_,tier)=>upgradeGain(c,tier)).reduce((a,b)=>a+b,0),0); }
   const FREE_DECLINE_COOLDOWN = 60*60*1000;
   let activeUpgradeCategory = 'plants';
@@ -898,7 +900,8 @@
     const variants=window.CANDELA_UPGRADE_ART?.[category.id] || [];
     return variants[Math.min(variants.length-1,Math.floor(tier*variants.length/10))] || null;
   }
-  function upgradeLocked(c,tier){return state.restaurantLevel<Math.max(c.unlock,upgradeUnlocks[tier]);}
+  function upgradeUnlockLevel(c,tier){return Math.max(c.unlock,(c.unlocks||upgradeUnlocks)[tier]??10);}
+  function upgradeLocked(c,tier){return state.restaurantLevel<upgradeUnlockLevel(c,tier);}
   function renderRenovation() {
     const level=state.restaurantLevel;
     const rank=restaurantStages[level-1],next=restaurantStages[level];
@@ -915,24 +918,7 @@
     const count=Object.values(state.renovations).reduce((sum,n)=>sum+(Number(n)||0),0);
     $('#renovation-owned').textContent=count+' / '+(upgradeCategories.length*10)+' Ausbauten';
     $('#renovation-coins').textContent=state.coins.toLocaleString('de-DE');
-    const decor=$('#renovation-decoration');
-    for(const category of upgradeCategories) {
-      const owned=Number(state.renovations[category.id])||0;
-      const index=owned-1,source=owned?artForUpgrade(category,index):null;
-      let layer=decor.querySelector('[data-decoration="'+category.id+'"]');
-      if(!source){layer?.remove();continue;}
-      if(!layer){
-        layer=document.createElement('div');layer.className='decoration-object';layer.dataset.decoration=category.id;decor.append(layer);
-      }
-      if(layer.dataset.tier!==String(owned)){
-        layer.dataset.tier=String(owned);layer.style.setProperty('--decor-scale',String(.76+owned*.032));
-        layer.replaceChildren();
-        const times=category.id==='plants'?(owned>=9?4:owned>=5?3:owned>=2?2:1):
-          category.id==='lamps'?Math.min(3,owned):['tables','chairs'].includes(category.id)?(owned>=7?3:owned>=2?2:1):1;
-        for(let i=0;i<times;i++){const img=document.createElement('img');img.src=source;img.alt='';img.draggable=false;layer.append(img);}
-        if(layer.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)layer.animate([{opacity:.55,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
-      }
-    }
+    window.CANDELA_ROOM_VISUALS.render({decor:$('#renovation-decoration'),scene,level,renovations:state.renovations,categories:upgradeCategories,artForUpgrade});
     const catEl=$('#renovation-categories');
     const prevScroll=catEl.scrollLeft;
     catEl.innerHTML=upgradeCategories.map(c=>{
@@ -949,7 +935,7 @@
     const source=artForUpgrade(cat,Math.min(owned,9));
     $('#renovation-choice').innerHTML='<div class="renovation-choice-art">'+(source?'<img alt="" src="'+source+'">':'')+'</div><div class="renovation-choice-copy"><strong>'+
        (owned===10?cat.name+' vollständig ausgebaut':cat.names[owned])+'</strong><span>'+
-       (owned===10?'Alle zehn Verbesserungen erworben':locked?'Ab Restaurantstufe '+Math.max(cat.unlock,upgradeUnlocks[owned]):'+'+upgradeGain(cat,owned)+' dauerhafter Ruf')+
+       (owned===10?'Alle zehn Verbesserungen erworben':locked?'Ab Restaurantstufe '+upgradeUnlockLevel(cat,owned):'+'+upgradeGain(cat,owned)+' dauerhafter Ruf')+
        '</span></div><button id="buy-renovation" '+(owned===10||locked||state.coins<cost?'disabled':'')+'>'+
        (owned===10?'✓ Fertig':locked?'Gesperrt':cost+' ◉')+'</button>';
     $('#buy-renovation').addEventListener('click',()=>purchaseRenovation(cat));
