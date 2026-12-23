@@ -754,6 +754,60 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 }
 
 </style>
+
+<style id="casa-candela-repair-v3">
+/* Repair: alle Kundenkarten nutzen den geprüften 4x2-Porträtatlas.
+   Damit werden fehlerhafte Einzel-WebP-Dateien nicht mehr geladen. */
+.guest-avatar{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-height:100%!important;
+  box-sizing:border-box!important;
+  border:1px solid #b87d45!important;
+  border-radius:7px!important;
+  overflow:hidden!important;
+  background-color:#75402d!important;
+  background-image:
+    url('assets/customer-portraits-11.webp?v=11'),
+    radial-gradient(ellipse at 50% 37%,#e8b18b 0 19%,transparent 20%),
+    linear-gradient(145deg,#8a4b32,#593020)!important;
+  background-repeat:no-repeat!important;
+  background-size:400% 200%,100% 100%,100% 100%!important;
+  background-position:0% 0%,center,center!important;
+  box-shadow:0 2px 3px #4b251b55!important;
+}
+.guest-avatar[data-portrait='dona-rosa']{background-position:0% 0%,center,center!important}
+.guest-avatar[data-portrait='valentina']{background-position:33.333% 0%,center,center!important}
+.guest-avatar[data-portrait='beto']{background-position:66.666% 0%,center,center!important}
+.guest-avatar[data-portrait='camila']{background-position:100% 0%,center,center!important}
+.guest-avatar[data-portrait='mateo']{background-position:0% 100%,center,center!important}
+.guest-avatar[data-portrait='lucia']{background-position:33.333% 100%,center,center!important}
+.guest-avatar[data-portrait='diego']{background-position:66.666% 100%,center,center!important}
+.guest-avatar[data-portrait='sofia']{background-position:100% 100%,center,center!important}
+
+/* Die alten versteckten Portrait-/Namens-Overlays waren durch display:!important
+   trotzdem sichtbar und sind redundant: Namen und Porträts stehen in den Karten. */
+#guest-portraits,#guest-names{display:none!important}
+
+#orders-layer .guest-order-card.drop-target-valid{
+  border-color:#4d9b5b!important;
+  box-shadow:0 0 0 3px #8fd28a99,0 5px 12px #2c160e88,inset 0 0 0 1px #fff3c8!important;
+  filter:brightness(1.06);
+  transform:translateY(-2px) scale(1.015);
+}
+#orders-layer .guest-order-card.drop-target-invalid{
+  border-color:#bd5a4d!important;
+  box-shadow:0 0 0 2px #e58b7a99,0 4px 10px #2c160e88!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #orders-layer .guest-order-card.drop-target-valid,
+  #orders-layer .guest-order-card.drop-target-invalid{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <main class="viewport" aria-label="Läster-Schwestern – Casa Candela">
@@ -1141,7 +1195,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       '" data-order="' + index + '" aria-label="' + guest.name + ': ' + recipe.name + ', ' +
       delivered + ' von ' + recipe.ingredients.length + ' Zutaten geliefert. Bestellung öffnen.">' +
       '<span class="guest-card-top">' +
-        '<img class="guest-avatar" src="assets/portraits/' + guest.portrait + '.webp" alt="" draggable="false">' +
+        '<span class="guest-avatar" data-portrait="' + guest.portrait + '" role="img" aria-label="' + guest.name + '"></span>' +
         '<span class="guest-identity"><span class="guest-name-label">' + guest.name + '</span>' +
         '<span class="guest-dish-label">' + recipe.name + '</span></span>' +
         '<span class="order-main-icon game-sprite" aria-hidden="true" style="' + spritePosition(feature.chain, feature.level) + '"></span>' +
@@ -1497,6 +1551,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   }
 
   function onPointerDown(event) {
+    // Nur ein primärer Pointer darf gleichzeitig eine Aktion steuern.
+    if (drag || event.isPrimary === false) return;
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const cell = target?.closest('[data-cell]');
     if (!cell || event.button > 0) return;
@@ -1525,6 +1581,18 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       event.preventDefault();
       ghostEl.style.left = `${event.clientX}px`;
       ghostEl.style.top = `${event.clientY}px`;
+      // Bestellkarten zeigen während des Ziehens an, ob die Zutat passt.
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      const targetOrder = orderFromTarget(target);
+      const draggedItem = state.board[drag.index];
+      ordersEl.querySelectorAll('[data-order]').forEach(card => {
+        const index = Number(card.dataset.order);
+        const isTarget = index === targetOrder;
+        const order = state.orders[index];
+        const valid = isTarget && !!draggedItem && !!order && orderIngredientIndex(order, draggedItem) >= 0;
+        card.classList.toggle('drop-target-valid', valid);
+        card.classList.toggle('drop-target-invalid', isTarget && !valid);
+      });
     }
   }
 
@@ -1532,6 +1600,9 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     if (!drag || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
     const move = drag;
     drag = null;
+    ordersEl.querySelectorAll('.drop-target-valid,.drop-target-invalid').forEach(card => {
+      card.classList.remove('drop-target-valid', 'drop-target-invalid');
+    });
     ghostEl.hidden = true;
     ghostEl.innerHTML = '';
     boardEl.children[move.index]?.classList.remove('drag-source');
@@ -1566,6 +1637,9 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     window.addEventListener('pointercancel', event => {
       if (drag && (drag.pointerId == null || event.pointerId == null || drag.pointerId === event.pointerId)) {
         drag = null;
+        ordersEl.querySelectorAll('.drop-target-valid,.drop-target-invalid').forEach(card => {
+          card.classList.remove('drop-target-valid', 'drop-target-invalid');
+        });
         ghostEl.hidden = true;
         ghostEl.innerHTML = '';
         renderBoard();
