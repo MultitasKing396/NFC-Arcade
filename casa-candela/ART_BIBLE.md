@@ -222,10 +222,10 @@ Ein Asset ist erst produktionsreif, wenn:
 2. Kompakter Kopfbereich mit Markentitel und gemeinsamer Ressourcenanzeige, ohne dekorative Blume oder Plus-Schaltflächen.
 3. Drei rahmenlos am oberen Brett-Rand stehende Gäste mit kompakten darüberliegenden Bestellblasen, Fortschritt und Belohnung.
 4. Zentrales 8×8-Spielfeld mit insgesamt 64 Zellen; die fünf frei verschiebbaren Erzeuger befinden sich als eigenständige, nicht kombinierbare Objekte auf dem Spielfeld.
-5. Schlanke untere Navigation mit zwei eigens illustrierten Sprites für Ausbau und Rezepte. Missionen sind vorerst ausgeblendet.
+5. Illustrierte Navigation oben: Ausbau beim Münzstand und Rezepte anstelle von Ruf. Keine untere Navigation; mehr Platz für große Bestellbilder.
 
 Die separate Produktionsleiste entfällt. Der Erzeuger erhält eine dezente Energiekennzeichnung und erzeugt beim Antippen eine Basiszutat in einem freien Feld in der Nähe mit einer kurzen Fluganimation. Rezeptkarten bleiben Drop-Ziele für Zutaten und antippbar, um die Zutatenliste zu öffnen. Das Rezeptbuch nutzt die individuellen Zutaten- und Erzeugerillustrationen.
 
 **Mobile Priorität:** Touch-Ziele, Schärfe und Lesbarkeit auf iPhone-Größe; nur betroffene Objekte animieren. Keine Aktionsmeldungen über dem Spielfeld. Der Hintergrund ist eine Atmosphäre, kein statisches Spielfeldbild.
 
-Die Produktionsfamilien sind farblich erkennbar: Grün (Gemüse), Koralle (Fleisch), Gold (Tortillas), Blau (Meeresfrüchte), Violett (Käse und Dips). Erzeuger erhalten eine kräftigere, Zutaten eine zurückhaltende Tönung ihrer Familie. Der Spielfeldrahmen leuchtet bei Merge-Aktionen nur kurz und dezent.
+Die Produktionsfamilien sind farblich erkennbar: Grün (Gemüse), Koralle (Fleisch), Gold (Tortillas), Blau (Meeresfrüchte), Violett (Käse und Dips). Erzeuger erhalten eine kräftigere, Zutaten eine sichtbare 25-%-Tönung ihrer Familie; leere Kacheln sind warm und gedämpft. Der Spielfeldrahmen leuchtet bei Merge-Aktionen nur kurz und dezent.

@@ -158,10 +158,10 @@ Die Bestelllogik wurde auf Mehr-Zutaten-Aufträge umgestellt. Ein Gast kann mehr
 - Gemeinsame Restaurantkulisse mit warmem Terrakotta, Creme und Türkis; neue konsistente App-Oberfläche statt einzelner Balken.
 - Kompakte Ressourcenanzeige ohne Plus-Schaltflächen; drei freistehende Gäste am Spielfeldrand mit Bestellblasen.
 - 8×8-Merge-Spielfeld mit 64 Feldern und fünf verschiebbaren Erzeugern. Die separate Produktionsleiste entfällt.
-- Zwei schlanke illustrierte Navigationsschaltflächen für Ausbau und Rezeptbuch; Missionen bleiben vorerst ausgeblendet.
+- Ausbau ist in die Münzanzeige integriert; das illustrierte Rezeptbuch ersetzt die Rufanzeige. Die untere Navigation entfällt. Ruf bleibt intern erhalten.
 - Produktions-, Merge-, Bewegungs- und Gästewechsel-Animationen ausschließlich an betroffenen Objekten; keine sichtbaren Aktions-Popups auf dem Brett. Unveränderte Felder und Gäste bleiben im DOM erhalten.
 - Rezeptbuch mit den tatsächlich verwendeten Zutatenbildern.
 
 Die Gestaltung ist für schmale iPhone-Displays optimiert. Ein vollständiger iPhone-Safari-Abnahmetest auf einem physischen Gerät bleibt erforderlich; Browser- und Touch-Emulation ersetzen diesen Gerätetest nicht.
 
-Die fünf Produktionsfamilien haben dezente unterschiedliche Farbtönungen; Erzeuger besitzen eine kräftigere, Zutaten eine schwächere Hintergrundfarbe. Die nächste getrennte Ausbaustufe ist eine dynamische Restaurantkulisse, die erworbene Einrichtung sichtbar darstellt.
+Die fünf Produktionsfamilien haben dezente unterschiedliche Farbtönungen; Erzeuger besitzen eine kräftigere Farbe, Zutaten eine klarere 25-%-Familientönung; leere Zellen sind warm und gedämpft. Die nächste getrennte Ausbaustufe ist eine dynamische Restaurantkulisse, die erworbene Einrichtung sichtbar darstellt.
