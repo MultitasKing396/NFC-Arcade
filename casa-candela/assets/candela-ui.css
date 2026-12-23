@@ -162,3 +162,61 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 @keyframes info-pop{from{transform:translateY(3px);opacity:0}to{transform:none;opacity:1}}
 .reward-flight{position:fixed;width:19px;height:19px;display:grid;place-items:center;background:linear-gradient(145deg,#fff9ae,#e5af3e);border:2px solid #bf8d35;border-radius:50%;color:#9e6d23;font-size:10px;box-shadow:0 2px 4px #62432270;z-index:70;pointer-events:none}
 .reward-amount{position:fixed;font-size:14px;font-weight:900;color:#846022;text-shadow:0 1px 1px #fff3c6;z-index:71;pointer-events:none}
+
+/* Restaurant progression: a private, full-screen living renovation view. */
+.order-ingredients.order-fit{justify-content:center;overflow-x:hidden}
+.ingredient-tooltip .discard-ingredient{display:block;pointer-events:auto;font-size:9px;font-weight:800;color:#9a4935;padding:4px 5px 2px;margin:2px auto 0;border-top:1px solid #d5bc8e}
+.decline-description{font-size:11px;color:#987748}
+.recipe-tier{display:inline-block;font:700 8px Arial,sans-serif;color:#9d754a;margin-left:4px}
+.renovation-view{position:absolute;inset:0;z-index:45;isolation:isolate;overflow:hidden;background:#d3b88f;display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;padding:max(8px,env(safe-area-inset-top)) 9px max(10px,env(safe-area-inset-bottom));touch-action:manipulation}
+.renovation-scene{position:absolute;inset:0;z-index:-3;background:var(--candela-scene) center center/cover no-repeat;pointer-events:none}
+.renovation-view::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#193c3b93 0%,transparent 23%,transparent 64%,#3b2b2282 90%);pointer-events:none}
+.renovation-header{display:grid;grid-template-columns:37px 1fr auto;align-items:center;gap:9px;color:#fff4db;text-shadow:0 2px 6px #30281b8c;z-index:2}
+.renovation-header h2{font:800 clamp(23px,6.6vw,32px)/1 Georgia,serif;margin:0}
+.renovation-header p{margin:3px 0 0;font-size:10px;font-weight:800;color:#ffe1a3}
+#renovation-back{width:37px;height:37px;border:1px solid #fff3da;border-radius:12px;background:linear-gradient(145deg,#fff1d2,#dec096);color:#17665c;font-size:32px;line-height:1;box-shadow:0 3px 5px #38271944}
+.renovation-coins{display:flex;align-items:center;gap:5px;border:1px solid #fbe4ab;background:linear-gradient(145deg,#fff7df,#ecd1a3);border-radius:11px;padding:8px 10px;color:#493b28;text-shadow:none;font-size:16px;box-shadow:0 2px 6px #3327195a}
+.renovation-coins span{color:#b47c29;font-size:17px}
+.renovation-progress{z-index:2;background:linear-gradient(145deg,#fff8e6f0,#f1d8aff2);border:1px solid #fff4d8;border-radius:15px;box-shadow:0 3px 10px #352a2255;padding:9px 10px;display:grid;gap:6px}
+.renovation-progress-title{display:flex;justify-content:space-between;align-items:baseline;gap:6px;color:#225f52;font-size:13px;font-weight:800}
+.renovation-progress-title small{font-size:10px;color:#98734a;white-space:nowrap}
+.renovation-progress-track{height:8px;background:#d1bd95;box-shadow:inset 0 1px 2px #987c5a5a;border-radius:8px;overflow:hidden}
+.renovation-progress-track i{height:100%;display:block;background:linear-gradient(90deg,#74b48b,#277b64);border-radius:8px;transition:width .3s ease}
+#renovation-level-up{border-radius:11px;padding:8px 10px;font-size:12px;font-weight:900;background:linear-gradient(145deg,#2c8e76,#17665c);color:#fff5da;box-shadow:0 2px 0 #125045}
+#renovation-level-up:disabled{background:#d6c6a9;color:#836b50;box-shadow:none;opacity:1}
+.renovation-decoration{grid-row:3;position:relative;min-height:0;pointer-events:none;z-index:0;isolation:isolate}
+.decoration-object{position:absolute;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;transform-origin:50% 100%}
+.decoration-object img{object-fit:contain;filter:drop-shadow(0 5px 4px #442e2850);width:100%;height:100%;min-width:0;transform:scale(var(--decor-scale,1));transform-origin:50% 100%}
+.decoration-object img+img{margin-left:-17%}
+.decoration-object[data-decoration="walls"]{z-index:1;left:1%;top:3%;width:35%;height:37%;align-items:center}
+.decoration-object[data-decoration="floors"]{z-index:1;left:15%;bottom:0;width:70%;height:29%;align-items:center}
+.decoration-object[data-decoration="bar"]{z-index:2;right:2%;bottom:18%;width:45%;height:39%}
+.decoration-object[data-decoration="lamps"]{z-index:2;right:4%;top:0;width:33%;height:44%;align-items:flex-start}
+.decoration-object[data-decoration="decor"]{z-index:2;left:39%;top:5%;width:23%;height:28%}
+.decoration-object[data-decoration="tables"]{z-index:3;left:22%;bottom:9%;height:40%;width:60%}
+.decoration-object[data-decoration="tables"] img{width:50%}
+.decoration-object[data-decoration="chairs"]{z-index:4;right:3%;bottom:0;height:35%;width:47%}
+.decoration-object[data-decoration="chairs"] img{width:45%}
+.decoration-object[data-decoration="plants"]{z-index:5;left:0;bottom:1%;width:41%;height:45%}
+.decoration-object[data-decoration="plants"] img{width:45%}
+.renovation-panel{position:relative;z-index:2;background:linear-gradient(150deg,#fff7e2,#eddbba);border:1px solid #fff3d4;border-radius:18px;padding:9px 10px 5px;box-shadow:0 -4px 12px #362b254f;min-width:0}
+.renovation-panel-title{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-bottom:6px}
+.renovation-panel-title h3{margin:0;font:800 17px Georgia,serif;color:#17665c}
+.renovation-panel-title span{font-size:10px;font-weight:800;color:#8d714c}
+.renovation-categories{display:flex;min-width:0;gap:5px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;touch-action:pan-x;padding:2px 1px 4px}
+.renovation-categories::-webkit-scrollbar{display:none}
+.renovation-category{scroll-snap-align:start;display:grid;grid-template-rows:35px auto auto;gap:2px;justify-items:center;align-items:center;flex:0 0 70px;height:67px;padding:4px 3px;background:#f8e9c9;border:1px solid #d9c09a;border-radius:10px;min-width:0;color:#6b563d}
+.renovation-category img{height:35px;width:47px;object-fit:contain}
+.renovation-category b{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.renovation-category small{font-size:8px;white-space:nowrap;color:#97784e}
+.renovation-category.active{border:2px solid #328e73;background:#e1edd4;box-shadow:0 1px 4px #257b6450}
+.renovation-choice{display:grid;grid-template-columns:50px 1fr auto;align-items:center;gap:8px;padding:5px;background:#fff7e1;border-radius:11px;border:1px solid #dbc29b;margin-top:3px}
+.renovation-choice-art{height:47px;width:50px;display:grid;place-items:center}
+.renovation-choice-art img{width:100%;height:100%;object-fit:contain}
+.renovation-choice-copy{min-width:0;display:grid;gap:3px}
+.renovation-choice-copy strong{font:800 14px/1.12 Georgia,serif;color:#285e51}
+.renovation-choice-copy span{font-size:10px;font-weight:800;color:#997647}
+#buy-renovation{padding:10px 10px;border-radius:9px;background:linear-gradient(145deg,#328d75,#17665c);color:#fff8df;font-weight:900;font-size:12px;white-space:nowrap;box-shadow:0 2px 0 #125045}
+#buy-renovation:disabled{background:#d7c6a8;color:#8c7555;opacity:1;box-shadow:none}
+#renovation-status{height:18px;padding:3px 1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#267b60;font-size:10px;font-weight:800}
+@media(max-height:700px){.renovation-progress{gap:4px;padding:6px 8px}.renovation-panel{padding:6px 7px 3px}.renovation-category{height:61px;grid-template-rows:29px auto auto}.renovation-category img{height:29px}.renovation-choice-art{height:37px}.renovation-choice-copy strong{font-size:12px}}

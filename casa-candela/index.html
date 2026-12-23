@@ -13,7 +13,7 @@
 
 
 
-<link rel="stylesheet" href="assets/candela-ui.css?v=4">
+<link rel="stylesheet" href="assets/candela-ui.css?v=5">
 </head>
 <body>
 <main class="viewport" aria-label="Läster-Schwestern – Casa Candela">
@@ -51,6 +51,13 @@
     </section>
     </div>
 
+    <section class="renovation-view" id="renovation-view" aria-label="Restaurant ausbauen" hidden>
+      <div class="renovation-scene" id="renovation-scene" aria-hidden="true"></div>
+      <header class="renovation-header"><button id="renovation-back" aria-label="Zurück zum Spielfeld">‹</button><div><h2>Candela</h2><p id="renovation-stage-label"></p></div><div class="renovation-coins"><span>◉</span> <b id="renovation-coins">0</b></div></header>
+      <div class="renovation-progress"><div class="renovation-progress-title"><strong id="renovation-rank"></strong><small id="renovation-rep"></small></div><div class="renovation-progress-track"><i id="renovation-progress-fill"></i></div><button id="renovation-level-up" aria-label="Nächste Restaurantstufe freischalten"></button></div>
+      <div class="renovation-decoration" id="renovation-decoration" aria-hidden="true"></div>
+      <section class="renovation-panel"><div class="renovation-panel-title"><h3>Dein Restaurant</h3><span id="renovation-owned"></span></div><div class="renovation-categories" id="renovation-categories" aria-label="Ausbaukategorien"></div><div class="renovation-choice" id="renovation-choice"></div><div id="renovation-status" role="status" aria-live="polite"></div></section>
+    </section>
     <div class="ingredient-tooltip" id="ingredient-tooltip" role="status" hidden></div>
     <div class="drag-ghost" id="drag-ghost" hidden></div>
     <div class="sr-only" id="toast" role="status" aria-live="polite"></div>
@@ -67,6 +74,9 @@
 </main>
 <script src="assets/ingredient-art.js?v=1"></script>
 <script src="assets/generator-art.js?v=1"></script>
+<script src="assets/recipe-progression.js?v=1"></script>
+<script src="assets/restaurant-scenes.js?v=1"></script>
+<script src="assets/upgrade-art.js?v=1"></script>
 <script>
 (() => {
   'use strict';
@@ -78,8 +88,8 @@
   const SIZE = COLS * ROWS;
   const MAX_ENERGY = 50;
   const REGEN_MS = 10_000;
-  const SAVE_KEY = 'candela-merge-v7';
-  const LEGACY_SAVE_KEY = 'candela-merge-v6';
+  const SAVE_KEY = 'candela-merge-v8';
+  const LEGACY_SAVE_KEY = 'candela-merge-v7';
   const STAGE = $('#stage');
   const boardEl = $('#cells-layer');
   const ordersEl = $('#orders-layer');
@@ -114,32 +124,40 @@
     ]}
   ];
 
-  const recipes = [
-    { id: 'fajita-pollo', name: 'Fajita de Pollo', short: 'Fajita', reward: 34, ingredients: [
-      { chain: 1, level: 1 }, { chain: 0, level: 1 }, { chain: 2, level: 2 }
-    ]},
-    { id: 'nachos-queso', name: 'Nachos con Queso', short: 'Nachos', reward: 30, unlockAt: 3, ingredients: [
-      { chain: 2, level: 4 }, { chain: 4, level: 3 }, { chain: 0, level: 1 }
-    ]},
-    { id: 'gambas-ajillo', name: 'Gambas al Ajillo', short: 'Gambas', reward: 42, ingredients: [
-      { chain: 3, level: 1 }, { chain: 4, level: 2 }, { chain: 0, level: 0 }
-    ]},
-    { id: 'burrito-ternera', name: 'Burrito de Ternera', short: 'Burrito', reward: 48, unlockAt: 3, ingredients: [
-      { chain: 1, level: 2 }, { chain: 2, level: 4 }, { chain: 0, level: 2 }
-    ]},
-    { id: 'ensalada-mixta', name: 'Ensalada Mixta', short: 'Salat', reward: 28, ingredients: [
-      { chain: 0, level: 1 }, { chain: 4, level: 0 }, { chain: 4, level: 2 }
-    ]},
-    { id: 'croquetas-jamon', name: 'Croquetas de Jamón', short: 'Croquetas', reward: 38, unlockAt: 2, ingredients: [
-      { chain: 1, level: 1 }, { chain: 2, level: 1 }, { chain: 4, level: 1 }
-    ]},
-    { id: 'fajita-gambas', name: 'Fajita de Gambas', short: 'Fajita-Gambas', reward: 50, unlockAt: 5, ingredients: [
-      { chain: 3, level: 1 }, { chain: 0, level: 2 }, { chain: 2, level: 3 }
-    ]},
-    { id: 'cordero-calvados', name: 'Cordero al Calvados', short: 'Cordero', reward: 65, unlockAt: 9, ingredients: [
-      { chain: 1, level: 5 }, { chain: 0, level: 4 }, { chain: 4, level: 2 }
-    ]}
+  const recipes = window.CANDELA_RECIPES;
+  const minOrderTier = window.CANDELA_ORDER_MIN_TIER;
+  const restaurantStages = [
+    {name:'Der erste Schlüssel', reputation:0}, {name:'Neuer Anstrich', reputation:12},
+    {name:'Einladender Gastraum', reputation:27}, {name:'Kleiner Geheimtipp', reputation:45},
+    {name:'Gemütliche Casa', reputation:68}, {name:'Viertelliebling', reputation:99},
+    {name:'Heidelberger Treffpunkt', reputation:140}, {name:'Ein echter Geheimtipp', reputation:192},
+    {name:'Stadtbekanntes Candela', reputation:258}, {name:'Casa Candela – Glanzstück', reputation:345}
   ];
+  const upgradeCategories = [
+    {id:'plants',name:'Pflanzen',unlock:1,cost:1,names:['Erste Topfpflanze','Zweite Pflanze','Zusätzliche Terrakottatöpfe','Kletterpflanzen','Blütenampeln','Blühende Bougainvillea','Mehr Hängepflanzen','Mediterrane Grüninsel','Pflanzenensemble','Üppiger Garten']},
+    {id:'walls',name:'Wände',unlock:1,cost:1.55,repBonus:1,names:['Risse ausbessern','Wände grundieren','Warmer Anstrich','Feiner Putz','Erste Bordüre','Bemalte Nische','Talavera-Muster','Handgemalte Wandornamente','Edle Wandfarben','Kunstvolle Wandgestaltung']},
+    {id:'tables',name:'Tische',unlock:1,cost:1.25,names:['Erster einfacher Holztisch','Zweiter Holztisch','Tische abschleifen','Tischplatten ölen','Massivholztische','Schöne Tischdecken','Tischgruppe erweitern','Elegante Tischgruppe','Hochwertige Tischplatten','Edle Restauranttische']},
+    {id:'lamps',name:'Lampen',unlock:1,cost:1.08,names:['Erste Lampe','Zweite Lampe','Warme Leuchtmittel','Messingfassung','Handgefertigte Laternen','Wandbeleuchtung','Zusätzliche Pendelleuchte','Lichtensemble','Feine Lampenschirme','Designerleuchten']},
+    {id:'chairs',name:'Stühle',unlock:2,cost:1.18,names:['Erste einfache Stühle','Mehr Sitzplätze','Stühle aufarbeiten','Holz lasieren','Bequeme Sitzgruppe','Sitzkissen','Stoffpolster','Sitzbank','Edle Polster','Hochwertige Sessel']},
+    {id:'floors',name:'Boden & Teppiche',unlock:3,cost:1.65,repBonus:1,names:['Boden ausbessern','Fugen reinigen','Erster Läufer','Größerer Teppich','Bunte Teppiche','Terrakotta-Fliesen','Fliesen polieren','Handgewebter Teppich','Mosaikboden','Eleganter Boden']},
+    {id:'decor',name:'Dekoration',unlock:4,cost:1.03,names:['Erste Keramik','Kleine Vasen','Tischschmuck','Wandteller','Mexikanische Deko','Handbemalte Keramik','Kunsthandwerk','Dekoensemble','Besondere Einzelstücke','Kunstsammlung']},
+    {id:'bar',name:'Theke',unlock:5,cost:1.75,repBonus:1,names:['Kleine Theke','Tresen reinigen','Holz aufarbeiten','Regal ergänzen','Schöne Holztheke','Thekenbeleuchtung','Stilvolles Barregal','Ausgestattete Bar','Edle Arbeitsplatte','Premium-Bar']}
+  ];
+  const upgradeGains = [2,3,3,4,4,5,5,6,6,7];
+  const upgradeCosts = [10,22,45,85,150,240,385,600,900,1350];
+  const upgradeUnlocks = [1,1,2,3,4,5,6,7,8,9];
+  function upgradeCost(category, tier) { return Math.round(upgradeCosts[tier] * category.cost); }
+  function upgradeGain(c,tier){return upgradeGains[tier]+(c.repBonus||0);}
+  function repForRenovations(renovations) { return upgradeCategories.reduce((total,c)=>total+Array.from({length:Number(renovations[c.id])||0},(_,tier)=>upgradeGain(c,tier)).reduce((a,b)=>a+b,0),0); }
+  const FREE_DECLINE_COOLDOWN = 60*60*1000;
+  let activeUpgradeCategory = 'plants';
+  let lastRenderedRestaurantLevel = 0;
+  let scenePreviewTimer;
+  function recipeForFresh(index) {
+    const pool=recipes.filter(recipe=>recipe.unlockLevel===1);
+    const recipe=pool[index % pool.length] || recipes[0];
+    return {guest:index,recipeId:recipe.id,progress:recipe.ingredients.map(()=>false)};
+  }
 
   // Each guest references its own transparent PNG in assets/portraits/.
   const guests = [
@@ -166,17 +184,17 @@
     energyAt: Date.now(),
     coins: 0,
     reputation: 0,
+    restaurantLevel: 1,
+    renovations: {},
+    nextFreeDeclineAt: 0,
+    progressionVersion: 1,
     board: Array(SIZE).fill(null),
     boardCols: COLS,
     boardRows: ROWS,
     producers: chains.map((_, chain) => ({ chain, level: 0 })),
     boardInitialized: false,
     merges: 0,
-    orders: [
-      { guest: 0, recipeId: 'fajita-pollo', progress: [false, false, false] },
-      { guest: 1, recipeId: 'ensalada-mixta', progress: [false, false, false] },
-      { guest: 2, recipeId: 'gambas-ajillo', progress: [false, false, false] }
-    ],
+    orders: [0,1,2].map(recipeForFresh),
     nextGuestIndex: 3,
     served: 0,
     upgrades: [],
@@ -225,12 +243,22 @@
         if (!state.producers.some(item => item.chain === chain)) state.producers.push({ chain, level: 0 });
       });
       state.energy = clamp(Number(state.energy) || 0, 0, MAX_ENERGY);
-      state.coins = Math.max(0, Number(state.coins) || 0);
-      state.reputation = Math.max(0, Number(state.reputation) || 0);
+      state.coins = Math.trunc(Number(state.coins) || 0);
+      state.restaurantLevel = saved.progressionVersion ? clamp(Math.floor(Number(saved.restaurantLevel)||1),1,10) : 1;
+      state.renovations = {};
+      if (saved.progressionVersion && saved.renovations && typeof saved.renovations === 'object') {
+        upgradeCategories.forEach(c=>state.renovations[c.id]=clamp(Math.floor(Number(saved.renovations[c.id])||0),0,10));
+      } else if (Array.isArray(saved.upgrades)) {
+        const migration=['decor','lamps','plants','bar'];
+        saved.upgrades.forEach(n=>{if(migration[n])state.renovations[migration[n]]=1;});
+      }
+      state.reputation = repForRenovations(state.renovations);
+      state.nextFreeDeclineAt = Math.max(0,Math.min(Date.now()+FREE_DECLINE_COOLDOWN,Number(saved.nextFreeDeclineAt)||0));
+      state.progressionVersion=1;
       state.served = Math.max(0, Number(state.served) || 0);
       state.merges = Math.max(0, Number(state.merges) || 0);
-      const ordersValid = !legacy && Array.isArray(saved.orders) && saved.orders.length === 3 &&
-        saved.orders.every(order => order && recipes.some(recipe => recipe.id === order.recipeId) && Array.isArray(order.progress));
+      const ordersValid = Boolean(saved.progressionVersion) && !legacy && Array.isArray(saved.orders) && saved.orders.length === 3 &&
+        saved.orders.every(order => order && recipes.some(recipe => recipe.id === order.recipeId && recipe.unlockLevel <= state.restaurantLevel) && Array.isArray(order.progress));
       if (ordersValid) {
         // Preserve guest ID 0 (Doña Rosa) and heal any duplicated guests in old saves.
         const storedGuestIds = saved.orders.map(order => Number.isInteger(order.guest) &&
@@ -456,8 +484,15 @@
 
   function syncOrderLayout() {
     const tile = boardEl.firstElementChild?.getBoundingClientRect();
-    if (tile?.width > 0) STAGE.style.setProperty('--order-tile', tile.width + 'px');
-    $$('.order-ingredients', ordersEl).forEach(updateOrderHint);
+    if (!tile?.width) return;
+    $$('.order-ingredients', ordersEl).forEach(rail=>{
+      const n=rail.children.length;
+      const width=n<=2?tile.width:Math.min(tile.width,Math.floor((rail.clientWidth-7)/3*100)/100);
+      rail.style.setProperty('--order-tile',Math.max(14,width)+'px');
+      rail.classList.toggle('order-fit',n<=3);
+      if(n<=3 && rail.scrollLeft) rail.scrollLeft=0;
+      updateOrderHint(rail);
+    });
   }
 
   function updateOrderHint(rail) {
@@ -499,6 +534,8 @@
 
   function renderHud() {
     tickEnergy();
+    const renovationCoins = $('#renovation-coins');
+    if(renovationCoins) renovationCoins.textContent=state.coins.toLocaleString('de-DE');
     const values = [['energy-value', `${state.energy}/${MAX_ENERGY}`], ['coins-value', state.coins.toLocaleString('de-DE')]];
     const countdown = $('#energy-countdown');
     const seconds = Math.max(1, Math.ceil((REGEN_MS - (Date.now() - state.energyAt)) / 1000));
@@ -517,6 +554,7 @@
     // Jede Ansicht wird isoliert gerendert: Ein Fehler in Bestellungen darf
     // weder Gäste noch das 8×8-Spielfeld unsichtbar machen.
     const sections = [
+      ['Restaurantkulisse', renderMilestone],
       ['HUD', renderHud],
       ['Gäste und Bestellungen', renderOrders],
       ['Merge-Spielfeld', renderBoard]
@@ -589,7 +627,10 @@
     name.textContent = chains[item.chain].levels[item.level].name;
     const level = document.createElement('small');
     level.textContent = 'Stufe ' + (item.level + 1) + ' / ' + chains[item.chain].levels.length;
-    tooltip.append(name, level);
+    const discard=document.createElement('button');
+    discard.className='discard-ingredient'; discard.textContent='Entsorgen · '+(item.level+1)+' ◉';
+    discard.addEventListener('click',()=>showDiscardConfirmation(index,item));
+    tooltip.append(name, level,discard);
     tooltip.hidden = false;
     tooltip.classList.remove('below');
     const r = cell.getBoundingClientRect(), stage = STAGE.getBoundingClientRect();
@@ -598,7 +639,44 @@
     let y = r.top - box.height - 6;
     if (y < stage.top + 6) { y = r.bottom + 6; tooltip.classList.add('below'); }
     tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px';
-    ingredientInfoTimer = setTimeout(hideIngredientInfo, 1800);
+    ingredientInfoTimer = setTimeout(hideIngredientInfo, 3000);
+  }
+
+  function showDiscardConfirmation(index,item) {
+    hideIngredientInfo();
+    const cost=item.level+1;
+    const name=chains[item.chain].levels[item.level].name;
+    const debtAllowed=state.board.every(Boolean);
+    const canPay=state.coins>=cost || debtAllowed;
+    showModal('Zutat entsorgen?', '<p><b>'+name+'</b> wird unwiederbringlich entsorgt. Entsorgung kostet '+cost+' Münzen.</p>'+
+      (state.coins<cost ? debtAllowed ? '<p>Das Brett ist voll. Die fehlenden Münzen werden als offene Rechnung von zukünftigen Einnahmen abgezogen.</p>' : '<p>Dir fehlen '+(cost-state.coins)+' Münzen. Bei vollem Brett ist Entsorgung auf Rechnung möglich.</p>' : ''),
+      [{label:'Abbrechen',action:closeModal}, ...(canPay?[{label:'Entsorgen · '+cost+' ◉',action:()=>{
+        if(state.board[index]!==item || item.type==='producer')return;
+        if(state.coins<cost&&!state.board.every(Boolean))return;
+        state.coins-=cost;state.board[index]=null;selected=-1;render();notify(name+' entsorgt.');
+      }}]:[])]);
+  }
+
+  function declineCost(order) {
+    return Date.now() >= state.nextFreeDeclineAt ? 0 : Math.ceil(orderRecipe(order).reward/2);
+  }
+
+  function declineOrder(orderIndex,original) {
+    const order=state.orders[orderIndex];if(order!==original)return;
+    const cost=declineCost(order);
+    showModal('Bestellung ablehnen?', '<p>'+guests[order.guest].name+' verlässt das Restaurant. Bereits gelieferte Zutaten werden nicht erstattet.</p><p><b>'+
+      (cost ? cost+' Münzen Entschädigung (50 % der Belohnung)' : 'Jetzt kostenlos – einmal pro Stunde.')+
+      '</b></p>',[{label:'Behalten',action:()=>showOrderDetails(orderIndex)},{label:cost?'Ablehnen · '+cost+' ◉':'Kostenlos ablehnen',close:false,action:()=>{
+        if(state.orders[orderIndex]!==order){closeModal();return;}
+        const due=declineCost(order);
+        if(due>0 && state.coins<due){$('#modal-status').textContent='Nicht genügend Münzen.';return;}
+        if(!due)state.nextFreeDeclineAt=Date.now()+FREE_DECLINE_COOLDOWN;
+        else state.coins-=due;
+        const incoming=nextGuestForSlot(orderIndex);
+        state.orders[orderIndex]=createOrder(incoming,orderIndex);selected=-1;
+        render();closeModal();
+        const card=ordersEl.children[orderIndex];card?.classList.add('arriving');setTimeout(()=>card?.classList.remove('arriving'),500);
+      }}]);
   }
 
   function tapCell(index) {
@@ -641,12 +719,11 @@
     if (a.type !== 'producer' && b?.type !== 'producer' && a.chain === b.chain && a.level === b.level && a.level < 5) {
       state.board[to] = { chain: a.chain, level: a.level + 1 };
       state.board[from] = null;
-      state.coins += 2 + a.level;
       state.merges = (state.merges || 0) + 1;
       selected = -1;
       render();
       animateCell(to, 'merge');
-      notify(`${chains[a.chain].levels[a.level + 1].name} hergestellt! +${2 + a.level} Münzen`);
+      notify(`${chains[a.chain].levels[a.level + 1].name} hergestellt!`);
       checkMatchingOrders(to);
       return;
     }
@@ -682,7 +759,9 @@
     showModal(recipe.name,
       '<p>' + guests[order.guest].name + ' möchte dieses Gericht. Stelle die Zutaten aus mehreren Produktionsketten zusammen und ziehe sie auf die Bestellkarte.</p>' +
       '<div class="recipe-ingredient-list">' + rows + '</div>' +
-      '<p><b>Fortschritt:</b> ' + delivered + '/' + recipe.ingredients.length + ' Zutaten · <b>Belohnung:</b> ' + recipe.reward + ' Münzen</p>');
+      '<p><b>Fortschritt:</b> ' + delivered + '/' + recipe.ingredients.length + ' Zutaten · <b>Belohnung:</b> ' + recipe.reward + ' Münzen</p>' +
+      '<p class="decline-description">' + (declineCost(order) ? 'Kostenlose Ablehnung wieder in '+Math.ceil((state.nextFreeDeclineAt-Date.now())/60000)+' Min.' : 'Eine kostenlose Ablehnung verfügbar.') + '</p>',
+      [{label:'Schließen',action:closeModal},{label:declineCost(order)?'Ablehnen · '+declineCost(order)+' ◉':'Kostenlos ablehnen',action:()=>declineOrder(orderIndex,order)}]);
   }
 
   function animateReward(from, reward) {
@@ -735,10 +814,9 @@
       const reward = recipe.reward;
       const rewardOrigin = ordersEl.children[orderIndex]?.querySelector('.order-reward')?.getBoundingClientRect();
       state.coins += reward;
-      state.reputation += 1;
       state.served += 1;
       const incomingGuest = nextGuestForSlot(orderIndex);
-      state.orders[orderIndex] = createOrder(incomingGuest, state.served);
+      state.orders[orderIndex] = createOrder(incomingGuest, orderIndex);
       render();
       animateReward(rewardOrigin, reward);
       const card = ordersEl.children[orderIndex];
@@ -753,10 +831,20 @@
     }
   }
 
-  function createOrder(guestIndex, servedCount = 0) {
-    const available = recipes.filter(recipe => (recipe.unlockAt || 0) <= servedCount);
-    const recipe = available[Math.floor(Math.random() * available.length)] || recipes[0];
-    return { guest: guestIndex, recipeId: recipe.id, progress: recipe.ingredients.map(() => false) };
+  function createOrder(guestIndex, slot = -1) {
+    const level=state.restaurantLevel;
+    const floor=Number(minOrderTier?.[level])||1;
+    const eligible=recipes.filter(recipe=>recipe.unlockLevel>=floor && recipe.unlockLevel<=level);
+    const active=new Set(state.orders.map(o=>o.recipeId));
+    let choices=eligible.filter(recipe=>!active.has(recipe.id));
+    if (!choices.length) choices=eligible;
+    const newest=choices.filter(recipe=>recipe.unlockLevel===level);
+    const previous=choices.filter(recipe=>recipe.unlockLevel===level-1);
+    const older=choices.filter(recipe=>recipe.unlockLevel<level-1);
+    const roll=Math.random();
+    const pool=roll<.6 && newest.length?newest:roll<.9 && previous.length?previous:older.length?older:previous.length?previous:newest.length?newest:choices;
+    const recipe=pool[Math.floor(Math.random()*pool.length)] || recipes[0];
+    return {guest:guestIndex,recipeId:recipe.id,progress:recipe.ingredients.map(()=>false)};
   }
 
   function nextGuestForSlot(slot) {
@@ -798,27 +886,100 @@
 
   function closeModal() { modalEl.hidden = true; }
 
+  function sceneForLevel(level) { return window.CANDELA_RESTAURANT_SCENES?.[level-1] || null; }
+  function renderMilestone() {
+    if(lastRenderedRestaurantLevel===state.restaurantLevel)return;
+    const source=sceneForLevel(state.restaurantLevel);
+    if(source) STAGE.style.setProperty('--candela-scene', 'url("'+source+'")');
+    else STAGE.style.removeProperty('--candela-scene');
+    lastRenderedRestaurantLevel=state.restaurantLevel;
+  }
+  function artForUpgrade(category,tier) {
+    const variants=window.CANDELA_UPGRADE_ART?.[category.id] || [];
+    return variants[Math.min(variants.length-1,Math.floor(tier*variants.length/10))] || null;
+  }
+  function upgradeLocked(c,tier){return state.restaurantLevel<Math.max(c.unlock,upgradeUnlocks[tier]);}
+  function renderRenovation() {
+    const level=state.restaurantLevel;
+    const rank=restaurantStages[level-1],next=restaurantStages[level];
+    const scene=sceneForLevel(level); const stageEl=$('#renovation-scene');
+    const sceneValue=scene?'url("'+scene+'")':'var(--candela-scene)';
+    if(stageEl.style.backgroundImage!==sceneValue)stageEl.style.backgroundImage=sceneValue;
+    $('#renovation-stage-label').textContent=rank.name;
+    $('#renovation-rank').textContent='Restaurantstufe '+level+' / 10';
+    $('#renovation-rep').textContent=next?state.reputation+' / '+next.reputation+' Ruf':state.reputation+' Ruf · Maximalstufe';
+    $('#renovation-progress-fill').style.width=(next?clamp((state.reputation-rank.reputation)/(next.reputation-rank.reputation)*100,0,100):100)+'%';
+    const rankBtn=$('#renovation-level-up');
+    rankBtn.disabled=!next||state.reputation<next.reputation;
+    rankBtn.textContent=!next?'Höchste Stufe erreicht':state.reputation>=next.reputation?'Stufe '+(level+1)+' freischalten':'Noch '+(next.reputation-state.reputation)+' Ruf bis Stufe '+(level+1);
+    const count=Object.values(state.renovations).reduce((sum,n)=>sum+(Number(n)||0),0);
+    $('#renovation-owned').textContent=count+' / '+(upgradeCategories.length*10)+' Ausbauten';
+    $('#renovation-coins').textContent=state.coins.toLocaleString('de-DE');
+    const decor=$('#renovation-decoration');
+    for(const category of upgradeCategories) {
+      const owned=Number(state.renovations[category.id])||0;
+      const index=owned-1,source=owned?artForUpgrade(category,index):null;
+      let layer=decor.querySelector('[data-decoration="'+category.id+'"]');
+      if(!source){layer?.remove();continue;}
+      if(!layer){
+        layer=document.createElement('div');layer.className='decoration-object';layer.dataset.decoration=category.id;decor.append(layer);
+      }
+      if(layer.dataset.tier!==String(owned)){
+        layer.dataset.tier=String(owned);layer.style.setProperty('--decor-scale',String(.76+owned*.032));
+        layer.replaceChildren();
+        const times=category.id==='plants'?Math.min(4,Math.ceil(owned/2.5)):category.id==='tables'||category.id==='chairs'?Math.min(3,Math.ceil(owned/3.5)):1;
+        for(let i=0;i<times;i++){const img=document.createElement('img');img.src=source;img.alt='';img.draggable=false;layer.append(img);}
+        if(layer.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)layer.animate([{opacity:.55,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
+      }
+    }
+    const catEl=$('#renovation-categories');
+    const prevScroll=catEl.scrollLeft;
+    catEl.innerHTML=upgradeCategories.map(c=>{
+      const owned=Number(state.renovations[c.id])||0;
+      const source=artForUpgrade(c,Math.min(owned,9));
+      return '<button class="renovation-category'+(c.id===activeUpgradeCategory?' active':'')+'" data-category="'+c.id+'" aria-label="'+c.name+'">'+
+        (source?'<img alt="" src="'+source+'">':'<span class="renovation-category-fallback">◇</span>')+'<b>'+c.name+'</b><small>'+owned+'/10'+(level<c.unlock?' · 🔒':'')+'</small></button>';
+    }).join('');
+    catEl.scrollLeft=prevScroll;
+    const cat=upgradeCategories.find(c=>c.id===activeUpgradeCategory)||upgradeCategories[0];
+    const owned=Number(state.renovations[cat.id])||0;
+    const locked=owned<10&&upgradeLocked(cat,owned);
+    const cost=owned<10?upgradeCost(cat,owned):0;
+    const source=artForUpgrade(cat,Math.min(owned,9));
+    $('#renovation-choice').innerHTML='<div class="renovation-choice-art">'+(source?'<img alt="" src="'+source+'">':'')+'</div><div class="renovation-choice-copy"><strong>'+
+       (owned===10?cat.name+' vollständig ausgebaut':cat.names[owned])+'</strong><span>'+
+       (owned===10?'Alle zehn Verbesserungen erworben':locked?'Ab Restaurantstufe '+Math.max(cat.unlock,upgradeUnlocks[owned]):'+'+upgradeGain(cat,owned)+' dauerhafter Ruf')+
+       '</span></div><button id="buy-renovation" '+(owned===10||locked||state.coins<cost?'disabled':'')+'>'+
+       (owned===10?'✓ Fertig':locked?'Gesperrt':cost+' ◉')+'</button>';
+    $('#buy-renovation').addEventListener('click',()=>purchaseRenovation(cat));
+  }
+  function purchaseRenovation(c) {
+    const tier=Number(state.renovations[c.id])||0;
+    if(tier>=10||upgradeLocked(c,tier))return;
+    const cost=upgradeCost(c,tier);
+    if(state.coins<cost)return;
+    state.coins-=cost;state.renovations[c.id]=tier+1;state.reputation=repForRenovations(state.renovations);
+    save();renderHud();renderRenovation();
+    $('#renovation-status').textContent=c.names[tier]+' · +'+upgradeGain(c,tier)+' Ruf';
+  }
+  function levelUpRestaurant(){
+    const next=restaurantStages[state.restaurantLevel];
+    if(!next||state.reputation<next.reputation)return;
+    state.restaurantLevel+=1;save();renderMilestone();renderRenovation();
+    $('#renovation-status').textContent='Stufe '+state.restaurantLevel+' erreicht! Neue Rezepte und Ausbauten sind freigeschaltet.';
+    const rank=$('#renovation-rank');rank.animate?.([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:550});
+  }
   function openShop() {
-    const choices = [
-      { icon: '🪅', name: 'Bunte Piñatas', cost: 80 },
-      { icon: '🕯️', name: 'Kerzen auf den Tischen', cost: 120 },
-      { icon: '🌵', name: 'Kakteen-Terrasse', cost: 200 },
-      { icon: '🎺', name: 'Mariachi-Bühne', cost: 320 }
-    ];
-    const html = `<p>Mach aus Candela wieder den schönsten Treffpunkt der Stadt. Deine Münzen bleiben auf diesem Gerät gespeichert.</p>${choices.map((item, index) => { const bought = state.upgrades.includes(index); return `<div class="shop-row"><b>${item.icon}</b><span>${item.name}<br><small>${bought ? 'Bereits freigeschaltet' : item.cost + ' Münzen'}</small></span><button class="modal-button" data-buy="${index}" ${bought ? 'disabled' : ''}>${bought ? 'Gekauft' : 'Kaufen'}</button></div>`; }).join('')}`;
-    showModal('Candela ausbauen', html, [{ label: 'Zurück ins Spiel', action: closeModal }]);
-    $$('#modal-content [data-buy]').forEach(button => button.addEventListener('click', () => {
-      const item = choices[Number(button.dataset.buy)];
-      if (state.coins < item.cost) return notify(`Dir fehlen noch ${item.cost - state.coins} Münzen.`);
-      if (state.upgrades.includes(Number(button.dataset.buy))) return notify('Dieser Ausbau ist bereits gekauft.');
-      state.coins -= item.cost;
-      state.upgrades.push(Number(button.dataset.buy));
-      renderHud();
-      save();
-      notify(`${item.name} freigeschaltet!`);
-      button.textContent = 'Gekauft';
-      button.disabled = true;
-    }));
+    hideIngredientInfo();
+    selected=-1;renderBoard();
+    $('#renovation-view').hidden=false;
+    $('.game-header').inert=true;$('.play-area').inert=true;
+    $('#renovation-status').textContent='';
+    renderRenovation();
+  }
+  function closeShop() {
+    $('#renovation-view').hidden=true;
+    $('.game-header').inert=false;$('.play-area').inert=false;
   }
 
   function openRecipes() {
@@ -828,15 +989,16 @@
       ).join('');
       return '<section class="book-chain"><div class="book-chain-heading"><img alt="" src="' + generatorSource(index) + '"><h4>' + chain.name + '</h4></div><div class="book-stages">' + stages + '</div></section>';
     }).join('');
-    const recipeHtml = recipes.map(recipe => {
+    const unlocked = recipes.filter(recipe=>recipe.unlockLevel<=state.restaurantLevel);
+    const recipeHtml = unlocked.map(recipe => {
       const ingredients = recipe.ingredients.map(item =>
         '<div class="book-recipe-item" data-chain="' + item.chain + '"><img alt="" src="' + ingredientSource(item.chain, item.level) + '"><span>' + chains[item.chain].levels[item.level].name + '</span></div>'
       ).join('');
-      return '<section class="book-recipe"><div class="book-recipe-heading"><h4>' + recipe.name + '</h4><b>+' + recipe.reward + ' ◉</b></div><div class="book-recipe-items">' + ingredients + '</div></section>';
+      return '<section class="book-recipe"><div class="book-recipe-heading"><h4>' + recipe.name + ' <small class="recipe-tier">Stufe '+recipe.unlockLevel+'</small></h4><b>+' + recipe.reward + ' ◉</b></div><div class="book-recipe-items">' + ingredients + '</div></section>';
     }).join('');
     showModal('Rezeptbuch von Abuela',
-      '<p class="book-intro">Entdecke die fünf Küchenketten und stelle die Zutaten für die Gerichte aus der Candela-Speisekarte zusammen.</p>' +
-      '<h3>Produktionsketten</h3>' + chainHtml + '<h3>Gerichte aus der Speisekarte</h3>' + recipeHtml);
+      '<p class="book-intro">Restaurantstufe '+state.restaurantLevel+' · '+unlocked.length+' von '+recipes.length+' Rezepten freigeschaltet. Weitere Rezepte mit dem bewussten Restaurant-Level-up.</p>' +
+      '<h3>Produktionsketten</h3>' + chainHtml + '<h3>Freigeschaltete Gerichte</h3>' + recipeHtml);
   }
 
   function openMissions() {
@@ -848,7 +1010,7 @@
   }
 
   function openSettings() {
-    showModal('Spieloptionen', `<p>Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><p>Spielstand: ${state.served} servierte Bestellungen · ${state.upgrades.length} Ausbauten.</p>`, [
+    showModal('Spieloptionen', `<p>Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><p>Spielstand: ${state.served} servierte Bestellungen · ${Object.values(state.renovations).reduce((a,b)=>a+b,0)} Ausbauten · Restaurantstufe ${state.restaurantLevel}.</p>`, [
       { label: 'Spielstand zurücksetzen', action: () => showModal('Wirklich neu starten?', '<p>Alle Münzen, Zutaten und Bestellungen auf diesem Gerät werden zurückgesetzt.</p>', [
         { label: 'Ja, neu starten', action: resetGame }, { label: 'Abbrechen', action: closeModal }
       ]) },
@@ -858,6 +1020,7 @@
 
   function resetGame() {
     state = freshState();
+    closeShop();
     seedBoard();
     selected = -1;
     render();
@@ -1063,6 +1226,13 @@
       }
     }));
     $('#settings').addEventListener('click', openSettings);
+    $('#renovation-back').addEventListener('click',closeShop);
+    $('#renovation-level-up').addEventListener('click',levelUpRestaurant);
+    $('#renovation-categories').addEventListener('click',event=>{
+      const category=event.target.closest('[data-category]');
+      if(!category)return;
+      activeUpgradeCategory=category.dataset.category;$('#renovation-status').textContent='';renderRenovation();
+    });
     $('#modal-close').addEventListener('click', closeModal);
     modalEl.addEventListener('click', event => { if (event.target === modalEl) closeModal(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { tickEnergy(); renderHud(); } });
