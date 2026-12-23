@@ -92,8 +92,8 @@ Die fünf Produktionsfamilien verwenden jeweils sechs Stufen und eine eigene Gen
 | Gemüse & Frische Zutaten | Tomate, Gemüsekorb, geschnittenes Gemüse, marinierte Mischung, gegrilltes Gemüse, Verduras a la Parrilla |
 | Fleisch & Geflügel | Hähnchenbrust, Fleischauswahl, Fleischspieße, Chili con Carne, gegrilltes Hähnchen, Grillplatte Mixta |
 | Tortillas, Teig & Getreide | Maismehl, Mehl & Milch, Teigkugel, Tortilla, geröstete Tortilla, Tortilla-Stapel |
-| Fisch & Meeresfrüchte | Garnele, Meeresfrüchtekorb, geschälte Garnelen, Garnelen-Schale, Gambas al Ajillo, Gambas-Platte |
-| Käse, Saucen & Dips | Feta, Aioli, geriebener Käse, Queso-Dip, Guacamole, Salsa & Dips |
+| Fisch & Meeresfrüchte | Frische Garnele, geschälte Garnelen, Korb mit geschälten Garnelen, Garnelen-Schale, Gambas al Ajillo, Gambas-Platte |
+| Käse, Saucen & Dips | Feta, geriebener Käse, Knoblauch-Käsecreme, Queso-Dip, Queso-Guacamole-Duo, Salsa & Dips |
 
 Die Stufen sind bewusst so angelegt, dass Speisen aus der Candela-Karte mehrere Familien verbinden. Die Spielbestellungen verwenden Zutaten aus unterschiedlichen Ketten und zeigen den Lieferfortschritt einzeln an.
 
@@ -213,7 +213,7 @@ Ein Asset ist erst produktionsreif, wenn:
 - es nicht wie ein Platzhalter oder Emoji wirkt,
 - es im Spielscreen nicht mit UI oder Hintergrund konkurriert.
 
-**Status:** Die visuelle Richtung ist als SVG-Spriteatlas in `assets/food-sprites.svg` umgesetzt: 30 Zutatenillustrationen (5×6) und fünf Generatorillustrationen. Die verbindliche Freigabe der endgültigen Optik erfolgt nach Sichtprüfung auf einem echten iPhone.
+**Status:** 30 individuelle transparente WebP-Zutatenillustrationen (5×6) und fünf Generatorillustrationen werden in `assets/ingredient-art.js` und `assets/generator-art.js` als Einzelbilder ausgeliefert; der alte SVG-Atlas wird für diese Objekte nicht mehr gerendert. Die verbindliche Freigabe der endgültigen Optik erfolgt nach Sichtprüfung auf einem echten iPhone.
 
 
 ## 14. Verbindliches Screen-Layout

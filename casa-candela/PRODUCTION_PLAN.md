@@ -143,8 +143,8 @@ Im Prototyp sind nun fünf Produktionsketten mit je sechs Merge-Stufen angelegt:
 1. **Gemüse & Frische Zutaten:** Tomate → Gemüsekorb → geschnittenes Gemüse → marinierte Mischung → gegrilltes Gemüse → Verduras a la Parrilla.
 2. **Fleisch & Geflügel:** Hähnchenbrust → Fleischauswahl → Fleischspieße → Chili con Carne → gegrilltes Hähnchen → Grillplatte Mixta.
 3. **Tortillas, Teig & Getreide:** Maismehl → Mehl & Milch → Teigkugel → Tortilla → geröstete Tortilla → Tortilla-Stapel.
-4. **Fisch & Meeresfrüchte:** Garnele → Meeresfrüchtekorb → geschälte Garnelen → Garnelen-Schale → Gambas al Ajillo → Gambas-Platte.
-5. **Käse, Saucen & Dips:** Feta → Aioli → geriebener Käse → Queso-Dip → Guacamole → Salsa & Dips.
+4. **Fisch & Meeresfrüchte:** Frische Garnele → geschälte Garnelen → Korb mit geschälten Garnelen → Garnelen-Schale → Gambas al Ajillo → Gambas-Platte.
+5. **Käse, Saucen & Dips:** Feta → geriebener Käse → Knoblauch-Käsecreme → Queso-Dip → Queso-Guacamole-Duo → Salsa & Dips.
 
 Jede Familie besitzt einen festen Generator. Die Generatoren sind nicht verschiebbar und erzeugen gegen Energieverbrauch ihre Basiszutat. Das Spielfeld umfasst 42 Zellen.
 

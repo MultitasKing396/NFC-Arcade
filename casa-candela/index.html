@@ -857,6 +857,14 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   .game-cell.drop-target-valid,.game-cell.drop-target-invalid,
   #orders-layer .drop-target-valid,#orders-layer .drop-target-invalid{transition:none!important}
 }
+
+/* Independent ingredient art: the same bitmap in board, order, recipe and drag previews. */
+img.game-sprite{background:none!important;object-fit:contain!important;object-position:center!important;pointer-events:none!important;user-select:none;-webkit-user-drag:none}
+.game-cell.occupied .game-item.game-sprite{width:96%!important;height:96%!important;max-width:96%!important;max-height:96%!important;transform:none!important}
+.drag-ghost .game-item.game-sprite{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;transform:none!important}
+
+img.generator-illustration,img.producer-art{background:none!important;object-fit:contain!important;object-position:center!important;transform:none!important;pointer-events:none!important;-webkit-user-drag:none}
+img.producer-art{width:96%!important;height:83%!important;max-width:96%!important;max-height:83%!important}
 </style>
 
 </head>
@@ -921,6 +929,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     </div>
   </section>
 </main>
+<script src="assets/ingredient-art.js?v=1"></script>
+<script src="assets/generator-art.js?v=1"></script>
 <script>
 (() => {
   'use strict';
@@ -1001,12 +1011,12 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       { name: 'Tortilla' }, { name: 'Geröstete Tortilla' }, { name: 'Tortilla-Stapel' }
     ]},
     { name: 'Fisch & Meeresfrüchte', shortName: 'Fisch', levels: [
-      { name: 'Frische Garnele' }, { name: 'Meeresfrüchtekorb' }, { name: 'Geschälte Garnelen' },
+      { name: 'Frische Garnele' }, { name: 'Geschälte Garnelen' }, { name: 'Korb mit geschälten Garnelen' },
       { name: 'Garnelen-Schale' }, { name: 'Gambas al Ajillo' }, { name: 'Gambas-Platte' }
     ]},
     { name: 'Käse, Saucen & Dips', shortName: 'Käse & Dips', levels: [
-      { name: 'Feta' }, { name: 'Aioli' }, { name: 'Geriebener Käse' },
-      { name: 'Queso-Dip' }, { name: 'Guacamole' }, { name: 'Salsa & Dips' }
+      { name: 'Feta' }, { name: 'Geriebener Käse' }, { name: 'Knoblauch-Käsecreme' },
+      { name: 'Queso-Dip' }, { name: 'Queso-Guacamole-Duo' }, { name: 'Salsa & Dips' }
     ]}
   ];
 
@@ -1018,22 +1028,22 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       { chain: 2, level: 4 }, { chain: 4, level: 3 }, { chain: 0, level: 1 }
     ]},
     { id: 'gambas-ajillo', name: 'Gambas al Ajillo', short: 'Gambas', reward: 42, ingredients: [
-      { chain: 3, level: 2 }, { chain: 4, level: 1 }, { chain: 0, level: 0 }
+      { chain: 3, level: 1 }, { chain: 4, level: 2 }, { chain: 0, level: 0 }
     ]},
     { id: 'burrito-ternera', name: 'Burrito de Ternera', short: 'Burrito', reward: 48, unlockAt: 3, ingredients: [
       { chain: 1, level: 2 }, { chain: 2, level: 4 }, { chain: 0, level: 2 }
     ]},
     { id: 'ensalada-mixta', name: 'Ensalada Mixta', short: 'Salat', reward: 28, ingredients: [
-      { chain: 0, level: 1 }, { chain: 4, level: 0 }, { chain: 4, level: 1 }
+      { chain: 0, level: 1 }, { chain: 4, level: 0 }, { chain: 4, level: 2 }
     ]},
     { id: 'croquetas-jamon', name: 'Croquetas de Jamón', short: 'Croquetas', reward: 38, unlockAt: 2, ingredients: [
-      { chain: 1, level: 1 }, { chain: 2, level: 1 }, { chain: 4, level: 2 }
+      { chain: 1, level: 1 }, { chain: 2, level: 1 }, { chain: 4, level: 1 }
     ]},
     { id: 'fajita-gambas', name: 'Fajita de Gambas', short: 'Fajita-Gambas', reward: 50, unlockAt: 5, ingredients: [
-      { chain: 3, level: 2 }, { chain: 0, level: 2 }, { chain: 2, level: 3 }
+      { chain: 3, level: 1 }, { chain: 0, level: 2 }, { chain: 2, level: 3 }
     ]},
     { id: 'cordero-calvados', name: 'Cordero al Calvados', short: 'Cordero', reward: 65, unlockAt: 9, ingredients: [
-      { chain: 1, level: 5 }, { chain: 0, level: 4 }, { chain: 4, level: 1 }
+      { chain: 1, level: 5 }, { chain: 0, level: 4 }, { chain: 4, level: 2 }
     ]}
   ];
 
@@ -1199,18 +1209,18 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 1900);
   }
 
-  function spritePosition(chain, level) {
-    return 'background-position:' + (level * 20) + '% ' + (chain * 20) + '%';
+  function ingredientSource(chain, level) {
+    return window.CANDELA_INGREDIENT_ART[chain][level];
   }
 
-  function generatorSpritePosition(chain) {
-    return 'background-position:' + (chain * 20) + '% 100%';
+  function generatorSource(chain) {
+    return window.CANDELA_GENERATOR_ART[chain];
   }
 
   function producerVisual(chain) {
     const label = chains[chain]?.shortName || 'Erzeuger';
     return '<span class="producer-item" role="img" aria-label="' + label + '-Erzeuger">' +
-      '<span class="producer-art" style="' + generatorSpritePosition(chain) + '"></span>' +
+      '<img class="producer-art" alt="" draggable="false" src="' + generatorSource(chain) + '">' +
       '<span class="producer-name">' + label + '</span>' +
       '<span class="producer-charge"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M7 1 2 9h4l-1 6 5-9H6l1-5Z"/></svg>1</span></span>';
   }
@@ -1218,7 +1228,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   function itemVisual(item) {
     if (item.type === 'producer') return producerVisual(item.chain);
     const definition = chains[item.chain].levels[item.level];
-    return '<span class="game-item game-sprite" role="img" aria-label="' + definition.name + '" style="' + spritePosition(item.chain, item.level) + '"></span>';
+    return '<img class="game-item game-sprite" draggable="false" alt="' + definition.name + '" src="' + ingredientSource(item.chain, item.level) + '">';
   }
 
   function orderRecipe(order) {
@@ -1246,8 +1256,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     const feature = recipe.ingredients[nextIndex >= 0 ? nextIndex : 0];
     const guest = guests[order.guest] || guests[index];
     const icons = recipe.ingredients.map((ingredient, ingredientIndex) =>
-      '<span class="order-ingredient' + (progress[ingredientIndex] ? ' delivered' : '') + ' game-sprite" aria-hidden="true" style="' +
-      spritePosition(ingredient.chain, ingredient.level) + '"></span>'
+      '<img class="order-ingredient' + (progress[ingredientIndex] ? ' delivered' : '') + ' game-sprite" alt="" draggable="false" aria-hidden="true" src="' +
+      ingredientSource(ingredient.chain, ingredient.level) + '">'
     ).join('');
     const progressPercent = Math.round(delivered / recipe.ingredients.length * 100);
     return '<button class="order-bubble guest-order-card order-' + index + (matchingItemIndex(order) >= 0 ? ' order-ready' : '') +
@@ -1257,7 +1267,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
         '<img class="guest-avatar" data-portrait="' + guest.portrait + '" src="assets/portraits/' + guest.portrait + '.png" alt="' + guest.name + '">' +
         '<span class="guest-identity"><span class="guest-name-label">' + guest.name + '</span>' +
         '<span class="guest-dish-label">' + recipe.name + '</span></span>' +
-        '<span class="order-main-icon game-sprite" aria-hidden="true" style="' + spritePosition(feature.chain, feature.level) + '"></span>' +
+        '<img class="order-main-icon game-sprite" alt="" draggable="false" aria-hidden="true" src="' + ingredientSource(feature.chain, feature.level) + '">' +
       '</span>' +
       '<span class="guest-progress-copy">' + delivered + '/' + recipe.ingredients.length + ' ZUTATEN</span>' +
       '<span class="order-progress-track" aria-hidden="true"><span class="order-progress-fill" style="width:' + progressPercent + '%"></span></span>' +
@@ -1270,7 +1280,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     const producer = state.producers?.find(item => item.chain === chain);
     const level = Math.max(1, (producer?.level || 0) + 1);
     return '<button class="generator-card" type="button" data-generator="' + chain + '" aria-label="' + definition.name + ' Generator, Stufe ' + level + ', eine Zutat produzieren">' +
-      '<span class="generator-illustration" style="' + generatorSpritePosition(chain) + '"></span>' +
+      '<img class="generator-illustration" alt="" draggable="false" src="' + generatorSource(chain) + '">' +
       '<span class="generator-name">' + definition.shortName + '</span>' +
       '<span class="generator-level">LV ' + level + ' · ϟ 1</span></button>';
   }
@@ -1422,7 +1432,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       const itemName = chains[requirement.chain].levels[requirement.level].name;
       const status = progress[i] ? 'Geliefert' : 'Noch benötigt';
       return '<div class="recipe-ingredient-row">' +
-        '<span class="recipe-ingredient-icon game-sprite" style="' + spritePosition(requirement.chain, requirement.level) + '"></span>' +
+        '<img class="recipe-ingredient-icon game-sprite" alt="" draggable="false" src="' + ingredientSource(requirement.chain, requirement.level) + '">' +
         '<span class="recipe-ingredient-name">' + itemName + '</span>' +
         '<span class="recipe-ingredient-status' + (progress[i] ? ' is-done' : '') + '">' + status + '</span></div>';
     }).join('');
