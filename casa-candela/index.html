@@ -765,10 +765,10 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   height:auto!important;
   aspect-ratio:941/1672!important;
 }
-.game-header{flex:0 0 12.5%!important;padding:1.35% 2.5% 1%!important}
+.game-header{flex:0 0 11.5%!important;padding:1.2% 2.5% .9%!important}
 .customer-zone{
-  flex:0 0 19%!important;min-height:0!important;
-  padding:1% 1.8% .9%!important;gap:3px!important;
+  flex:0 0 17.5%!important;min-height:0!important;
+  padding:.8% 1.8% .7%!important;gap:3px!important;
 }
 .section-caption{height:10px!important;flex:0 0 10px!important;font-size:7px!important}
 .orders-layer{gap:5px!important;padding:4px!important}
@@ -807,7 +807,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   transform:none!important;
 }
 .production-panel{
-  flex:0 0 17.5%!important;
+  flex:0 0 16.5%!important;
   min-height:68px!important;width:100%!important;
   display:grid!important;grid-template-rows:12px minmax(0,1fr)!important;
   gap:4px!important;padding:4px 5px!important;
@@ -918,7 +918,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   text-align:center;color:#e9c78e;font:900 5.5px/9px Arial,sans-serif!important;
 }
 .screen-actions{
-  flex:0 0 9%!important;min-height:48px!important;height:auto!important;
+  flex:0 0 8.5%!important;min-height:48px!important;height:auto!important;
   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
   gap:7px!important;padding:1% 4%!important;
 }
@@ -1773,7 +1773,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     if (orderIndex >= 0) {
       const order = state.orders[orderIndex];
       const card = ordersEl.querySelector('[data-order="' + orderIndex + '"]');
-      const valid = !!order && orderIngredientIndex(order, item) >= 0;
+      const valid = drag.source !== 'generator' && !!order && orderIngredientIndex(order, item) >= 0;
       card?.classList.add(valid ? 'drop-target-valid' : 'drop-target-invalid');
       return;
     }
