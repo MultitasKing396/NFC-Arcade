@@ -13,7 +13,7 @@
 
 
 
-<link rel="stylesheet" href="assets/candela-ui.css?v=3">
+<link rel="stylesheet" href="assets/candela-ui.css?v=4">
 </head>
 <body>
 <main class="viewport" aria-label="Läster-Schwestern – Casa Candela">
@@ -24,12 +24,12 @@
       <div class="brandline">
         <div class="brand-copy">
           <h1>Läster-Schwestern</h1>
-          <p>CASA CANDELA <span>·</span> HEIDELBERG</p>
+          <p>CANDELA HEIDELBERG</p>
         </div>
         <button class="settings-hit" id="settings" aria-label="Einstellungen öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.7 2.4 2 .9L19 5l2 3.5-1.6 1.8v2.3l1.6 1.8-2 3.5-2.3-.9-2 .9L14 21h-4l-.7-3.1-2-.9L5 18l-2-3.5 1.6-1.8v-2.3L3 8.6 5 5l2.3 1.3 2-.9L10 3Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
       </div>
       <div class="resource-bar" aria-label="Spielressourcen">
-        <div class="resource-pill energy-pill"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg></span><span class="resource-label">ENERGIE</span><strong class="value" id="energy-value">50/50</strong></div>
+        <div class="resource-pill energy-pill"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg></span><span class="resource-label energy-label">ENERGIE <span id="energy-countdown" hidden></span></span><strong class="value" id="energy-value">50/50</strong></div>
         <button class="resource-pill coins-pill header-action" data-tab="shop" aria-label="Münzen und Ausbau öffnen"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2.5"/><path d="M12 5.5 14 9l4 .7-3 2.9.9 4.1-3.9-2-3.9 2 .9-4.1-3-2.9L10 9Z"/></svg></span><span class="resource-label">AUSBAU <span aria-hidden="true">›</span></span><strong class="value" id="coins-value">0</strong><span class="nav-icon shop-mini" aria-hidden="true"></span></button>
         <button class="resource-pill recipes-pill header-action" data-tab="recipes" aria-label="Rezepte öffnen"><span class="nav-icon" aria-hidden="true"></span><span class="recipe-header-label">Rezepte <span aria-hidden="true">›</span></span></button>
       </div>
@@ -51,6 +51,7 @@
     </section>
     </div>
 
+    <div class="ingredient-tooltip" id="ingredient-tooltip" role="status" hidden></div>
     <div class="drag-ghost" id="drag-ghost" hidden></div>
     <div class="sr-only" id="toast" role="status" aria-live="polite"></div>
     <div class="modal-backdrop" id="modal-backdrop" hidden>
@@ -86,6 +87,9 @@
   const toastEl = $('#toast');
   const modalEl = $('#modal-backdrop');
   let drag = null;
+  let ingredientInfoTimer;
+  let orderSwipe = null;
+  let suppressOrderClickUntil = 0;
 
   const chains = [
     { name: 'Gemüse & Frische Zutaten', shortName: 'Gemüse', levels: [
@@ -389,8 +393,8 @@
     const delivered = progress.filter(Boolean).length;
     const guest = guests[order.guest] || guests[index];
     const icons = recipe.ingredients.map((ingredient, ingredientIndex) =>
-      '<img class="order-ingredient' + (progress[ingredientIndex] ? ' delivered' : '') + ' game-sprite" data-chain="' + ingredient.chain + '" alt="" draggable="false" aria-hidden="true" src="' +
-      ingredientSource(ingredient.chain, ingredient.level) + '">'
+      '<span class="order-slot' + (progress[ingredientIndex] ? ' delivered' : '') + '"><img class="order-ingredient' + (progress[ingredientIndex] ? ' delivered' : '') + ' game-sprite" data-chain="' + ingredient.chain + '" alt="" draggable="false" aria-hidden="true" src="' +
+      ingredientSource(ingredient.chain, ingredient.level) + '"><span class="delivered-check" aria-hidden="true">✓</span></span>'
     ).join('');
     const progressPercent = Math.round(delivered / recipe.ingredients.length * 100);
     return '<button class="order-bubble guest-order-card order-' + index + (matchingItemIndex(order) >= 0 ? ' order-ready' : '') +
@@ -399,7 +403,7 @@
       '<span class="guest-bubble">' +
         '<span class="guest-identity"><span class="guest-name-label">' + guest.name + '</span>' +
         '<span class="guest-dish-label">' + recipe.name + '</span></span>' +
-        '<span class="order-ingredients">' + icons + '</span>' +
+        '<span class="order-scroll-wrap"><span class="order-ingredients">' + icons + '</span><span class="order-swipe-hint" aria-hidden="true" hidden>›</span></span>' +
         '<span class="order-footer"><span class="guest-progress-copy">' + delivered + '/' + recipe.ingredients.length + '</span>' +
         '<span class="order-progress-track" aria-hidden="true"><span class="order-progress-fill" style="width:' + progressPercent + '%"></span></span>' +
         '<span class="order-reward">+' + recipe.reward + ' ◉</span></span>' +
@@ -441,11 +445,31 @@
         const available = !done && state.board.some(item => item && item.type !== 'producer' &&
           item.chain === requirement.chain && item.level === requirement.level);
         icon.classList.toggle('delivered', done);
+        icon.parentElement.classList.toggle('delivered', done);
         icon.classList.toggle('available', available);
         icon.title = chains[requirement.chain].levels[requirement.level].name +
           (done ? ' – geliefert' : available ? ' – auf dem Spielfeld vorhanden' : ' – noch benötigt');
       });
     });
+    requestAnimationFrame(syncOrderLayout);
+  }
+
+  function syncOrderLayout() {
+    const tile = boardEl.firstElementChild?.getBoundingClientRect();
+    if (tile?.width > 0) STAGE.style.setProperty('--order-tile', tile.width + 'px');
+    $$('.order-ingredients', ordersEl).forEach(updateOrderHint);
+  }
+
+  function updateOrderHint(rail) {
+    const hint = rail.parentElement.querySelector('.order-swipe-hint');
+    if (!hint) return;
+    const overflow = rail.scrollWidth > rail.clientWidth + 2;
+    hint.hidden = !overflow;
+    if (overflow) {
+      const atEnd = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 2;
+      hint.textContent = atEnd ? '‹' : '›';
+      hint.classList.toggle('at-start', atEnd);
+    }
   }
 
   function renderBoard() {
@@ -476,6 +500,10 @@
   function renderHud() {
     tickEnergy();
     const values = [['energy-value', `${state.energy}/${MAX_ENERGY}`], ['coins-value', state.coins.toLocaleString('de-DE')]];
+    const countdown = $('#energy-countdown');
+    const seconds = Math.max(1, Math.ceil((REGEN_MS - (Date.now() - state.energyAt)) / 1000));
+    countdown.hidden = state.energy >= MAX_ENERGY;
+    if (!countdown.hidden) countdown.textContent = seconds + 's';
     values.forEach(([id, value]) => {
       const element = $('#' + id);
       if (element.textContent !== value) {
@@ -546,7 +574,35 @@
     notify(`${chains[chain].levels[0].name} eingesammelt!`);
   }
 
+  function hideIngredientInfo() {
+    clearTimeout(ingredientInfoTimer);
+    $('#ingredient-tooltip').hidden = true;
+  }
+
+  function showIngredientInfo(index, item) {
+    hideIngredientInfo();
+    const cell = boardEl.children[index];
+    if (!item || item.type === 'producer' || !cell) return;
+    const tooltip = $('#ingredient-tooltip');
+    tooltip.replaceChildren();
+    const name = document.createElement('strong');
+    name.textContent = chains[item.chain].levels[item.level].name;
+    const level = document.createElement('small');
+    level.textContent = 'Stufe ' + (item.level + 1) + ' / ' + chains[item.chain].levels.length;
+    tooltip.append(name, level);
+    tooltip.hidden = false;
+    tooltip.classList.remove('below');
+    const r = cell.getBoundingClientRect(), stage = STAGE.getBoundingClientRect();
+    const box = tooltip.getBoundingClientRect();
+    const x = Math.max(stage.left + 5, Math.min(r.left + r.width / 2 - box.width / 2, stage.right - box.width - 5));
+    let y = r.top - box.height - 6;
+    if (y < stage.top + 6) { y = r.bottom + 6; tooltip.classList.add('below'); }
+    tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px';
+    ingredientInfoTimer = setTimeout(hideIngredientInfo, 1800);
+  }
+
   function tapCell(index) {
+    hideIngredientInfo();
     const item = state.board[index];
     if (item?.type === 'producer') { produce(item.chain, index); return; }
     if (!item) {
@@ -558,6 +614,7 @@
     if (selected < 0) {
       selected = index;
       renderBoard();
+      showIngredientInfo(index, item);
       return;
     }
     if (selected === index) {
@@ -628,7 +685,34 @@
       '<p><b>Fortschritt:</b> ' + delivered + '/' + recipe.ingredients.length + ' Zutaten · <b>Belohnung:</b> ' + recipe.reward + ' Münzen</p>');
   }
 
+  function animateReward(from, reward) {
+    if (!from || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const target = $('#coins-value').getBoundingClientRect();
+    const x = from.left + from.width / 2, y = from.top + from.height / 2;
+    const dx = target.left + target.width / 2 - x, dy = target.top + target.height / 2 - y;
+    for (let i = 0; i < 3; i++) {
+      const coin = document.createElement('span');
+      coin.className = 'reward-flight'; coin.setAttribute('aria-hidden', 'true');
+      coin.textContent = '✦';
+      coin.style.left = x + 'px'; coin.style.top = y + 'px';
+      STAGE.append(coin);
+      const motion = coin.animate([
+        { transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 },
+        { transform: 'translate(' + (-24 + i * 22) + 'px,-32px) scale(1)', opacity: 1, offset: .24 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.5)', opacity: 0 }
+      ], {duration: 650, delay: i * 65, easing: 'cubic-bezier(.2,.8,.25,1)', fill:'both'});
+      motion.finished.then(() => coin.remove(), () => coin.remove());
+    }
+    const label = document.createElement('span');
+    label.className = 'reward-amount'; label.setAttribute('aria-hidden','true');
+    label.textContent = '+' + reward; label.style.left = x + 'px'; label.style.top = y + 'px';
+    STAGE.append(label);
+    const rise = label.animate([{transform:'translate(-50%,0)',opacity:0},{transform:'translate(-50%,-14px)',opacity:1,offset:.25},{transform:'translate(-50%,-32px)',opacity:0}],{duration:850,fill:'both'});
+    rise.finished.then(()=>label.remove(),()=>label.remove());
+  }
+
   function serveOrder(itemIndex, orderIndex) {
+    hideIngredientInfo();
     const item = state.board[itemIndex];
     const order = state.orders[orderIndex];
     if (!item || item.type === 'producer' || !order) return;
@@ -649,12 +733,14 @@
     if (delivered >= recipe.ingredients.length) {
       const oldGuestName = guests[order.guest].name;
       const reward = recipe.reward;
+      const rewardOrigin = ordersEl.children[orderIndex]?.querySelector('.order-reward')?.getBoundingClientRect();
       state.coins += reward;
       state.reputation += 1;
       state.served += 1;
       const incomingGuest = nextGuestForSlot(orderIndex);
       state.orders[orderIndex] = createOrder(incomingGuest, state.served);
       render();
+      animateReward(rewardOrigin, reward);
       const card = ordersEl.children[orderIndex];
       if (card) {
         card.classList.add('arriving');
@@ -852,6 +938,7 @@
     const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
 
     if (!drag.moved && distance > 8) {
+      hideIngredientInfo();
       const item = activeDragItem();
       if (!item) return;
       drag.moved = true;
@@ -924,6 +1011,31 @@
   }
 
   function bindEvents() {
+    ordersEl.addEventListener('scroll', event => {
+      if (event.target.matches?.('.order-ingredients')) updateOrderHint(event.target);
+    }, true);
+    ordersEl.addEventListener('pointerdown', event => {
+      const rail = event.target.closest?.('.order-ingredients');
+      if (rail) orderSwipe = {rail, x:event.clientX, y:event.clientY, start:rail.scrollLeft, id:event.pointerId, moved:false};
+      else orderSwipe = null;
+    });
+    ordersEl.addEventListener('pointermove', event => {
+      if (!orderSwipe || event.pointerId !== orderSwipe.id) return;
+      const dx = event.clientX - orderSwipe.x;
+      if (Math.abs(dx) > 8) {
+        orderSwipe.moved = true;
+        suppressOrderClickUntil = performance.now() + 450;
+        if (event.pointerType === 'mouse') orderSwipe.rail.scrollLeft = orderSwipe.start - dx;
+      }
+    });
+    const finishOrderSwipe = () => {
+      if (orderSwipe?.moved) suppressOrderClickUntil = performance.now() + 450;
+      orderSwipe = null;
+    };
+    ordersEl.addEventListener('pointerup', finishOrderSwipe);
+    ordersEl.addEventListener('pointercancel', finishOrderSwipe);
+    if (window.ResizeObserver) new ResizeObserver(syncOrderLayout).observe(boardEl);
+    window.addEventListener('resize', syncOrderLayout);
     boardEl.addEventListener('pointerdown', onBoardPointerDown, { passive: false });
     window.addEventListener('pointermove', onPointerMove, { passive: false, capture: true });
     window.addEventListener('pointerup', finishDrag, true);
@@ -935,6 +1047,7 @@
       if (button && event.detail === 0) tapCell(Number(button.dataset.cell));
     });
     ordersEl.addEventListener('click', event => {
+      if (event.detail !== 0 && performance.now() < suppressOrderClickUntil) return;
       const orderIndex = orderFromTarget(event.target);
       if (orderIndex < 0) return;
       if (selected >= 0) {

@@ -165,3 +165,9 @@ Die Bestelllogik wurde auf Mehr-Zutaten-Aufträge umgestellt. Ein Gast kann mehr
 Die Gestaltung ist für schmale iPhone-Displays optimiert. Ein vollständiger iPhone-Safari-Abnahmetest auf einem physischen Gerät bleibt erforderlich; Browser- und Touch-Emulation ersetzen diesen Gerätetest nicht.
 
 Die fünf Produktionsfamilien haben dezente unterschiedliche Farbtönungen; Erzeuger besitzen eine kräftigere Farbe, Zutaten eine klarere 25-%-Familientönung; leere Zellen sind warm und gedämpft. Die nächste getrennte Ausbaustufe ist eine dynamische Restaurantkulisse, die erworbene Einrichtung sichtbar darstellt.
+
+## 11. UI-Feinschliff vor der Mechanik
+
+Der Untertitel lautet Candela Heidelberg; Titel und Ressourcenleiste haben getrennte, inhaltsbasierte Zeilen. Bestellbilder entsprechen dynamisch der Breite einer Brettkachel. Pro Gast sind sie horizontal wischbar, bei Überlauf mit Richtungsanzeige. Gelieferte Zutaten zeigen ein Häkchen, verfügbare ein grünes Signal. Bei fehlender Energie erscheint die Restzeit bis zum nächsten Punkt. Berühren einer Zutat zeigt kurz Name und Stufe; beim Ziehen wird der Hinweis ausgeblendet. Ein Bestellabschluss animiert Münzen in die Ressourcenanzeige.
+
+**Anschließend:** Sichtbarer Restaurantausbau und später balancierte Bestellprogression, in der alle sechs Stufen jeder Familie benötigt werden.
