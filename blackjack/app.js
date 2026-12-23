@@ -34,12 +34,12 @@ async function flyCardTo(targetId){
  const source=$('deckStack'),target=$(targetId),table=$('table');
  if(!source||!target||!table)return;
  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),t=table.getBoundingClientRect();
- const card=document.createElement('div');card.className='flying-card';card.textContent='✦';
+ const card=document.createElement('div');card.className='flying-card';card.textContent='♠';
  const w=card.offsetWidth||48,h=card.offsetHeight||72;
  const sx=a.left+a.width/2-t.left-w/2,sy=a.top+a.height/2-t.top-h/2;
  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
- card.style.left=sx+'px';card.style.top=sy+'px';table.appendChild(card);
- try{await card.animate([{transform:'translate(0,0) rotate(-7deg) scale(.92)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate(3deg) scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'}).finished}catch{}
+ table.appendChild(card);card.style.left=sx+'px';card.style.top=sy+'px';
+ try{await card.animate([{transform:'translate(0,0) rotate(-7deg) scale(.92)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate(3deg) scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.15,.80,.2,1)',fill:'forwards'}).finished}catch{}
  card.remove();
 }
 function startRound(){
@@ -63,9 +63,9 @@ async function dealRound(){
  await tossChips('playerChipStack');
  for(let i=0;i<game.opponents.length;i++)if(game.opponents[i].bet>0)await tossChips('opponentChipStack'+i);
  for(let pass=0;pass<2;pass++){
-  await flyCardTo('playerHand');game.hands[0].cards.push(draw());render();await wait(120);
-  for(let i=0;i<game.opponents.length;i++){if(!game.opponents[i].bet)continue;await flyCardTo('opponentHand'+i);game.opponents[i].cards.push(draw());render();await wait(120)}
-  await flyCardTo('dealerHand');game.dealer.push(draw());render();await wait(120);
+  await flyCardTo('playerHand');game.hands[0].cards.push(draw());render();await wait(75);
+  for(let i=0;i<game.opponents.length;i++){if(!game.opponents[i].bet)continue;await flyCardTo('opponentHand'+i);game.opponents[i].cards.push(draw());render();await wait(75)}
+  await flyCardTo('dealerHand');game.dealer.push(draw());render();await wait(75);
  }
  game.phase='player';game.message='Alle Karten sind verteilt. Dein Zug!';
  if(natural(game.dealer)){
@@ -86,7 +86,7 @@ function finishRound(result){
  data.history=data.history.slice(0,40);syncAIBankrolls();save();
 }
 async function settleHands(){
- if(game.busy)return;game.busy=true;game.phase='settling';game.hiddenDealer=false;
+ if(game.busy)return;game.busy=true;game.phase='settling';
  // The computer seats play automatically before the dealer reveals the hole card.
  for(const player of (game.opponents||[])){
   if(!player.bet||player.status==='sitting')continue;
@@ -98,10 +98,10 @@ async function settleHands(){
   game.message=player.name+(player.status==='bust'?' ist überkauft.':' bleibt stehen.')+' Jetzt ist der Dealer dran.';render();await wait(350);
  }
  if(game.hands.some(h=>h.status!=='bust'&&h.status!=='surrendered')||game.opponents.some(p=>p.bet&&points(p.cards).total<=21)){
-  game.message='Der Dealer deckt seine zweite Karte auf …';render();await wait(500);
+  game.hiddenDealer=false;game.message='Der Dealer deckt seine zweite Karte auf …';render();await wait(500);
   while(points(game.dealer).total<17){await flyCardTo('dealerHand');game.dealer.push(draw());render();await wait(420)}
  }
- game.busy=false;settleAIOpponents();const dealer=points(game.dealer).total;let wins=0,losses=0,pushes=0;
+ game.hiddenDealer=false;game.busy=false;settleAIOpponents();const dealer=points(game.dealer).total;let wins=0,losses=0,pushes=0;
  for(const h of game.hands){
   if(h.natural){data.bankroll+=h.bet*2.5;data.stats.blackjacks++;wins++;continue}if(h.status==='surrendered'){data.bankroll+=h.bet/2;losses++;continue}
   const p=points(h.cards).total;
@@ -111,7 +111,7 @@ async function settleHands(){
   else losses++;
  }
  const result=wins>losses?'win':losses>wins?'loss':'push';
- game.message=(dealer>21?'Dealer überkauft – ':'')+(wins?'Gewonnen: '+wins+' Hand'+(wins>1?'s':'')+'. ': '')+(losses?'Verloren: '+losses+' Hand'+(losses>1?'s':'')+'. ':'')+(pushes?'Push: '+pushes+' Hand'+(pushes>1?'s':'')+'. ':'');
+ game.message=game.hands.some(h=>h.natural)?'Blackjack! 3:2 · '+fmt(game.roundBet*2.5):(dealer>21?'Dealer überkauft – ':'')+(wins?'Gewonnen: '+wins+' Hand'+(wins>1?'s':'')+'. ': '')+(losses?'Verloren: '+losses+' Hand'+(losses>1?'s':'')+'. ':'')+(pushes?'Push: '+pushes+' Hand'+(pushes>1?'s':'')+'. ':'');
  if(!wins&&!losses&&!pushes)game.message='Runde beendet.';
  finishRound(result);render();
 }
@@ -128,36 +128,66 @@ async function hit(){
  save();render();
 }
 function stand(){const h=active();if(game.phase!=='player'||game.busy||!h||h.status!=='playing')return;h.status='stood';game.message='Du hältst bei '+points(h.cards).total+' Punkten.';advanceHand();save();render()}
-async function doubleDown(){const h=active();if(game.phase!=='player'||game.busy||!h||!h.firstAction||h.cards.length!==2||data.bankroll<h.bet)return;game.busy=true;data.bankroll-=h.bet;h.bet*=2;h.cards.push(draw());h.firstAction=false;const p=points(h.cards);h.status=p.total>21?'bust':'stood';render();await tossChips('playerChipStack');await flyCardTo('playerHand');game.busy=false;game.message=p.total>21?'Beim Verdoppeln überkauft.':'Einsatz verdoppelt – eine Karte gezogen.';advanceHand();save();render()}
+async function doubleDown(){const h=active();if(game.phase!=='player'||game.busy||!h||!h.firstAction||h.cards.length!==2||data.bankroll<h.bet)return;game.busy=true;data.bankroll-=h.bet;h.bet*=2;render();await tossChips('playerChipStack');await flyCardTo('playerHand');h.cards.push(draw());h.firstAction=false;const p=points(h.cards);h.status=p.total>21?'bust':'stood';game.busy=false;game.message=p.total>21?'Beim Verdoppeln überkauft.':'Einsatz verdoppelt – eine Karte gezogen.';advanceHand();save();render()}
 function canSplit(h){return !game.busy&&game.phase==='player'&&h&&h.firstAction&&h.cards.length===2&&value(h.cards[0].rank)===value(h.cards[1].rank)&&data.bankroll>=h.bet&&game.hands.length===1}
 function splitHand(){const h=active();if(!canSplit(h))return;data.bankroll-=h.bet;const a=h.cards[0],b=h.cards[1],aces=a.rank==='A';h.cards=[a,draw()];h.firstAction=!aces;h.splitAces=aces;const second={cards:[b,draw()],bet:h.bet,status:'playing',firstAction:!aces,splitAces:aces};game.hands.push(second);if(aces){h.status='stood';second.status='stood';game.message='Ass-Paar geteilt – jede Hand erhält genau eine Karte.';settleHands()}else game.message='Karten geteilt. Spiele die erste Hand.';save();render()}
 function surrender(){const h=active();if(game.busy||game.phase!=='player'||!h||!h.firstAction||h.cards.length!==2||game.hands.length!==1)return;h.status='surrendered';game.message='Aufgegeben – die Hälfte des Einsatzes wird zurückgegeben.';advanceHand();save();render()}
 function newRound(){if(!game||game.phase!=='complete')return;game=null;save();startRound()}
 function startNewGame(){data.startStack=Number($('stackSelect').value)||1000;data.bankroll=data.startStack;data.aiBankrolls=[data.startStack,data.startStack];game=null;save();startRound()}
-function cardHTML(c,hidden=false){if(hidden)return '<div class="playing-card back">✦</div>';const red=c.suit==='♥'||c.suit==='♦';return '<div class="playing-card '+(red?'red':'')+'"><span>'+c.rank+c.suit+'</span><span class="center">'+c.suit+'</span><span class="corner-bottom">'+c.rank+c.suit+'</span></div>'}
-function renderHand(node,cards,hideSecond=false){node.innerHTML=cards.map((c,i)=>cardHTML(c,hideSecond&&i===1)).join('')}
+const pipPatterns={
+ '2':[[50,9],[50,91]],'3':[[50,9],[50,50],[50,91]],'4':[[18,9],[82,9],[18,91],[82,91]],
+ '5':[[18,9],[82,9],[50,50],[18,91],[82,91]],'6':[[18,9],[82,9],[18,50],[82,50],[18,91],[82,91]],
+ '7':[[18,9],[82,9],[50,29],[18,50],[82,50],[18,91],[82,91]],
+ '8':[[18,9],[82,9],[50,29],[18,50],[82,50],[50,71],[18,91],[82,91]],
+ '9':[[18,9],[82,9],[18,36],[82,36],[50,50],[18,64],[82,64],[18,91],[82,91]],
+ '10':[[18,9],[82,9],[50,22],[18,36],[82,36],[18,64],[82,64],[50,78],[18,91],[82,91]]
+};
+function faceArt(rank,suit){
+ const crown=rank==='J'?'M15 22 17 10 23 19 29 10 31 22Z':'M8 22 8 9 19 16 24 6 29 16 40 9 40 22Z';
+ return '<svg viewBox="0 0 48 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="coat'+rank+'"><stop stop-color="#213d39"/><stop offset="1" stop-color="#846c40"/></linearGradient></defs><rect x="1" y="1" width="46" height="68" rx="1" fill="#e7d4a9"/><path d="M3 3h42v64H3Z" fill="none" stroke="#ad8c4c"/><g transform="translate(0 1)"><path d="'+crown+'" fill="#b08b32" stroke="#704e2d" stroke-width="1"/><circle cx="24" cy="27" r="9" fill="#eec491" stroke="#876041"/><path d="M4 62 8 43 18 37 24 47 30 37 41 43 44 62Z" fill="#263741" stroke="#9e7439"/><path d="M17 38 24 47 31 38 29 53 24 59 19 53Z" fill="#9d343a" stroke="#d4ae62"/><path d="M8 44 16 49 14 62M40 44 32 49 34 62" fill="none" stroke="#ddb866" stroke-width="2"/><path d="M20 27h2m4 0h2m-7 5h6" stroke="#633b32"/><text x="24" y="56" text-anchor="middle" fill="#f3d9a0" font-size="12">'+suit+'</text></g></svg>'
+}
+function cardHTML(c,hidden=false){
+ if(hidden)return '<div class="playing-card back" aria-label="Verdeckte Karte">♠</div>';
+ const r=c.rank,s=c.suit,red=s==='♥'||s==='♦';
+ const corner='<span>'+r+'</span><b>'+s+'</b>';
+ const art=r==='A'?'<div class="pips single">'+s+'</div>':pipPatterns[r]?'<div class="pips">'+pipPatterns[r].map(([x,y])=>'<span class="pip '+(y>58?'flip':'')+'" style="left:'+x+'%;top:'+y+'%">'+s+'</span>').join('')+'</div>':'<div class="court">'+faceArt(r,s)+'</div>';
+ return '<div class="playing-card '+(red?'red':'')+'" aria-label="'+r+' '+s+'"><span class="corner">'+corner+'</span>'+art+'<span class="corner bottom">'+corner+'</span></div>'
+}
+function renderHand(node,cards,hideSecond=false){
+ cards.forEach((c,i)=>{
+  const hidden=hideSecond&&i===1,key=hidden?'back':c.rank+c.suit,old=node.children[i];
+  if(old?.dataset.key===key)return;
+  const temp=document.createElement('template');temp.innerHTML=cardHTML(c,hidden);
+  const el=temp.content.firstElementChild;el.dataset.key=key;
+  if(old){old.replaceWith(el);if(old.classList.contains('back')&&!hidden)el.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0deg)'}],{duration:280,easing:'ease-out'})}
+  else {node.appendChild(el);el.animate([{transform:'translateY(-5px) scale(.96)',opacity:.55},{transform:'translateY(0) scale(1)',opacity:1}],{duration:180,easing:'ease-out'})}
+ });
+ while(node.children.length>cards.length)node.lastElementChild.remove();
+}
 function render(){
  if(!game)return;
- $('roundLabel').textContent=game.phase==='complete'?'Runde abgeschlossen':game.phase==='dealing'?'Karten werden verteilt':'Deine Runde';$('message').textContent=game.message;
+ $('roundLabel').textContent=game.phase==='complete'?'Runde abgeschlossen':game.phase==='dealing'?'Karten werden verteilt':game.phase==='settling'?'Tisch wird abgerechnet':game.phase==='betting'?'Einsatz wählen':'Dein Zug';$('message').textContent=game.message;
  renderHand($('dealerHand'),game.dealer,game.hiddenDealer);$('dealerScore').textContent=game.hiddenDealer?(game.dealer.length?points([game.dealer[0]]).total+' + ?':'') :points(game.dealer).total+' Punkte';
  (game.opponents||[]).forEach((p,i)=>{if(!Number.isFinite(p.bankroll))p.bankroll=Number(data.aiBankrolls?.[i])||Number(data.startStack)||1000;if(!Number.isFinite(p.bet))p.bet=0});
- $('opponentsArea').innerHTML=(game.opponents||[]).map((p,i)=>'<div class="opponent-seat"><div class="seat"><strong>'+p.name+'</strong> · '+(p.status==='bust'?'ÜBERKAUFT':p.status==='stood'?'STEHT':p.status==='sitting'?'PAUSIERT':'KI')+'</div><div class="hand" id="opponentHand'+i+'">'+p.cards.map(c=>cardHTML(c)).join('')+'</div><div class="score">'+(p.cards.length?points(p.cards).total+' Punkte':'')+'</div><div class="seat-bankroll-wrap">'+chipStackHTML(p.bankroll).replace('class="chip-stack"','class="chip-stack" id="opponentChipStack'+i+'"')+'<span class="seat-bankroll">'+fmt(p.bankroll)+'</span></div></div>').join('');
+ const opponents=game.opponents||[],arena=$('opponentsArea');
+ if(arena.children.length!==opponents.length)arena.innerHTML=opponents.map((p,i)=>'<div class="opponent-seat"><div class="seat"><span class="seat-dot"></span><strong id="cpuName'+i+'"></strong></div><div class="hand" id="opponentHand'+i+'"></div><div class="score" id="cpuScore'+i+'"></div><div class="seat-bankroll-wrap"><span id="opponentChipStack'+i+'"></span><span class="seat-bankroll" id="cpuWallet'+i+'"></span></div></div>').join('');
+ opponents.forEach((p,i)=>{$('cpuName'+i).textContent=p.name+' · '+(p.status==='bust'?'Bust':p.status==='stood'?'Hält':p.status==='sitting'?'Pause':'CPU');renderHand($('opponentHand'+i),p.cards);$('cpuScore'+i).textContent=p.cards.length?points(p.cards).total+' Punkte':'';$('cpuWallet'+i).textContent=fmt(p.bankroll);$('opponentChipStack'+i).innerHTML=chipStackHTML(p.bankroll)});
  const h=active();renderHand($('playerHand'),h?.cards||[]);$('playerScore').textContent=h?points(h.cards).total+' Punkte':'';$('playerBankroll').textContent=fmt(data.bankroll);$('playerChipStack').outerHTML=chipStackHTML(data.bankroll).replace('class="chip-stack"','class="chip-stack" id="playerChipStack"');
  $('handTabs').innerHTML=game.hands.length>1?game.hands.map((x,i)=>'<button class="hand-tab '+(i===game.active?'active':'')+'" data-hand="'+i+'" '+(i!==game.active?'disabled':'')+'>Hand '+(i+1)+' · '+points(x.cards).total+'</button>').join(''):'';
  $('handTabs').querySelectorAll('[data-hand]').forEach(b=>b.addEventListener('click',()=>{if(game.phase==='player'&&game.hands[Number(b.dataset.hand)]?.status==='playing'){game.active=Number(b.dataset.hand);game.message='Hand '+(game.active+1)+' ausgewählt.';save();render()}}));
- $('shoeCount').textContent='Kartenschuh: '+game.deck.length+' Karten';$('betBadge').textContent='Einsatz: '+fmt(game.hands.reduce((n,x)=>n+x.bet,0));$('activeBet').textContent=fmt(Number($('betSelect').value)||data.bet);$('betPrompt').textContent=game.phase==='betting'?'Einsatz vor dem Austeilen':game.phase==='complete'?'Einsatz nächste Runde':'Aktueller Einsatz';$('dealBtn').classList.toggle('hidden',!['betting','complete'].includes(game.phase));$('dealBtn').textContent=game.phase==='complete'?'NÄCHSTE RUNDE · EINSATZ SETZEN':'EINSATZ SETZEN & KARTEN GEBEN';$('dealBtn').disabled=!['betting','complete'].includes(game.phase)||data.bankroll<(Number($('betSelect').value)||data.bet);
+ $('shoeCount').textContent=game.deck.length+' Karten';$('betBadge').textContent=fmt(game.hands.reduce((n,x)=>n+x.bet,0));$('activeBet').textContent=fmt(Number($('betSelect').value)||data.bet);$('betPrompt').textContent=game.phase==='betting'?'Dein Einsatz':game.phase==='complete'?'Nächster Einsatz':'Aktueller Einsatz';$('dealBtn').classList.toggle('hidden',!['betting','complete'].includes(game.phase));$('dealBtn').textContent=game.phase==='complete'?'Nächste Runde':'Karten geben';$('dealBtn').disabled=!['betting','complete'].includes(game.phase)||data.bankroll<(Number($('betSelect').value)||data.bet);
  const playing=game.phase==='player'&&!game.busy&&h?.status==='playing';$('hitBtn').classList.toggle('hidden',game.phase!=='player');$('standBtn').classList.toggle('hidden',game.phase!=='player');$('doubleBtn').classList.toggle('hidden',game.phase!=='player');$('splitBtn').classList.toggle('hidden',game.phase!=='player');$('surrenderBtn').classList.toggle('hidden',game.phase!=='player');$('hitBtn').disabled=!playing;$('standBtn').disabled=!playing;$('doubleBtn').disabled=!playing||!h.firstAction||h.cards.length!==2||data.bankroll<h.bet;$('splitBtn').disabled=!canSplit(h);$('surrenderBtn').disabled=!playing||!h.firstAction||h.cards.length!==2||game.hands.length!==1;$('newRoundBtn').classList.add('hidden');$('minusBet').disabled=!['betting','complete'].includes(game.phase)||Number($('betSelect').value)<=50;$('plusBet').disabled=!['betting','complete'].includes(game.phase)||Number($('betSelect').value)>=500;
- $('hint').textContent=game.phase==='betting'?'Wähle deinen Einsatz und bestätige ihn, bevor Karten ausgeteilt werden.':game.phase==='complete'?'Runde beendet · Stelle deinen nächsten Einsatz direkt hier ein.':'Wähle deine Aktion. Verdoppeln und Teilen benötigen zusätzliches Guthaben.';
+ $('hint').textContent=game.phase==='betting'?'50 – 500 virtuelle Jetons':game.phase==='complete'?'Bereit für die nächste Runde':game.phase==='player'?'Verdoppeln und Teilen benötigen weitere Jetons.':'Bitte kurz warten …';
  save();
 }
-function showMenu(){document.body.classList.remove('game-active');document.body.classList.add('menu-active');$('menu').classList.remove('hidden');$('game').classList.add('hidden')}
+function showMenu(){$('heroCards').innerHTML=game?.hands?.[game.active]?.cards?.length?game.hands[game.active].cards.slice(0,2).map(c=>cardHTML(c)).join(''):cardHTML({rank:'K',suit:'♠'})+cardHTML({rank:'A',suit:'♥'});document.body.classList.remove('game-active');document.body.classList.add('menu-active');$('menu').classList.remove('hidden');$('game').classList.add('hidden')}
 function showGame(){document.body.classList.remove('menu-active');document.body.classList.add('game-active');$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
-function renderMenu(){$('stackSelect').value=String(data.startStack||1000);$('resumeBtn').disabled=!game;$('resumeBtn').textContent=game?'RUNDE FORTSETZEN · '+fmt(data.bankroll).toUpperCase():'KEINE RUNDE ZUM FORTSETZEN';$('startBtn').disabled=(Number($('stackSelect').value)||1000)<(Number($('betSelect').value)||10)}
+function renderMenu(){$('stackSelect').value=String(data.startStack||1000);$('resumeBtn').disabled=!game;$('resumeBtn').classList.toggle('hidden',!game);$('resumeBtn').textContent='Fortsetzen · '+fmt(data.bankroll);$('startBtn').disabled=(Number($('stackSelect').value)||1000)<(Number($('betSelect').value)||10)}
 function modal(title,body){$('modalContent').innerHTML='<h2>'+title+'</h2>'+body;$('modal').classList.remove('hidden')}
 function stats(){const s=data.stats;modal('Deine Statistik','<div class="stats-grid"><div class="stat"><b>'+s.rounds+'</b><span>Runden</span></div><div class="stat"><b>'+s.wins+'</b><span>Siege</span></div><div class="stat"><b>'+s.losses+'</b><span>Niederlagen</span></div><div class="stat"><b>'+s.pushes+'</b><span>Pushes</span></div><div class="stat"><b>'+s.blackjacks+'</b><span>Blackjacks</span></div><div class="stat"><b>'+fmt(data.bankroll)+'</b><span>Guthaben</span></div></div>')}
 function history(){modal('Spielverlauf',data.history.length?'<div class="history">'+data.history.map(x=>'<div class="history-row"><span>'+x.date+'<br>Dealer '+x.dealer+' · Du '+x.player+'</span><span><b>'+({win:'Sieg',loss:'Niederlage',push:'Push'}[x.result])+'</b><br>'+fmt(x.bet)+'</span></div>').join('')+'</div>':'<p>Noch keine abgeschlossenen Runden.</p>')}
 function rules(){modal('Spielregeln','<ul><li>Ziel: näher an 21 Punkte kommen als der Dealer, ohne zu überkaufen.</li><li>Karten 2–10 zählen ihren Wert, Bube/Dame/König 10, Ass 1 oder 11.</li><li>Ein Blackjack mit den ersten zwei Karten zahlt 3:2.</li><li>Der Dealer zieht bis 17 und bleibt bei jeder 17 stehen (auch Soft 17).</li><li>Verdoppeln: Einsatz verdoppeln und genau eine Karte erhalten.</li><li>Teilen: ein gleichwertiges Kartenpaar in zwei Hände aufteilen. In dieser Version einmal pro Runde; geteilte Asse erhalten je eine Karte.</li><li>Aufgeben: nur mit den ersten zwei Karten, die Hälfte des Einsatzes kommt zurück.</li><li>Bei Gleichstand (Push) wird der Einsatz zurückgegeben.</li></ul><p>Es wird ausschließlich mit virtuellen Chips gespielt – ohne Echtgeld und ohne Käufe.</p>')}
-$('startBtn').addEventListener('click',startNewGame);$('resumeBtn').addEventListener('click',()=>{if(game){showGame();render();if(game.phase==='settling')settleHands()}});$('statsBtn').addEventListener('click',stats);$('historyBtn').addEventListener('click',history);$('rulesBtn').addEventListener('click',rules);$('closeModal').addEventListener('click',()=>$('modal').classList.add('hidden'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
+$('startBtn').addEventListener('click',startNewGame);$('resumeBtn').addEventListener('click',()=>{if(game){showGame();render();if(game.phase==='settling')settleHands()}});$('statsBtn').addEventListener('click',stats);$('historyBtn').addEventListener('click',history);$('rulesBtn').addEventListener('click',rules);$('gameRules').addEventListener('click',rules);$('closeModal').addEventListener('click',()=>$('modal').classList.add('hidden'));$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
 $('hitBtn').addEventListener('click',hit);$('standBtn').addEventListener('click',stand);$('doubleBtn').addEventListener('click',doubleDown);$('splitBtn').addEventListener('click',splitHand);$('surrenderBtn').addEventListener('click',surrender);$('newRoundBtn').addEventListener('click',newRound);$('dealBtn').addEventListener('click',dealRound);const BET_STEPS=[50,100,150,200,250,300,350,400,450,500];
 function changeBet(direction){
  const current=Number($('betSelect').value)||50;

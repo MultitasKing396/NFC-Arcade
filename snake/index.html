@@ -1,179 +1,22 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#091711">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Snake. — ein hochwertiges Nature-Arcade-Spiel.">
-<link rel="manifest" href="../manifest.webmanifest">
-<title>Snake. — NFC Arcade</title>
-<style>
-:root{color-scheme:dark;--bg:#08140f;--bg2:#0e2118;--panel:#14291e;--panel2:#1b3526;--line:#3e6247;--gold:#e4c782;--cream:#f3f0df;--muted:#9cad99;--lime:#b8e58e;--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--cream);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{overscroll-behavior:none;touch-action:manipulation;background:radial-gradient(ellipse at 50% -12%,#254b34 0,transparent 48%),radial-gradient(ellipse at 100% 90%,#173b2a55,transparent 38%),linear-gradient(155deg,#07130e,#0c1d15 55%,#08140f)}
-button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}[hidden]{display:none!important}
-#app{position:relative;width:min(100%,560px);height:100dvh;height:100svh;min-height:0;margin:auto;padding:calc(var(--safeT) + 10px) 16px calc(var(--safeB) + 8px);overflow:hidden;display:flex;flex-direction:column}
-#app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background-image:radial-gradient(#d5e9ba 0.7px,transparent .7px);background-size:27px 27px;mask-image:linear-gradient(#000,transparent 85%)}
-.view{position:relative;z-index:1;display:none;width:100%;height:100%;min-height:0}
-.view.active{display:flex}
-#home{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;text-align:center;padding:clamp(10px,2vh,18px) 0 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:radial-gradient(ellipse at 50% 12%,#1d4a31 0,transparent 45%),linear-gradient(180deg,#07140e,#0b1c13 58%,#07140e)}
-#home::-webkit-scrollbar{display:none}
-.home-inner{position:relative;z-index:1;width:min(100%,440px);display:flex;flex-direction:column;align-items:center;margin:auto}
-.snake-emblem{position:relative;width:min(88vw,350px);height:clamp(166px,23vh,205px);display:grid;place-items:center;margin:0 auto 8px;isolation:isolate}
-.snake-emblem:before{content:"";position:absolute;inset:14% 18%;border-radius:50%;background:radial-gradient(ellipse,#50df6338,transparent 70%);filter:blur(27px);animation:emblemPulse 5s ease-in-out infinite}
-.snake-emblem svg{position:relative;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 22px #0009)}
-.snake-emblem .orbit{fill:none;stroke:#75d85b;stroke-width:1.5;stroke-dasharray:88 22 34 180;opacity:.48}
-.snake-emblem .orbit-inner{fill:none;stroke:#a8e77a;stroke-width:1;stroke-dasharray:2 12;opacity:.24}
-.snake-emblem .snake-shadow{fill:none;stroke:#020906;stroke-width:48;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.snake-emblem .snake-rim{fill:none;stroke:#123d29;stroke-width:43;stroke-linecap:round;stroke-linejoin:round}
-.snake-emblem .snake-body{fill:none;stroke:url(#snakeBody);stroke-width:36;stroke-linecap:round;stroke-linejoin:round}
-.snake-emblem .snake-scale-line{fill:none;stroke:#c9f79a;stroke-opacity:.23;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1 8}
-.snake-emblem .snake-light{fill:none;stroke:url(#snakeShine);stroke-width:4;stroke-linecap:round;opacity:.68}
-.snake-emblem .head-eye{fill:#caff80;filter:url(#eyeGlow)}
-.snake-emblem .head-pupil{fill:#06140d}
-.snake-emblem .head-glint{fill:#f4ffd8}
-.snake-emblem .scene-particle{fill:#b9f28c;opacity:.55}
-@media(max-height:700px){.snake-emblem{height:clamp(145px,20vh,175px);margin-bottom:7px}}
-@media(max-height:610px){.snake-emblem{height:clamp(120px,18vh,145px);margin-bottom:5px}}
-.home-title{position:relative;z-index:2;margin:0 0 17px;font:800 clamp(42px,10vw,56px)/.95 Georgia,serif;letter-spacing:-.055em;color:#f0e7c9;text-shadow:0 3px 0 #31452e,0 8px 24px #0009}
-.home-title span{color:#c4e48f}
-.home-panel{position:relative;z-index:2;width:100%;padding:16px;border:1px solid #6c8c62;border-radius:22px;background:linear-gradient(145deg,#193625f5,#0b1b12f8 78%);box-shadow:inset 0 1px #ffffff20,inset 0 0 0 4px #a5ca7610,0 18px 38px #0008;text-align:left}
-.home-panel:before{content:"";position:absolute;inset:5px;border:1px solid #b5d18a20;border-radius:17px;pointer-events:none}
-.home-field{position:relative;display:flex;align-items:center;gap:12px;min-height:61px;margin-bottom:10px;padding:8px 12px;border:1px solid #54734f;border-radius:14px;background:linear-gradient(145deg,#1c3827,#102318);box-shadow:inset 0 1px #ffffff12,0 5px 13px #0004}
-.field-icon{width:30px;height:30px;flex:none;color:#c5df8e;display:grid;place-items:center}.field-icon svg{width:25px;height:25px}
-.field-control{display:block;flex:1;min-width:0}
-.field-label{display:block;margin:0 0 3px;color:#c4d99d;font-size:9px;font-weight:950;letter-spacing:.2em;text-transform:uppercase}
-.home-select{width:100%;height:25px;padding:0 20px 0 0;border:0;background:transparent;color:#f1efdf;font-size:13px;font-weight:750;outline:none}
-.home-select option{background:#10251a;color:#f4efdf}
-.primary,.secondary,.quiet{display:flex;align-items:center;justify-content:center;gap:12px;min-height:53px;padding:0 16px;border:1px solid transparent;border-radius:14px;font-size:12px;font-weight:950;letter-spacing:.15em;transition:transform .15s,filter .15s,box-shadow .15s}
-.primary{position:relative;width:100%;margin-top:12px;color:#102017;background:linear-gradient(180deg,#d9efaa,#a6d276 55%,#7daf58);border:1px solid #e8f4c8;box-shadow:inset 0 1px #fff9,inset 0 -3px 0 #5e8b42,0 5px 0 #304c2c,0 10px 22px #0007;text-shadow:0 1px #fff5}
-.primary:before{content:"";position:absolute;inset:4px;border:1px solid #ffffff70;border-radius:10px;pointer-events:none}
-.play-symbol{font-size:16px;color:#183522}
-.secondary{width:100%;margin-top:9px;color:#e5edcf;background:linear-gradient(145deg,#294a35,#10281b);border-color:#66835d;box-shadow:inset 0 1px #ffffff18,0 3px 0 #07120b}
-.quiet{min-height:40px;color:#d9e3ce;background:#ffffff09;border-color:#58705a}
-.primary:active,.secondary:active,.quiet:active,.icon-btn:active,.utility-btn:active{transform:translateY(2px);filter:brightness(.96)}
-.home-resume{display:none}.home-resume.visible{display:flex}
-.home-record{margin-top:13px;text-align:center;color:#c7d9a8;font-size:9px;font-weight:950;letter-spacing:.14em}
-.home-record span{margin-right:5px;color:#e3cf91;font-size:13px}
-.home-utilities{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
-.utility-btn{min-width:0;min-height:65px;padding:7px 3px;border:1px solid #54734f;border-radius:13px;background:linear-gradient(145deg,#1c3928,#0b1a12);box-shadow:inset 0 1px #fff2,0 4px 0 #06110b,0 8px 15px #0005;color:#dce8c5;font-size:8px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.utility-btn span{width:23px;height:23px;display:grid;place-items:center;color:#c6df92}.utility-btn svg{width:22px;height:22px}
-.home-foot{position:relative;z-index:2;flex:none;margin-top:15px;color:#b9cf96;font-size:9px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
-.home-foot span{font-size:9px;color:#e4cf91}
-@keyframes emblemPulse{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
-@keyframes sparkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.9;transform:scale(1.2)}}
-@media(max-height:700px){.snake-emblem{height:clamp(138px,22vh,175px)}.home-title{font-size:43px;margin-bottom:12px}.home-panel{padding:12px}.home-field{min-height:53px}.home-utilities{margin-top:9px}.utility-btn{min-height:56px}.home-foot{margin-top:10px}}
-@media(max-height:610px){.snake-emblem{height:clamp(112px,20vh,140px)}.home-title{font-size:37px;margin-bottom:9px}.home-panel{padding:9px}.home-field{min-height:45px;margin-bottom:6px}.home-select{height:23px}.primary,.secondary{min-height:43px}.home-utilities{margin-top:7px}.utility-btn{min-height:47px}.home-foot{margin-top:8px}}
-#game{flex-direction:column;gap:clamp(5px,1vh,9px);animation:fade .3s both}
-.game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:39px;flex:none}
-.icon-btn{width:39px;height:39px;border:1px solid #607c5c;border-radius:13px;background:linear-gradient(145deg,#294532,#14281c);box-shadow:0 4px 0 #07120c,0 8px 18px #0004,inset 0 1px #ffffff18;display:grid;place-items:center;font-size:17px}
-.icon-btn svg{width:18px;height:18px}
-.head-center{min-width:0;flex:1;text-align:center}
-.game-title{font:700 23px/1 Georgia,serif;letter-spacing:-.025em;color:#f2f0df}.game-title span{color:var(--gold)}
-.game-mode{display:block;margin-top:4px;color:#a6b69e;font-size:8px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
-.head-mark{width:29px;height:29px;border:1px solid #81986c;border-radius:10px;background:linear-gradient(145deg,#294b35,#14271c);display:grid;place-items:center;color:#c7e59c;font:800 17px Georgia,serif}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:none}
-.metric{min-width:0;padding:7px 8px 6px;border:1px solid #3e6047;border-radius:13px;background:linear-gradient(145deg,#1e3828,#11251a);box-shadow:inset 0 1px #ffffff0b,0 6px 15px #0003;text-align:center}
-.metric-label{display:block;color:#9eaf96;font-size:8px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
-.metric-value{display:block;margin-top:3px;color:#e9d39a;font-size:clamp(17px,4.7vw,22px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
-.metric:first-child .metric-value{color:#c7eb9b;text-shadow:0 0 17px #9fda7455}
-.arena{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;min-height:0;overflow:hidden}
-.board-shell.death-shake{animation:deathShake .62s cubic-bezier(.36,.07,.19,.97) both;transform-origin:center}
-@keyframes deathShake{0%,100%{transform:translateX(0) scale(1)}14%{transform:translateX(-5px) rotate(-.6deg)}28%{transform:translateX(5px) rotate(.6deg)}42%{transform:translateX(-4px)}56%{transform:translateX(3px)}72%{transform:translateX(-1px)}}
-.death-overlay{background:radial-gradient(ellipse at center,#24100fd9,#030907f2 78%);animation:deathFade .55s ease both}
-.death-overlay .dialog{border-color:#d6a36c;box-shadow:inset 0 1px #ffffff25,0 0 0 1px #d6a36c44,0 0 38px #b85b3c33,0 25px 70px #000b}
-.death-overlay .dialog-mark{color:#f1bd78;text-shadow:0 0 22px #e58e78aa}
-@keyframes deathFade{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(13px)}}
-.board-shell{position:relative;width:min(100%,calc(100dvh - 315px),460px);max-height:100%;aspect-ratio:1;flex:none;padding:7px;border:1px solid #9dbb78;border-radius:22px;background:linear-gradient(145deg,#6e8e59,#304d36 25%,#152b1d 68%,#5a7549);box-shadow:inset 0 1px 2px #ffffffa6,inset 0 -7px 12px #07150b,0 0 0 1px #d4e5a522,0 14px 30px #0008,0 25px 55px #0005;transform:translateZ(0)}
-.board-shell:before{content:"";position:absolute;inset:3px;border:1px solid #ffffff26;border-radius:18px;pointer-events:none;z-index:2}
-#board{display:block;width:100%;height:100%;border-radius:15px;background:#102719;touch-action:none}
-.board-glint{position:absolute;inset:7px;border-radius:15px;pointer-events:none;z-index:1;background:linear-gradient(135deg,#ffffff13,transparent 24%,transparent 78%,#c9e6a00a)}
-.game-bottom{display:none}
-#toast{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%) scale(.88);padding:11px 17px;border:1px solid #c9e39a;border-radius:13px;background:#13291ceF;box-shadow:0 0 30px #9edb6655,0 12px 28px #0008;color:#eff8d9;font-size:11px;font-weight:950;letter-spacing:.16em;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}
-#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(var(--safeT) + 18px) 18px calc(var(--safeB) + 18px);background:#06110ce8;backdrop-filter:blur(13px);animation:fade .2s both}
-.dialog{width:min(100%,360px);padding:25px 22px;border:1px solid #8da86d;border-radius:24px;background:linear-gradient(145deg,#25432f,#12271b 75%);box-shadow:inset 0 1px #ffffff20,0 25px 70px #000b;text-align:center;animation:rise .3s cubic-bezier(.2,.8,.2,1)}
-.dialog-mark{width:56px;height:56px;margin:0 auto 13px;border:1px solid #a7c87e;border-radius:17px;background:linear-gradient(145deg,#365a3a,#172d20);display:grid;place-items:center;color:#d5ecaa;font-size:27px;box-shadow:0 8px 20px #0006}
-.dialog h2{margin:0 0 7px;color:#f3efd9;font:700 31px Georgia,serif}.dialog p{margin:0 0 17px;color:#b8c7ae;font-size:12px;line-height:1.55}
-.dialog .primary,.dialog .secondary{width:100%}
-.dialog-score{margin:14px 0 18px;padding:13px;border:1px solid #58734f;border-radius:14px;background:#0b1c12;color:#b9c9ad;font-size:9px;font-weight:900;letter-spacing:.15em}
-.dialog-score strong{display:block;margin-top:5px;color:#e8d39c;font-size:29px;letter-spacing:0}
-@keyframes rise{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes breathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@media(max-width:390px){#app{padding-left:12px;padding-right:12px}.game-bottom{grid-template-columns:minmax(0,1fr) 126px;gap:8px}.pad{width:126px;grid-template-rows:repeat(2,36px)}.board-shell{width:min(100%,calc(100dvh - 300px),420px)}}
-@media(max-height:700px){#app{padding-top:calc(var(--safeT) + 5px);padding-bottom:calc(var(--safeB) + 4px)}#game{gap:4px}.board-shell{width:min(100%,calc(100dvh - 270px),420px)}.home-hero{height:clamp(150px,24vh,205px)}.home-panel{padding:11px}.home-field{min-height:53px}.home-utilities{margin-top:8px}.utility-btn{min-height:54px}.home-foot{margin-top:8px}}
-@media(max-height:610px){.home-hero{height:clamp(125px,22vh,155px)}.home-title{font-size:43px}.home-panel{padding:9px}.home-field{min-height:44px;margin-bottom:6px}.home-select{height:24px}.primary,.secondary{min-height:43px}.home-utilities{margin-top:7px}.utility-btn{min-height:46px}.home-foot{margin-top:8px}.board-shell{width:min(100%,calc(100dvh - 235px),390px)}.metric{padding:5px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
-#utilityOverlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#020905c9;backdrop-filter:blur(10px)}
-.utility-dialog{width:min(100%,370px);padding:22px;border:1px solid #c9a85d;border-radius:22px;background:linear-gradient(145deg,#1b3928,#08170f);box-shadow:inset 0 1px #fff3,0 25px 70px #000d}
-.utility-dialog h2{margin:0 0 12px;color:#f3dda0;font:700 27px Georgia,serif}
-.utility-dialog p,.utility-dialog li{color:#d4dec9;font-size:12px;line-height:1.6}
-.utility-dialog .quiet{width:100%;margin-top:15px}
-.utility-list{display:grid;gap:8px;margin:12px 0}.utility-row{display:flex;justify-content:space-between;padding:9px 11px;border:1px solid #65794d;border-radius:11px;background:#ffffff08;color:#e7e1ca;font-size:12px}
-.home-inner{display:flex;flex-direction:column;gap:8px;align-items:center}.home-title{order:-2;margin:0;font-size:clamp(48px,12vw,70px)}.snake-emblem{order:-1;width:clamp(165px,36svh,310px);height:auto;aspect-ratio:1;margin:0;padding:5px;border:1px solid #8da969;border-radius:12px;background:#1a3b28;box-shadow:0 12px 0 #07190f,0 16px 30px #0008;overflow:hidden}.snake-emblem canvas{width:100%;height:auto;display:block;border-radius:8px}.home-panel{margin:0;padding:10px;max-width:380px;width:100%}.home-field{margin:0}.home-record{font-size:10px}.home-utilities{margin:0}.home-foot{letter-spacing:.15em;font-size:11px}@media(max-height:700px){.home-inner{gap:4px}.snake-emblem{width:clamp(135px,28svh,205px)}.home-title{font-size:42px}.home-panel{padding:7px}.home-utilities{gap:5px}} </style>
-</head>
-<body>
-<main id="app">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#071914"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="../manifest.webmanifest"><title>Snake. · By Alp</title><link rel="stylesheet" href="style.css"></head>
+<body><main id="app">
 <section id="home" class="view active" aria-label="Snake Startmenü">
- <div class="home-inner">
-  <div class="snake-emblem"><canvas id="homeScene" width="660" height="660" aria-label="Snake Spielvorschau"></canvas></div>  <div class="home-title">Snake<span>.</span></div>
-  <div class="home-panel">
-   <div class="home-field">
-    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
-    <label class="field-control"><span class="field-label">Schwierigkeit</span><select id="difficulty" class="home-select"><option value="easy">Einfach · entspanntes Tempo</option><option value="normal" selected>Normal · ausgewogen</option><option value="hard">Schwer · schnell und präzise</option></select></label>
-   </div>
-   <div class="home-field">
-    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c-3.5-5.8-8-5.5-8 0s4.5 5.8 8 0 8-5.5 8 0-4.5 5.8-8 0Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-    <label class="field-control"><span class="field-label">Spielmodus</span><select id="wallMode" class="home-select"><option value="classic">Klassisch · Wände beenden die Runde</option><option value="wormhole">Wurmloch · durch Wände gleiten</option></select></label>
-   </div>
-   <button id="launch" type="button" class="primary"><span class="play-symbol">▶</span> SPIEL STARTEN</button>
-   <button id="resume" type="button" class="secondary home-resume">↻ SPIEL FORTSETZEN</button>
-   <div class="home-record" id="homeRecord"><span>♛</span> PERSÖNLICHER REKORD · 0</div>
+  <header class="home-heading"><h1>Snake<span>.</span></h1></header>
+  <div class="terrarium"><div class="terrarium-glass"><canvas id="homeScene" width="660" height="660" aria-label="Snake Spielvorschau"></canvas></div><i class="brass left"></i><i class="brass right"></i></div>
+  <div class="home-controls">
+   <div class="option-pair"><label>Tempo<select id="difficulty"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option></select></label><label>Modus<select id="wallMode"><option value="classic">Klassisch</option><option value="wormhole">Wurmloch</option></select></label></div>
+   <button id="launch" class="primary"><span>Spielen</span><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
+   <button id="resume" class="secondary home-resume">Fortsetzen</button>
+   <div class="utility-tray"><button id="statsBtn" aria-label="Statistik"><svg viewBox="0 0 24 24"><path d="M5 19v-7m7 7V5m7 14V9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>Statistik</button><button id="settingsBtn" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="7" r="3" fill="currentColor"/><circle cx="15" cy="17" r="3" fill="currentColor"/></svg>Optionen</button><button id="infoBtn" aria-label="Spielinfo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>Info</button></div>
+   <span id="homeRecord" hidden></span>
   </div>
-  <div class="home-utilities">
-   <button type="button" class="utility-btn" id="statsBtn"><span><svg viewBox="0 0 24 24"><path d="M4 19V12h4v7M10 19V7h4v12M16 19V3h4v16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span>Statistik</button>
-   <button type="button" class="utility-btn" id="settingsBtn"><span><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6v2m0 15v2m10-9h-2m-16 0H2m17.07-7.07-1.42 1.42M6.35 17.65l-1.42 1.42m14.14 0-1.42-1.42M6.35 6.35 4.93 4.93" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Einstellungen</button>
-   <button type="button" class="utility-btn" id="infoBtn"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Spielinfo</button>
-  </div>
-  <div class="home-foot">By Alp</div>
- </div>
+  <footer>By Alp</footer>
 </section>
 <section id="game" class="view" aria-label="Snake Spielfeld">
-  <header class="game-head">
-    <button class="icon-btn" id="menuBtn" aria-label="Zum Menü">⌂</button>
-    <div class="head-center"><div class="game-title">Snake<span>.</span></div><span class="game-mode" id="modeLabel">NORMAL · KLASSISCH</span></div>
-    <button class="icon-btn" id="pauseBtn" aria-label="Pausieren">Ⅱ</button>
-  </header>
-  <div class="metrics">
-    <div class="metric"><span class="metric-label">Punkte</span><strong class="metric-value" id="score">0</strong></div>
-    <div class="metric"><span class="metric-label">Rekord</span><strong class="metric-value" id="best">0</strong></div>
-    <div class="metric"><span class="metric-label">Länge</span><strong class="metric-value" id="length">3</strong></div>
-  </div>
-  <div class="arena">
-    <div class="board-shell" id="boardShell"><canvas id="board" width="660" height="660"></canvas><div class="board-glint"></div></div>
-    </div>
-  
-</section>
-</main>
-<div class="overlay" id="overlay" hidden>
-  <div class="dialog">
-    <div class="dialog-mark" id="dialogMark">Ⅱ</div>
-    <h2 id="dialogTitle">Pause</h2>
-    <p id="dialogText">Dein Lauf wartet auf dich.</p>
-    <div class="dialog-score" id="dialogScore" hidden>RUNDE<strong id="finalScore">0</strong></div>
-    <button class="primary" id="dialogPrimary">WEITERSPIELEN</button>
-    <button class="secondary" id="dialogSecondary">NEUES SPIEL</button>
-    <button class="quiet" id="dialogTertiary">ZUM HAUPTMENÜ</button>
-  </div>
-</div>
-<div id="utilityOverlay" hidden><div class="utility-dialog" role="dialog" aria-modal="true" aria-labelledby="utilityTitle"><h2 id="utilityTitle">Statistik</h2><div id="utilityContent"></div><button type="button" class="quiet" id="utilityClose">SCHLIESSEN</button></div></div>
-<script src="game.js"></script>
-<script src="../pwa-init.js" defer></script>
-</body>
-</html>
+ <header class="game-head"><button class="icon-btn" id="menuBtn" aria-label="Zum Menü"><svg viewBox="0 0 24 24"><path d="M10 5 3 12l7 7m-6-7h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="modeLabel">NORMAL · KLASSISCH</span><button class="icon-btn" id="pauseBtn" aria-label="Pause">Ⅱ</button></header>
+ <div class="metrics"><div class="metric score"><span>Punkte</span><strong id="score">0</strong></div><div class="secondary-metrics"><div class="metric"><span>Rekord</span><strong id="best">0</strong></div><div class="metric"><span>Länge</span><strong id="length">3</strong></div></div></div>
+ <div class="arena"><div id="boardShell" class="board-shell"><canvas id="board" width="660" height="660" aria-label="Snake Spielfeld"></canvas></div></div>
+ <div class="gesture-guide"><svg viewBox="0 0 72 46"><path d="M36 8v30M12 23h48M31 13l5-5 5 5m-10 20 5 5 5-5M17 18l-5 5 5 5m38-10 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Zum Lenken wischen</span></div>
+</section></main>
+<div class="overlay" id="overlay" hidden><div class="dialog"><div id="dialogMark" class="dialog-mark">Ⅱ</div><h2 id="dialogTitle">Pause</h2><p id="dialogText"></p><div id="dialogScore" class="dialog-score" hidden>RUNDE<strong id="finalScore">0</strong></div><button id="dialogPrimary" class="primary">Weiterspielen</button><button id="dialogSecondary" class="secondary">Neu starten</button><button id="dialogTertiary" class="quiet">Hauptmenü</button></div></div>
+<div class="overlay" id="utilityOverlay" hidden><div class="dialog utility-dialog"><h2 id="utilityTitle">Statistik</h2><div id="utilityContent"></div><button id="utilityClose" class="secondary">Schließen</button></div></div><script src="game.js"></script><script src="../pwa-init.js" defer></script></body></html>

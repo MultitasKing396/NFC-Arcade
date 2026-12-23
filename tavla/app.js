@@ -70,12 +70,18 @@ function showGame() {
   ui.p2Name.textContent = match.mode==='computer'?'Computer':'Spieler 2';
   document.querySelector('#player1Card .stone').className='stone '+playerColor(1);
   document.querySelector('#player2Card .stone').className='stone '+playerColor(2);
+  ui.offButton1.querySelector('.stone').className='stone '+playerColor(1);ui.offButton2.querySelector('.stone').className='stone '+playerColor(2);
   render();
+}
+function renderHero(){
+ const saved=loadGame(), board=saved?.state||createInitialState(),colors=saved?.match?.colors||["black","ivory"];
+ const order=[12,13,14,15,16,17,18,19,20,21,22,23,11,10,9,8,7,6,5,4,3,2,1,0];
+ $("heroBoard").innerHTML=order.map((point,index)=>{const stack=board.points[point],owner=stack[0]?0:1,count=stack[owner];return '<div class="hero-point '+(index>=12?'bottom':'')+'">'+Array.from({length:Math.min(count,5)},()=>'<i class="checker '+colors[owner]+'"></i>').join('')+'</div>';}).join("");
 }
 function showMenu() {
  resetTimers();
   if (aiTimer) clearTimeout(aiTimer); aiTimer=null; busy=false; ui.game.classList.add('hidden'); ui.stats.classList.add('hidden'); ui.menu.classList.remove('hidden');
-  const saved=loadGame(); ui.resume.classList.toggle('hidden',!saved);
+  const saved=loadGame(); ui.resume.classList.toggle('hidden',!saved);renderHero();
 }
 function saveCurrent() {
   if (!match || !state) return;
@@ -88,6 +94,7 @@ function resumeMatch() {
   turnHasMoved=!!saved.turnHasMoved; diceHistory=saved.diceHistory||[]; gameNumber=saved.gameNumber||1;
   showGame();
   if(state.opening) openingThrow();
+  else if(!state.remainingDice.length&&turnHasMoved)later(completeTurn,350);
   else if(match.mode==='computer' && state.currentPlayer===2) {if(state.remainingDice.length)runComputer();else later(rollTurn,400);}
   else if(!state.remainingDice.length) ui.message.textContent='Würfle, um deinen Zug zu beginnen.';
   saveCurrent();
@@ -99,6 +106,7 @@ function recordMatch(won) {
 }
 function showBoardDice(player, dice, animate = true) {
   const target = player === 1 ? ui.boardDiceBottom : ui.boardDiceTop;
+  document.querySelector('.board-frame').classList.toggle('opening',state.opening);
   if(!animate&&target.dataset.dice===dice.join(',')&&target.childElementCount)return;target.dataset.dice=dice.join(',');
   target.innerHTML = '';
   target.classList.add('visible');
@@ -171,7 +179,7 @@ function rollTurn() {
   }
 }
 function completeTurn() {
-  if(!state || busy || state.winner || (!turnHasMoved && !state.remainingDice.length))return;
+  if(!state || busy || state.winner || state.opening || ui.game.classList.contains('hidden') || (!turnHasMoved && !state.remainingDice.length) || (state.remainingDice.length && legalNextMoves(state).length))return;
   busy=true; selectedFrom=null; state=finishTurn(state); turnStart=null; turnHasMoved=false;
   saveCurrent(); render(); busy=false;
   if(match.mode==='computer'&&state.currentPlayer===2) later(rollTurn,500);
@@ -320,13 +328,23 @@ function selectSource(from) {
   ui.moveHelp.textContent='Mögliche Ziele: '+destinations.join(' · ');
 }
 function performMove(from,die) {
-  const next=playLegalMove(state,from,die);if(!next)return;turnStart=cloneState(state);
-  state=next;selectedFrom=null;turnHasMoved=true;
-  ui.message.textContent=from==='bar'?'Stein von der Stange eingesetzt.':'Zug ausgeführt.';
-  if(state.winner){saveCurrent();finishGame(state.winner,state.result);return;}
-  render();saveCurrent();
-  if(!state.remainingDice.length || !legalNextMoves(state).length){ui.message.textContent='Alle möglichen Würfel genutzt.';later(completeTurn,400);}
-  else {ui.undo.disabled=false;ui.moveHelp.textContent='Wähle den nächsten Stein für deinen Zug.';}
+ const legal=legalNextMoves(state).find(x=>x.move.from===from&&x.move.die===die);if(!legal)return;
+ const player=state.currentPlayer,fromNode=from==='bar'?(player===1?ui.bar1:ui.bar2).querySelector('.checker'):document.querySelector('.point[data-point="'+from+'"] .checker:last-of-type');
+ const oldRect=fromNode?.getBoundingClientRect(),ghost=fromNode?.cloneNode(false);
+ const next=playLegalMove(state,from,die);if(!next)return;turnStart=cloneState(state);
+ state=next;selectedFrom=null;turnHasMoved=true;
+ ui.message.textContent=from==='bar'?'Stein von der Stange eingesetzt.':'Zug ausgeführt.';
+ render();saveCurrent();
+ const to=legal.move.to,target=to==='off'?(player===1?ui.offButton1:ui.offButton2):document.querySelector('.point[data-point="'+to+'"] .checker:last-of-type');
+ if(ghost&&oldRect&&target&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const r=target.getBoundingClientRect();ghost.classList.add('flying-checker');Object.assign(ghost.style,{left:oldRect.left+'px',top:oldRect.top+'px',width:oldRect.width+'px',height:oldRect.height+'px'});document.body.append(ghost);
+  const x=r.left+r.width/2-oldRect.left-oldRect.width/2,y=r.top+r.height/2-oldRect.top-oldRect.height/2;
+  const anim=ghost.animate([{transform:'translate(0,0)'},{transform:'translate('+x*.5+'px,'+(y*.5-18)+'px) scale(1.17)',offset:.52},{transform:'translate('+x+'px,'+y+'px) scale(1)'}],{duration:280,easing:'cubic-bezier(.15,.7,.25,1)'});
+  anim.onfinish=anim.oncancel=()=>ghost.remove();
+ }
+ if(state.winner){finishGame(state.winner,state.result);return;}
+ if(!state.remainingDice.length||!legalNextMoves(state).length){ui.message.textContent='Alle möglichen Würfel genutzt.';later(completeTurn,400);}
+ else{ui.undo.disabled=false;ui.moveHelp.textContent='Wähle den nächsten Stein für deinen Zug.';}
 }
 function tapOff(player) {
   if(busy||!state.remainingDice.length||state.currentPlayer!==player || state.winner || (match.mode==='computer'&&player===2))return;
@@ -342,6 +360,7 @@ function tapOff(player) {
 function render() {
   if(!state||!match)return;
   renderBoard();ui.score.textContent=match.score.join(' : ');
+  $('player1Card').classList.toggle('active',!state.opening&&state.currentPlayer===1);$('player2Card').classList.toggle('active',!state.opening&&state.currentPlayer===2);document.querySelector('.board-frame').classList.toggle('opening',state.opening);
   ui.turnLabel.textContent=state.opening?'Eröffnungswurf':(state.currentPlayer===1?(match.mode==='computer'?'Du am Zug':'Spieler 1 am Zug'):(match.mode==='computer'?'Computer am Zug':'Spieler 2 am Zug'));
   ui.roll.disabled=busy||state.opening||state.winner||state.remainingDice.length>0||(match.mode==='computer'&&state.currentPlayer===2);
   ui.undo.disabled=!turnStart||!turnHasMoved||busy||(match.mode==='computer'&&state.currentPlayer===2);
@@ -352,6 +371,7 @@ function render() {
 }
 function undoTurn() {
   if(!turnStart||!turnHasMoved||busy)return;
+  for(const id of pending)clearTimeout(id);pending.clear();generation++;
   state=cloneState(turnStart);selectedFrom=null;turnHasMoved=false;
   ui.message.textContent='Dein Zug wurde zurückgesetzt. Du kannst erneut ziehen.';
   render();saveCurrent();
@@ -395,4 +415,4 @@ document.addEventListener('dblclick', event => event.preventDefault(), { passive
 // Zoom-Gesten werden über CSS touch-action sowie die iOS gesture-Events unterbunden.
 
 wire();
-const saved=loadGame();ui.resume.classList.toggle('hidden',!saved);
+const saved=loadGame();ui.resume.classList.toggle('hidden',!saved);renderHero();

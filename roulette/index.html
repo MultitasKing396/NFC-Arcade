@@ -1,54 +1,12 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#08090d"><title>Roulette. · NFC Arcade</title>
-
-<link rel="manifest" href="../manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-<meta name="nfc-arcade-build" content="premium-rebuild-20261223"><link rel="stylesheet" href="style.css"></head>
-<body class="menu-open">
-<main id="menu" class="shell menu">
-<section class="menu-card">
-
-<div class="menu-icon" aria-label="Europäisches Rouletterad"><svg id="menuWheel" viewBox="0 0 112 112" aria-hidden="true"></svg></div>
-<h1>ROULETTE.</h1>
-<div class="goldline"></div>
-
-<details class="settings"><summary>Virtuelles Startguthaben</summary>
-<div class="start-choices" id="startChoices">
-<button class="start-choice" data-start="50">50<small>CREDITS</small></button>
-<button class="start-choice" data-start="100">100<small>CREDITS</small></button>
-<button class="start-choice active" data-start="150">150<small>CREDITS</small></button>
-<button class="start-choice" data-start="200">200<small>CREDITS</small></button>
-<button class="start-choice" data-start="250">250<small>CREDITS</small></button>
-</div></details>
-<button id="continueGame" class="start-btn continue-btn hidden">SPIEL FORTSETZEN <span id="continueCredits"></span></button><button id="play" class="start-btn">NEUES SPIEL</button><button type="button" id="openRules" class="rules-btn">REGELWERK &amp; AUSZAHLUNGEN</button>
-<div class="by">By Alp</div>
-</section>
-</main>
-<main id="game" class="shell game hidden">
-<header class="game-top"><button class="back" id="toMenu">‹ MENÜ</button><div class="brand"><strong>ROULETTE.</strong></div><div class="top-right"></div></header>
-
-<section class="wheel-panel"><div class="wheel-frame" id="wheelFrame"><div class="wheel-shadow"></div><svg id="wheel" viewBox="0 0 240 240" aria-label="Europäisches Rouletterad"></svg><div class="ball-track"></div><div class="ball" id="ball"></div><div class="wheel-cap"></div></div></section>
-<div class="result-strip"><span>LETZTE ZAHL</span><strong id="result" class="result-pill">—</strong><span id="resultColorText">BEREIT</span></div>
-
-<section class="table-wrap"><div class="table-label"><span></span><span id="betModeLabel">EINZELZAHL</span></div>
-<div class="modebar" id="modebar"><button class="active" data-mode="straight">ZAHL</button><button data-mode="split">SPLIT</button><button data-mode="street">STREET</button><button data-mode="corner">CORNER</button><button data-mode="sixline">6ER</button></div>
-<div class="outside-top" id="outsideTop">
-<button data-bet="low" data-value="low">1–18</button><button data-bet="even" data-value="even">GERADE</button><button class="red" data-bet="color" data-value="red">ROT</button><button class="black" data-bet="color" data-value="black">SCHWARZ</button><button data-bet="odd" data-value="odd">UNGERADE</button><button data-bet="high" data-value="high">19–36</button>
-</div>
-<div class="number-board" id="board"></div>
-<div class="dozens" id="dozens"><button data-bet="dozen" data-value="1">1. Dutzend</button><button data-bet="dozen" data-value="2">2. Dutzend</button><button data-bet="dozen" data-value="3">3. Dutzend</button></div>
-</section>
-<section class="chip-area"><div class="chips" id="chips"></div><button class="credit-panel" id="walletBtn" aria-label="Guthaben anzeigen"><span>GUTHABEN</span><b id="balance">50 Cr</b></button></section>
-<div class="wager-status"><span id="betTotal">EINSATZ 0 Cr</span><span id="message">Jeton wählen und platzieren</span><span id="phase" class="hidden">WETTEN</span><button id="history">SPIELVERLAUF</button></div>
-<section class="controls"><button class="control" id="takeMode" aria-pressed="false">− WEGNEHMEN</button><button class="control spin" id="spin" disabled>SPIN</button><button class="control" id="clear">× LEEREN</button></section>
-<footer class="game-signature">Nur virtuelles Spielgeld</footer>
-</main>
-<div id="walletModal" class="overlay hidden"><div class="modal"><h3>Dein Guthaben</h3><div class="wallet-balance" id="walletBalance">50 Cr</div><div class="historyrow"><span>Letzter Gewinn</span><b id="walletLastWin">—</b></div><div class="historyrow"><span>Aktueller Einsatz</span><b id="walletStake">0 Cr</b></div><button class="control spin" id="closeWallet" style="margin-top:12px;width:100%">SCHLIESSEN</button></div></div>
-<div id="modal" class="overlay hidden"><div class="modal"><h3>Spielverlauf</h3><div id="historyList"></div><button class="control spin" id="closeHistory" style="margin-top:12px;width:100%">SCHLIESSEN</button></div></div><div id="rulesModal" class="overlay hidden"><div class="modal rules-modal"><h3>Regelwerk &amp; Auszahlungen</h3><p class="rules-intro">Reine Spielgeld-Simulation, keine Käufe und keine Auszahlung in Geld. Europäisches Roulette · 37 Felder (0–36). Die Tabelle zeigt den Reingewinn und die gesamte Auszahlung inklusive des ursprünglichen Einsatzes.</p><table class="rules-table"><thead><tr><th>WETTE</th><th>GEWINN</th><th>GESAMT</th></tr></thead><tbody><tr><td>Einzelzahl</td><td>35 : 1</td><td>36×</td></tr><tr><td>Split (2 Zahlen)</td><td>17 : 1</td><td>18×</td></tr><tr><td>Street (3 Zahlen)</td><td>11 : 1</td><td>12×</td></tr><tr><td>Corner (4 Zahlen)</td><td>8 : 1</td><td>9×</td></tr><tr><td>Six Line (6 Zahlen)</td><td>5 : 1</td><td>6×</td></tr><tr><td>Dutzend (1–12 / 13–24 / 25–36)</td><td>2 : 1</td><td>3×</td></tr><tr><td>Kolonne (je 12 Zahlen)</td><td>2 : 1</td><td>3×</td></tr><tr><td>Rot / Schwarz</td><td>1 : 1</td><td>2×</td></tr><tr><td>Gerade / Ungerade</td><td>1 : 1</td><td>2×</td></tr><tr><td>Niedrig (1–18) / Hoch (19–36)</td><td>1 : 1</td><td>2×</td></tr></tbody></table><p class="rules-note"><b>Wichtig:</b> „Gewinn“ ist der zusätzliche Reingewinn pro 1 Credit Einsatz. „Gesamt“ enthält zusätzlich den zurückgegebenen Einsatz. Beispiel: 10 Credits auf Rot ergeben bei Treffer 10 Credits Gewinn plus 10 Credits Einsatzrückgabe = 20 Credits Auszahlung. Die grüne 0 verliert alle genannten Außenwetten (Rot/Schwarz, Gerade/Ungerade, Hoch/Niedrig, Dutzend und Kolonne). Eine direkt auf 0 gesetzte Einzelzahl gewinnt regulär 35:1.</p><button class="control spin" id="closeRules" style="margin-top:12px;width:100%">SCHLIESSEN</button></div></div>
-<script src="app.js"></script><script src="../pwa-init.js" defer></script>
-</body></html>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111925"><meta name="nfc-arcade-build" content="roulette-wheel-v2-20261223"><title>Roulette. · NFC Arcade</title><link rel="stylesheet" href="style.css"></head><body class="menu-open">
+<main id="menu" class="shell menu"><section class="menu-card"><h1>Roulette<span>.</span></h1>
+<div class="hero-table"><div class="hero-wood"><svg id="menuWheel" viewBox="0 0 240 240" aria-label="Europäisches Roulette"></svg><div class="hero-ball"></div></div><div class="hero-chip"><i></i><i></i><i></i></div></div>
+<div class="menu-controls"><button id="play" class="start-btn">Spielen <span>→</span></button><button id="continueGame" class="start-btn continue-btn hidden">Fortsetzen <span id="continueCredits"></span></button><details class="settings"><summary>Virtuelles Startguthaben</summary><div class="start-choices" id="startChoices"><button class="start-choice" data-start="50">50</button><button class="start-choice" data-start="100">100</button><button class="start-choice active" data-start="150">150</button><button class="start-choice" data-start="200">200</button><button class="start-choice" data-start="250">250</button></div></details><button id="openRules" class="rules-btn">Spielregeln</button></div><footer class="by">By Alp</footer></section></main>
+<main id="game" class="shell game hidden"><header class="game-top"><button class="back" id="toMenu" aria-label="Menü">‹</button><div class="brand">Roulette<span>.</span><small>EUROPÄISCH · 37 FELDER</small></div><button class="back help" id="gameRules" aria-label="Spielregeln">?</button></header>
+<section class="wheel-panel"><div class="wheel-frame" id="wheelFrame"><svg id="wheel" viewBox="0 0 240 240" aria-label="Rouletterad"></svg><div class="ball" id="ball"></div></div><div class="wheel-readout"><button class="credit-panel" id="walletBtn" aria-label="Guthaben anzeigen"><span>GUTHABEN</span><b id="balance">150 Jetons</b></button><div class="result-strip"><span>LETZTE ZAHL</span><strong id="result" class="result-pill">—</strong><small id="resultColorText">BEREIT</small></div><div id="recent" class="recent"></div></div></section>
+<section class="table-wrap"><div class="table-head"><span id="betModeLabel">EINZELZAHL</span><button id="history">Verlauf</button></div><div class="modebar" id="modebar"><button class="active" data-mode="straight">Zahl</button><button data-mode="split">Split</button><button data-mode="street">Straße</button><button data-mode="corner">Ecke</button><button data-mode="sixline">6er</button></div>
+<div class="felt-board"><div class="outside-top" id="outsideTop"><button data-bet="low" data-value="low">1–18</button><button data-bet="even" data-value="even">Gerade</button><button class="red" data-bet="color" data-value="red">Rot</button><button class="black" data-bet="color" data-value="black">Schwarz</button><button data-bet="odd" data-value="odd">Ungerade</button><button data-bet="high" data-value="high">19–36</button></div><div class="number-board" id="board"></div><div class="dozens" id="dozens"><button data-bet="dozen" data-value="1">1–12<small>Dutzend</small></button><button data-bet="dozen" data-value="2">13–24<small>Dutzend</small></button><button data-bet="dozen" data-value="3">25–36<small>Dutzend</small></button></div></div></section>
+<section class="chip-area"><div class="chips" id="chips"></div></section><div class="wager-status"><strong id="betTotal">EINSATZ 0 Jetons</strong><span id="message" aria-live="polite">Jeton wählen</span><span id="phase" class="hidden"></span></div><div class="controls"><button class="control" id="takeMode" aria-pressed="false">− Wegnehmen</button><button class="control spin" id="spin" disabled>Drehen</button><button class="control" id="clear">Leeren ×</button></div><footer class="game-signature">Nur virtuelles Spielgeld</footer></main>
+<div id="walletModal" class="overlay hidden"><div class="modal"><h3>Dein Guthaben</h3><div class="wallet-balance" id="walletBalance">50 Jetons</div><div class="historyrow"><span>Letzter Gewinn</span><b id="walletLastWin">—</b></div><div class="historyrow"><span>Aktueller Einsatz</span><b id="walletStake">0 Jetons</b></div><button class="control spin" id="closeWallet" style="margin-top:12px;width:100%">SCHLIESSEN</button></div></div>
+<div id="modal" class="overlay hidden"><div class="modal"><h3>Spielverlauf</h3><div id="historyList"></div><button class="control spin" id="closeHistory" style="margin-top:12px;width:100%">SCHLIESSEN</button></div></div><div id="rulesModal" class="overlay hidden"><div class="modal rules-modal"><h3>Regelwerk &amp; Auszahlungen</h3><p class="rules-intro">Reine Spielgeld-Simulation, keine Käufe und keine Auszahlung in Geld. Europäisches Roulette · 37 Felder (0–36). Die Tabelle zeigt den Reingewinn und die gesamte Auszahlung inklusive des ursprünglichen Einsatzes.</p><table class="rules-table"><thead><tr><th>WETTE</th><th>GEWINN</th><th>GESAMT</th></tr></thead><tbody><tr><td>Einzelzahl</td><td>35 : 1</td><td>36×</td></tr><tr><td>Split (2 Zahlen)</td><td>17 : 1</td><td>18×</td></tr><tr><td>Street (3 Zahlen)</td><td>11 : 1</td><td>12×</td></tr><tr><td>Corner (4 Zahlen)</td><td>8 : 1</td><td>9×</td></tr><tr><td>Six Line (6 Zahlen)</td><td>5 : 1</td><td>6×</td></tr><tr><td>Dutzend (1–12 / 13–24 / 25–36)</td><td>2 : 1</td><td>3×</td></tr><tr><td>Kolonne (je 12 Zahlen)</td><td>2 : 1</td><td>3×</td></tr><tr><td>Rot / Schwarz</td><td>1 : 1</td><td>2×</td></tr><tr><td>Gerade / Ungerade</td><td>1 : 1</td><td>2×</td></tr><tr><td>Niedrig (1–18) / Hoch (19–36)</td><td>1 : 1</td><td>2×</td></tr></tbody></table><p class="rules-note"><b>Wichtig:</b> „Gewinn“ ist der zusätzliche Reingewinn pro 1 Jeton Einsatz. „Gesamt“ enthält zusätzlich den zurückgegebenen Einsatz. Beispiel: 10 Jetons auf Rot ergeben bei Treffer 10 Jetons Gewinn plus 10 Jetons Einsatzrückgabe = 20 Jetons Auszahlung. Die grüne 0 verliert alle genannten Außenwetten (Rot/Schwarz, Gerade/Ungerade, Hoch/Niedrig, Dutzend und Kolonne). Eine direkt auf 0 gesetzte Einzelzahl gewinnt regulär 35:1.</p><button class="control spin" id="closeRules" style="margin-top:12px;width:100%">SCHLIESSEN</button></div></div>
+<script src="app.js"></script><script src="../pwa-init.js" defer></script></body></html>

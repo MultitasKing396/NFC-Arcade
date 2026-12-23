@@ -1,48 +1,24 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#06130f">
-<title>Book of Ra. – NFC Arcade</title>
-
-
-<link rel="manifest" href="../manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-<meta name="nfc-arcade-build" content="premium-rebuild-20261223"><link rel="stylesheet" href="style.css"></head>
-<body>
-<div class="app">
-<section id="menu" class="panel">
- <div class="temple-art" aria-hidden="true"><div class="sun-disc">☥</div><div class="temple-roof"></div><div class="temple-columns"><i></i><div class="temple-reels"><img src="01_pharao.jpg"><img src="03_anubis.jpg"><img src="04_horus.jpg"></div><i></i></div><div class="temple-base"></div></div>
- <h1>BOOK OF <span>RA.</span></h1>
- <details class="settings"><summary>Spieleinstellungen</summary><div class="menu-grid">
-  <div class="field"><label for="sizeSelect">Walzengröße</label><select id="sizeSelect"><option value="5x3">5 × 3</option></select></div>
-  <div class="field"><label for="linesSelect">Gewinnlinien</label><select id="linesSelect"><option>10</option><option>15</option><option selected>20</option><option>25</option></select></div>
-  <div class="field" style="grid-column:1/-1"><label for="skinSelect">Walzenstil</label><select id="skinSelect"><option value="bookofra">Book of Ra</option><option value="fruit">Obstkorb</option><option value="greek">Griechische Mythologie</option><option value="fantasy">Fantasy</option></select></div>
-  <div class="field" style="grid-column:1/-1"><label for="speedSelect">Drehgeschwindigkeit</label><select id="speedSelect"><option value="normal">Normal</option><option value="fast">Schnell</option><option value="turbo">Turbo</option></select></div>
-  <div class="field" style="grid-column:1/-1"><label for="stackInput">Virtuelles Startguthaben</label><input id="stackInput" type="number" min="10" max="5000" step="1" value="100" inputmode="numeric"></div>
- </div></details>
- <div class="menu-actions"><button class="btn" id="startBtn">SPIEL STARTEN</button><button class="btn secondary" id="resumeBtn">SPIEL FORTSETZEN</button></div>
- 
-<footer>By Alp</footer></section>
-<section id="game" class="game hidden">
- <div class="topline"><span class="brand-small">BOOK OF RA.</span><small>Virtuelles Spielgeld</small><span class="balance" id="balance">1.000 Punkte</span></div>
- <div class="reel-cabinet">
-  <div id="reels" class="reel-grid"></div>
-  <button class="btn secondary paylines-toggle" id="paylinesToggle" type="button" aria-pressed="true">GEWINNLINIEN</button>
- </div>
- <div class="info-strip" id="infoStrip"><button class="info bet-picker" id="betPicker" type="button" aria-label="Einsatz auswählen" aria-expanded="false"><small>Einsatz</small><strong id="betInfo">10 Punkte</strong></button><div class="info"><small>Letzter Gewinn</small><strong id="winInfo">0</strong></div><div class="info"><small>Freispiele</small><strong id="freeInfo">0</strong></div><div class="bet-inline hidden" id="betChoices" aria-label="Einsatz wählen"></div></div>
- <div class="message" id="message">Wähle deinen Einsatz und drehe die Walzen.</div>
- <div class="controls">
-  <div class="action-row"><button class="btn secondary" id="autoBtn">AUTO</button><button class="btn" id="spinBtn">DREHEN</button><button class="btn secondary" id="stopBtn" disabled>STOPP</button></div>
-  <div class="secondary-row"><button class="btn secondary" id="paytableBtn">GEWINNE</button><button class="btn secondary" id="menuBtn">MENÜ</button></div>
- </div>
- <div class="status hidden" id="status"></div>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#122433"><meta name="nfc-arcade-build" content="book-of-ra-cabinet-v2-20261223"><title>Book of Ra. · NFC Arcade</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<section id="menu" class="home"><h1>Book of <span>Ra.</span></h1>
+ <div class="hero-temple" aria-hidden="true"><div class="hero-sun"><i></i><b>☥</b><i></i></div><div class="hero-lintel"></div><div class="hero-shrine"><div class="pillar"></div><div class="hero-reels" id="heroReels"></div><div class="pillar"></div></div><div class="hero-plinth"></div></div>
+ <div class="menu-controls"><button class="primary" id="startBtn">Spielen <span>→</span></button><button class="secondary hidden" id="resumeBtn">Fortsetzen</button><details class="settings"><summary>Spieleinstellungen</summary><div class="settings-pop">
+ <label>Walzen<select id="sizeSelect"><option value="5x3">5 × 3</option></select></label><label>Gewinnlinien<select id="linesSelect"><option>10</option><option>15</option><option selected>20</option><option>25</option></select></label>
+ <label>Walzenstil<select id="skinSelect"><option value="bookofra">Book of Ra</option><option value="fruit">Obstkorb</option><option value="greek">Griechische Mythologie</option><option value="fantasy">Fantasy</option></select></label>
+ <label>Tempo<select id="speedSelect"><option value="normal">Normal</option><option value="fast">Schnell</option><option value="turbo">Turbo</option></select></label>
+ <label>Virtuelles Startguthaben<input id="stackInput" type="number" min="10" max="5000" value="100" inputmode="numeric"></label></div></details></div><footer>By Alp</footer>
 </section>
-</div>
-<div class="modal hidden" id="modal"><div class="modal-card"><button class="btn secondary" id="closeModal" style="float:right;min-height:34px">SCHLIESSEN</button><div id="modalBody"></div></div></div>
-<script src="app.js"></script>
-<script src="../pwa-init.js" defer></script>
-</body></html>
+<section id="game" class="game hidden">
+ <header class="topline"><button class="back" id="menuBtn" aria-label="Menü">‹</button><div class="brand">Book of <span>Ra.</span><small id="themeName">ÄGYPTEN</small></div><button class="back help" id="paytableBtn" aria-label="Gewinntabelle">?</button></header>
+ <div class="meter"><div><small>GUTHABEN</small><strong class="balance" id="balance">100 Punkte</strong></div><div class="right-align"><small>FREISPIELE</small><strong id="freeInfo">0</strong></div></div>
+ <div class="cabinet-zone">
+  <div class="ornament" aria-hidden="true"><svg viewBox="0 0 300 58"><defs><linearGradient id="sunmetal"><stop stop-color="#fff3bb"/><stop offset=".5" stop-color="#be8b31"/><stop offset="1" stop-color="#f4d18c"/></linearGradient></defs><g fill="url(#sunmetal)" stroke="#78502a" stroke-width=".7"><path d="M140 31Q110 4 14 9L46 21 9 23 62 37 19 39 85 48 140 38ZM160 31Q190 4 286 9L254 21 291 23 238 37 281 39 215 48 160 38Z"/><circle cx="150" cy="27" r="22" fill="#c38436"/><circle cx="150" cy="27" r="13" fill="#ffe38d"/></g><path d="M139 11Q150 4 161 11M143 37h14M150 40v10" fill="none" stroke="#f8dfa7" stroke-width="2"/></svg></div>
+  <div class="reel-cabinet"><div class="cabinet-lintel" aria-hidden="true"><span>◆</span><span>◆</span><span>◆</span><span>◆</span><span>◆</span></div>
+  <div class="reel-frame"><div id="reels" class="reel-grid"></div><i class="glass" aria-hidden="true"></i></div>
+  <div class="cabinet-foot"><span>5 × 3</span><button class="paylines-toggle" id="paylinesToggle" type="button" aria-pressed="false">Gewinnlinien</button><span id="lineBadge">20 Linien</span></div></div>
+  <div class="win-panel"><span>LETZTER GEWINN</span><strong id="winInfo">0</strong><small id="message" aria-live="polite">Einsatz wählen und Walzen drehen.</small></div>
+ </div>
+ <div class="info-strip" id="infoStrip"><button class="info bet-picker" id="betPicker" type="button" aria-label="Einsatz auswählen" aria-expanded="false"><small>EINSATZ</small><strong id="betInfo">10 Punkte</strong></button><button class="info" id="linePicker"><small>LINIEN</small><strong id="lineInfo">20</strong></button><button class="info" id="speedPicker"><small>TEMPO</small><strong id="speedInfo">Normal</strong></button><div class="bet-inline hidden" id="betChoices" aria-label="Einsatz wählen"></div></div>
+ <div class="controls"><div class="action-row"><button id="autoBtn">Auto</button><button class="primary" id="spinBtn">Drehen <span>↻</span></button><button id="stopBtn" disabled>Stopp</button></div><div class="secondary-row"><button id="themePicker">Walzenstil</button><button id="paytableAlt">Gewinntabelle</button></div></div><small class="virtual">Nur virtuelles Spielgeld</small><div class="status hidden" id="status"></div>
+</section></main>
+<div class="modal hidden" id="modal"><article class="modal-card"><button id="closeModal" class="close" aria-label="Schließen">×</button><div id="modalBody"></div></article></div>
+<script src="app.js"></script><script src="../pwa-init.js" defer></script></body></html>

@@ -8,23 +8,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=202">
+<link rel="stylesheet" href="styles.css?v=310">
 <title>Durak. — NFC Arcade</title>
 <script src="../pwa-init.js"></script>
 </head>
 <body>
 <div id="app"><div class="shell">
-<section id="homeScreen" class="home-screen home-sudoku-quality">
+<section id="homeScreen" class="home-screen">
   <h1 class="premium-title">Durak.</h1>
-  <section class="sq-intro">
-    <div class="sq-table-art" aria-label="Dreidimensionale Spielkarten auf einem Kartenspieltisch">
-      <div class="sq-table-edge"></div><div class="sq-table-felt"></div>
-      <div class="sq-art-glow"></div>
-      <div class="sq-art-card sq-art-back"><b>✦</b><i>DURAK</i></div>
-      <div class="sq-art-card sq-art-ace"><small>A</small><b>♠</b><i>ASS</i></div>
-      <div class="sq-art-card sq-art-heart"><small>K</small><b>♥</b><i>KÖNIG</i></div>
-      <div class="sq-art-trump">TRUMPF <b>♠</b></div>
-
+  <section class="sq-intro" aria-hidden="true">
+    <div class="cover-table">
+      <div class="cover-inlay"><div class="cover-emblem">♠</div></div>
+      <div class="cover-deck card-back-classic"><span></span><i></i><b>♠</b></div>
+      <div id="coverCards" class="cover-cards"></div>
+      <div class="cover-discard card-back-classic"></div>
+      <div class="cover-chip"><b>♠</b></div>
     </div>
   </section>
 
@@ -55,12 +53,12 @@
       <div id="opponents" class="opponents"></div>
       <div class="table-glow"></div>
       <div class="stage-meta">
-        <div class="meta-pile"><span class="deck-mark">✦</span><span><b id="deckNumber">24</b> IM STAPEL</span></div>
-        <div class="meta-pile"><span id="discardCount">0 abgelegt</span></div>
+        <div class="meta-pile"><span class="mini-deck card-back-classic" id="deckArt"><i></i></span><span><b id="deckNumber">24</b><small>STAPEL</small></span></div>
+        <div class="meta-pile"><span class="mini-discard"><i></i></span><span id="discardCount">0 abgelegt</span></div>
       </div>
       <div id="tableCards" class="table-cards"></div>
       <div id="tableFlights" class="table-flights" aria-hidden="true"></div>
-      <div class="trump-pod" id="trumpPod"><div id="trumpCard"></div><span>TRUMPF</span></div>
+      <div class="trump-pod" id="trumpPod"><div id="trumpCard"></div><span>Trumpf</span></div>
       <div class="table-info-bottom"><span id="attackName">Du</span> <b>ANGRIFF</b> · <span id="defendName">Mira</span> <b>VERTEIDIGT</b></div>
     </section>
     <div id="gameStatus" class="status-line" aria-live="polite">Die Partie beginnt.</div>
@@ -77,13 +75,13 @@
 
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-panel">
-    <div class="modal-kicker">DURAK · NFC ARCADE</div>
+    <div class="modal-kicker">DURAK</div>
     <h2 id="modalTitle" class="modal-title">Einstellungen</h2>
     <div id="modalBody" class="modal-body"></div>
     <div id="modalActions" class="modal-actions"></div>
   </div>
 </div>
 </div></div>
-<script type="module" src="app.js?v=202"></script><script>const sheet=document.getElementById('setupSheet');document.getElementById('openSetup').onclick=()=>sheet.hidden=false;document.getElementById('closeSetup').onclick=()=>sheet.hidden=true;document.querySelectorAll('[data-action="new-game"],[data-action="resume"]').forEach(b=>b.addEventListener('click',()=>sheet.hidden=true));</script>
+<script type="module" src="app.js?v=310"></script><script>const sheet=document.getElementById('setupSheet');document.getElementById('openSetup').onclick=()=>sheet.hidden=false;document.getElementById('closeSetup').onclick=()=>sheet.hidden=true;document.querySelectorAll('[data-action="new-game"],[data-action="resume"]').forEach(b=>b.addEventListener('click',()=>sheet.hidden=true));</script>
 </body>
 </html>

@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {makeDeck,judge,cardName} from './engine.js';
+const c=(value,suitClass='black')=>({value,suitClass});
+test('54-card deck, 52 unique standard cards and two jokers',()=>{const d=makeDeck();assert.equal(d.length,54);assert.equal(d.filter(c=>c.joker).length,2);assert.equal(new Set(d.filter(c=>!c.joker).map(cardName)).size,52)});
+test('each rank has four cards',()=>{let d=makeDeck();for(let value=1;value<=13;value++)assert.equal(d.filter(c=>c.value===value).length,4)});
+test('rank tie is no point, no lost guess',()=>assert.equal(judge(c(8),c(8),'higher','higher'),null));
+test('color can use same rank',()=>assert.equal(judge(c(8),c(8,'red'),'color','red'),true));
+test('higher and lower correct',()=>{assert.equal(judge(c(4),c(13),'higher','higher'),true);assert.equal(judge(c(4),c(2),'higher','lower'),true)});
+test('wrong guess false',()=>assert.equal(judge(c(13),c(1),'higher','higher'),false));
+test('joker not evaluated as wrong',()=>assert.equal(judge(c(7),{joker:true},'higher','higher'),null));
+test('shuffle consumes fair complete decks regardless of RNG',()=>{for(const r of [0,.5,.999])assert.equal(makeDeck(()=>r).filter(c=>!c.joker).length,52)});

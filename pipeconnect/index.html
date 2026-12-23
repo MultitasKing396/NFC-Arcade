@@ -3,49 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#06111b">
+<meta name="theme-color" content="#151a1b">
 <meta name="description" content="PipeConnect – verbinde die Leitungen und bring den Wasserfluss zurück. 100 Level in fünf Welten.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>PipeConnect — Bring den Flow zurück</title>
-<link rel="stylesheet" href="styles.css?v=210">
-<link rel="stylesheet" href="home.css?v=210">
+<link rel="stylesheet" href="styles.css?v=310">
 
-<script src="engine.js?v=210" defer></script>
-<script src="renderer.js?v=210" defer></script>
-<script src="app.js?v=210" defer></script>
+
+<script src="engine.js?v=310" defer></script>
+<script src="renderer.js?v=310" defer></script>
+<script src="app.js?v=310" defer></script>
 </head>
 <body>
 <div id="app">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true"><symbol id="i-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7M7 12h13"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20V12h4v8zm6 0V8h4v12zm6 0V3h4v17z"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12h-2"/></symbol><symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M8 14a7 7 0 1 1 8 0l-1 1v1H9v-1z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></symbol></svg>
 <section id="home" class="screen home">
 <h1>Pipe<span>Connect.</span></h1>
-<div class="hero"><canvas id="hero-canvas" aria-label="Animiertes Rohrnetz"></canvas></div>
-<div class="home-actions"><div hidden><span id="continue-title"></span><span id="continue-subtitle"></span><span id="home-progress"></span></div><button id="continue-button" class="start"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg><span>SPIEL STARTEN</span></button>
-<nav class="tools"><button id="campaign-button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Welten</button><button id="stats-button"><svg viewBox="0 0 24 24"><path d="M4 20V12h4v8zm6 0V8h4v12zm6 0V3h4v17z"/></svg>Statistik</button><button id="settings-button"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>Optionen</button></nav></div>
+<div class="hero"><div class="hero-back"></div><svg class="workshop-props" viewBox="0 0 360 360" aria-hidden="true"><defs><linearGradient id="steel" x2=".8" y2="1"><stop stop-color="#b1b8ae"/><stop offset=".23" stop-color="#566863"/><stop offset=".5" stop-color="#89968f"/><stop offset=".75" stop-color="#273735"/><stop offset="1" stop-color="#131d1e"/></linearGradient><radialGradient id="gasket"><stop stop-color="#14191a"/><stop offset=".58" stop-color="#262d2c"/><stop offset=".72" stop-color="#63716a"/><stop offset=".82" stop-color="#131c1c"/><stop offset="1" stop-color="#101717"/></radialGradient></defs><g transform="translate(6 48) rotate(-36)" stroke="none"><path d="M2-20 13-27 21-19 9-12 13-3 24-7 29-20 34-10 33 0 28 8 21 13 19 67 11 75 4 67 6 13-1 5-4-7Z" fill="#060a0b" transform="translate(1 5)"/><path d="M2-20 13-27 21-19 9-12 13-3 24-7 29-20 34-10 33 0 28 8 21 13 19 67 11 75 4 67 6 13-1 5-4-7Z" fill="url(#steel)" stroke="#838b80" stroke-width=".6"/><path d="m11 21-1 43" stroke="#293a37" stroke-width="2.5"/><path d="m13 21-1 43" stroke="#a1aca2" stroke-width=".8"/></g><g transform="translate(326 303) rotate(-28)" stroke="none"><ellipse cx="0" cy="5" rx="24" ry="15" fill="#040909" opacity=".8"/><ellipse cx="0" cy="0" rx="23" ry="14" fill="url(#gasket)"/><ellipse cx="0" cy="0" rx="10" ry="5.6" fill="#141d1b"/><ellipse cx="-21" cy="24" rx="12" ry="8" fill="url(#gasket)"/></g></svg><canvas id="hero-canvas" aria-label="Animiertes Rohrnetz"></canvas></div>
+<div class="home-actions"><div hidden><span id="continue-title"></span><span id="continue-subtitle"></span><span id="home-progress"></span></div><button id="continue-button" class="start"><svg><use href="#i-play"/></svg><span>SPIEL STARTEN</span></button>
+<nav class="tools"><button id="campaign-button"><svg><use href="#i-grid"/></svg>Welten</button><button id="stats-button"><svg><use href="#i-stats"/></svg>Statistik</button><button id="settings-button"><svg><use href="#i-settings"/></svg>Optionen</button></nav></div>
 <footer>By Alp</footer>
 </section>
 <section id="worlds" class="screen worlds-screen hidden">
- <header class="sub-header"><button id="worlds-back" class="back-button" aria-label="Zurück">←</button><div><span class="eyebrow">PIPEWORKS CAMPAIGN</span><h2>Die Welten</h2></div></header>
+ <header class="sub-header"><button id="worlds-back" class="back-button" aria-label="Zurück"><svg><use href="#i-back"/></svg></button><div><span class="eyebrow">KAMPAGNE</span><h2>Die Welten</h2></div></header>
  <div id="world-list" class="world-list"></div>
  <section class="level-select"><div class="section-head"><div><span class="eyebrow">LEVEL AUSWÄHLEN</span><h3 id="levels-title">The Springs</h3></div><span id="levels-count">0 / 20</span></div><div id="level-grid" class="level-grid"></div></section>
 </section>
 
 <section id="game" class="screen game-screen hidden">
- <header class="game-header">
-  <div class="game-left"><button id="game-back" class="back-button" aria-label="Pause">←</button><div class="game-brand"><span class="brand-symbol small"><i></i><i></i></span><strong>PIPECONNECT</strong></div></div>
-  <div class="game-level"><span>LEVEL <b id="level-title">01</b></span><small id="world-title">THE SPRINGS</small></div>
-  <button id="pause-button" class="pause-button" aria-label="Pause">Ⅱ</button>
- </header>
- <section class="game-stats">
+ <header class="game-header"><button id="game-back" class="back-button" aria-label="Pause"><svg><use href="#i-back"/></svg></button><div class="game-level"><span>Level <b id="level-title">01</b></span><small id="world-title">THE SPRINGS</small></div><button id="pause-button" class="pause-button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button></header>
+<section class="game-stats">
   <div class="stat-move"><small>ZÜGE</small><strong id="move-count">00</strong></div>
   <div class="stat-track"><div><small>ROHRNETZ</small><small id="flow-count">0%</small></div><span><i id="progress-bar"></i></span></div>
   <div class="stat-par"><small>RICHTWERT</small><strong id="par-count">00</strong></div>
  </section>
  <section id="board-frame" class="game-stage">
   <div class="stage-label stage-top-left"><span id="board-size-label">5 × 5</span><i></i><span id="world-progress">WELT 1 / 5</span></div>
-  <div class="stage-label stage-top-right"><span>WASSERWEG</span></div>
+  <div class="stage-label stage-top-right"><span>ROHRNETZ</span></div>
   <canvas id="game-canvas" aria-label="Interaktives Rohrpuzzle. Antippen dreht ein Rohr, Ziehen verschiebt es auf ein freies Feld."></canvas>
-  <div class="stage-bottom-mark"><span>QUELLE</span><i></i><span>ZIEL</span></div>
+  <div class="stage-bottom-mark"><span><i class="source-key"></i>Quelle</span><span><i class="goal-key"></i>Ziel</span></div>
  </section>
  <section id="flow-panel" class="flow-panel" data-state="idle">
   <span class="flow-indicator"><i></i></span>
@@ -54,9 +51,9 @@
  </section>
  <p class="game-instruction" id="instruction-text">Antippen dreht ein Rohr. Gedrückt halten und auf ein freies Feld ziehen.</p>
  <footer class="action-dock">
-  <button id="undo-button" class="action-button"><span class="action-icon">↶</span><small>ZURÜCK</small></button>
-  <button id="hint-button" class="action-button"><span class="action-icon">✧</span><small>HINWEIS</small></button>
-  <button id="restart-button" class="action-button"><span class="action-icon">⟲</span><small>NEUSTART</small></button>
+  <button id="undo-button" class="action-button"><svg><use href="#i-undo"/></svg><small>ZURÜCK</small></button>
+  <button id="hint-button" class="action-button"><svg><use href="#i-hint"/></svg><small>HINWEIS</small></button>
+  <button id="restart-button" class="action-button"><svg><use href="#i-reset"/></svg><small>NEUSTART</small></button>
  </footer>
 </section>
 </div>

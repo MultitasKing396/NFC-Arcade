@@ -64,17 +64,28 @@ function renderHome() {
   $("statWins").textContent = String(profile.wins);
   $("statStreak").textContent = String(profile.bestStreak);
   $("profileInitials").textContent = initials(profile.name);
+  renderCover();
 }
-function cardFace(card, extraClass) {
-  const red = card.suit === "♥" || card.suit === "♦";
-  const rank = Engine.rankText(card.rank);
-  const className = "playing-card" + (red ? " red" : "") + (extraClass ? " " + extraClass : "");
-  return '<span class="' + className + '">' +
-    '<span class="card-corner card-top"><b>' + rank + '</b><i>' + card.suit + '</i></span>' +
-    '<span class="card-center">' + card.suit + '</span>' +
-    '<span class="card-ornament" aria-hidden="true"></span>' +
-    '<span class="card-corner card-bottom"><b>' + rank + '</b><i>' + card.suit + '</i></span>' +
-    '</span>';
+const symbolPaths={"♠":"M50 10C32 31 12 41 12 60Q12 84 39 80L34 96H66L61 80Q88 84 88 60C88 41 68 31 50 10Z","♥":"M50 92C14 63 5 45 12 26Q25 4 50 28Q75 4 88 26C95 45 86 63 50 92Z","♦":"M50 3L85 50L50 97L15 50Z","♣":"M50 14C28 14 25 36 35 47C5 35 1 77 25 80Q37 83 44 72L35 96H65L56 72Q65 83 77 80C101 77 95 35 65 47C75 36 72 14 50 14Z"};
+function suitMark(suit,cls=""){return '<svg class="'+cls+'" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="'+symbolPaths[suit]+'"/></svg>';}
+function pips(rank,suit){
+ const n=Number(rank); if(n===14)return suitMark(suit,"single-pip");
+ if(n>10){
+  const crown=n===13?'M15 23L24 35L40 19L55 35L64 23L58 43H21Z':n===12?'M14 30L23 22L37 33L52 22L63 30L57 43H20Z':'M18 33L29 21L52 21L62 33L56 40H24Z';
+  return '<svg class="court-art" viewBox="0 0 80 100" aria-hidden="true"><defs><pattern id="courtPattern" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 6L6 0L12 6L6 12Z" fill="none" stroke="#d6b66e" stroke-width="1"/></pattern></defs><rect x="3" y="3" width="74" height="94" rx="3" fill="#efe9d2" stroke="#bfa471"/><g stroke="#293b3b" stroke-width="1.5"><path d="M9 96V62L25 48H55L70 62V96Z" fill="#365b64"/><path d="M17 96L28 50L40 76L52 50L63 96Z" fill="#a33b37"/><path d="M25 51L40 68L55 51" fill="none" stroke="#d5aa4a" stroke-width="4"/><path d="M26 41Q21 61 39 65Q58 60 54 41" fill="#f3cb9b"/><path d="'+crown+'" fill="#d2a84d"/><path d="M29 49H34M45 49H50M37 56Q40 59 44 56" fill="none"/><path d="M11 92L68 62M15 70L56 93" stroke="#d6b66e" stroke-width="2"/><path d="M31 96V82H49V96" fill="#d6b66e"/></g></svg>';
+ }
+ const coords={6:[[22,20],[78,20],[22,50],[78,50],[22,80],[78,80]],7:[[22,20],[78,20],[22,50],[78,50],[22,80],[78,80],[50,35]],8:[[22,20],[78,20],[22,50],[78,50],[22,80],[78,80],[50,35],[50,65]],9:[[22,15],[78,15],[22,37],[78,37],[22,63],[78,63],[22,85],[78,85],[50,50]],10:[[22,15],[78,15],[22,37],[78,37],[22,63],[78,63],[22,85],[78,85],[50,24],[50,76]]};
+ return '<span class="pips">'+(coords[n]||[[50,50]]).map(([x,y])=>'<span style="left:'+x+'%;top:'+y+'%">'+suitMark(suit)+'</span>').join('')+'</span>';
+}
+function cardFace(card,extraClass=""){
+ const red=card.suit==="♥"||card.suit==="♦", rank=Engine.rankText(card.rank);
+ return '<span class="playing-card '+(red?'red ':'')+extraClass+'"><span class="card-corner card-top"><b>'+rank+'</b>'+suitMark(card.suit)+'</span><span class="card-center">'+pips(card.rank,card.suit)+'</span><span class="card-corner card-bottom"><b>'+rank+'</b>'+suitMark(card.suit)+'</span></span>';
+}
+function renderCover(){
+ const saved=loadGame()?.game;const fallback=[{rank:13,suit:"♥"},{rank:14,suit:"♠"},{rank:10,suit:"♦"}];
+ const cards=saved?.players[0]?.hand.slice(0,3)||fallback;
+ $("coverCards").innerHTML=cards.map((c,i)=>'<div class="cover-card" style="--i:'+i+'">'+cardFace(c)+'</div>').join("");
+ document.documentElement.dataset.tableTheme=profile.tableTheme;
 }
 function isHumanTurn() { return !!game && Engine.currentActor(game) === 0; }
 function selectedCardData() {
@@ -105,6 +116,14 @@ function renderSeats() {
   }).join("");
 }
 function cardOrigin(index) {return index===0?"from-human":"from-"+seatPosition(index);}
+function flyCard(element,actor){
+ if(!element||reducedMotion)return;
+ const from=actor===0?ui.hand:ui.opponents.querySelector(".seat-"+seatPosition(actor)+" .opponent-fan");
+ if(!from)return;
+ const f=from.getBoundingClientRect(),t=element.getBoundingClientRect();
+ const x=f.left+f.width/2-t.left-t.width/2,y=f.top+f.height/2-t.top-t.height/2;
+ element.animate([{transform:'translate('+x+'px,'+y+'px) rotate(-17deg) scale(.65)',opacity:.5},{transform:'translate(0,0) rotate(0) scale(1.05)',opacity:1,offset:.87},{transform:'translate(0,0) rotate(0) scale(1)',opacity:1}],{duration:480,easing:"cubic-bezier(.15,.72,.24,1)"});
+}
 function renderPairs() {
   const existing = new Map(Array.from(ui.pairs.querySelectorAll(".pair-slot")).map(node=>[node.dataset.pairId,node]));
   const liveIds = new Set();
@@ -122,10 +141,7 @@ function renderPairs() {
         '<button class="pair-slot uncovered" data-pair-id="' + escapeHTML(pair.id) + '" data-pair-index="' + index + '" type="button" aria-label="Angriff ' + (index+1) + ' offen">' +
         '<span class="pair-attack card-flight ' + attackOrigin + '">' + cardFace(pair.attack) + '</span></button>');
       node = Array.from(ui.pairs.querySelectorAll(".pair-slot")).find(el=>el.dataset.pairId===pair.id);
-      if (node) {
-        const flight = node.querySelector(".pair-attack.card-flight");
-        
-      }
+      if(node)flyCard(node.querySelector(".pair-attack"),pair.attackerIndex??game.attacker);
     }
     if (!node) return;
     node.dataset.pairIndex = String(index);
@@ -135,8 +151,7 @@ function renderPairs() {
     if (pair.defense && !node.querySelector(".pair-defense")) {
       const defenseOrigin = cardOrigin(pair.defendedBy ?? game.defender);
       node.insertAdjacentHTML("beforeend",'<span class="pair-defense card-flight ' + defenseOrigin + '">' + cardFace(pair.defense) + '</span>');
-      const flight = node.querySelector(".pair-defense.card-flight");
-      
+      flyCard(node.querySelector(".pair-defense"),pair.defendedBy??game.defender);
     }
   });
   for (const [id,node] of existing) if (!liveIds.has(id)) node.remove();
@@ -147,8 +162,9 @@ function renderHand() {
  for(const [id,node] of existing)if(!hand.some(c=>c.id===id))node.remove();
  hand.forEach((card,index)=>{
   let node=existing.get(card.id); const selected=card.id===selectedCard;
-  if(!node){node=document.createElement("button");node.type="button";node.className="hand-card"+(!handSeen.has(card.id)?" deal-in":"");node.dataset.cardId=card.id;node.innerHTML=cardFace(card);node.setAttribute("aria-label",Engine.cardName(card));handSeen.add(card.id);}
-  node.classList.toggle("selected",selected);node.setAttribute("aria-pressed",selected);node.style.setProperty("--card-rotation",((index-(hand.length-1)/2)*1.7)+"deg");if(ui.hand.children[index]!==node)ui.hand.insertBefore(node,ui.hand.children[index]||null);
+  if(!node){node=document.createElement("button");node.type="button";node.className="hand-card"+(!handSeen.has(card.id)?" deal-in":"");node.dataset.cardId=card.id;node.innerHTML=cardFace(card);node.setAttribute("aria-label",Engine.cardName(card));handSeen.add(card.id);node.style.setProperty("--deal-delay",(index*52)+"ms");}
+  const legal=isHumanTurn()&&(game.phase==="attack"?Engine.legalAttacks(game,0).some(c=>c.id===card.id):Engine.legalDefenses(game,0,pairTarget()).some(c=>c.card.id===card.id)||(game.variant==="perevodnoy"&&Engine.canTransfer(game,0,card.id)));
+  node.classList.toggle("legal",!!legal);node.classList.toggle("selected",selected);node.setAttribute("aria-pressed",selected);node.style.setProperty("--card-rotation",((index-(hand.length-1)/2)*1.7)+"deg");if(ui.hand.children[index]!==node)ui.hand.insertBefore(node,ui.hand.children[index]||null);
  });
  $("handCount").textContent=hand.length+" KARTEN";$("humanAvatar").textContent=initials(profile.name);$("humanName").textContent=profile.name;
 }
@@ -166,6 +182,7 @@ function renderControls(){
 function renderStageInfo() {
   const total = Engine.deckCount(game);
   $("deckNumber").textContent = total;
+  $("deckArt").className="mini-deck card-back-"+profile.cardBack;
   ui.discardCount.textContent = game.discard.length + " abgelegt";
   ui.trump.innerHTML = '<span class="trump-emblem ' + ((game.trump.suit === "♥" || game.trump.suit === "♦") ? "red" : "") + '" role="img" aria-label="Trumpffarbe ' + game.trump.suit + '"><span>' + game.trump.suit + '</span></span>';
   $("trumpPod").classList.toggle("spent",!game.trumpAvailable);
@@ -462,15 +479,15 @@ ui.hand.addEventListener("pointerdown",event=>{
 ui.hand.addEventListener("pointermove",event=>{
   if (!dragData) return;
   if (Math.hypot(event.clientX-dragData.x,event.clientY-dragData.y)>9) {
-    dragData.moved = true;
-    dragData.button.classList.add("dragging");
+    if(!dragData.moved){const rect=dragData.button.getBoundingClientRect();const ghost=dragData.button.firstElementChild.cloneNode(true);ghost.classList.add("drag-ghost");ghost.style.width=rect.width+"px";ghost.style.height=rect.height+"px";document.body.append(ghost);dragData.ghost=ghost;dragData.moved=true;dragData.button.classList.add("dragging");}
+    dragData.ghost.style.left=event.clientX+"px";dragData.ghost.style.top=event.clientY+"px";
   }
 });
 ui.hand.addEventListener("pointerup",event=>{
   if (!dragData) return;
   const drag = dragData;
   dragData = null;
-  drag.button.classList.remove("dragging");
+  drag.button.classList.remove("dragging");drag.ghost?.remove();
   if (!drag.moved) return;
   suppressClick = true;
   window.setTimeout(()=>{suppressClick=false;},0);
@@ -489,7 +506,7 @@ ui.hand.addEventListener("pointerup",event=>{
   }
 });
 ui.hand.addEventListener("pointercancel",()=>{
-  if (dragData) dragData.button.classList.remove("dragging");
+  if (dragData) {dragData.button.classList.remove("dragging");dragData.ghost?.remove();}
   dragData = null;
 });
 function handleClick(event) {

@@ -7,7 +7,7 @@
 <meta name="description" content="TAVLA. – klassisches Backgammon in der NFC Arcade.">
 <title>TAVLA. – NFC Arcade</title>
 
-<link rel="stylesheet" href="./style.css?v=202">
+<link rel="stylesheet" href="./style.css?v=311">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,33 +20,7 @@
 <body>
 <main class="app">
 <section id="menu" class="panel menu">
-  <div class="hero-board" aria-hidden="true">
-    <svg viewBox="0 0 360 170" role="img" aria-label="Backgammon-Spielbrett mit Spielsteinen">
-      <defs>
-        <linearGradient id="tavlaWood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d39a"/><stop offset=".48" stop-color="#a86f3e"/><stop offset="1" stop-color="#57351f"/></linearGradient>
-        <linearGradient id="tavlaDark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b2418"/><stop offset="1" stop-color="#160f0b"/></linearGradient>
-      </defs>
-      <rect x="5" y="5" width="350" height="160" rx="13" fill="#24170f" stroke="url(#tavlaWood)" stroke-width="8"/>
-      <rect x="13" y="13" width="334" height="144" rx="7" fill="#b98653" stroke="#f0d39a" stroke-width="2"/>
-      <rect x="170" y="13" width="20" height="144" fill="url(#tavlaDark)" stroke="#d7ad72" stroke-width="1"/>
-      <g stroke="#f5dfb6" stroke-width="1.2">
-        <path d="M22 18H48L35 91Z" fill="#57351f"/><path d="M49 18H75L62 91Z" fill="#ead4ad"/>
-        <path d="M76 18H102L89 91Z" fill="#57351f"/><path d="M103 18H129L116 91Z" fill="#ead4ad"/>
-        <path d="M130 18H156L143 91Z" fill="#57351f"/><path d="M157 18H169L163 91Z" fill="#ead4ad"/>
-        <path d="M191 18H203L197 91Z" fill="#ead4ad"/><path d="M204 18H230L217 91Z" fill="#57351f"/>
-        <path d="M231 18H257L244 91Z" fill="#ead4ad"/><path d="M258 18H284L271 91Z" fill="#57351f"/>
-        <path d="M285 18H311L298 91Z" fill="#ead4ad"/><path d="M312 18H338L325 91Z" fill="#57351f"/>
-        <path d="M22 152H48L35 79Z" fill="#ead4ad"/><path d="M49 152H75L62 79Z" fill="#57351f"/>
-        <path d="M76 152H102L89 79Z" fill="#ead4ad"/><path d="M103 152H129L116 79Z" fill="#57351f"/>
-        <path d="M130 152H156L143 79Z" fill="#ead4ad"/><path d="M157 152H169L163 79Z" fill="#57351f"/>
-        <path d="M191 152H203L197 79Z" fill="#57351f"/><path d="M204 152H230L217 79Z" fill="#ead4ad"/>
-        <path d="M231 152H257L244 79Z" fill="#57351f"/><path d="M258 152H284L271 79Z" fill="#ead4ad"/>
-        <path d="M285 152H311L298 79Z" fill="#57351f"/><path d="M312 152H338L325 79Z" fill="#ead4ad"/>
-      </g>
-      <g stroke="#f6e8cb" stroke-width="2"><circle cx="35" cy="31" r="8" fill="#17191a"/><circle cx="35" cy="47" r="8" fill="#17191a"/><circle cx="62" cy="139" r="8" fill="#f3e6cf"/><circle cx="62" cy="123" r="8" fill="#f3e6cf"/><circle cx="298" cy="31" r="8" fill="#f3e6cf"/><circle cx="298" cy="47" r="8" fill="#f3e6cf"/><circle cx="325" cy="139" r="8" fill="#17191a"/><circle cx="325" cy="123" r="8" fill="#17191a"/></g>
-      <path d="M180 18v134" stroke="#e4bd7d" stroke-width="2" opacity=".8"/>
-    </svg>
-  </div>
+  <div class="hero-board" aria-hidden="true"><div class="hero-inset"><div class="hero-grid" id="heroBoard"></div><div class="hero-hinge"></div><div class="hero-dice"><span>⚄</span><span>⚂</span></div></div></div>
   <h1>TAVLA<span>.</span></h1>
   <button id="openSetup" class="gold-button">Spielen</button><div id="setupSheet" hidden><button class="quiet" id="closeSetup">Schließen</button>
   <div class="settings-grid">
@@ -74,7 +48,7 @@
 
 <section id="game" class="game hidden">
   <header class="game-header">
-    <div><div class="eyebrow">TAVLA. · PARTIE</div><div class="match-score" id="matchScore">0 : 0</div></div>
+    <div><div class="eyebrow">TAVLA.</div><div class="match-score" id="matchScore">0 : 0</div></div>
     <button class="quiet small-button" id="menuButton">MENÜ</button>
   </header>
   <div class="player-strip">
@@ -84,9 +58,9 @@
   </div>
   <div class="board-frame">
     <div class="board-top">
-      <div class="quadrant" id="topLeft"></div><div class="bar"><span class="bar-label">MITTE</span><div id="bar2" class="bar-stack"></div></div><div class="quadrant" id="topRight"></div>
+      <div class="quadrant" id="topLeft"></div><div class="bar"><span class="bar-label">BAR</span><div id="bar2" class="bar-stack"></div></div><div class="quadrant" id="topRight"></div>
     </div>
-    <div class="board-middle"><span>24</span><span>13</span><span>12</span><span>1</span></div>
+    <div class="board-middle" aria-hidden="true"><span class="rail-line"></span><span class="rail-mark">✦</span><span class="rail-line"></span></div>
     <div class="board-bottom">
       <div class="quadrant" id="bottomLeft"></div><div class="bar"><div id="bar1" class="bar-stack"></div></div><div class="quadrant" id="bottomRight"></div>
     </div>
@@ -117,7 +91,7 @@
 </div></div></div>
 <div id="confirmModal" class="modal hidden"><div class="modal-card"><div class="eyebrow">BESTÄTIGUNG</div><h2>Statistiken zurücksetzen?</h2><p>Siege, Niederlagen und der Partieverlauf werden gelöscht.</p><button id="confirmReset" class="gold-button wide">ZURÜCKSETZEN</button><button class="quiet wide" data-close="confirmModal">ABBRECHEN</button></div></div>
 <div id="resultModal" class="modal hidden"><div class="modal-card result-card"><div class="eyebrow">PARTIE BEENDET</div><div class="trophy">✦</div><h2 id="resultTitle">Sieg!</h2><p id="resultText"></p><div id="matchOverview" class="match-overview"></div><div class="result-actions"><button id="newMatch" class="gold-button">NEUE PARTIE</button><button id="backToMenu" class="quiet">HAUPTMENÜ</button></div></div></div>
-<script type="module" src="./app.js?v=202"></script><script>const sheet=document.getElementById("setupSheet");document.getElementById("openSetup").onclick=()=>sheet.hidden=false;document.getElementById("closeSetup").onclick=()=>sheet.hidden=true;["newGame","resume"].forEach(id=>document.getElementById(id).addEventListener("click",()=>sheet.hidden=true));</script>
+<script type="module" src="./app.js?v=311"></script><script>const sheet=document.getElementById("setupSheet");document.getElementById("openSetup").onclick=()=>sheet.hidden=false;document.getElementById("closeSetup").onclick=()=>sheet.hidden=true;["newGame","resume"].forEach(id=>document.getElementById(id).addEventListener("click",()=>sheet.hidden=true));</script>
 <script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});</script>
 <script src="../pwa-init.js" defer></script>
 </body></html>

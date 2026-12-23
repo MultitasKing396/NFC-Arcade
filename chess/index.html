@@ -1,24 +1,47 @@
 <!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090d15"><meta name="description" content="AUREL — ein neues, dreidimensionales Schacherlebnis.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>AUREL Chess — NFC Arcade</title><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="app.css?v=studio26">
-<script src="../vendor/chess.js"></script><script src="../vendor/three.min.js"></script><script src="scene.js?v=studio26" defer></script><script src="app.js?v=studio26" defer></script>
-</head>
-<body><div id="app"><main class="shell">
-<header class="topbar"><button id="brandHome" class="brand" aria-label="Zur Startseite"><span class="brand-name">Schach.</span></button></header>
-<section id="home" class="screen home active">
-<div id="hero3d" class="hero3d"><div class="hero-vignette"></div><div id="preview" class="preview"></div></div>
-<div class="home-content">
-<div class="mode-grid"><button id="playAI" class="mode-card featured"><span class="mode-copy"><b>Gegen die KI</b></span></button><button id="playLocal" class="mode-card"><span class="mode-copy"><b>Am selben Brett</b></span></button><button id="resume" class="mode-card resume hidden"><span class="mode-copy"><b>Partie fortsetzen</b><small id="resumeText" hidden></small></span></button></div>
-<div class="home-settings"><button id="openSettings" class="settings-launch" type="button"><span>Einstellungen</span></button></div><div class="settings-values" aria-hidden="true"><select id="level"><option value="1">01 · Anfänger</option><option value="2">02 · Locker</option><option value="3">03 · Clubspieler</option><option value="4">04 · Experte</option><option value="5">05 · Meister</option></select><select id="side"><option value="w">Weiß</option><option value="b">Schwarz</option></select><select id="theme"><option value="classic">Klassisch</option><option value="emerald">Smaragd</option><option value="royale">Royale</option></select><select id="pieceSet"><option value="heritage">Heritage</option><option value="imperial">Imperial</option><option value="obsidian">Obsidian</option></select></div>
-</div><footer>By Alp</footer></section>
-<section id="game" class="screen game"><div class="game-toolbar"><button id="back" class="toolbar-btn">← <span>MENÜ</span></button><div class="match-brand">SCHACH.</div><div class="toolbar-right"><button id="viewToggle" type="button" class="toolbar-btn view-toggle" aria-label="Zur 3D-Ansicht wechseln">3D</button><button id="flip" class="toolbar-btn rotate-toggle" aria-label="Brett drehen">↻</button><button id="gameOptions" class="toolbar-btn">⋯</button></div></div>
-<div class="match-layout"><div class="board-column"><div id="opponent" class="player-card"><span class="avatar">♚</span><span class="player-label"><b id="opponentName">AUREL ENGINE</b><small id="opponentSub">SCHWARZ · LEVEL 03</small></span><span id="opponentCaptured" class="captured"></span><span class="turn-dot"></span></div><div class="board-wrap"><div id="board3d" class="board3d"></div><div id="board-fallback" class="board-fallback hidden"></div><div class="board-corner">AUREL <span>64</span></div></div><div id="you" class="player-card"><span class="avatar">♔</span><span class="player-label"><b id="youName">YOU</b><small id="youSub">WEISS · PLAYER</small></span><span id="youCaptured" class="captured"></span><span class="turn-dot"></span></div></div>
-<aside class="side-panel"><div class="quick-actions"><button id="restart" class="utility-btn">Neu starten</button><button id="undo" class="utility-btn"><span>↶</span> ZURÜCK</button><button id="hint" class="utility-btn"><span>✧</span> HINWEIS</button></div><div class="moves-panel" hidden style="display:none!important"><div class="panel-heading"><span>MOVE HISTORY</span><span id="moveNumber">00</span></div><div id="moves" class="moves-list"><div class="empty-moves">Die Partie beginnt.</div></div></div>
-<div id="status" role="status"></div><div class="engine-status" hidden><i id="engineLed"></i><span id="engineText">ENGINE READY</span></div></aside></div></section>
-</main></div>
-<div id="dialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true"><div id="dialogCard" class="dialog-card"><div class="dialog-top"><span class="eyebrow">SCHACH</span><button id="dialogClose" class="icon-btn">×</button></div><h2 id="dialogTitle">Einstellungen</h2><p id="dialogMessage">Passe deine Partie an.</p><div id="dialogControls"></div><div class="dialog-actions"><button id="dialogCancel" class="secondary-btn">Abbrechen</button><button id="dialogConfirm" class="gold-btn">Bestätigen</button></div></div></div>
-<div id="toast" class="toast hidden"></div><script src="../pwa-init.js" defer></script></body></html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#191817"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Schach. – NFC Arcade</title>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="app.css?v=atelier27"><link rel="stylesheet" href="assets/pieces.css?v=atelier27">
+<script src="../vendor/chess.js"></script><script src="../vendor/three.min.js"></script><script defer src="scene.js?v=atelier27"></script><script defer src="app.js?v=atelier27"></script>
+</head><body data-theme="classic" data-pieces="heritage">
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h14M9 3v4m7 3v4m-6 3v4"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M6 9a7 7 0 0 1 12-3l1 2M19 4v4h-4M18 15a7 7 0 0 1-12 3l-1-2m0 4v-4h4"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 6-5 5 5 5M4 11h10a5 5 0 0 1 0 10"/></symbol>
+<symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8m-2-8V4m0 6h6"/></symbol>
+<symbol id="i-light" viewBox="0 0 24 24"><path d="M9 19h6m-5 3h4M8 16c0-3-3-3-3-7a7 7 0 1 1 14 0c0 4-3 4-3 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></symbol>
+</defs></svg>
+<main id="app">
+<section id="home" class="screen home active" aria-label="Startseite">
+ <header class="home-header"><h1>Schach<span>.</span></h1><a href="../" class="icon" aria-label="Arcade öffnen"><svg><use href="#i-back"/></svg></a></header>
+ <div class="hero"><div class="hero-light"></div><div class="hero-table"><div class="hero-frame"><div id="preview" class="preview-board" aria-hidden="true"></div></div></div></div>
+ <div class="home-buttons">
+  <button id="resume" class="button primary hidden"><span>Partie fortsetzen</span><svg><use href="#i-next"/></svg></button>
+  <div class="mode-pair">
+   <button id="playAI" class="mode"><span class="mode-piece" data-piece="bn"></span><span>Gegen KI</span><svg><use href="#i-next"/></svg></button>
+   <button id="playLocal" class="mode"><span class="mode-piece" data-piece="wk"></span><span>Zu zweit</span><svg><use href="#i-next"/></svg></button>
+  </div>
+  <button id="openSettings" class="button ghost"><svg><use href="#i-settings"/></svg><span>Einstellungen</span></button>
+ </div><footer>By Alp</footer>
+</section>
+<section id="game" class="screen game" aria-label="Schachpartie">
+ <header class="gamebar"><button id="back" class="icon" aria-label="Zum Menü"><svg><use href="#i-back"/></svg></button><h2>Schach<span>.</span></h2><button id="gameOptions" class="icon" aria-label="Einstellungen"><svg><use href="#i-settings"/></svg></button></header>
+ <div class="match">
+  <div class="player" id="opponent"><span class="player-avatar" id="opponentAvatar"></span><div class="player-text"><strong id="opponentName"></strong><small id="opponentSub"></small></div><div class="captures" id="opponentCaptured"></div><span class="turn-dot"></span></div>
+  <div class="board-stage"><div id="board-frame" class="board-frame"><div id="board-fallback" class="board" aria-label="Schachbrett" role="group"></div><div id="board3d" class="board3d hidden" aria-label="3D-Schachbrett" role="group"></div><div id="coords" class="coords" aria-hidden="true"></div></div></div>
+  <div class="player" id="you"><span class="player-avatar" id="youAvatar"></span><div class="player-text"><strong id="youName"></strong><small id="youSub"></small></div><div class="captures" id="youCaptured"></div><span class="turn-dot"></span></div>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <div class="viewbar"><div class="segmented" role="group" aria-label="Brettansicht"><button id="view2d" aria-pressed="true">2D</button><button id="view3d" aria-pressed="false">3D</button></div><button id="flip" class="small-action"><svg><use href="#i-flip"/></svg> Drehen</button><button id="cameraReset" class="small-action hidden"><svg><use href="#i-camera"/></svg> Kamera</button><button id="hint" class="small-action"><svg><use href="#i-light"/></svg> Hinweis</button></div>
+  <div class="actions"><button id="restart" class="button secondary"><svg><use href="#i-restart"/></svg> Neu starten</button><button id="undo" class="button secondary"><svg><use href="#i-undo"/></svg> Zug zurück</button></div>
+ </div>
+</section>
+</main>
+<div id="dialog" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><section class="sheet"><header><h2 id="dialogTitle"></h2><button id="dialogClose" class="icon" aria-label="Schließen"><svg><use href="#i-close"/></svg></button></header><p id="dialogMessage"></p><div id="dialogControls"></div><div id="dialogActions" class="dialog-actions"><button id="dialogCancel" class="button secondary">Abbrechen</button><button id="dialogConfirm" class="button primary">Bestätigen</button></div></section></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="../pwa-init.js" defer></script></body></html>

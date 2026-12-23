@@ -90,7 +90,7 @@ function beginLevel(id,resume){
   const analysis=PipeEngine.inspect(session.board,currentLevel.size,currentLevel.streamInfo);
   if(!boardRenderer){boardRenderer=new PipeVisuals.Board($('game-canvas'));boardRenderer.onTap=handleTap;boardRenderer.onDrag=handleDrag;boardRenderer.onInvalidDrop=()=>setStatus('Dieses Feld ist belegt. Wähle ein freies Feld.','warning')}
   boardRenderer.clearFlow&&boardRenderer.clearFlow();
-  boardRenderer.renderBoard(session,analysis);boardRenderer.setSelected(-1);
+  boardRenderer.renderBoard({...session,multi:currentLevel.streams>1},analysis);boardRenderer.setSelected(-1);
   setScreen('game');requestAnimationFrame(()=>boardRenderer.resize());
   updateGameUI(analysis);persist();return true;
  }catch(error){console.error('PipeConnect level start:',error);toast('Das Level konnte nicht gestartet werden.');setScreen('home');return false}
@@ -126,7 +126,7 @@ function updateGameUI(analysis){
 function storeUndo(){session.history.push(PipeEngine.saveSnapshot(session));if(session.history.length>40)session.history.shift()}
 function commitState(){
  const result=PipeEngine.inspect(session.board,currentLevel.size,currentLevel.streamInfo);
- boardRenderer.renderBoard(session,result);boardRenderer.setSelected(selectedIndex);updateGameUI(result);persist();
+ boardRenderer.renderBoard({...session,multi:currentLevel.streams>1},result);boardRenderer.setSelected(selectedIndex);updateGameUI(result);persist();
  if(result.solved&&!finishing)finishLevel(result);
  return result;
 }
@@ -153,7 +153,7 @@ function undo(){
 function hint(){
  if(!session||busy)return;
  const h=PipeEngine.findHint(currentLevel,session);session.hints=(session.hints||0)+1;selectedIndex=h.index;
- if(h.target!==undefined&&h.target>=0){boardRenderer.setSelected(h.index);setStatus(h.text,'hint')}
+ if(h.target!==undefined&&h.target>=0){boardRenderer.setSelected(h.index);boardRenderer.setHint(h.target);setStatus(h.text,'hint')}
  else{boardRenderer.setSelected(h.index);setStatus(h.text,'hint')}
  persist();updateGameUI(PipeEngine.inspect(session.board,currentLevel.size,currentLevel.streamInfo));setStatus(h.text,'hint');
 }

@@ -1,4 +1,4 @@
-const CACHE = 'nfc-arcade-tavla-v202';
+const CACHE = 'nfc-arcade-tavla-v311';
 const ASSETS = [
   './index.html',
   './style.css',
@@ -6,7 +6,7 @@ const ASSETS = [
   './engine.js',
   './ai.js',
   './storage.js',
-  '../arcade-design.css'
+  '../pwa-init.js'
 ];
 
 self.addEventListener('install', event => {

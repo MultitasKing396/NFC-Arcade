@@ -1,153 +1,37 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090e1b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Tic-Tac-Toe — NFC Arcade</title>
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=studio26">
-</head>
-<body>
-<main class="app">
-<section id="home" class="screen home" aria-label="Spielauswahl">
-
- <header class="home-hero">
-  <div class="hero-copy">
-
-   <h1>Tic Tac Toe<span>.</span></h1>
-
-  </div>
-  <div class="hero-board-wrap" aria-hidden="true">
-   <div class="hero-board">
-    <div class="hero-grid"><i></i><i class="o"></i><i></i><i></i><i class="x"></i><i></i><i></i><i></i><i class="o"></i></div>
-
-   </div>
-  </div>
- </header>
- <section class="mode-section" aria-label="Spielmodus">
-
-  <div class="mode-grid" role="group" aria-label="Spielmodus auswählen">
-   <button class="mode-card" type="button" data-mode="classic" aria-pressed="true">
-
-    <strong>CLASSIC</strong>
-   </button>
-   <button class="mode-card" type="button" data-mode="ultimate" aria-pressed="false">
-
-    <strong>ULTIMATE</strong>
-   </button>
-   <button class="mode-card" type="button" data-mode="vanish" aria-pressed="false">
-
-    <strong>VANISHING</strong>
-   </button>
-  </div>
-  <div class="mode-detail"><span class="detail-indicator"></span><p class="mode-description" id="mode-description">Drei gleiche Zeichen in einer Reihe gewinnen.</p></div>
- </section>
- <section class="setup-controls" aria-label="Gegner und Schwierigkeit">
-  <label class="field">GEGENSPIELER<select id="opponent"><option value="ai">Computer</option><option value="human">Zweiter Spieler</option></select></label>
-  <label class="field" id="difficulty-field">KI-SCHWIERIGKEIT<select id="difficulty"><option value="easy">Einsteiger</option><option value="normal" selected>Fortgeschritten</option><option value="hard">Meister</option></select></label>
- <label class="field">TURNIER<select id="bestOf"><option value="1">Einzel</option><option value="3">Best of 3</option><option value="5">Best of 5</option><option value="7">Best of 7</option></select></label></section>
- <div class="home-actions"><button class="btn btn-primary" id="start" type="button">Spielen</button><button class="btn btn-secondary hidden" id="resume" type="button">Fortsetzen</button></div>
- <div class="home-footer" id="signature"><span class="footer-mark">By Alp</span></div>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#16191d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Tic Tac Toe. — NFC Arcade</title><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="style.css?v=foundry1"></head>
+<body><main class="app">
+<section id="home" class="view home" aria-label="Startseite">
+<header><h1>Tic Tac Toe<span>.</span></h1></header>
+<div class="hero-stage" aria-hidden="true"><div class="hero-halo"></div><div class="hero-slab" id="heroBoard"><div class="hero-cells"></div></div></div>
+<div class="home-actions"><button class="primary" id="resume" hidden>Weiterspielen <span>↗</span></button><button class="primary" id="start">Spielen <span>→</span></button></div>
+<footer>By Alp</footer>
 </section>
-<section id="play" class="screen play hidden" aria-label="Spiel">
- <nav class="play-nav"><button class="back-btn" id="back" type="button">← Modusauswahl</button><span class="mode-name" id="mode-name">CLASSIC</span></nav>
- <section class="arena">
-  <div class="scorebar">
-   <div class="player"><span class="player-icon"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span><span class="player-info"><b id="name-x">Spieler 1</b><small id="state-x">AM ZUG / X</small></span></div>
-   <span class="vs" id="seriesScore">VS</span>
-   <div class="player"><span class="player-info"><b id="name-o">Computer</b><small id="state-o">O / GEGNER</small></span><span class="player-icon"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.8"/></svg></span></div>
-  </div>
-  <div class="status" id="status">X ist am Zug</div><div class="instruction" id="instruction">Tippe auf ein freies Feld.</div>
-  <div class="board-wrap"><div id="board" class="board" role="group" aria-label="Spielfeld"></div></div>
-  <div class="result" id="result" role="status" aria-live="polite"></div>
-  <div class="note" id="note"></div>
-  <div class="controls"><button id="again" class="btn btn-primary hidden" type="button">Revanche</button><button class="btn btn-secondary" id="restart" type="button">↻&nbsp; Neue Runde</button><button class="btn btn-secondary" id="undo" type="button">↶&nbsp; Zurück</button></div>
- </section>
+<section id="play" class="view play" aria-label="Spielfeld" hidden>
+<nav><button class="nav-button" id="back" aria-label="Zum Menü">←</button><span id="mode-name" class="mode-tag">CLASSIC</span><button class="nav-button" id="gameSetup" aria-label="Spieloptionen">⋯</button></nav>
+<div class="score-card">
+<div class="competitor" id="player-x"><i class="badge x">×</i><div><b id="name-x">Spieler 1</b><small id="state-x">AM ZUG</small></div></div>
+<div class="score-center"><strong id="seriesScore">VS</strong><small id="roundLabel">EINZEL</small></div>
+<div class="competitor second" id="player-o"><div><b id="name-o">Computer</b><small id="state-o">WARTET</small></div><i class="badge o">○</i></div>
+</div>
+<div class="caption"><div id="status" role="status" aria-live="polite">X ist am Zug</div><small id="instruction">Tippe auf ein freies Feld.</small></div>
+<div class="play-stage"><div class="board-shell"><div id="board" class="board" role="group" aria-label="Spielfeld"></div><svg id="winLine" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+<div id="result" class="result" role="status" aria-live="polite" hidden></div>
+<div class="controls"><button id="restart" class="secondary">Neue Runde</button><button id="undo" class="secondary">↶ Zurück</button><button id="again" class="primary" hidden>Revanche</button><button id="resultHome" class="secondary" hidden>Zum Menü</button></div>
 </section>
 </main>
-<script>
-(()=> {
-'use strict';
-const $=id=>document.getElementById(id);
-const MODES={classic:'CLASSIC',ultimate:'ULTIMATE',vanish:'VANISHING'};
-const HELP={
- classic:'Drei gleiche Zeichen in einer Reihe gewinnen.',
- ultimate:'Dein Zug bestimmt das kleine Feld, in dem dein Gegner weiterspielen muss.',
- vanish:'Jeder hat höchstens drei aktive Steine. Beim vierten Zug verschwindet der älteste.'
-};
-const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const freshState=()=>({mode:'classic',opponent:'ai',difficulty:'normal',board:Array(9).fill(''),turn:'X',over:false,history:[],series:{bestOf:1,X:0,O:0,round:1},ultimate:Array.from({length:9},()=>Array(9).fill('')),nextBoard:-1,vanish:{X:[],O:[]},winning:[],result:'',lastMove:null});
-let state=freshState(),aiTimer=null;
-const storageKey=()=> 'nfcArcade_ttt_v4_'+state.mode+'_'+state.opponent+'_'+state.difficulty;
-const clone=o=>JSON.parse(JSON.stringify(o));
-function persist(){try{const copy=clone(state);copy.history=[];localStorage.setItem(storageKey(),JSON.stringify({...copy,history:state.history}));}catch(e){console.warn('Spielstand konnte nicht gespeichert werden.',e)}}
-function saved(){try{const raw=localStorage.getItem(storageKey());if(!raw)return null;const s=JSON.parse(raw);return Array.isArray(s.board)&&Array.isArray(s.ultimate)?s:null}catch{return null}}
-function updateResume(){const s=saved();const preview=s&&s.mode!=='ultimate'?s.board:['X','','O','','X','','O','',''];document.querySelectorAll('.hero-grid i').forEach((el,i)=>el.className=(preview[i]||'').toLowerCase());$('resume').classList.toggle('hidden',!s||(!s.board.some(Boolean)&&!s.ultimate.some(b=>b.some(Boolean))))}
-function setMode(mode){state.mode=mode;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));$('mode-description').textContent=HELP[mode];$('mode-name').textContent=MODES[mode];updateResume()}
-function lineWinner(board){for(const line of LINES){const p=board[line[0]];if(p&&p===board[line[1]]&&p===board[line[2]])return {player:p,line}}return null}
-function openBoards(){return state.ultimate.map((b,i)=>({b,i})).filter(x=>!lineWinner(x.b)&&!x.b.every(Boolean)).map(x=>x.i)}
-function allowedBoards(){const open=openBoards();return state.nextBoard<0||!open.includes(state.nextBoard)?open:[state.nextBoard]}
-function macroResult(){const cells=state.ultimate.map(b=>{const w=lineWinner(b);return w?w.player:(b.every(Boolean)?'D':'' )});for(const line of LINES){const p=cells[line[0]];if(p&&p!=='D'&&p===cells[line[1]]&&p===cells[line[2]])return {player:p,line}}return cells.every(Boolean)?{player:'',line:[]}:null}
-function capture(){const s=clone(state);s.history=[];s.lastMove=null;return s}
-function remember(){state.history.push(capture());if(state.history.length>100)state.history.shift()}
-function finish(result){state.over=true;if(result?.player)state.series[result.player]++;state.winning=result?.line||[];state.result=result?.player?result.player+' gewinnt die Partie!':'Unentschieden — stark gespielt!';render();persist()}
-function switchTurn(){state.turn=state.turn==='X'?'O':'X'}
-function isAI(){return state.opponent==='ai'&&state.turn==='O'}
-function mark(player,animate){const cls='token '+(player==='X'?'token-x':'token-o')+(animate?' token-draw':'');return player==='X'?'<svg class="'+cls+'" viewBox="0 0 100 100" aria-hidden="true"><path d="M25 25 L75 75 M75 25 L25 75"/></svg>':'<svg class="'+cls+'" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="32"/></svg>'}
-function afterMove(){const result=state.mode==='ultimate'?macroResult():lineWinner(state.board);if(result){finish(result);return}const draw=state.mode==='ultimate'?allowedBoards().length===0:state.mode==='classic'?state.board.every(Boolean):false;if(draw||(state.mode==='vanish'&&state.history.length>=100)){finish(null);return}switchTurn();render();persist();scheduleAI()}
-function playClassic(i,computer=false){if(state.over||state.board[i]||(!computer&&isAI()))return;remember();state.board[i]=state.turn;state.lastMove={board:0,index:i};afterMove()}
-function playVanish(i,computer=false){if(state.over||(!computer&&isAI()))return;const queue=state.vanish[state.turn],oldest=queue.length===3?queue[0]:-1;if(state.board[i]&&i!==oldest)return;remember();if(oldest>=0){state.board[oldest]='';queue.shift()}state.board[i]=state.turn;queue.push(i);state.lastMove={board:0,index:i};afterMove()}
-function playUltimate(bi,ci,computer=false){if(state.over||(!computer&&isAI())||!allowedBoards().includes(bi)||state.ultimate[bi][ci])return;remember();state.ultimate[bi][ci]=state.turn;state.lastMove={board:bi,index:ci};state.nextBoard=ci;afterMove()}
-function render(){
- $('seriesScore').textContent=state.series.bestOf>1?state.series.X+' : '+state.series.O:'VS';$('again').classList.toggle('hidden',!state.over);$('restart').classList.toggle('hidden',state.over);
- const move=state.lastMove;state.lastMove=null;
- $('name-x').textContent='Spieler 1';$('name-o').textContent=state.opponent==='ai'?'Computer':'Spieler 2';
- $('state-x').textContent=state.turn==='X'&&!state.over?'AM ZUG / X':'X';
- $('state-o').textContent=state.turn==='O'&&!state.over?'AM ZUG / O':'O / GEGNER';
- $('status').textContent=state.over?'Partie beendet':state.turn+' ist am Zug';
- $('instruction').textContent=state.over?'Die Runde ist abgeschlossen.':state.mode==='vanish'?(state.vanish[state.turn].length===3?'Der älteste Stein wird mit deinem nächsten Zug ersetzt.':'Setze deine Steine strategisch.'):state.mode==='ultimate'?(state.nextBoard<0||!openBoards().includes(state.nextBoard)?'Freie Wahl: Wähle ein offenes kleines Feld.':'Spiele im hervorgehobenen kleinen Feld.'):'Tippe auf ein freies Feld.';
- $('result').textContent=state.result;$('result').classList.toggle('show',state.over);
- $('board').className='board'+(state.mode==='ultimate'?' ultimate':'');
- const root=$('board');root.replaceChildren();
- const addCell=(parent,value,index,bi,disabled,extra='')=>{const b=document.createElement('button');b.type='button';b.dataset.i=index;b.dataset.b=bi;b.className='cell'+(value?' '+value.toLowerCase():'')+(extra?' '+extra:'');b.disabled=disabled;if(value)b.innerHTML=mark(value,!!(move&&move.index===index&&move.board===bi));b.setAttribute('aria-label',value?'Feld '+(index+1)+': '+value:'Freies Feld '+(index+1));b.addEventListener('click',()=>state.mode==='ultimate'?playUltimate(bi,index):state.mode==='vanish'?playVanish(index):playClassic(index));parent.append(b);return b};
- if(state.mode==='ultimate'){
-  const allowed=allowedBoards();
-  state.ultimate.forEach((cells,bi)=>{const winner=lineWinner(cells),closed=!!winner||cells.every(Boolean),can=allowed.includes(bi)&&!closed,mini=document.createElement('div');mini.className='mini-board'+(can&&!state.over?' allowed':'')+(closed?' closed':'');cells.forEach((v,ci)=>addCell(mini,v,ci,bi,state.over||!!v||isAI()||!can));if(winner||cells.every(Boolean)){const overlay=document.createElement('div');overlay.className='mini-overlay'+(!winner?' draw':'');overlay.innerHTML=winner?mark(winner.player,false):'=';mini.append(overlay)}root.append(mini)});
- }else{
-  state.board.forEach((v,i)=>{const oldest=state.mode==='vanish'&&state.vanish[state.turn].length===3&&state.vanish[state.turn][0]===i;const c=addCell(root,v,i,0,state.over||isAI()||(!oldest&&!!v),oldest&&!state.over?'pending':'');if(state.winning.includes(i))c.classList.add('win')});
- }
- $('note').textContent=state.mode==='vanish'&&!state.over&&state.vanish[state.turn].length===3?'Der älteste Stein ist markiert und wird beim nächsten Zug entfernt.':state.mode==='ultimate'&&!state.over&&state.nextBoard>=0&&!openBoards().includes(state.nextBoard)?'Das Zielfeld ist abgeschlossen. Du darfst frei wählen.':'';
- $('undo').disabled=state.history.length===0;
-}
-function reset(){clearTimeout(aiTimer);state=freshState();state.mode=$('home').dataset.mode||'classic';state.opponent=$('opponent').value;state.difficulty=$('difficulty').value;state.series.bestOf=Number($('bestOf').value);render();persist()}
-function showPlay(){clearTimeout(aiTimer);$('home').classList.add('hidden');$('play').classList.remove('hidden');$('signature').classList.add('hidden');state.opponent=$('opponent').value;state.difficulty=$('difficulty').value;reset();scheduleAI()}
-function loadSaved(){const s=saved();if(!s)return;clearTimeout(aiTimer);$('bestOf').value=String(s.series?.bestOf||1);state={...freshState(),...s,history:Array.isArray(s.history)?s.history:[]};$('opponent').value=state.opponent;$('difficulty').value=state.difficulty;$('difficulty-field').classList.toggle('hidden',state.opponent==='human');document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));$('mode-description').textContent=HELP[state.mode];$('mode-name').textContent=MODES[state.mode];$('home').classList.add('hidden');$('play').classList.remove('hidden');$('signature').classList.add('hidden');render();scheduleAI()}
-function leave(){clearTimeout(aiTimer);persist();$('play').classList.add('hidden');$('home').classList.remove('hidden');$('signature').classList.remove('hidden');setMode(state.mode)}
-function undo(){clearTimeout(aiTimer);if(!state.history.length)return;let prior=state.history.pop();const lastSnapshot=prior;if(state.opponent==='ai'&&lastSnapshot.turn==='O'&&state.history.length)prior=state.history.pop();const remaining=state.history;state={...freshState(),...prior,history:remaining};render();persist();scheduleAI()}
-function available(b){const a=[];b.forEach((v,i)=>{if(!v)a.push(i)});return a}
-function immediateMove(b,p){for(const i of available(b)){b[i]=p;const won=!!lineWinner(b);b[i]='';if(won)return i}return -1}
-function minimax(b,p,depth){const w=lineWinner(b);if(w)return w.player==='O'?10-depth:depth-10;if(b.every(Boolean))return 0;let best=p==='O'?-Infinity:Infinity;for(const i of available(b)){b[i]=p;const score=minimax(b,p==='O'?'X':'O',depth+1);b[i]='';best=p==='O'?Math.max(best,score):Math.min(best,score)}return best}
-function aiClassic(){const b=state.board,moves=available(b);if(!moves.length)return -1;if(state.difficulty==='easy')return moves[Math.floor(Math.random()*moves.length)];let i=immediateMove(b,'O');if(i<0)i=immediateMove(b,'X');if(i>=0)return i;if(state.difficulty==='normal'){if(!b[4])return 4;const corners=[0,2,6,8].filter(x=>!b[x]);return corners.length?corners[Math.floor(Math.random()*corners.length)]:moves[0]}let best=-Infinity,choice=moves[0];for(const x of moves){b[x]='O';const score=minimax(b,'X',0);b[x]='';if(score>best){best=score;choice=x}}return choice}
-function aiVanish(){const sim=state.board.slice(),queue=state.vanish.O.slice();if(queue.length===3)sim[queue.shift()]='';if(state.difficulty!=='easy'){let i=immediateMove(sim,'O');if(i<0)i=immediateMove(sim,'X');if(i>=0)return i}const moves=available(sim);if(!moves.length)return -1;if(state.difficulty==='hard'){let best=-Infinity,choice=moves[0];for(const i of moves){sim[i]='O';let score=lineWinner(sim)?20:(immediateMove(sim,'X')>=0?-5:0);const center=[1,3,5,7].includes(i)?1:0;score+=center;sim[i]='';if(score>best){best=score;choice=i}}return choice}if(!sim[4])return 4;return moves[Math.floor(Math.random()*moves.length)]}
-function aiUltimate(){const opts=[];for(const bi of allowedBoards())for(const ci of available(state.ultimate[bi]))opts.push([bi,ci]);if(!opts.length)return null;
- const macroThreat=(bi,ci,player)=>{const b=state.ultimate[bi].slice();b[ci]=player;const local=lineWinner(b);if(!local)return false;const macro=state.ultimate.map((x,j)=>j===bi?player:(lineWinner(x)?.player|| (x.every(Boolean)?'D':'')));return LINES.some(line=>line.includes(bi)&&line.every(j=>j===bi?macro[j]===player:macro[j]===player))};
- if(state.difficulty!=='easy'){for(const [bi,ci] of opts)if(macroThreat(bi,ci,'O'))return[bi,ci];for(const [bi,ci] of opts)if(macroThreat(bi,ci,'X'))return[bi,ci]}
- if(state.difficulty==='easy')return opts[Math.floor(Math.random()*opts.length)];
- let ranked=opts.map(([bi,ci])=>{const b=state.ultimate[bi];let score=(ci===4?3:([0,2,6,8].includes(ci)?2:1));if(!b[4]&&ci===4)score+=2;const temp=b.slice();temp[ci]='O';if(lineWinner(temp))score+=8;return{move:[bi,ci],score}}).sort((a,b)=>b.score-a.score);return ranked[0].move}
-function scheduleAI(){clearTimeout(aiTimer);if(isAI()&&!state.over)aiTimer=setTimeout(aiMove,430)}
-function aiMove(){if(state.over||!isAI())return;if(state.mode==='classic'){const i=aiClassic();if(i>=0)playClassic(i,true)}else if(state.mode==='vanish'){const i=aiVanish();if(i>=0)playVanish(i,true)}else{const m=aiUltimate();if(m)playUltimate(m[0],m[1],true)}}
-document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.mode);$('home').dataset.mode=b.dataset.mode}));
-$('opponent').addEventListener('change',()=>{$('difficulty-field').classList.toggle('hidden',$('opponent').value==='human');state.opponent=$('opponent').value;updateResume()});
-$('difficulty').addEventListener('change',()=>{state.difficulty=$('difficulty').value;updateResume()});
-$('start').addEventListener('click',showPlay);$('resume').addEventListener('click',loadSaved);$('back').addEventListener('click',leave);$('restart').addEventListener('click',()=>{reset();scheduleAI()});$('again').addEventListener('click',()=>{const series=clone(state.series),done=series.X>Math.floor(series.bestOf/2)||series.O>Math.floor(series.bestOf/2);reset();if(!done){series.round++;state.series=series;state.turn=series.round%2?'X':'O'}render();persist();scheduleAI()});$('undo').addEventListener('click',undo);
-window.addEventListener('pagehide',()=>{if(!$('play').classList.contains('hidden'))persist()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&!$('play').classList.contains('hidden'))persist()});
-document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
-$('home').dataset.mode='classic';setMode('classic');updateResume();
-})();
-</script>
-<script src="../pwa-init.js" defer></script>
-</body>
-</html>
+<div id="setup" class="modal-layer" hidden><section class="setup-sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+<div class="sheet-heading"><h2 id="setup-title">Neues Spiel</h2><button class="nav-button" id="closeSetup" aria-label="Schließen">×</button></div>
+<div class="mode-grid" role="group" aria-label="Spielmodus">
+<button data-mode="classic" aria-pressed="true"><strong>Classic</strong><small>3 × 3</small></button>
+<button data-mode="ultimate" aria-pressed="false"><strong>Ultimate</strong><small>9 × 9</small></button>
+<button data-mode="vanish" aria-pressed="false"><strong>Vanishing</strong><small>3 Steine</small></button>
+</div><p id="mode-description"></p>
+<label>Gegenspieler<select id="opponent"><option value="ai">Computer</option><option value="human">Zweiter Spieler</option></select></label>
+<label id="difficulty-field">KI-Schwierigkeit<select id="difficulty"><option value="easy">Einsteiger</option><option value="normal" selected>Fortgeschritten</option><option value="hard">Meister</option></select></label>
+<label>Turnier<select id="bestOf"><option value="1">Einzelpartie</option><option value="3">Best of 3</option><option value="5">Best of 5</option><option value="7">Best of 7</option></select></label>
+<button class="primary" id="begin">Partie starten <span>→</span></button>
+</section></div>
+<script src="game.js?v=foundry1" defer></script><script src="../pwa-init.js" defer></script>
+</body></html>
