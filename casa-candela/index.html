@@ -1037,7 +1037,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     ]}
   ];
 
-  // Portraits are embedded to avoid GitHub Pages path and cache failures on iOS Safari.
+  // Each guest references its own transparent PNG in assets/portraits/.
   const guests = [
     { name:'Doña Rosa', portrait:'dona-rosa', skin:'#c98760', hair:'#6d625a', outfit:'#b84952', flower:'#db4058', beard:false, hat:false },
     { name:'Valentina', portrait:'valentina', skin:'#d99a76', hair:'#2b211d', outfit:'#d84a55', flower:'#e9415c', beard:false, hat:false },
@@ -1120,10 +1120,20 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       const ordersValid = !migrating && Array.isArray(saved.orders) && saved.orders.length === 3 &&
         saved.orders.every(order => order && recipes.some(recipe => recipe.id === order.recipeId) && Array.isArray(order.progress));
       if (ordersValid) {
+        // Preserve guest ID 0 (Doña Rosa) and heal any duplicated guests in old saves.
+        const storedGuestIds = saved.orders.map(order => Number.isInteger(order.guest) &&
+          order.guest >= 0 && order.guest < guests.length ? order.guest : null);
+        const reservedGuestIds = new Set(storedGuestIds.filter(id => id !== null));
+        const usedGuestIds = new Set();
         state.orders = saved.orders.map((order, index) => {
           const recipe = recipes.find(entry => entry.id === order.recipeId);
+          let guest = storedGuestIds[index];
+          if (guest === null || usedGuestIds.has(guest)) {
+            guest = guests.findIndex((_, id) => !reservedGuestIds.has(id) && !usedGuestIds.has(id));
+          }
+          usedGuestIds.add(guest);
           return {
-            guest: clamp(Number(order.guest) || index, 0, guests.length - 1),
+            guest,
             recipeId: order.recipeId,
             progress: recipe.ingredients.map((_, i) => Boolean(order.progress[i]))
           };
