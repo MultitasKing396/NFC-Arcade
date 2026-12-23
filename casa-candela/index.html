@@ -780,12 +780,24 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 }
 .guest-card-top{grid-template-columns:39% minmax(0,1fr) 17px!important;gap:3px!important}
 .guest-avatar{
-  border:1.5px solid #b87d45!important;
-  border-radius:8px!important;
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-height:100%!important;
+  box-sizing:border-box!important;
+  border:1.5px solid #b87d45!important;border-radius:8px!important;
   background-color:#86513a!important;
-  image-rendering:auto!important;
-  filter:drop-shadow(0 2px 3px #4b251b55);
+  background-image:url('assets/customer-portraits-11.webp?v=11')!important;
+  background-repeat:no-repeat!important;background-size:400% 200%!important;
+  background-position:0% 0%!important;
+  image-rendering:auto!important;filter:drop-shadow(0 2px 3px #4b251b55);
 }
+.guest-avatar[data-portrait='dona-rosa']{background-position:0% 0%!important}
+.guest-avatar[data-portrait='valentina']{background-position:33.333% 0%!important}
+.guest-avatar[data-portrait='beto']{background-position:66.666% 0%!important}
+.guest-avatar[data-portrait='camila']{background-position:100% 0%!important}
+.guest-avatar[data-portrait='mateo']{background-position:0% 100%!important}
+.guest-avatar[data-portrait='lucia']{background-position:33.333% 100%!important}
+.guest-avatar[data-portrait='diego']{background-position:66.666% 100%!important}
+.guest-avatar[data-portrait='sofia']{background-position:100% 100%!important}
 .guest-name-label{font-size:clamp(7px,2.05vw,10px)!important;line-height:1.08!important}
 .guest-dish-label{font-size:clamp(6px,1.58vw,8px)!important;line-height:1.12!important}
 .order-main-icon{width:20px!important;height:20px!important}
