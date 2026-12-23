@@ -13,7 +13,7 @@
 
 
 
-<link rel="stylesheet" href="assets/candela-ui.css?v=1">
+<link rel="stylesheet" href="assets/candela-ui.css?v=2">
 </head>
 <body>
 <main class="viewport" aria-label="Läster-Schwestern – Casa Candela">
@@ -22,7 +22,6 @@
 
     <header class="game-header">
       <div class="brandline">
-        <div class="brand-flower" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3C11 1 9 7 11 12C6 10 1 14 4 19C6 23 11 23 15 19C13 25 16 31 21 28C25 25 24 20 20 17C26 18 31 14 28 9C26 5 21 7 18 12C20 7 20 4 16 3Z"/><circle cx="16" cy="16" r="3" fill="#bd6245"/></svg></div>
         <div class="brand-copy">
           <h1>Läster-Schwestern</h1>
           <p>CASA CANDELA <span>·</span> HEIDELBERG</p>
@@ -30,14 +29,14 @@
         <button class="settings-hit" id="settings" aria-label="Einstellungen öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.7 2.4 2 .9L19 5l2 3.5-1.6 1.8v2.3l1.6 1.8-2 3.5-2.3-.9-2 .9L14 21h-4l-.7-3.1-2-.9L5 18l-2-3.5 1.6-1.8v-2.3L3 8.6 5 5l2.3 1.3 2-.9L10 3Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
       </div>
       <div class="resource-bar" aria-label="Spielressourcen">
-        <div class="resource-pill energy-pill"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg></span><span class="resource-label">ENERGIE</span><strong class="value" id="energy-value">50/50</strong><button class="resource-plus" id="energy-plus" aria-label="Energie-Information">+</button></div>
-        <div class="resource-pill coins-pill"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2.5"/><path d="M12 5.5 14 9l4 .7-3 2.9.9 4.1-3.9-2-3.9 2 .9-4.1-3-2.9L10 9Z"/></svg></span><span class="resource-label">MÜNZEN</span><strong class="value" id="coins-value">0</strong><button class="resource-plus" id="coins-plus" aria-label="Münz-Information">+</button></div>
+        <div class="resource-pill energy-pill"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg></span><span class="resource-label">ENERGIE</span><strong class="value" id="energy-value">50/50</strong></div>
+        <div class="resource-pill coins-pill"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2.5"/><path d="M12 5.5 14 9l4 .7-3 2.9.9 4.1-3.9-2-3.9 2 .9-4.1-3-2.9L10 9Z"/></svg></span><span class="resource-label">MÜNZEN</span><strong class="value" id="coins-value">0</strong></div>
         <div class="resource-pill rep-pill"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7.1 1-5.1 5 1.2 7.1-6.3-3.4-6.3 3.4 1.2-7.1-5.1-5 7.1-1z"/></svg></span><span class="resource-label">RUF</span><strong class="value" id="rep-value">0</strong></div>
       </div>
     </header>
 
+    <div class="play-area">
     <section class="customer-zone" aria-label="Aktuelle Gäste">
-      <div class="section-caption"><span>GÄSTE IM CANDELA</span><span class="caption-rule"></span><span>WÜNSCHE</span></div>
       <div class="guest-cardrail">
         <section class="orders-layer" id="orders-layer" aria-label="Gäste und ihre Bestellungen"></section>
       </div>
@@ -45,12 +44,12 @@
 
     <section class="game-content" aria-label="Spielbereich">
       <section class="merge-panel">
-        <div class="panel-heading"><span>MERGE-SPIELFELD</span><span class="level-chip">RESTAURANT · LV 1</span></div>
         <div class="board-fit"><div class="board-backdrop">
-          <section class="cells-layer" id="cells-layer" aria-label="Merge-Spielfeld mit 56 Feldern (7 × 8)"></section>
+          <section class="cells-layer" id="cells-layer" aria-label="Merge-Spielfeld mit 64 Feldern (8 × 8)"></section>
         </div></div>
       </section>
     </section>
+    </div>
 
     <nav class="screen-actions" aria-label="Spielmenü">
       <button data-tab="shop" aria-label="Ausbau öffnen"><span class="nav-icon" aria-hidden="true"></span><span class="nav-label">Ausbau</span></button>
@@ -77,7 +76,7 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const COLS = 7;
+  const COLS = 8;
   const ROWS = 8;
   const SIZE = COLS * ROWS;
   const MAX_ENERGY = 50;
@@ -155,11 +154,11 @@
   ];
   const rewards = [10, 25, 50, 90, 150];
   const seedItems = [
-    [7, 0, 0], [8, 0, 0],
-    [14, 1, 0], [15, 1, 0],
-    [21, 2, 0], [22, 2, 0],
-    [28, 3, 0], [29, 3, 0],
-    [35, 4, 0], [36, 4, 0]
+    [8, 0, 0], [9, 0, 0],
+    [16, 1, 0], [17, 1, 0],
+    [24, 2, 0], [25, 2, 0],
+    [32, 3, 0], [33, 3, 0],
+    [40, 4, 0], [41, 4, 0]
   ];
 
   const freshState = () => ({
@@ -194,11 +193,11 @@
       if (!saved || !Array.isArray(saved.board)) return;
 
       const legacy = saved.board.length === 36;
-      const migrating = saved.board.length === 42 || legacy;
+      const migrating = saved.board.length === 56 || saved.board.length === 42 || legacy;
       if (saved.board.length !== SIZE && !migrating) return;
 
       const board = Array(SIZE).fill(null);
-      const oldCols = migrating ? 6 : COLS;
+      const oldCols = saved.board.length === 56 ? 7 : migrating ? 6 : COLS;
       const legacyChainMap = [2, 0, 4]; // Mais → Tortillas, Tomate → Gemüse, Limette → Saucen/Dips
       const migratedProducerChains = new Set();
       saved.board.forEach((item, index) => {
@@ -340,6 +339,13 @@
 
   function animateCell(index, kind) {
     animateChange(boardEl.children[index]?.querySelector('.game-item,.producer-art'), kind);
+    if (kind === 'merge' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      $('.board-backdrop')?.animate?.([
+        { boxShadow: '0 6px 15px #3e272772, inset 0 1px 2px #f4d2a3' },
+        { boxShadow: '0 6px 15px #3e272772, 0 0 12px #fff3ae80, inset 0 0 7px #fff1b980' },
+        { boxShadow: '0 6px 15px #3e272772, inset 0 1px 2px #f4d2a3' }
+      ], { duration: 380, easing: 'ease-out' });
+    }
   }
 
   function ingredientSource(chain, level) {
@@ -387,22 +393,22 @@
     const delivered = progress.filter(Boolean).length;
     const guest = guests[order.guest] || guests[index];
     const icons = recipe.ingredients.map((ingredient, ingredientIndex) =>
-      '<img class="order-ingredient' + (progress[ingredientIndex] ? ' delivered' : '') + ' game-sprite" alt="" draggable="false" aria-hidden="true" src="' +
+      '<img class="order-ingredient' + (progress[ingredientIndex] ? ' delivered' : '') + ' game-sprite" data-chain="' + ingredient.chain + '" alt="" draggable="false" aria-hidden="true" src="' +
       ingredientSource(ingredient.chain, ingredient.level) + '">'
     ).join('');
     const progressPercent = Math.round(delivered / recipe.ingredients.length * 100);
     return '<button class="order-bubble guest-order-card order-' + index + (matchingItemIndex(order) >= 0 ? ' order-ready' : '') +
       '" data-order="' + index + '" aria-label="' + guest.name + ': ' + recipe.name + ', ' +
       delivered + ' von ' + recipe.ingredients.length + ' Zutaten geliefert. Bestellung öffnen.">' +
-      '<span class="guest-card-top">' +
-        '<img class="guest-avatar" data-portrait="' + guest.portrait + '" src="assets/portraits/' + guest.portrait + '.png" alt="' + guest.name + '">' +
+      '<span class="guest-bubble">' +
         '<span class="guest-identity"><span class="guest-name-label">' + guest.name + '</span>' +
         '<span class="guest-dish-label">' + recipe.name + '</span></span>' +
+        '<span class="order-ingredients">' + icons + '</span>' +
+        '<span class="order-footer"><span class="guest-progress-copy">' + delivered + '/' + recipe.ingredients.length + '</span>' +
+        '<span class="order-progress-track" aria-hidden="true"><span class="order-progress-fill" style="width:' + progressPercent + '%"></span></span>' +
+        '<span class="order-reward">+' + recipe.reward + ' ◉</span></span>' +
       '</span>' +
-      '<span class="order-ingredients">' + icons + '</span>' +
-      '<span class="order-footer"><span class="guest-progress-copy">' + delivered + '/' + recipe.ingredients.length + '</span>' +
-      '<span class="order-progress-track" aria-hidden="true"><span class="order-progress-fill" style="width:' + progressPercent + '%"></span></span>' +
-      '<span class="order-reward">+' + recipe.reward + ' ◉</span></span></button>';
+      '<span class="guest-standing"><img class="guest-avatar" data-portrait="' + guest.portrait + '" src="assets/portraits/' + guest.portrait + '.png" alt="' + guest.name + '"></span></button>';
   }
 
   function renderOrders() {
@@ -437,7 +443,7 @@
   }
 
   function renderBoard() {
-    // The 56 cell buttons stay mounted. Do not remove and recreate untouched art.
+    // The 64 cell buttons stay mounted. Do not remove and recreate untouched art.
     if (boardEl.children.length !== SIZE) {
       boardEl.innerHTML = Array.from({ length: SIZE }, (_, index) =>
         `<button class="game-cell" data-cell="${index}" data-item-key="" aria-label="Spielfeld ${index + 1}" type="button"></button>`
@@ -451,6 +457,8 @@
       if (cell.dataset.itemKey !== key) {
         cell.innerHTML = occupied ? itemVisual(item) : '';
         cell.dataset.itemKey = key;
+        if (occupied) cell.dataset.chain = String(item.chain);
+        else delete cell.dataset.chain;
         cell.setAttribute('aria-label', producer ? chains[item.chain].shortName + ' Erzeuger, Energie 1, antippen oder verschieben' : 'Spielfeld ' + (index + 1));
       }
       cell.classList.toggle('occupied', occupied);
@@ -474,7 +482,7 @@
 
   function render() {
     // Jede Ansicht wird isoliert gerendert: Ein Fehler in Bestellungen darf
-    // weder Gäste noch das 7×8-Spielfeld unsichtbar machen.
+    // weder Gäste noch das 8×8-Spielfeld unsichtbar machen.
     const sections = [
       ['HUD', renderHud],
       ['Gäste und Bestellungen', renderOrders],
@@ -725,13 +733,13 @@
   function openRecipes() {
     const chainHtml = chains.map((chain, index) => {
       const stages = chain.levels.map((item, level) =>
-        '<div class="book-stage"><img alt="" draggable="false" src="' + ingredientSource(index, level) + '"><span class="book-stage-name">' + item.name + '</span><span class="book-stage-number">' + (level + 1) + '</span></div>'
+        '<div class="book-stage" data-chain="' + index + '"><img alt="" draggable="false" src="' + ingredientSource(index, level) + '"><span class="book-stage-name">' + item.name + '</span><span class="book-stage-number">' + (level + 1) + '</span></div>'
       ).join('');
       return '<section class="book-chain"><div class="book-chain-heading"><img alt="" src="' + generatorSource(index) + '"><h4>' + chain.name + '</h4></div><div class="book-stages">' + stages + '</div></section>';
     }).join('');
     const recipeHtml = recipes.map(recipe => {
       const ingredients = recipe.ingredients.map(item =>
-        '<div class="book-recipe-item"><img alt="" src="' + ingredientSource(item.chain, item.level) + '"><span>' + chains[item.chain].levels[item.level].name + '</span></div>'
+        '<div class="book-recipe-item" data-chain="' + item.chain + '"><img alt="" src="' + ingredientSource(item.chain, item.level) + '"><span>' + chains[item.chain].levels[item.level].name + '</span></div>'
       ).join('');
       return '<section class="book-recipe"><div class="book-recipe-heading"><h4>' + recipe.name + '</h4><b>+' + recipe.reward + ' ◉</b></div><div class="book-recipe-items">' + ingredients + '</div></section>';
     }).join('');
@@ -937,8 +945,6 @@
       }
     }));
     $('#settings').addEventListener('click', openSettings);
-    $('#energy-plus').addEventListener('click', () => showModal('Energie', '<p>Jeder Einsatz eines Erzeugers kostet 1 Energiepunkt. Ein Punkt lädt sich alle 10 Sekunden automatisch wieder auf – bis maximal 50.</p>'));
-    $('#coins-plus').addEventListener('click', () => showModal('Münzen verdienen', '<p>Verschmelze Zutaten und bediene die Bestellungen deiner Gäste. Je höher das Gericht, desto größer die Belohnung.</p>'));
     $('#modal-close').addEventListener('click', closeModal);
     modalEl.addEventListener('click', event => { if (event.target === modalEl) closeModal(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { tickEnergy(); renderHud(); } });

@@ -106,7 +106,7 @@ Generatoren sind wichtige, wiederkehrende Spielobjekte und müssen besonders hoc
 - Produktionszustände visuell unterscheidbar: bereit, verbraucht/leer, lädt auf.
 - Ladezustand über eine dezente, integrierte Anzeige kommunizieren; keine billig wirkenden Standard-Blitze oder Sticker.
 - Das produzierte Item muss optisch aus dem Generator hervorgehen können.
-- Generatoren müssen im 7×8-Raster auch bei kleiner Darstellung lesbar bleiben.
+- Generatoren müssen im 8×8-Raster auch bei kleiner Darstellung lesbar bleiben.
 - Keine übergroßen Badges, die das Objekt verdecken.
 
 ## 6. Figuren und Porträts
@@ -142,7 +142,7 @@ Die UI ist ein hochwertiger Rahmen für das Spiel, nicht der Hauptdarsteller. Si
 - Keine Layoutsprünge, wenn Zahlen, Bestellungen oder Zustände wechseln.
 
 ### Spielfeld
-- Verbindliches Raster: **7 Spalten × 8 Reihen = 56 Zellen**.
+- Verbindliches Raster: **8 Spalten × 8 Reihen = 64 Zellen**.
 - Zellen haben identische Maße, Abstände und Eckradien.
 - Feldhintergrund unterstützt die Objekte und konkurriert nicht mit ihnen.
 - Ausgewähltes, gezogenes und gültiges Zielfeld erhalten klare, aber zurückhaltende Zustände.
@@ -166,7 +166,7 @@ Jedes Asset und jeder Screen wird in der echten Zielgröße geprüft:
 - Keine unscharfen Generatoren oder Porträts.
 - Text und Zähler ohne Zoom lesbar.
 - Touch-Ziele ausreichend groß.
-- Spielfeld bleibt bei 7×8 Zellen vollständig nutzbar.
+- Spielfeld bleibt bei 8×8 Zellen vollständig nutzbar.
 - Drag-Ghost bleibt während der Bewegung scharf und folgt dem Finger.
 - Hintergrunddetails beeinträchtigen Kontrast und Erkennbarkeit nicht.
 
@@ -201,7 +201,7 @@ Bevor die gesamte Bibliothek produziert wird, wird ein kleines Musterpaket erste
 - 1 Spielfeldzelle samt Auswahl- und Drag-Zustand.
 - 1 kleiner Ausschnitt des Casa-Candela-Hintergrunds.
 
-Dieses Paket wird im tatsächlichen 7×8-Spielscreen beurteilt. Erst nach Freigabe wird der Stil auf alle weiteren Inhalte übertragen.
+Dieses Paket wird im tatsächlichen 8×8-Spielscreen beurteilt. Erst nach Freigabe wird der Stil auf alle weiteren Inhalte übertragen.
 
 ## 13. Abnahmekriterien
 
@@ -219,11 +219,13 @@ Ein Asset ist erst produktionsreif, wenn:
 ## 14. Verbindliches Screen-Layout – aktuelle App-Oberfläche
 
 1. Durchgehende illustrierte Candela-Restaurantkulisse mit warmem Terrakotta, Creme und Türkis.
-2. Kopfbereich mit Markentitel und gemeinsamer Ressourcenanzeige.
-3. Drei Gäste mit gut erkennbaren Porträts und ihren Zutatenwünschen, Fortschritt und Belohnung in kompakten Bestellkarten.
-4. Zentrales 7×8-Spielfeld mit insgesamt 56 Zellen; die fünf frei verschiebbaren Erzeuger befinden sich als eigenständige, nicht kombinierbare Objekte auf dem Spielfeld.
-5. Untere Navigation mit zwei eigens illustrierten Sprites für Ausbau und Rezepte. Missionen sind vorerst ausgeblendet.
+2. Kompakter Kopfbereich mit Markentitel und gemeinsamer Ressourcenanzeige, ohne dekorative Blume oder Plus-Schaltflächen.
+3. Drei rahmenlos am oberen Brett-Rand stehende Gäste mit kompakten darüberliegenden Bestellblasen, Fortschritt und Belohnung.
+4. Zentrales 8×8-Spielfeld mit insgesamt 64 Zellen; die fünf frei verschiebbaren Erzeuger befinden sich als eigenständige, nicht kombinierbare Objekte auf dem Spielfeld.
+5. Schlanke untere Navigation mit zwei eigens illustrierten Sprites für Ausbau und Rezepte. Missionen sind vorerst ausgeblendet.
 
 Die separate Produktionsleiste entfällt. Der Erzeuger erhält eine dezente Energiekennzeichnung und erzeugt beim Antippen eine Basiszutat in einem freien Feld in der Nähe mit einer kurzen Fluganimation. Rezeptkarten bleiben Drop-Ziele für Zutaten und antippbar, um die Zutatenliste zu öffnen. Das Rezeptbuch nutzt die individuellen Zutaten- und Erzeugerillustrationen.
 
 **Mobile Priorität:** Touch-Ziele, Schärfe und Lesbarkeit auf iPhone-Größe; nur betroffene Objekte animieren. Keine Aktionsmeldungen über dem Spielfeld. Der Hintergrund ist eine Atmosphäre, kein statisches Spielfeldbild.
+
+Die Produktionsfamilien sind farblich erkennbar: Grün (Gemüse), Koralle (Fleisch), Gold (Tortillas), Blau (Meeresfrüchte), Violett (Käse und Dips). Erzeuger erhalten eine kräftigere, Zutaten eine zurückhaltende Tönung ihrer Familie. Der Spielfeldrahmen leuchtet bei Merge-Aktionen nur kurz und dezent.

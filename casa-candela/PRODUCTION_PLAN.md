@@ -22,7 +22,7 @@ Läster-Schwestern soll ein eigenständiges, erzählerisches Merge-Spiel mit Res
 - Plattform: Web-Spiel, zuerst konsequent für iPhone/Safari optimieren.
 - Bedienung: Touch-first, Drag-and-Drop muss zuverlässig sein; kein versehentliches Scrollen oder Zoomen während des Spiels.
 - Spielstand: automatisches lokales Speichern und Wiederaufnehmen.
-- Verbindliche Spielfeldgröße: 7 Spalten × 8 Reihen (56 Felder).
+- Verbindliche Spielfeldgröße: 8 Spalten × 8 Reihen (64 Felder).
 - Der aktuelle Prototyp hat bereits Merge-Feld, Generatoren, Bestellungen, Währung/Energie, Figuren und grundlegende Navigation.
 
 ## 3. Was der aktuelle Stand technisch zeigt
@@ -123,7 +123,7 @@ Die Slice gilt erst als fertig, wenn alle Punkte erfüllt sind:
 
 Diese Punkte dürfen nicht stillschweigend geraten werden:
 
-1. **Spielfeldgröße – umgesetzt:** 7×8 Felder (7 Spalten × 8 Reihen, insgesamt 56 Felder).
+1. **Spielfeldgröße – umgesetzt:** 8×8 Felder (8 Spalten × 8 Reihen, insgesamt 64 Felder).
 2. **Energie-Regeneration:** Frühere Vorgabe: 10 Sekunden pro Energiepunkt; aktueller Code: 15 Sekunden. Die gewünschte Regel muss bestätigt und dann zentral konfiguriert werden.
 3. **Story-Kanon:** Magdalena und Alp sind als Hauptfiguren notiert. Ihre Rollen, Beziehungen und der genaue Einstieg der Geschichte müssen als verbindlicher Kanon ausgearbeitet werden.
 4. **Art Direction:** 30 individuell illustrierte Zutatenstufen und fünf Generatorillustrationen sind integriert. Der Stil muss weiterhin auf dem echten iPhone visuell abgenommen werden.
@@ -131,7 +131,7 @@ Diese Punkte dürfen nicht stillschweigend geraten werden:
 
 ## 8. Nächster konkreter Arbeitsschritt
 
-Nicht sofort die ganze Oberfläche neu gestalten. Zuerst eine kurze Bestandsaufnahme der bestehenden Spiellogik und ein verbindliches Art-Direction-Muster erstellen. Die Spielfeldgröße ist verbindlich auf 7×8 festgelegt; offen bleibt nur noch der Energietakt. Danach wird die technische Struktur so vorbereitet, dass Grafik und Spiellogik unabhängig weiterentwickelt werden können.
+Nicht sofort die ganze Oberfläche neu gestalten. Zuerst eine kurze Bestandsaufnahme der bestehenden Spiellogik und ein verbindliches Art-Direction-Muster erstellen. Die Spielfeldgröße ist verbindlich auf 8×8 festgelegt; offen bleibt nur noch der Energietakt. Danach wird die technische Struktur so vorbereitet, dass Grafik und Spiellogik unabhängig weiterentwickelt werden können.
 
 **Arbeitsregel:** Änderungen direkt auf dem bestehenden Hauptbranch veröffentlichen, keine Pull Requests anlegen. Vor jeder sichtbaren Überarbeitung den aktuellen Stand sichern und nach Änderungen den veröffentlichten Build sowie die Kernmechaniken prüfen.
 
@@ -146,20 +146,22 @@ Im Prototyp sind nun fünf Produktionsketten mit je sechs Merge-Stufen angelegt:
 4. **Fisch & Meeresfrüchte:** Frische Garnele → geschälte Garnelen → Korb mit geschälten Garnelen → Garnelen-Schale → Gambas al Ajillo → Gambas-Platte.
 5. **Käse, Saucen & Dips:** Feta → geriebener Käse → Knoblauch-Käsecreme → Queso-Dip → Queso-Guacamole-Duo → Salsa & Dips.
 
-Jede Familie besitzt einen eigenen, frei verschiebbaren Erzeuger auf dem 7×8-Spielfeld. Antippen produziert gegen einen Energiepunkt die Basiszutat auf einem freien Feld in der Nähe; Ziehen verschiebt oder tauscht den Erzeuger ohne Energieverbrauch. Erzeuger werden niemals gemergt. 56 Zellen, davon fünf Erzeugerplätze und 51 Zutatenplätze.
+Jede Familie besitzt einen eigenen, frei verschiebbaren Erzeuger auf dem 8×8-Spielfeld. Antippen produziert gegen einen Energiepunkt die Basiszutat auf einem freien Feld in der Nähe; Ziehen verschiebt oder tauscht den Erzeuger ohne Energieverbrauch. Erzeuger werden niemals gemergt. 64 Zellen, davon fünf Erzeugerplätze und 59 Zutatenplätze.
 
 Die Bestelllogik wurde auf Mehr-Zutaten-Aufträge umgestellt. Ein Gast kann mehrere Zutaten aus unterschiedlichen Familien verlangen. Die gelieferte Zutat wird einzeln abgehakt; erst bei vollständiger Lieferung gibt es Münzen und Ruf. Bestellungen umfassen unter anderem Fajita de Pollo, Nachos con Queso, Gambas al Ajillo, Burrito de Ternera, Ensalada Mixta und Croquetas de Jamón.
 
-**Speicherkompatibilität:** Lokale Spielstände mit 36 oder 42 Zellen werden beim Laden auf 56 Zellen migriert. Vorhandene Zutaten behalten ihre Zeilen- und Spaltenposition; Münzen, Energie, Ruf, Ausbauten und gültige Mehr-Zutaten-Bestellungen bleiben erhalten. Die fünf Erzeuger werden in freie Felder eingesetzt. Alte Einzel-Zutatenbestellungen aus der 36-Zellen-Version werden durch Rezeptbestellungen ersetzt.
+**Speicherkompatibilität:** Lokale Spielstände mit 36, 42 oder 56 Zellen werden beim Laden auf 64 Zellen migriert. Vorhandene Zutaten behalten ihre Zeilen- und Spaltenposition; Münzen, Energie, Ruf, Ausbauten und gültige Mehr-Zutaten-Bestellungen bleiben erhalten. Die fünf Erzeuger werden in freie Felder eingesetzt. Alte Einzel-Zutatenbestellungen aus der 36-Zellen-Version werden durch Rezeptbestellungen ersetzt.
 
 
 ## 10. Redesign der Hauptoberfläche – aktueller Stand
 
 - Gemeinsame Restaurantkulisse mit warmem Terrakotta, Creme und Türkis; neue konsistente App-Oberfläche statt einzelner Balken.
-- Einheitliche Ressourcenanzeige, drei Gäste mit Porträts und Bestellzutaten direkt über dem Spielfeld.
-- 7×8-Merge-Spielfeld mit 56 Feldern und fünf verschiebbaren Erzeugern. Die separate Produktionsleiste entfällt.
-- Zwei illustrierte Navigationsschaltflächen für Ausbau und Rezeptbuch; Missionen bleiben vorerst ausgeblendet.
+- Kompakte Ressourcenanzeige ohne Plus-Schaltflächen; drei freistehende Gäste am Spielfeldrand mit Bestellblasen.
+- 8×8-Merge-Spielfeld mit 64 Feldern und fünf verschiebbaren Erzeugern. Die separate Produktionsleiste entfällt.
+- Zwei schlanke illustrierte Navigationsschaltflächen für Ausbau und Rezeptbuch; Missionen bleiben vorerst ausgeblendet.
 - Produktions-, Merge-, Bewegungs- und Gästewechsel-Animationen ausschließlich an betroffenen Objekten; keine sichtbaren Aktions-Popups auf dem Brett. Unveränderte Felder und Gäste bleiben im DOM erhalten.
 - Rezeptbuch mit den tatsächlich verwendeten Zutatenbildern.
 
 Die Gestaltung ist für schmale iPhone-Displays optimiert. Ein vollständiger iPhone-Safari-Abnahmetest auf einem physischen Gerät bleibt erforderlich; Browser- und Touch-Emulation ersetzen diesen Gerätetest nicht.
+
+Die fünf Produktionsfamilien haben dezente unterschiedliche Farbtönungen; Erzeuger besitzen eine kräftigere, Zutaten eine schwächere Hintergrundfarbe. Die nächste getrennte Ausbaustufe ist eine dynamische Restaurantkulisse, die erworbene Einrichtung sichtbar darstellt.
