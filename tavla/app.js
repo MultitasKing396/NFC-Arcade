@@ -28,6 +28,10 @@ let turnHasMoved = false;
 let diceHistory = [];
 let busy = false;
 let aiTimer = null;
+let generation=0; const pending=new Set();
+function resetTimers(){generation++;for(const id of pending)clearTimeout(id);pending.clear();busy=false;selectedFrom=null;}
+function later(fn,ms){const g=generation;const id=setTimeout(()=>{pending.delete(id);if(g===generation)fn()},ms);pending.add(id);return id;}
+
 let gameNumber = 1;
 let stats = loadStats();
 
@@ -49,6 +53,7 @@ function readSettings() {
   return { mode, difficulty:Number(ui.difficulty.value), target:targetPoints(), p1Color:p1, diceHistory:ui.diceHistory.value==='yes' };
 }
 function startMatch() {
+ resetTimers();
   if (aiTimer) clearTimeout(aiTimer); aiTimer=null;
   settings = readSettings();
   match = { score:[0,0], target:settings.target, mode:settings.mode, difficulty:settings.difficulty,
@@ -68,6 +73,7 @@ function showGame() {
   render();
 }
 function showMenu() {
+ resetTimers();
   if (aiTimer) clearTimeout(aiTimer); aiTimer=null; busy=false; ui.game.classList.add('hidden'); ui.stats.classList.add('hidden'); ui.menu.classList.remove('hidden');
   const saved=loadGame(); ui.resume.classList.toggle('hidden',!saved);
 }
@@ -76,13 +82,13 @@ function saveCurrent() {
   saveGame({ state, match, settings, turnStart, turnHasMoved, diceHistory, gameNumber });
 }
 function resumeMatch() {
+ resetTimers();
   const saved=loadGame(); if(!saved)return;
   state=saved.state; match=saved.match; settings=saved.settings; turnStart=saved.turnStart||null;
   turnHasMoved=!!saved.turnHasMoved; diceHistory=saved.diceHistory||[]; gameNumber=saved.gameNumber||1;
   showGame();
-  if(state.opening && state.openingRoll?.tied) ui.message.textContent='Gleichstand – erneut würfeln.';
-  else if(state.opening) openingThrow();
-  else if(match.mode==='computer' && state.currentPlayer===2 && state.remainingDice.length) runComputer();
+  if(state.opening) openingThrow();
+  else if(match.mode==='computer' && state.currentPlayer===2) {if(state.remainingDice.length)runComputer();else later(rollTurn,400);}
   else if(!state.remainingDice.length) ui.message.textContent='Würfle, um deinen Zug zu beginnen.';
   saveCurrent();
 }
@@ -93,12 +99,13 @@ function recordMatch(won) {
 }
 function showBoardDice(player, dice, animate = true) {
   const target = player === 1 ? ui.boardDiceBottom : ui.boardDiceTop;
+  if(!animate&&target.dataset.dice===dice.join(',')&&target.childElementCount)return;target.dataset.dice=dice.join(',');
   target.innerHTML = '';
   target.classList.add('visible');
   dice.forEach((value, index) => {
     const die = document.createElement('span');
     die.className = 'board-die' + (animate ? ' rolling' : '');
-    die.textContent = String(value);
+    die.setAttribute('aria-label',String(value));const dots={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[value];for(let n=0;n<9;n++){let dot=document.createElement('i');if(dots.includes(n))dot.className='pip';die.append(dot);}
     die.style.setProperty('--die-delay', (index * 90) + 'ms');
     target.append(die);
   });
@@ -117,7 +124,7 @@ function openingThrow() {
   ui.dice1.textContent='–';ui.dice2.textContent='–';ui.diceExtras.innerHTML='';
   ui.message.textContent='Das Spielbrett ist bereit …';
   render();
-  setTimeout(()=>{
+  later(()=>{
     if(ui.game.classList.contains('hidden')){busy=false;return;}
     const [roll1,roll2]=rollDice();
     ui.dice1.textContent=roll1;ui.dice2.textContent=roll2;ui.diceExtras.innerHTML='';
@@ -127,18 +134,18 @@ function openingThrow() {
       state.openingRoll={roll1,roll2,tied:true};
       ui.message.textContent='Gleichstand beim Eröffnungswurf – beide würfeln erneut!';
       saveCurrent();
-      setTimeout(()=>{clearBoardDice();busy=false;openingThrow()},1450);
+      later(()=>{clearBoardDice();busy=false;openingThrow()},1450);
       return;
     }
     // Keep both dice visible until the animation lands, then award the opening turn.
-    setTimeout(()=>{
+    later(()=>{
       if(ui.game.classList.contains('hidden')){busy=false;return;}
       state=startOpening(state,roll1,roll2);
       clearBoardDice();
       turnStart=cloneState(state);turnHasMoved=false;
       ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt und spielt mit beiden Eröffnungswürfeln.';
       render();saveCurrent();busy=false;
-      if(match.mode==='computer'&&state.currentPlayer===2)setTimeout(runComputer,700);
+      if(match.mode==='computer'&&state.currentPlayer===2)later(runComputer,700);
     },950);
   },1000);
 }
@@ -157,17 +164,17 @@ function rollTurn() {
   render();saveCurrent();showBoardDice(state.currentPlayer,dice,true);
   if(!legalNextMoves(state).length){
     ui.message.textContent='Kein gültiger Zug möglich – der Zug wird übersprungen.';
-    setTimeout(()=>{busy=false;completeTurn()},850);
+    later(()=>{busy=false;completeTurn()},850);
   }else{
-    setTimeout(()=>{busy=false;render()},850);
-    if(match.mode==='computer'&&state.currentPlayer===2)setTimeout(()=>{if(!busy)runComputer()},950);
+    later(()=>{busy=false;render()},850);
+    if(match.mode==='computer'&&state.currentPlayer===2)later(()=>{if(!busy)runComputer()},950);
   }
 }
 function completeTurn() {
   if(!state || busy || state.winner || (!turnHasMoved && !state.remainingDice.length))return;
   busy=true; selectedFrom=null; state=finishTurn(state); turnStart=null; turnHasMoved=false;
   saveCurrent(); render(); busy=false;
-  if(match.mode==='computer'&&state.currentPlayer===2) setTimeout(rollTurn,500);
+  if(match.mode==='computer'&&state.currentPlayer===2) later(rollTurn,500);
   else { ui.message.textContent=state.currentPlayer===1?(match.mode==='computer'?'Du bist am Zug.':'Spieler 1 ist am Zug.'):'Spieler 2 ist am Zug.'; saveCurrent(); }
 }
 function animateComputerChecker(move) {
@@ -196,8 +203,8 @@ function animateComputerChecker(move) {
 async function runComputer() {
   if(ui.game.classList.contains('hidden'))return;
   if(!state || state.currentPlayer!==2 || !state.remainingDice.length || busy)return;
-  busy=true;ui.message.textContent='Der Computer überlegt …';render();
-  aiTimer=setTimeout(async()=>{
+  busy=true;const g=generation;ui.message.textContent='Der Computer überlegt …';render();
+  aiTimer=later(async()=>{
     aiTimer=null;
     if(ui.game.classList.contains('hidden')){busy=false;return;}
     const chosen=chooseComputerTurn(state,match.difficulty);
@@ -207,9 +214,11 @@ async function runComputer() {
         const move=chosen.moves[i];
         ui.message.textContent='Computer zieht: '+(move.from==='bar'?'Stange':'Punkt '+pointLabel(move.from))+' → '+(move.to==='off'?'Abtragen':'Punkt '+pointLabel(move.to));
         await animateComputerChecker(move);
+        if(g!==generation)return;
         state=playLegalMove(state,move.from,move.die);selectedFrom=null;turnHasMoved=true;render();saveCurrent();
         if(state.winner)break;
         if(i<chosen.moves.length-1)await new Promise(r=>setTimeout(r,180));
+        if(g!==generation)return;
       }
     }
     if(state.winner){busy=false;finishGame(state.winner,state.result);return;}
@@ -243,19 +252,19 @@ function finishGame(winner,result) {
   render();
 }
 function continueMatch() {
+ resetTimers();
   if (aiTimer) clearTimeout(aiTimer); aiTimer=null;
   $('resultModal').classList.add('hidden');
   if(match.score[0]>=match.target||match.score[1]>=match.target){match=null;state=null;showMenu();return;}
   state=createInitialState(); gameNumber++; diceHistory=[]; selectedFrom=null; turnStart=null; turnHasMoved=false;
   showGame(); openingThrow(); saveCurrent();
 }
-function renderPoint(point,container,bottom) {
+function renderPoint(point,container,bottom,destinations) {
   const player1=state.points[point][0], player2=state.points[point][1];
   const button=document.createElement('button'); button.type='button'; button.className='point'+(bottom?' bottom':'');
   button.dataset.point=point; button.setAttribute('aria-label','Punkt '+pointLabel(point)+', '+(player1+player2)+' Steine');
   if(selectedFrom===point)button.classList.add('selected');
-  const next=selectedFrom===null?[]:legalNextMoves(state).filter(x=>x.move.from===selectedFrom);
-  if(next.some(x=>x.move.to===point))button.classList.add('destination');
+  if(destinations.has(point))button.classList.add('destination');
   const number=document.createElement('span'); number.className='point-number'; number.textContent=pointLabel(point); button.append(number);
   const stack=document.createElement('span'); stack.className='checker-stack';
   const owner=player1?1:player2?2:0, count=player1+player2;
@@ -268,15 +277,16 @@ function renderPoint(point,container,bottom) {
   container.append(button);
 }
 function renderBoard() {
+ const legal=legalNextMoves(state),destinations=new Set(legal.filter(x=>x.move.from===selectedFrom).map(x=>x.move.to));
   ui.topLeft.innerHTML='';ui.topRight.innerHTML='';ui.bottomLeft.innerHTML='';ui.bottomRight.innerHTML='';
-  [12,13,14,15,16,17].forEach(p=>renderPoint(p,ui.topLeft,false));
-  [18,19,20,21,22,23].forEach(p=>renderPoint(p,ui.topRight,false));
-  [11,10,9,8,7,6].forEach(p=>renderPoint(p,ui.bottomLeft,true));
-  [5,4,3,2,1,0].forEach(p=>renderPoint(p,ui.bottomRight,true));
+  [12,13,14,15,16,17].forEach(p=>renderPoint(p,ui.topLeft,false,destinations));
+  [18,19,20,21,22,23].forEach(p=>renderPoint(p,ui.topRight,false,destinations));
+  [11,10,9,8,7,6].forEach(p=>renderPoint(p,ui.bottomLeft,true,destinations));
+  [5,4,3,2,1,0].forEach(p=>renderPoint(p,ui.bottomRight,true,destinations));
   renderBar(ui.bar1,1);renderBar(ui.bar2,2);
   ui.off1.textContent=state.borneOff[0];ui.off2.textContent=state.borneOff[1];
   for(const [player,button] of [[1,ui.offButton1],[2,ui.offButton2]]){
-    const canBearOff=legalNextMoves(state).some(x=>x.move.from!== 'bar'&&x.move.to==='off'&&state.currentPlayer===player);
+    const canBearOff=legal.some(x=>x.move.from!== 'bar'&&x.move.to==='off'&&state.currentPlayer===player);
     button.classList.toggle('ready',canBearOff);
     button.setAttribute('aria-label',(player===1?'Spieler 1':'Spieler 2')+' – Stein abtragen, bereits abgetragen: '+state.borneOff[player-1]);
   }
@@ -310,12 +320,12 @@ function selectSource(from) {
   ui.moveHelp.textContent='Mögliche Ziele: '+destinations.join(' · ');
 }
 function performMove(from,die) {
-  const next=playLegalMove(state,from,die);if(!next)return;
+  const next=playLegalMove(state,from,die);if(!next)return;turnStart=cloneState(state);
   state=next;selectedFrom=null;turnHasMoved=true;
   ui.message.textContent=from==='bar'?'Stein von der Stange eingesetzt.':'Zug ausgeführt.';
   if(state.winner){saveCurrent();finishGame(state.winner,state.result);return;}
   render();saveCurrent();
-  if(!state.remainingDice.length || !legalNextMoves(state).length){ui.message.textContent='Alle möglichen Würfel genutzt.';setTimeout(completeTurn,400);}
+  if(!state.remainingDice.length || !legalNextMoves(state).length){ui.message.textContent='Alle möglichen Würfel genutzt.';later(completeTurn,400);}
   else {ui.undo.disabled=false;ui.moveHelp.textContent='Wähle den nächsten Stein für deinen Zug.';}
 }
 function tapOff(player) {
@@ -338,7 +348,7 @@ function render() {
   ui.finish.disabled=!state.remainingDice.length||busy||legalNextMoves(state).length>0;
   ui.diceLog.textContent=settings?.diceHistory?diceHistory.map(x=>(x.player===1?'S1':'S2')+' '+x.dice.join('/') ).join('   ·   '):'';
   if(state.remainingDice.length){showBoardDice(state.currentPlayer,state.remainingDice,false);ui.dice1.textContent=state.remainingDice[0]??'–';ui.dice2.textContent=state.remainingDice[1]??'–';ui.diceExtras.innerHTML=state.remainingDice.length>2?'<span>×'+state.remainingDice.length+'</span>':'';}
-  if(!state.remainingDice.length&& !state.opening){ui.dice1.textContent='–';ui.dice2.textContent='–';ui.diceExtras.innerHTML='';}
+  if(!state.remainingDice.length&& !state.opening){clearBoardDice();ui.dice1.textContent='–';ui.dice2.textContent='–';ui.diceExtras.innerHTML='';}
 }
 function undoTurn() {
   if(!turnStart||!turnHasMoved||busy)return;

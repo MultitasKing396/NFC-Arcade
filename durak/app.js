@@ -25,7 +25,7 @@ const handSeen = new Set();
 let aiTimer = 0;
 let actionMessage = "";
 let actionMessageTimer = 0;
-let pickupEvent = null;
+let pickupEvent = null, renderedPickup = null;
 let pickupTimer = 0;
 let savedResult = false;
 const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -104,9 +104,7 @@ function renderSeats() {
       '<span class="seat-light"></span></div>';
   }).join("");
 }
-function cardOrigin(index) {
-  return index === 0 ? "from-human" : index === 1 ? "from-west" : index === 2 ? (game.players.length === 3 ? "from-east" : "from-north") : "from-east";
-}
+function cardOrigin(index) {return index===0?"from-human":"from-"+seatPosition(index);}
 function renderPairs() {
   const existing = new Map(Array.from(ui.pairs.querySelectorAll(".pair-slot")).map(node=>[node.dataset.pairId,node]));
   const liveIds = new Set();
@@ -144,45 +142,26 @@ function renderPairs() {
   for (const [id,node] of existing) if (!liveIds.has(id)) node.remove();
 }
 function renderHand() {
-  const hand = Engine.sortHand(game.players[0].hand.slice());
-  ui.hand.innerHTML = hand.map((card,index) => {
-    const selected = card.id === selectedCard;
-    const arriving = !handSeen.has(card.id);
-    handSeen.add(card.id);
-    const rotation = ((index - (hand.length - 1) / 2) * 1.7).toFixed(2);
-    return '<button type="button" class="hand-card ' + (selected ? "selected" : "") + (arriving ? " deal-in" : "") + '" data-card-id="' + escapeHTML(card.id) + '" aria-label="' + escapeHTML(Engine.cardName(card)) + '" aria-pressed="' + selected + '" style="--card-rotation:' + rotation + 'deg">' +
-      cardFace(card) + '</button>';
-  }).join("");
-  $("handCount").textContent = hand.length + (hand.length === 1 ? " KARTE" : " KARTEN");
-  $("humanAvatar").textContent = initials(profile.name);
-  $("humanName").textContent = profile.name;
+ const hand=Engine.sortHand(game.players[0].hand.slice()), existing=new Map([...ui.hand.children].map(node=>[node.dataset.cardId,node]));
+ ui.hand.classList.toggle("crowded",hand.length>9);
+ for(const [id,node] of existing)if(!hand.some(c=>c.id===id))node.remove();
+ hand.forEach((card,index)=>{
+  let node=existing.get(card.id); const selected=card.id===selectedCard;
+  if(!node){node=document.createElement("button");node.type="button";node.className="hand-card"+(!handSeen.has(card.id)?" deal-in":"");node.dataset.cardId=card.id;node.innerHTML=cardFace(card);node.setAttribute("aria-label",Engine.cardName(card));handSeen.add(card.id);}
+  node.classList.toggle("selected",selected);node.setAttribute("aria-pressed",selected);node.style.setProperty("--card-rotation",((index-(hand.length-1)/2)*1.7)+"deg");if(ui.hand.children[index]!==node)ui.hand.insertBefore(node,ui.hand.children[index]||null);
+ });
+ $("handCount").textContent=hand.length+" KARTEN";$("humanAvatar").textContent=initials(profile.name);$("humanName").textContent=profile.name;
 }
-function controlButton(action,label,kind,disabled,icon) {
-  return '<button type="button" class="action-button ' + kind + '" data-action="' + action + '" ' + (disabled ? "disabled" : "") + '>' +
-    (icon ? '<span class="action-icon">' + icon + '</span>' : "") + '<span>' + label + '</span></button>';
+const glyphs={attack:"M4 20L20 4M8 4h12v12",finish:"M4 12l5 5L20 6",defend:"M12 3l8 3v7c0 4-4 7-8 9-4-2-8-5-8-9V6z",transfer:"M4 7h15l-5-5m5 5-5 5M20 17H5l5 5m-5-5 5-5",take:"M12 3v16m-7-7 7 7 7-7"};
+function controlButton(action,label,kind,disabled) {
+ return '<button type="button" class="action-button '+kind+'" data-action="'+action+'" '+(disabled?'disabled':'')+'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[action]+'"/></svg><span>'+label+'</span></button>';
 }
-function renderControls() {
-  const actor = Engine.currentActor(game);
-  const human = actor === 0;
-  const card = selectedCardData();
-  let html = "";
-  if (game.phase === "attack") {
-    const canPlay = !!(human && card && Engine.legalAttacks(game,0).some(item=>item.id===card.id));
-    const canFinish = !!(human && game.table.length && !Engine.openPairs(game).length);
-    html += controlButton("attack","Angreifen","primary",!canPlay,"↗");
-    html += controlButton("finish","Angriff beenden","secondary",!canFinish,"✓");
-    html += '<span class="control-hint">' + (human ? (game.table.length ? "Weitere Karte anlegen oder Angriff beenden" : "Karte antippen oder auf den Tisch ziehen") : escapeHTML(game.players[actor].name) + " ist am Zug – deine Aktionen sind pausiert.") + '</span>';
-  } else {
-    const index = pairTarget();
-    const canDefend = !!(human && card && Engine.legalDefenses(game,0,index).some(item=>item.card.id===card.id));
-    const canPass = !!(human && card && game.variant === "perevodnoy" && Engine.canTransfer(game,0,card.id));
-    const canTake = !!(human && game.table.length);
-    html += controlButton("defend","Verteidigen","primary",!canDefend,"⌁");
-    html += controlButton("transfer",game.variant === "perevodnoy" ? "Weitergeben" : "Weitergeben · Perevodnoy","secondary",!canPass,"↗");
-    html += controlButton("take","Aufnehmen","danger",!canTake,"↓");
-    html += '<span class="control-hint">' + (human ? (game.variant !== "perevodnoy" ? "Weitergeben ist nur mit Perevodnoy möglich." : index >= 0 ? "Wähle eine passende Karte oder nimm auf." : "Keine offene Karte") : escapeHTML(game.players[actor].name) + " ist am Zug – deine Aktionen sind pausiert.") + '</span>';
-  }
-  ui.actions.innerHTML = html;
+function renderControls(){
+ const human=Engine.currentActor(game)===0, card=selectedCardData(), attack=game.phase==="attack", defense=game.phase==="defend", index=pairTarget();
+ const buttons=[controlButton("attack","Angreifen","primary",!(human&&attack&&card&&Engine.legalAttacks(game,0).some(c=>c.id===card.id))),controlButton("finish","Beenden","secondary",!(human&&attack&&game.table.length&&!Engine.openPairs(game).length)),controlButton("defend","Abwehren","primary",!(human&&defense&&card&&Engine.legalDefenses(game,0,index).some(c=>c.card.id===card.id)))];
+ if(game.variant==="perevodnoy")buttons.push(controlButton("transfer","Schieben","secondary",!(human&&defense&&card&&Engine.canTransfer(game,0,card.id))));
+ buttons.push(controlButton("take","Aufnehmen","danger",!(human&&defense&&game.table.length)));
+ ui.actions.innerHTML=buttons.join("");
 }
 function renderStageInfo() {
   const total = Engine.deckCount(game);
@@ -213,6 +192,7 @@ function renderPickupFlight() {
   if (!host) return;
   if (!pickupEvent) { host.innerHTML = ""; return; }
   const event = pickupEvent;
+  if(renderedPickup===event)return;renderedPickup=event;
   const stage = document.querySelector(".table-stage");
   const stageRect = stage.getBoundingClientRect();
   const target = event.kind === "discard"
@@ -266,7 +246,6 @@ function scheduleAI() {
   if (!game || game.done) return;
   const actor = Engine.currentActor(game);
   if (actor === null || game.players[actor].human) return;
-  ui.actions.innerHTML = '<div class="waiting-pulse"><i></i><span>' + escapeHTML(game.players[actor].name) + ' denkt nach</span></div>';
   aiTimer = window.setTimeout(() => {
     if (!game || game.done || Engine.currentActor(game) !== actor) return;
     const decision = chooseAction(game,actor);
@@ -540,7 +519,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 $("homeSettings").addEventListener("click",openSettings);
 $("homeStats").addEventListener("click",openStats);
 $("gameMenu").addEventListener("click",()=>{saveCurrent();goHome();});
-ui.profileName.addEventListener("change",()=>{profile.name=(ui.profileName.value||"Spieler").replace(/[<>]/g,"").trim().slice(0,18)||"Spieler";saveProfile(profile);renderHome();});
+ui.profileName.addEventListener("change",()=>{profile.name=(ui.profileName.value||"Spieler").replace(/[<>]/g,"").trim().slice(0,18)||"Spieler";saveProfile(profile);});
 
 renderHome();
 const activeSave = loadGame();

@@ -8,23 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=106">
+<link rel="stylesheet" href="styles.css?v=202">
 <title>Durak. — NFC Arcade</title>
 <script src="../pwa-init.js"></script>
 </head>
 <body>
 <div id="app"><div class="shell">
 <section id="homeScreen" class="home-screen home-sudoku-quality">
-  <header class="sudoku-quality-top">
-    <span class="sq-wordmark">DURAK<span>.</span></span>
-    <span class="sq-byline">NFC ARCADE <i> / </i> BY ALP</span>
-  </header>
-
+  <h1 class="premium-title">Durak.</h1>
   <section class="sq-intro">
-    <div class="sq-title-row">
-      <div><span class="sq-kicker">DAS STRATEGISCHE KARTENSPIEL</span><h1>Durak<span>.</span></h1></div>
-      <span class="sq-edition">01 <i>/ 04</i></span>
-    </div>
     <div class="sq-table-art" aria-label="Dreidimensionale Spielkarten auf einem Kartenspieltisch">
       <div class="sq-table-edge"></div><div class="sq-table-felt"></div>
       <div class="sq-art-glow"></div>
@@ -32,11 +24,11 @@
       <div class="sq-art-card sq-art-ace"><small>A</small><b>♠</b><i>ASS</i></div>
       <div class="sq-art-card sq-art-heart"><small>K</small><b>♥</b><i>KÖNIG</i></div>
       <div class="sq-art-trump">TRUMPF <b>♠</b></div>
-      <div class="sq-art-caption"><span>6 KARTEN</span><i>·</i><span>DEIN ZUG</span><i>·</i><span>DEIN TISCH</span></div>
+
     </div>
   </section>
 
-  <section class="sq-configuration">
+  <button class="premium-play" id="openSetup">Spielen</button><section class="sq-configuration" id="setupSheet" hidden><button type="button" class="premium-close" id="closeSetup">Schließen</button>
     <div class="sq-section-label"><span>SPIELMODUS</span><i></i></div>
     <div class="sq-fields">
       <label class="sq-field sq-name" for="profileName"><span>SPIELERNAME</span><input id="profileName" maxlength="18" autocomplete="nickname" value="Spieler"></label>
@@ -47,14 +39,12 @@
     </div>
     <button class="sq-start" data-action="new-game"><span class="sq-start-icon">▶</span><b>NEUES SPIEL</b><span class="sq-arrow">↗</span></button>
     <button id="resumeGame" class="sq-continue hidden" data-action="resume"><span class="sq-continue-icon">↗</span><b>WEITERSPIELEN</b><span class="sq-arrow">→</span></button>
-  </section>
-
-  <section class="sq-quick-actions">
+  <div class="sq-quick-actions">
     <button id="homeStats" class="sq-quick-tile" type="button"><span class="sq-quick-icon">▥</span><b>STATISTIK</b><span>↗</span></button>
     <button id="homeSettings" class="sq-quick-tile" type="button"><span class="sq-quick-icon">⚙</span><b>EINSTELLUNGEN</b><span>↗</span></button>
-  </section>
+  </div></section>
   <span id="profileInitials" class="hidden" aria-hidden="true"></span><span id="statGames" class="hidden" aria-hidden="true"></span><span id="statWins" class="hidden" aria-hidden="true"></span><span id="statStreak" class="hidden" aria-hidden="true"></span>
-  <footer class="sq-footer">BY <b>ALP</b></footer>
+  <footer class="sq-footer">By Alp</footer>
 </section><section id="gameScreen" class="game-screen hidden">
   <header class="game-top">
     <div class="game-brand">Durak<span>.</span><small id="roundLabel">EINZELPARTIE</small></div>
@@ -94,6 +84,6 @@
   </div>
 </div>
 </div></div>
-<script type="module" src="app.js?v=106"></script>
+<script type="module" src="app.js?v=202"></script><script>const sheet=document.getElementById('setupSheet');document.getElementById('openSetup').onclick=()=>sheet.hidden=false;document.getElementById('closeSetup').onclick=()=>sheet.hidden=true;document.querySelectorAll('[data-action="new-game"],[data-action="resume"]').forEach(b=>b.addEventListener('click',()=>sheet.hidden=true));</script>
 </body>
 </html>

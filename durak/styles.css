@@ -1380,3 +1380,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .sq-quick-tile{height:42px}
 }
 @media(prefers-reduced-motion:reduce){.sq-art-card{animation:none}}
+
+/* Premium release: quiet home, dedicated setup and stable action rail. */
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+[hidden],.hidden{display:none!important}
+#homeScreen.home-screen{height:100dvh;max-height:100dvh;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:22px;padding:24px 20px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#285d4f,#102723 55%,#071612 100%)!important}
+#homeScreen.hidden{display:none!important}
+.premium-title{font:600 clamp(56px,15vw,86px)/1 Georgia,serif;color:#f8eaca;margin:0;text-shadow:0 6px 22px #0008;letter-spacing:-.05em}
+#homeScreen .sq-intro{width:100%;max-width:440px;flex:none;margin:0!important}
+#homeScreen .sq-table-art{width:100%;height:clamp(195px,39vh,310px)!important;margin:0!important;transform:none!important;box-shadow:0 22px 40px #0008}
+.premium-play,.premium-close{height:55px;width:min(100%,360px);font:800 17px system-ui;border-radius:16px;border:1px solid #edcd91;background:linear-gradient(#fae3b2,#c99b52);color:#182a22;box-shadow:0 5px 0 #805a2b,0 12px 25px #0008;cursor:pointer}
+.premium-close{height:42px;width:100%;background:#21392f;color:#f5e1b5;box-shadow:none}
+#homeScreen .sq-configuration:not([hidden]){position:absolute!important;inset:auto 10px max(12px,env(safe-area-inset-bottom)) 10px!important;z-index:90;max-height:85dvh;overflow:auto;background:linear-gradient(145deg,#24463b,#101f1b)!important;border:1px solid #bca16b!important;border-radius:24px;padding:18px!important;box-shadow:0 0 0 100vmax #0009,0 20px 50px #000a}
+#homeScreen .sq-footer{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));color:#d8b576;font-size:12px;letter-spacing:.18em}
+#gameActions.controls{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:60px!important;min-height:60px!important;max-height:60px!important;gap:5px!important;padding:4px 0!important;align-items:stretch}
+#gameActions .action-button{min-width:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:4px 1px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:3px;font-size:clamp(8px,2.4vw,12px)!important;box-sizing:border-box}
+#gameActions .action-button:disabled{opacity:.42;filter:saturate(.4)}
+#gameActions .action-button svg{flex:none}
+#playerHand.crowded{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px!important;align-content:center;justify-items:center;overflow:hidden}
+#playerHand.crowded .hand-card{width:100%!important;height:51px!important;margin:0!important;transform:none!important}
+#playerHand.crowded .playing-card{width:100%!important;height:100%!important}
+#playerHand.crowded .card-center{font-size:15px!important}
+#playerHand.crowded .card-corner{font-size:8px!important}
+#trumpCard .trump-emblem{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;color:#f7e6be!important}
+#trumpCard .trump-emblem.red{color:#ee837d!important}
+#trumpCard .trump-emblem span{font-size:clamp(34px,10vw,50px)!important;text-shadow:0 2px 6px #0007}

@@ -17,7 +17,7 @@ function loadData(){
  }catch(error){console.warn('PipeConnect save migration:',error);return clone(DEFAULT)}
 }
 function persist(){
- try{data.session=session?clone(session):null;localStorage.setItem(SAVE_KEY,JSON.stringify(data))}
+ try{if(session)data.session=clone(session);localStorage.setItem(SAVE_KEY,JSON.stringify(data))}
  catch(error){console.warn('PipeConnect save failed:',error);toast('Spielstand konnte nicht gespeichert werden.')}
 }
 function toast(message){
@@ -48,7 +48,7 @@ function updateHome(){
  const saved=data.session&&data.session.id&&!data.progress.completed[data.session.id],id=saved?data.session.id:nextAvailableLevel();
  $('continue-title').textContent=saved?'Weiter spielen':id===1?'Spiel starten':id===null?'Kampagne ansehen':'Weiter';
  $('continue-subtitle').textContent=saved?'Level '+String(id).padStart(2,'0')+' fortsetzen':id===null?'Alle 100 Level abgeschlossen':'Level '+String(id).padStart(2,'0')+' wartet';
- $('continue-button').querySelector('span:nth-child(2)').textContent=saved?'WEITER SPIELEN':id===null?'KAMPAGNE ANSEHEN':id===1?'LEVEL 01 STARTEN':'LEVEL '+String(id).padStart(2,'0')+' STARTEN';
+ $('continue-button').querySelector('span').textContent=saved?'WEITER SPIELEN':id===null?'KAMPAGNE ANSEHEN':id===1?'LEVEL 01 STARTEN':'LEVEL '+String(id).padStart(2,'0')+' STARTEN';
  const completed=completedCount();
  $('home-progress').textContent=String(completed).padStart(2,'0')+' / 100';
  const progressDetail=$('home-progress-detail'),progressBar=$('home-progressbar'),progressTrack=progressBar&&progressBar.parentElement;
@@ -115,7 +115,7 @@ function updateGameUI(analysis){
  $('progress-bar').style.width=(total?visited/total*100:0)+'%';
  $('flow-title').textContent=analysis.solved?'SYSTEM GESCHLOSSEN':analysis.activeTiles>1?'WASSER FLIESST':'QUELLE BEREIT';
  $('flow-count').textContent=analysis.solved?'100%':Math.round(total?visited/total*100:0)+'%';
- setStatus(analysis.message,analysis.solved?'success':analysis.leaks?'leak':'idle');
+ setStatus(analysis.message,analysis.solved?'success':analysis.leaks.length?'leak':'idle');
  $('instruction-text').textContent=selectedIndex>=0&&session.board[selectedIndex]&&session.board[selectedIndex].kind==='block'
   ?'Dieses Feld ist fest. Greife ein farbiges Rohr.'
   :'Antippen dreht ein Rohr. Gedrückt halten und auf ein beliebiges freies Feld ziehen.';
@@ -176,7 +176,7 @@ function completeLevel(result){
  if(!wasDone){data.progress.totalMoves=(data.progress.totalMoves||0)+moves;data.progress.totalHints=(data.progress.totalHints||0)+(session.hints||0);data.progress.attempts=(data.progress.attempts||0)+1}
  for(let w=1;w<5;w++)if(data.progress.unlockedWorld===w&&progressCount(w)>=15)data.progress.unlockedWorld=w+1;
  const newly=data.progress.unlockedWorld>currentLevel.world,next=id<100?id+1:null,canNext=!!(next&&Math.ceil(next/20)<=data.progress.unlockedWorld);
- session=null;busy=false;finishing=false;persist();updateHome();
+ session=null;data.session=null;busy=false;finishing=false;persist();updateHome();
  const msg=id===100?'Du hast alle 100 Level gemeistert. Das Netzwerk ist vollständig.':'Level '+String(id).padStart(2,'0')+' abgeschlossen – '+moves+' Züge.';
  openModal({eyebrow:newly?'NEUE WELT FREIGESCHALTET':'SYSTEM VOLLSTÄNDIG',title:id===100?'The Core bezwungen':'Leitung geschlossen',message:msg,
   extra:'<div class="result-stars">'+'★'.repeat(stars)+'<span>'+'☆'.repeat(3-stars)+'</span></div><div class="result-data"><span>'+moves+' ZÜGE</span><span>PAR '+currentLevel.par+'</span></div>',
@@ -227,5 +227,7 @@ function boot(){
  updateHome();setScreen('home');
  console.info('PipeConnect new system ready – 100 levels.');
 }
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 boot();
 })();

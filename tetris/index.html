@@ -69,13 +69,13 @@ button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:mani
 @media(max-height:700px){#app{gap:7px;padding-top:calc(var(--safeT) + 5px);padding-bottom:calc(var(--safeB) + 5px)}.app-header{min-height:35px}.metric{padding:6px 8px}.board-shell{height:100%;width:auto}.rail-card{padding:6px}.rail-card canvas{height:55px}.action{height:44px}.logo-scene{height:150px}.home-panel{margin-top:8px;padding:12px}.home-foot{margin-top:12px}}
 @media(max-width:360px){#app{padding-left:10px;padding-right:10px}.board-shell{height:100%;width:auto}.rail{width:78px;flex-basis:78px}.metric{padding:7px 6px}.rail-card canvas{height:58px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style>
+.board-shell{aspect-ratio:1/2;width:auto;height:auto;max-height:none;max-width:none;padding:6px;border-radius:12px;background:linear-gradient(145deg,#6776af,#202335 44%,#766fb1)}#board{border-radius:8px;aspect-ratio:1/2}.rail{gap:7px}.rail-card{border-radius:9px;background:linear-gradient(150deg,#24263a,#151621)}.rail-card canvas{height:45px}.rail .icon-btn{width:100%;height:38px;border-radius:8px}.rail-hint{display:none}#difficultyLive{width:100%;font-size:11px;background:#1a2039;border:1px solid #8794d4;border-radius:7px;color:white;padding:8px 2px}.home-inner{gap:13px}.home-title{order:0;font-size:clamp(54px,15vw,80px);letter-spacing:-.08em}.logo-scene{width:clamp(105px,21svh,180px);height:clamp(210px,42svh,360px);margin:0;pointer-events:none;overflow:hidden;display:block}.preview-cube{height:100%;width:100%;aspect-ratio:1/2;animation:none;transform:none;filter:none;padding:0}.preview-cube:before{display:none}.preview-cube-face{position:relative;width:100%;height:100%;transform:none;padding:5px;border-radius:11px;box-shadow:0 12px 40px #000b,0 0 32px #545ffa47;background:#454b74}.preview-cube-face:after{display:none}#homePreview{height:100%;width:100%;aspect-ratio:1/2;border-radius:6px}.home-panel{margin:0;background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}.home-foot{letter-spacing:.14em;text-transform:none}.home-inner{max-width:290px}#home{background:radial-gradient(ellipse at 50% 40%,#282944,#080913 70%)}#home:before,#home:after{display:none}body{background:radial-gradient(ellipse at 40% -10%,#2c274a,#111222 45%,#080913 90%)}#app:before{opacity:.08}.action{border-radius:10px}.brand-icon{background:linear-gradient(140deg,#7666fe,#393668)}@media(max-height:700px){.logo-scene{height:clamp(175px,35svh,240px);width:clamp(87px,17.5svh,120px)}.home-title{font-size:48px}.rail-card canvas{height:36px}} </style>
 </head>
 <body>
 <div id="app">
  <header class="app-header">
   <div class="brand"><div class="brand-icon">T</div><div class="brand-name">TETRIS<span>.</span></div></div>
-  <div class="top-right"><div class="level-pill" id="levelPill">LEVEL 01</div><button class="icon-btn" id="pause" aria-label="Pause">Ⅱ</button></div>
+  <div class="top-right"><div class="level-pill" id="levelPill">LEVEL 01</div></div>
  </header>
  <section class="scorebar">
   <div class="metric"><small>PUNKTE</small><strong id="score">000000</strong></div>
@@ -83,24 +83,23 @@ button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:mani
   <div class="metric"><small>LINIEN</small><strong id="lines">00</strong></div>
  </section>
  <main class="arena">
-  <div class="board-shell"><canvas id="board" width="300" height="546"></canvas></div>
+  <div class="board-shell"><canvas id="board" width="300" height="600"></canvas></div>
   <aside class="rail">
    <div class="rail-card"><small>NÄCHSTER</small><canvas id="next" width="100" height="74"></canvas></div>
    <div class="rail-card"><small>HOLD</small><canvas id="hold" width="100" height="74"></canvas></div>
    <div class="rail-card"><small>LEVEL</small><div class="rail-number" id="level">1</div><div class="rail-hint">STEIGT MIT JEDER 10. LINIE</div></div>
    <div class="rail-card"><small>GESCHWINDIGKEIT</small><button class="speed-control" id="speed" type="button" aria-label="Geschwindigkeit ändern">1×</button><div class="rail-hint">ANTIPPEN ZUM ÄNDERN</div></div>
-  </aside>
+  <select id="difficultyLive" aria-label="Schwierigkeit"><option value="easy">Relaxed</option><option value="normal">Classic</option><option value="fast">Turbo</option><option value="extreme">Insane</option></select><button class="icon-btn" id="pause" aria-label="Pause">Ⅱ</button></aside>
  </main>
  <div class="actions"><button class="action primary" id="drop">↓ <span>DROP</span></button><button class="action" id="holdBtn">◇ <span>HOLD</span></button></div>
  <div id="toast"></div>
- <footer class="game-footer">by Alp</footer>
+
 </div>
 <section id="home">
  <div class="home-inner">
-  <div class="logo-scene"><div class="preview-cube"><div class="preview-cube-face"><canvas id="homePreview" width="180" height="190"></canvas></div></div></div>
-  <div class="home-title">TETRIS<span>.</span></div>
+  <div class="home-title">Tetris<span>.</span></div><div class="logo-scene"><div class="preview-cube"><div class="preview-cube-face"><canvas id="homePreview" width="200" height="400"></canvas></div></div></div>
   <div class="home-panel">
-   <label for="startDifficulty">SPIELTEMPO WÄHLEN</label>
+
    <select id="startDifficulty"><option value="easy">RELAXED</option><option value="normal" selected>CLASSIC</option><option value="fast">TURBO</option><option value="extreme">INSANE</option></select>
    <button class="start-button" id="newGame">START GAME&nbsp; →</button>
    <button id="resume">SPIEL FORTSETZEN</button>
@@ -109,113 +108,6 @@ button,select{font:inherit}button{color:inherit;cursor:pointer;touch-action:mani
  </div>
 </section>
 <section id="overlay" hidden><div class="dialog"><h2 id="dialogTitle">PAUSE</h2><p id="dialogText">Dein Spiel wartet auf dich.</p><button class="action primary" id="continue">WEITERSPIELEN</button><button class="action" id="restart">NEU STARTEN</button><button class="action" id="toMenu">ZUM MENÜ</button></div></section>
-<script>
-(()=>{"use strict";
-const $=id=>document.getElementById(id),W=10,H=20,KEY="nfcArcadeTetrisNextV2",BEST="nfcArcadeTetrisBestV2";
-const SHAPES={I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]};
-const COLORS={I:["#72f6f0","#27b9d1"],O:["#ffe58d","#e9a83f"],T:["#d19aff","#8658e9"],S:["#a5ffb6","#36c77a"],Z:["#ff9bba","#e34e85"],J:["#91baff","#497ce6"],L:["#ffc08c","#ed8248"]};
-const DIFF={easy:{speed:850,fall:.88},normal:{speed:690,fall:.86},fast:{speed:480,fall:.84},extreme:{speed:320,fall:.82}};
-let grid,active,nextType,held=null,canHold=true,bag=[],score=0,lines=0,level=1,mode="normal",speedMultiplier=1,running=false,paused=false,over=false,last=0,acc=0,raf=0,gesture=null,particles=[],clearRows=[],clearUntil=0;
-const board=$("board"),ctx=board.getContext("2d"),nctx=$("next").getContext("2d"),hctx=$("hold").getContext("2d");
-function empty(){return Array.from({length:H},()=>Array(W).fill(null))}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function pick(){if(!bag.length)bag=shuffle(Object.keys(SHAPES));return bag.pop()}
-function clone(m){return m.map(r=>r.slice())}
-function makePiece(type){return {type,m:clone(SHAPES[type]),x:Math.floor((W-SHAPES[type][0].length)/2),y:-1}}
-function rotate(m){return m[0].map((_,i)=>m.map(r=>r[i]).reverse())}
-function collides(p,dx=0,dy=0,m=p.m){for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]){const xx=p.x+x+dx,yy=p.y+y+dy;if(xx<0||xx>=W||yy>=H||(yy>=0&&grid[yy][xx]))return true}return false}
-function spawn(){active=makePiece(nextType||pick());nextType=pick();canHold=true;if(collides(active)){finish()}drawMini(nctx,nextType);update()}
-function reset(){grid=empty();bag=[];score=0;lines=0;level=1;held=null;particles=[];clearRows=[];clearUntil=0;over=false;paused=false;acc=0;spawn();update()}
-function drawHomePreview(){
- const cv=$("homePreview"),g=cv.getContext("2d");
- g.clearRect(0,0,cv.width,cv.height);
- let hasStarted=false,s=null;
- try{hasStarted=localStorage.getItem("nfcArcadeTetrisHasStartedV2")==="1";s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
- const hasSavedGame=hasStarted&&s&&s.v===2&&Array.isArray(s.grid)&&s.grid.length===H&&(s.score>0||s.lines>0||s.grid.some(row=>Array.isArray(row)&&row.some(Boolean)));
- const drawBlock=(type,x,y,cw,ch,glow=10)=>{
-  const [a,b]=COLORS[type]||COLORS.T,px=x*cw,py=y*ch,bw=cw-1.6,bh=ch-1.6;
-  const grad=g.createLinearGradient(px,py,px+bw,py+bh);
-  grad.addColorStop(0,"#ffffffa8");grad.addColorStop(.14,a);grad.addColorStop(.7,a);grad.addColorStop(1,b);
-  g.save();g.shadowColor=a;g.shadowBlur=glow;g.fillStyle=grad;g.beginPath();g.roundRect(px+.8,py+.8,bw,bh,Math.min(4,bw*.2));g.fill();
-  g.shadowBlur=0;g.strokeStyle="#ffffffb0";g.lineWidth=.8;g.stroke();
-  g.fillStyle="#ffffff45";g.beginPath();g.roundRect(px+2,py+1.5,bw-4,Math.max(2,bh*.17),2);g.fill();g.restore();
- };
- if(hasSavedGame){
-  const cols=10,rows=20,cw=16,ch=9.35,left=10,top=1;
-  const bg=g.createLinearGradient(0,0,180,190);bg.addColorStop(0,"#09132f");bg.addColorStop(1,"#070b20");
-  g.fillStyle=bg;g.fillRect(0,0,180,190);g.strokeStyle="#8497e333";g.lineWidth=.8;
-  for(let x=0;x<=cols;x++){g.beginPath();g.moveTo(left+x*cw,top);g.lineTo(left+x*cw,top+rows*ch);g.stroke()}
-  for(let y=0;y<=rows;y++){g.beginPath();g.moveTo(left,top+y*ch);g.lineTo(left+cols*cw,top+y*ch);g.stroke()}
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(s.grid[y][x])drawBlock(s.grid[y][x],left/cw+x,y,cw,ch,5);
-  if(s.active&&SHAPES[s.active.type])for(let y=0;y<s.active.m.length;y++)for(let x=0;x<s.active.m[y].length;x++)if(s.active.m[y][x]&&s.active.y+y>=0)drawBlock(s.active.type,left/cw+s.active.x+x,s.active.y+y,cw,ch,9);
-  return;
- }
- // A purpose-built hero illustration: a compact 10 x 9 window, not the tall gameplay board.
- const cols=10,rows=9,left=10,top=8,cw=16,ch=19;
- const bg=g.createLinearGradient(0,0,180,190);bg.addColorStop(0,"#080f2b");bg.addColorStop(.55,"#070d25");bg.addColorStop(1,"#101039");
- g.fillStyle=bg;g.fillRect(0,0,180,190);
- g.save();g.shadowColor="#4c64ff35";g.shadowBlur=18;g.strokeStyle="#91a5ff20";g.lineWidth=1;
- for(let x=0;x<=cols;x++){g.beginPath();g.moveTo(left+x*cw,top);g.lineTo(left+x*cw,top+rows*ch);g.stroke()}
- for(let y=0;y<=rows;y++){g.beginPath();g.moveTo(left,top+y*ch);g.lineTo(left+cols*cw,top+y*ch);g.stroke()}
- g.restore();
- // Floating magenta T tetromino.
- [[4,0],[3,1],[4,1],[5,1]].forEach(([x,y])=>drawBlock("T",left/cw+x,y,cw,ch,16));
- // Dense, irregular stack at the bottom, matching the reference composition.
- const stack=[
-  ["I",0,5],["I",0,6],["I",0,7],["I",0,8],
-  ["J",1,7],["J",1,8],
-  ["O",2,7],["O",3,7],["O",2,8],["O",3,8],
-  ["S",5,6],["S",4,7],["S",5,7],["S",5,8],
-  ["Z",7,7],["Z",6,8],["Z",7,8],
-  ["L",9,6],["L",8,7],["L",9,7],["L",9,8]
- ];
- for(const [type,x,y] of stack)drawBlock(type,left/cw+x,y,cw,ch,14);
-}
-function bestVal(){try{return +(JSON.parse(localStorage.getItem(BEST)||"{}")[mode]||0)}catch(_){return 0}}
-function update(){ $("score").textContent=String(score).padStart(6,"0");$("best").textContent=String(Math.max(score,bestVal())).padStart(6,"0");$("lines").textContent=String(lines).padStart(2,"0");$("level").textContent=level;$("levelPill").textContent="LEVEL "+String(level).padStart(2,"0");$("speed").textContent=String(speedMultiplier).replace(/\.0$/,"")+"×";drawMini(hctx,held); }
-function save(){try{if(!grid||!active)return;localStorage.setItem(KEY,JSON.stringify({v:2,grid,active,nextType,held,canHold,bag,score,lines,level,mode,speedMultiplier}))}catch(_){}}
-function restore(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(!s||s.v!==2||!Array.isArray(s.grid)||s.grid.length!==H||!s.active||!SHAPES[s.active.type])return false;grid=s.grid;active=s.active;nextType=s.nextType;held=s.held;canHold=s.canHold;bag=s.bag||[];score=s.score||0;lines=s.lines||0;level=s.level||1;mode=s.mode||"normal";speedMultiplier=s.speedMultiplier||1;$("startDifficulty").value=mode;running=true;paused=false;over=false;acc=0;update();drawMini(nctx,nextType);return true}catch(_){return false}}
-function drawCell(c,x,y,cw,ch,alpha=1){if(!c)return;const [a,b]=COLORS[c]||["#fff","#888"],px=x*cw,py=y*ch,size=Math.min(cw,ch);ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor=a;ctx.shadowBlur=size*.22;const g=ctx.createLinearGradient(px,py,px+size,py+size);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(px+1.3,py+1.3,cw-2.6,ch-2.6,Math.max(2,size*.18));ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="#ffffff55";ctx.lineWidth=Math.max(1,size*.035);ctx.stroke();ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.roundRect(px+cw*.18,py+ch*.12,cw*.62,ch*.12,Math.max(1,ch*.06));ctx.fill();ctx.restore()}
-function render(now=0){const cw=board.width/W,ch=board.height/H;ctx.clearRect(0,0,board.width,board.height);ctx.fillStyle="#0a1028";ctx.fillRect(0,0,board.width,board.height);
-ctx.strokeStyle="#8294dc13";ctx.lineWidth=1;for(let x=1;x<W;x++){ctx.beginPath();ctx.moveTo(x*cw,0);ctx.lineTo(x*cw,board.height);ctx.stroke()}for(let y=1;y<H;y++){ctx.beginPath();ctx.moveTo(0,y*ch);ctx.lineTo(board.width,y*ch);ctx.stroke()}
-for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x])drawCell(grid[y][x],x,y,cw,ch);
-if(active&&!over){let ghost={...active,y:active.y};while(!collides(ghost,0,1))ghost.y++;for(let y=0;y<ghost.m.length;y++)for(let x=0;x<ghost.m[y].length;x++)if(ghost.m[y][x]&&ghost.y+y>=0){ctx.strokeStyle=(COLORS[ghost.type][0])+"88";ctx.lineWidth=1.5;ctx.strokeRect((ghost.x+x)*cw+2,(ghost.y+y)*ch+2,cw-4,ch-4)}for(let y=0;y<active.m.length;y++)for(let x=0;x<active.m[y].length;x++)if(active.m[y][x]&&active.y+y>=0)drawCell(active.type,active.x+x,active.y+y,cw,ch)}
-if(clearRows.length&&now<clearUntil){const p=(clearUntil-now)/240;ctx.fillStyle="rgba(255,255,255,"+(1-p)*.7+")";for(const y of clearRows)ctx.fillRect(0,y*ch,board.width,ch)}
-for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--}ctx.globalAlpha=1;ctx.shadowBlur=0;particles=particles.filter(p=>p.life>0);if(particles.length)requestAnimationFrame(renderParticles)}
-function renderParticles(){if(particles.length&&running){render(performance.now())}}
-function drawMini(c,type){c.clearRect(0,0,c.canvas.width,c.canvas.height);if(!type)return;const m=SHAPES[type],size=Math.min(19,Math.floor(62/Math.max(m.length,m[0].length))),ox=(c.canvas.width-m[0].length*size)/2,oy=(c.canvas.height-m.length*size)/2;const [a,b]=COLORS[type];for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]){const px=ox+x*size,py=oy+y*size,g=c.createLinearGradient(px,py,px+size,py+size);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.shadowColor=a;c.shadowBlur=8;c.beginPath();c.roundRect(px+1,py+1,size-2,size-2,4);c.fill();c.shadowBlur=0;c.strokeStyle="#ffffff66";c.stroke()}}
-function lock(){for(let y=0;y<active.m.length;y++)for(let x=0;x<active.m[y].length;x++)if(active.m[y][x]){const yy=active.y+y;if(yy<0){finish();return}grid[yy][active.x+x]=active.type}
-const full=[];for(let y=H-1;y>=0;y--)if(grid[y].every(Boolean))full.push(y);
-if(full.length){const points=[0,100,300,500,800][full.length]||800;score+=points*level;lines+=full.length;clearRows=full.slice();clearUntil=performance.now()+240;for(const y of full)for(let x=0;x<W;x++)particles.push({x:(x+.5)*board.width/W,y:(y+.5)*board.height/H,vx:(Math.random()-.5)*5,vy:(Math.random()-.7)*4,life:30+Math.random()*18,max:48,r:2+Math.random()*3,color:COLORS[grid[y][x]][0]});grid=grid.filter((_,i)=>!full.includes(i));while(grid.length<H)grid.unshift(Array(W).fill(null));level=1+Math.floor(lines/10);toast(full.length===4?"TETRIS!":full.length+" LINIEN!")}
-spawn();update();save()}
-function finish(){running=false;over=true;paused=false;cancelAnimationFrame(raf);try{const b=JSON.parse(localStorage.getItem(BEST)||"{}");b[mode]=Math.max(b[mode]||0,score);localStorage.setItem(BEST,JSON.stringify(b))}catch(_){}update();$("dialogTitle").textContent="GAME OVER";$("dialogText").textContent="Du hast "+score.toLocaleString("de-DE")+" Punkte erreicht."; $("continue").hidden=true;$("overlay").hidden=false;save()}
-function move(dx){if(!running||paused||!active)return;if(!collides(active,dx,0)){active.x+=dx;render();}}
-function down(soft=false){if(!running||paused||!active)return;if(!collides(active,0,1)){active.y++;if(soft)score++;}else lock();update();render()}
-function hardDrop(){if(!running||paused)return;let n=0;while(!collides(active,0,1)){active.y++;n++}score+=n*2;lock();render()}
-function turn(){if(!running||paused)return;let m=rotate(active.m),k=0;for(const [dx,dy] of [[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1]])if(!collides(active,dx,dy,m)){active.m=m;active.x+=dx;active.y+=dy;k=1;break}if(k)render()}
-function hold(){if(!running||paused||!canHold)return;const old=active.type;if(held){active=makePiece(held);if(collides(active)){finish();return}}else spawn();held=old;canHold=false;drawMini(hctx,held);render();save()}
-function interval(){return Math.max(55,DIFF[mode].speed*Math.pow(DIFF[mode].fall,level-1)/speedMultiplier)}
-function loop(t){if(!running||paused)return;const dt=Math.min(60,t-last);last=t;acc+=dt;if(acc>=interval()){acc=0;down(false)}render(t);raf=requestAnimationFrame(loop)}
-function start(){running=true;paused=false;over=false;$("overlay").hidden=true;$("continue").hidden=false;last=performance.now();acc=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);save()}
-function pause(){if(!running||paused)return;paused=true;cancelAnimationFrame(raf);save();drawHomePreview();$("dialogTitle").textContent="PAUSE";$("dialogText").textContent="Dein Spiel bleibt genau hier."; $("continue").hidden=false;$("overlay").hidden=false;save()}
-function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),850)}
-function newGame(){try{localStorage.setItem("nfcArcadeTetrisHasStartedV2","1")}catch(_){}mode=$("startDifficulty").value;speedMultiplier=1;reset();$("home").classList.add("out");setTimeout(()=>$("home").hidden=true,360);start()}
-$("newGame").addEventListener("click",newGame);
-$("resume").addEventListener("click",()=>{if(restore()){$("home").classList.add("out");setTimeout(()=>$("home").hidden=true,360);start()}else newGame()});
-$("pause").addEventListener("click",pause);$("continue").addEventListener("click",()=>{if(over){newGame();$("overlay").hidden=true;return}$("overlay").hidden=true;start()});
-$("restart").addEventListener("click",()=>{mode=$("startDifficulty").value;reset();$("overlay").hidden=true;start()});
-$("toMenu").addEventListener("click",()=>{running=false;paused=false;cancelAnimationFrame(raf);save();drawHomePreview();$("overlay").hidden=true;$("home").hidden=false;$("home").classList.remove("out");try{$("resume").classList.toggle("show",localStorage.getItem("nfcArcadeTetrisHasStartedV2")==="1"&&!!localStorage.getItem(KEY))}catch(_){}});
-$("drop").addEventListener("click",hardDrop);$("holdBtn").addEventListener("click",hold);$("speed").addEventListener("click",()=>{speedMultiplier=speedMultiplier===1?1.5:speedMultiplier===1.5?2:1;update();save();toast("SPEED "+speedMultiplier+"×")});
-let repeat=null;for(const [id,fn] of [["left",()=>move(-1)],["right",()=>move(1)]]){$(id)?.addEventListener("pointerdown",e=>{e.preventDefault();fn();repeat=setInterval(fn,100)});$(id)?.addEventListener("pointerup",()=>clearInterval(repeat));$(id)?.addEventListener("pointercancel",()=>clearInterval(repeat))}
-board.addEventListener("pointerdown",e=>{if(!running||paused)return;e.preventDefault();gesture={x:e.clientX,y:e.clientY};try{board.setPointerCapture(e.pointerId)}catch(_){}});
-board.addEventListener("pointerup",e=>{if(!gesture)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.max(Math.abs(dx),Math.abs(dy))<12){turn();return}if(Math.abs(dx)>Math.abs(dy)){const n=Math.min(5,Math.max(1,Math.round(Math.abs(dx)/34)));for(let i=0;i<n;i++)move(dx<0?-1:1)}else if(dy>0){if(dy>95)hardDrop();else for(let i=0;i<Math.max(1,Math.floor(dy/26));i++)down(true)}});
-board.addEventListener("pointercancel",()=>gesture=null);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(running)pause();return}if(!running||paused)return;if(e.key==="ArrowLeft"){e.preventDefault();move(-1)}if(e.key==="ArrowRight"){e.preventDefault();move(1)}if(e.key==="ArrowDown"){e.preventDefault();down(true)}if(e.key==="ArrowUp"||e.key==="x")turn();if(e.key===" "){e.preventDefault();hardDrop()}if(e.key.toLowerCase()==="c")hold()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){if(running)pause();save()}});window.addEventListener("pagehide",save);
-reset();$("home").hidden=false;try{if(localStorage.getItem("nfcArcadeTetrisHasStartedV2")==="1"&&localStorage.getItem(KEY))$("resume").classList.add("show")}catch(_){}drawHomePreview();render();
-})();
-document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
-for(const t of ["gesturestart","gesturechange","gestureend"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
-</script>
+<script src="game.js"></script>
 <script src="../pwa-init.js" defer></script>
 </body></html>

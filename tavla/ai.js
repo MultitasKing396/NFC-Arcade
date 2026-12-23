@@ -52,10 +52,12 @@ export function chooseComputerTurn(state, difficulty = 3) {
   }
 
   const opponent = otherPlayer(state.currentPlayer);
-  for (const item of ranked) {
+  ranked.sort((a,b)=>b.value-a.value);
+  const shortlist=ranked.slice(0,12);
+  for (const item of shortlist) {
     const replyRolls = [];
     for (let a = 1; a <= 6; a++) for (let b = a; b <= 6; b++) replyRolls.push([a, b]);
-    let worstReply = Infinity;
+    let expectedReply = 0;
     for (const roll of replyRolls) {
       const replyState = {
         ...item.turn.state,
@@ -65,10 +67,10 @@ export function chooseComputerTurn(state, difficulty = 3) {
       const replies = legalTurnSequences(replyState, replyState.remainingDice);
       const bestReply = replies.reduce((best, reply) =>
         Math.max(best, evaluate(reply.state, opponent)), -Infinity);
-      worstReply = Math.min(worstReply, bestReply);
+      expectedReply += (Number.isFinite(bestReply)?bestReply:evaluate(replyState,opponent))*(roll[0]===roll[1]?1:2)/36;
     }
-    item.value -= worstReply * (difficulty === 5 ? 0.32 : 0.18);
+    item.value -= expectedReply * (difficulty === 5 ? 0.32 : 0.18);
   }
-  ranked.sort((a, b) => b.value - a.value);
-  return ranked[0].turn;
+  shortlist.sort((a, b) => b.value - a.value);
+  return shortlist[0].turn;
 }

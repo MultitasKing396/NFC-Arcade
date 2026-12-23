@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="../manifest.webmanifest">
 <title>Vier gewinnt. — NFC Arcade</title>
-<link rel="stylesheet" href="./style.css?v=physics-controls-materials-20261214">
+<link rel="stylesheet" href="./style.css?v=studio26">
 </head>
 <body data-theme="light" data-board="midnight" data-stones="classic">
 <main class="app-shell" id="appShell">
@@ -24,9 +24,9 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <div class="hero-eyebrow"><span></span> DAS KLASSISCHE STRATEGIEDUELL</div>
-        <h1>VIER<br><em>GEWINNT.</em></h1>
-        <div class="hero-accent"><span></span><i></i><span></span></div>
+
+        <h1>Vier<br><em>gewinnt.</em></h1>
+
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-glow"></div>
@@ -38,16 +38,16 @@
     </section>
 
     <section class="setup-panel" aria-label="Spiel konfigurieren">
-      <div class="section-label"><span>01</span> DEIN SPIEL · DEINE REGELN</div>
+
       <div class="mode-grid">
         <button class="mode-card selected" type="button" data-mode="ai" aria-pressed="true">
           <span class="mode-icon ai-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 8.5 6.5 7M16 8.5 17.5 7M8 14.5h8M9 11h.01M15 11h.01"/><rect x="4" y="5" width="16" height="14" rx="4"/><path d="M12 2v3M2 12h2m16 0h2"/></svg></span>
-          <span class="mode-copy"><b>GEGEN KI</b><small>Fünf Spielstärken</small></span>
+          <span class="mode-copy"><b>GEGEN KI</b></span>
           <span class="mode-check" aria-hidden="true">✓</span>
         </button>
         <button class="mode-card" type="button" data-mode="local" aria-pressed="false">
           <span class="mode-icon duo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.8 19c.5-3.1 2.2-4.7 5.2-4.7s4.7 1.6 5.2 4.7M14.2 14.7c3.7-.8 6.2.7 6.9 4.3"/></svg></span>
-          <span class="mode-copy"><b>ZWEI SPIELER</b><small>Am selben Gerät</small></span>
+          <span class="mode-copy"><b>ZWEI SPIELER</b></span>
           <span class="mode-check" aria-hidden="true">✓</span>
         </button>
       </div>
@@ -72,17 +72,17 @@
 
     <section class="home-actions">
       <button class="primary-button" id="startGame" type="button">
-        <span>SPIEL STARTEN</span><i aria-hidden="true">↗</i>
+        <span>Spielen</span>
       </button>
       <button class="resume-button" id="resumeGame" type="button" hidden>
-        <span class="resume-symbol" aria-hidden="true">↻</span><span>WEITERSPIELEN</span><i aria-hidden="true">→</i>
+        <span class="resume-symbol" aria-hidden="true">↻</span><span>Fortsetzen</span><i aria-hidden="true">→</i>
       </button>
       <div class="utility-row">
         <button type="button" id="openChronicle"><span aria-hidden="true">▤</span> SPIELCHRONIK</button>
-        <button type="button" id="homeSettings"><span aria-hidden="true">⚙</span> EINSTELLUNGEN</button>
+        <button type="button" id="homeSettings">EINSTELLUNGEN</button>
       </div>
     </section>
-    <footer class="home-footer"><span>BY ALP</span></footer>
+    <footer class="home-footer"><span>By Alp</span></footer>
   </section>
 
   <section class="screen history-screen" id="historyView" aria-label="Spielchronik">
@@ -120,10 +120,7 @@
       </div>
       <p class="modal-description" id="resultText"></p>
       <div class="result-series-score" id="resultSeriesScore" hidden></div>
-      <div class="result-inline-actions">
-        <button class="primary-button" id="resultAgain" type="button"><span>REVANCHE</span><i aria-hidden="true">↻</i></button>
-        <button class="secondary-button" id="resultHome" type="button">ZUM MENÜ</button>
-      </div>
+
     </section>
     <div class="turn-panel" id="turnPanel">
       <span class="turn-disc" id="turnDisc"></span>
@@ -152,7 +149,10 @@
         <div class="board-front-edge" aria-hidden="true"></div>
       </div>
     </div>
-    <div class="game-actions">
+    <div class="result-inline-actions">
+        <button class="primary-button" id="resultAgain" type="button"><span>REVANCHE</span><i aria-hidden="true">↻</i></button>
+        <button class="secondary-button" id="resultHome" type="button">ZUM MENÜ</button>
+      </div><div class="game-actions">
       <button class="game-action" id="undoMove" type="button"><span aria-hidden="true">↶</span><b>ZUG ZURÜCK</b></button>
       <button class="game-action primary-action" id="newRound" type="button"><span aria-hidden="true">↻</span><b>NEUE RUNDE</b></button>
     </div>
@@ -175,7 +175,7 @@
 
 
 
-<script src="./game.js?v=physics-controls-materials-20261214" defer></script>
+<script src="./game.js?v=studio26-studio26" defer></script>
 <script src="../pwa-init.js" defer></script>
 </body>
 </html>

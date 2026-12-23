@@ -192,7 +192,7 @@ body:has(#home:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
 <body data-theme="classic">
 <main class="app">
 <section id="home" class="home-screen">
-  <div class="game-logo higherlower" aria-hidden="true"><svg viewBox="0 0 220 170" role="img" aria-label="Zwei Spielkarten mit Hoch-Tief-Pfeil"><defs><linearGradient id="hc1" x2="0" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#e7dcc3"/></linearGradient><linearGradient id="hgold" x2="0" y2="1"><stop stop-color="#ffe9a8"/><stop offset="1" stop-color="#b9823c"/></linearGradient></defs><ellipse cx="110" cy="145" rx="76" ry="10" fill="#0008"/><g transform="rotate(-13 82 82)"><rect x="34" y="17" width="82" height="116" rx="9" fill="#10251e" stroke="#d8b66a" stroke-width="5"/><rect x="40" y="23" width="70" height="104" rx="6" fill="url(#hc1)"/><text x="50" y="48" font-family="Georgia" font-size="24" font-weight="bold" fill="#b63f47">A</text><text x="75" y="99" text-anchor="middle" font-family="Georgia" font-size="47" fill="#b63f47">♥</text></g><g transform="rotate(12 140 82)"><rect x="104" y="17" width="82" height="116" rx="9" fill="#10251e" stroke="#d8b66a" stroke-width="5"/><rect x="110" y="23" width="70" height="104" rx="6" fill="url(#hc1)"/><text x="120" y="48" font-family="Georgia" font-size="24" font-weight="bold" fill="#1e2924">K</text><text x="145" y="99" text-anchor="middle" font-family="Georgia" font-size="47" fill="#1e2924">♠</text></g><path d="M104 9l8-8 8 8M112 1v18M112 151v14m-8-8 8 8 8-8" fill="none" stroke="url(#hgold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h1>Guess the Card.</h1><p class="byline">by Alp</p>
+  <div class="game-logo higherlower" aria-hidden="true"><svg viewBox="0 0 220 170" role="img" aria-label="Zwei Spielkarten mit Hoch-Tief-Pfeil"><defs><linearGradient id="hc1" x2="0" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#e7dcc3"/></linearGradient><linearGradient id="hgold" x2="0" y2="1"><stop stop-color="#ffe9a8"/><stop offset="1" stop-color="#b9823c"/></linearGradient></defs><ellipse cx="110" cy="145" rx="76" ry="10" fill="#0008"/><g transform="rotate(-13 82 82)"><rect x="34" y="17" width="82" height="116" rx="9" fill="#10251e" stroke="#d8b66a" stroke-width="5"/><rect x="40" y="23" width="70" height="104" rx="6" fill="url(#hc1)"/><text x="50" y="48" font-family="Georgia" font-size="24" font-weight="bold" fill="#b63f47">A</text><text x="75" y="99" text-anchor="middle" font-family="Georgia" font-size="47" fill="#b63f47">♥</text></g><g transform="rotate(12 140 82)"><rect x="104" y="17" width="82" height="116" rx="9" fill="#10251e" stroke="#d8b66a" stroke-width="5"/><rect x="110" y="23" width="70" height="104" rx="6" fill="url(#hc1)"/><text x="120" y="48" font-family="Georgia" font-size="24" font-weight="bold" fill="#1e2924">K</text><text x="145" y="99" text-anchor="middle" font-family="Georgia" font-size="47" fill="#1e2924">♠</text></g><path d="M104 9l8-8 8 8M112 1v18M112 151v14m-8-8 8 8 8-8" fill="none" stroke="url(#hgold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h1>Guess the Card.</h1><button id="openSetup" class="primary">Spielen</button><div id="setupSheet" hidden><button id="closeSetup" class="secondary">Schließen</button>
   <div class="home-theme"><label for="theme">DESIGN</label><select id="theme"><option value="classic">Classic Casino</option><option value="cyber">Cyberpunk Neon</option><option value="cosmic">Cosmic Gold</option></select></div>
   <div class="mode-grid">
     <button class="mode-tile" data-mode="higher"><span class="tile-symbol">↑↓</span><strong>HOCH-TIEF</strong><small>Klassischer Modus</small><span class="mode-status">RUNDE LÄUFT</span></button>
@@ -201,7 +201,7 @@ body:has(#home:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
     <button class="mode-tile red-tile endless-tile" data-mode="colorE"><span class="tile-symbol">♥♦</span><strong>ROT-SCHWARZ</strong><small>Endlos · 54 Karten</small><span class="mode-status">RUNDE LÄUFT</span></button>
   </div>
   <div class="two-player-home"><div class="section-caption">ZWEI SPIELER</div><div class="two-player-grid"><button class="mode-tile" data-mode="higher2"><span class="tile-symbol">↑↓</span><strong>HOCH-TIEF</strong><span class="mode-status">RUNDE LÄUFT</span></button><button class="mode-tile red-tile" data-mode="color2"><span class="tile-symbol">♥♦</span><strong>ROT-SCHWARZ</strong><span class="mode-status">RUNDE LÄUFT</span></button></div></div>
-</section>
+</div><footer class="byline">By Alp</footer></section>
 <h1 id="gameTitle">What's the Card?</h1>
 <div class="topline game-topline"><button class="secondary home-button" id="backHome">← MENÜ</button><div class="stats"><div class="stat"><small>PUNKTE</small><strong id="score">0</strong></div><div class="stat"><small>HIGHSCORE</small><strong id="best">0</strong></div></div></div>
 
@@ -219,6 +219,7 @@ body:has(#home:not(.hidden)):after{content:"by Alp";position:fixed;left:0;right:
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+$('openSetup').onclick=()=>$('setupSheet').hidden=false;$('closeSetup').onclick=()=>$('setupSheet').hidden=true;
 const els={score:$('score'),best:$('best'),theme:$('theme'),gameTitle:$('gameTitle'),controls:$('controls'),duelControls:$('duelControls'),current:$('currentCard'),next:$('nextCard'),area:document.querySelector('.card-area'),label:$('cardLabel'),message:$('message'),higher:$('higher'),lower:$('lower'),joker:$('jokerStatus'),deck:$('deckCount'),start:$('start'),overlay:$('overlay'),dialogTitle:$('dialogTitle'),dialogText:$('dialogText')};
 const suits=[{s:'♠',c:'black'},{s:'♥',c:'red'},{s:'♦',c:'red'},{s:'♣',c:'black'}];
 const symbols={1:'A',11:'J',12:'Q',13:'K'};
@@ -237,13 +238,13 @@ function updateHomeStatuses(){
 }
 
 function saveGameState(){
-  if(!started)return;
+  if(!started||(!finished&&(waiting||!current)))return;
   const state={deck,current,score,best,jokerCharges,started,finished,guess,waiting,freeRetry,restartArmed,mode,twoPlayer,endless,activePlayer,playerScores,shootout,shootoutFirst,shootoutOpener,shootoutFirstPlayer};
   try{localStorage.setItem('guessCardState_'+modeId(),JSON.stringify(state))}catch(e){}
 }
 function restoreGameState(id){
   let state;try{state=JSON.parse(localStorage.getItem('guessCardState_'+id)||'null')}catch(e){state=null}
-  if(!state||!Array.isArray(state.deck))return false;
+  if(!state||!state.started||state.finished||!state.current||state.waiting||!Array.isArray(state.deck))return false;
   mode=state.mode;twoPlayer=!!state.twoPlayer;endless=!!state.endless;
   deck=state.deck;current=state.current;score=state.score||0;best=state.best||0;jokerCharges=state.jokerCharges||[0,0];started=!!state.started;finished=!!state.finished;guess=state.guess;waiting=false;freeRetry=!!state.freeRetry;restartArmed=false;activePlayer=state.activePlayer||1;playerScores=state.playerScores||[0,0];shootout=!!state.shootout;shootoutFirst=state.shootoutFirst??null;shootoutOpener=state.shootoutOpener||1;shootoutFirstPlayer=state.shootoutFirstPlayer||1;
   setMode(id);document.querySelector('.app').classList.add('playing');
@@ -260,7 +261,7 @@ function restoreGameState(id){
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function makeDeck(){const d=[];for(const suit of suits)for(let v=1;v<=13;v++)d.push({value:v,suit:suit.s,suitClass:suit.c,label:symbols[v]||String(v),joker:false});d.push({joker:true,label:'JOKER'},{joker:true,label:'JOKER'});return shuffle(d)}
 function cardName(c){return c.joker?'Joker':c.label+c.suit}
-function drawDistinctCard(){if(!deck.length)return null;const rank=c=>c.joker?'JOKER':c.value;let index=deck.length-1;if(current){index=deck.findLastIndex(c=>rank(c)!==rank(current));if(index<0)index=deck.length-1}return deck.splice(index,1)[0]}
+function drawDistinctCard(){return deck.pop()||null}
 function configureDuelButtons(){const labels=mode==='higher'?['↑ HÖHER','↓ TIEFER']:['ROT','SCHWARZ'];[['p1a','p1b'],['p2a','p2b']].forEach(ids=>{ $(ids[0]).textContent=labels[0];$(ids[1]).textContent=labels[1];$(ids[0]).classList.toggle('red-choice',mode==='color');$(ids[1]).classList.toggle('black-choice',mode==='color')});updatePlayerTurn()}
 function updatePlayerTurn(){if(!twoPlayer)return;['playerOne','playerTwo'].forEach((id,i)=>{$(id).classList.toggle('active',activePlayer===i+1);$(id).classList.toggle('inactive',activePlayer!==i+1)});['p1a','p1b','p2a','p2b'].forEach(id=>$(id).disabled=!started||finished||waiting||(activePlayer===1?!id.startsWith('p1'):!id.startsWith('p2')))}
 function setPlayerButtons(on){if(!twoPlayer)return;['p1a','p1b','p2a','p2b'].forEach(id=>$(id).disabled=!on||(activePlayer===1?!id.startsWith('p1'):!id.startsWith('p2')))}
@@ -274,54 +275,25 @@ function setButtons(on){els.higher.disabled=!on;els.lower.disabled=!on;if(twoPla
 function rankText(c){return c.joker?'Joker':c.label}
 function renderCard(el,c,back=false){const wasDealing=el.classList.contains('dealing');el.className='playing-card';if(wasDealing)el.classList.add('dealing');if(back){el.classList.add('card-back');el.innerHTML=''}else if(c.joker){el.classList.add('joker-card');el.innerHTML='<span class="corner">★<span>J</span></span><span class="suit-big">🃏</span><span class="corner bottom">★<span>J</span></span>'}else{el.classList.add(c.suitClass);el.innerHTML='<span class="corner">'+c.label+'<span>'+c.suit+'</span></span><span class="suit-big">'+c.suit+'</span><span class="corner bottom">'+c.label+'<span>'+c.suit+'</span></span>'}}
 function drawNext(){if(deck.length===0){endGame();return}dealNext()}
+let generation=0;
 function animateDeal(c,onDone){
-  renderCard(els.next,null,true);
-  els.next.classList.remove('hidden','flip','dealing');
-  void els.next.offsetWidth;
-  const travel=Math.max(0,els.area.clientWidth-els.next.offsetWidth-20);
-  els.next.style.setProperty('--move-x',travel+'px');
-  void els.next.offsetWidth;
-  els.next.classList.add('dealing');
-  const flipTimer=setTimeout(()=>renderCard(els.next,c),350);
-  els.next.addEventListener('animationend',function finish(e){
-    if(e.animationName!=='dealCard')return;
-    els.next.removeEventListener('animationend',finish);
-    clearTimeout(flipTimer);
-    els.next.classList.remove('dealing');
-    els.next.classList.add('hidden');
-    renderCard(els.current,c);
-    current=c;
-    if(onDone)onDone();saveGameState();
-  });
+ const g=generation;
+ renderCard(els.next,null,true);els.next.classList.remove('hidden','flip','dealing','joker-reveal');
+ els.next.style.left='10px';els.next.style.right='auto';els.next.style.transform='';
+ els.next.style.setProperty('--move-x',Math.max(0,els.area.clientWidth-els.next.offsetWidth-20)+'px');
+ void els.next.offsetWidth;els.next.classList.add('dealing');
+ let done=false;const finish=()=>{if(done)return;done=true;if(g!==generation)return;els.next.classList.remove('dealing');els.next.classList.add('hidden');renderCard(els.current,c);current=c;if(onDone)onDone();saveGameState();};
+ setTimeout(()=>{if(g===generation&&!done)renderCard(els.next,c)},220);
+ setTimeout(finish,620);
 }
 function animateJokerReveal(onDone){
-  const joker={joker:true,label:'JOKER'};
-  renderCard(els.next,null,true);
-  els.next.classList.remove('hidden','flip','dealing','joker-reveal');
-  els.next.style.left='10px';els.next.style.right='auto';els.next.style.transform='';
-  void els.next.offsetWidth;
-  const travel=Math.max(0,els.area.clientWidth-els.next.offsetWidth-20);
-  els.next.style.setProperty('--move-x',travel+'px');
-  void els.next.offsetWidth;
-  els.next.classList.add('dealing');
-  const flipTimer=setTimeout(()=>renderCard(els.next,joker),350);
-  els.next.addEventListener('animationend',function finish(e){
-    if(e.animationName!=='dealCard')return;
-    els.next.removeEventListener('animationend',finish);clearTimeout(flipTimer);
-    els.next.classList.remove('dealing');
-    els.next.style.left='auto';els.next.style.right='10px';els.next.style.transform='translateY(-50%)';
-    els.next.classList.add('joker-reveal');
-    els.label.textContent='★ JOKER GEZOGEN! ★';
-    els.message.textContent='Joker! Du hast einen Joker gesammelt.';
-    setTimeout(()=>{
-      els.next.classList.remove('joker-reveal');els.next.classList.add('hidden');
-      els.next.style.left='10px';els.next.style.right='auto';els.next.style.transform='';
-      chargeJoker();saveGameState();if(onDone)onDone();
-    },470);
-  });
+ const g=generation;
+ renderCard(els.next,{joker:true,label:'JOKER'});els.next.classList.remove('hidden','dealing');els.next.classList.add('joker-reveal');
+ els.message.textContent='Joker gesammelt!';
+ setTimeout(()=>{if(g!==generation)return;els.next.classList.remove('joker-reveal');els.next.classList.add('hidden');chargeJoker();if(onDone)onDone();},600);
 }
 function dealNext(){if(!deck.length)return;const c=drawDistinctCard();if(!c)return;updateDeck();if(c.joker){animateJokerReveal(()=>{if(deck.length===0){endGame();return}dealNext()});return}animateDeal(c,()=>{waiting=false;setButtons(true);els.label.textContent='AKTUELLE KARTE · '+cardName(current);if(guess){els.message.textContent='Gleicher Wert! Deine Auswahl bleibt bestehen – rate erneut.';setButtons(true)}})}
-function start(){closeDialog();restartArmed=false;shootout=false;shootoutFirst=null;shootoutOpener=1;shootoutFirstPlayer=1;activePlayer=1;playerScores=[0,0];$('scoreOne').textContent='0';$('scoreTwo').textContent='0';els.start.classList.remove('confirm');els.start.textContent='Neustarten';deck=makeDeck();current=null;score=0;jokerCharges=[0,0];started=true;finished=false;guess=null;waiting=false;freeRetry=false;els.score.textContent='0';updateJoker();updatePlayerTurn();updateDeck();setButtons(false);els.start.textContent='Neustarten';els.message.textContent='Die erste Karte wird aufgedeckt …';renderCard(els.current,null,true);els.label.textContent='DEINE STARTKARTE';drawNext()}
+function start(){generation++;try{localStorage.removeItem("guessCardState_"+modeId())}catch(e){}closeDialog();restartArmed=false;shootout=false;shootoutFirst=null;shootoutOpener=1;shootoutFirstPlayer=1;activePlayer=1;playerScores=[0,0];$('scoreOne').textContent='0';$('scoreTwo').textContent='0';els.start.classList.remove('confirm');els.start.textContent='Neustarten';deck=makeDeck();current=null;score=0;jokerCharges=[0,0];started=true;finished=false;guess=null;waiting=true;freeRetry=false;els.score.textContent='0';updateJoker();updatePlayerTurn();updateDeck();setButtons(false);els.start.textContent='Neustarten';els.message.textContent='Die erste Karte wird aufgedeckt …';renderCard(els.current,null,true);els.label.textContent='DEINE STARTKARTE';drawNext()}
 function applyDuelOutcome(ok){
   if(twoPlayer&&shootout){finishShootoutAttempt(ok);return}
   if(ok===null){
@@ -332,7 +304,7 @@ function applyDuelOutcome(ok){
   if(!twoPlayer&&endless&&ok===false){guess=null;waiting=false;els.message.textContent='Falsch! Kein Punkt – weiter geht’s.';setButtons(true);saveGameState();return;}
   if(!twoPlayer&&ok===false){
     if(spendJoker()){els.message.textContent='Leider falsch – deine Joker-Rettung greift! Du darfst erneut raten, ohne Punkt.';guess=null;waiting=false;setButtons(true)}
-    else endGame();
+    else endGame("Falsch geraten – die Runde ist beendet.");
     return;
   }
   if(ok===true){
@@ -346,13 +318,14 @@ function applyDuelOutcome(ok){
   if(twoPlayer)finishPlayerTurn();
   if(twoPlayer&&deck.length===0){
     if(playerScores[0]===playerScores[1])beginShootout();
-    else endGame();
+    else endGame("Falsch geraten – die Runde ist beendet.");
     return;
   }
   if(endless&&deck.length===0){endGame();return;}
   setButtons(true);
 }
 function beginShootout(){
+  finished=false;
   shootout=true;shootoutFirst=null;shootoutOpener=1;shootoutFirstPlayer=1;activePlayer=shootoutOpener;deck=makeDeck();updateDeck();waiting=false;guess=null;
   els.message.textContent='STECHEN! Sudden Death – Spieler 1 beginnt. Beide Spieler bekommen je einen Versuch.';
   els.label.textContent='STECHEN · SPIELER 1';
@@ -392,7 +365,7 @@ function retrySameValue(direction){
   guess=direction;waiting=false;
   els.message.textContent='Gleicher Kartenwert! Deine Auswahl bleibt bestehen – die nächste Karte wird aufgedeckt …';
   setButtons(false);saveGameState();
-  setTimeout(()=>choose(direction),450);
+  const g=generation;setTimeout(()=>{if(g===generation)choose(direction)},450);
 }
 function choose(direction){
   if(!started||finished||waiting||!current)return;
@@ -401,16 +374,16 @@ function choose(direction){
   const next=drawDistinctCard();if(!next){endGame();return}updateDeck();
   if(next.joker){animateJokerReveal(()=>resolveWithReplacement(direction));return}
   const ok=mode==='color'?(next.suitClass===direction):(next.value===current.value?null:(direction==='higher'?next.value>current.value:next.value<current.value));
-  animateDeal(next,()=>{els.current.classList.add(ok===true?'correct':ok===false?'wrong':'');els.label.textContent='AKTUELLE KARTE · '+cardName(current);if(ok===null){retrySameValue(direction);return}applyDuelOutcome(ok)});
+  animateDeal(next,()=>{if(ok!==null)els.current.classList.add(ok?'correct':'wrong');els.label.textContent='AKTUELLE KARTE · '+cardName(current);if(ok===null){retrySameValue(direction);return}applyDuelOutcome(ok)});
 }
 function resolveWithReplacement(direction){
-  if(!deck.length){deck=makeDeck();updateDeck()}
+  if(!deck.length){if(!shootout){endGame();return}deck=makeDeck();updateDeck()}
   const c=drawDistinctCard();if(!c){endGame();return}updateDeck();
   if(c.joker){animateJokerReveal(()=>resolveWithReplacement(direction));return}
   const ok=mode==='color'?(c.suitClass===direction):(c.value===current.value?null:(direction==='higher'?c.value>current.value:c.value<current.value));
   animateDeal(c,()=>{els.label.textContent='AKTUELLE KARTE · '+cardName(current);if(ok===null){retrySameValue(direction);return}applyDuelOutcome(ok)});
 }
-function endGame(){
+function endGame(reason){
   if(finished)return;
   finished=true;waiting=true;restartArmed=false;els.start.classList.remove('confirm');els.start.textContent='Spiel starten';setButtons(false);
   if(twoPlayer){
@@ -422,7 +395,7 @@ function endGame(){
   }else{
     els.dialogTitle.textContent='Spiel beendet';
     els.dialogText.textContent='Du hast '+score+' Punkt'+(score===1?'':'e')+' erzielt. Dein Highscore liegt bei '+best+'.';
-    els.message.textContent='Das Kartendeck ist vollständig durchgespielt.';
+    els.message.textContent=reason||'Das Kartendeck ist vollständig durchgespielt.';
   }
   els.overlay.classList.add('show');saveGameState();
 }
@@ -441,9 +414,9 @@ function requestStartOrRestart(){
   start();
 }
 els.higher.addEventListener('click',()=>choose(mode==='color'?'red':'higher'));els.lower.addEventListener('click',()=>choose(mode==='color'?'black':'lower'));$('p1a').addEventListener('click',()=>{if(twoPlayer&&activePlayer===1)choose(mode==='color'?'red':'higher')});$('p1b').addEventListener('click',()=>{if(twoPlayer&&activePlayer===1)choose(mode==='color'?'black':'lower')});$('p2a').addEventListener('click',()=>{if(twoPlayer&&activePlayer===2)choose(mode==='color'?'red':'higher')});$('p2b').addEventListener('click',()=>{if(twoPlayer&&activePlayer===2)choose(mode==='color'?'black':'lower')});els.start.addEventListener('click',requestStartOrRestart);
-document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{setMode(btn.dataset.mode);$('home').classList.add('hidden');document.querySelector('.app').classList.add('playing');if(!restoreGameState(btn.dataset.mode))start()}));
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{$('setupSheet').hidden=true;setMode(btn.dataset.mode);$('home').classList.add('hidden');document.querySelector('.app').classList.add('playing');if(!restoreGameState(btn.dataset.mode))start()}));
 $('backHome').addEventListener('click',returnHome);$('duelBackHome').addEventListener('click',returnHome);
-function returnHome(){saveGameState();closeDialog();started=false;finished=false;document.querySelector('.app').classList.remove('playing','duel-mode');$('home').classList.remove('hidden');updateHomeStatuses();}
+function returnHome(){saveGameState();generation++;closeDialog();started=false;finished=false;document.querySelector('.app').classList.remove('playing','duel-mode');$('home').classList.remove('hidden');updateHomeStatuses();}
 $('again').addEventListener('click',()=>{start();$('again').textContent='Nochmal spielen';$('close').textContent='Schließen'});
 $('close').addEventListener('click',()=>{closeDialog();$('again').textContent='Nochmal spielen';$('close').textContent='Schließen'});
 els.theme.addEventListener('change',()=>{document.body.dataset.theme=els.theme.value;try{localStorage.setItem('higherLowerTheme',els.theme.value)}catch(e){}});
@@ -480,4 +453,27 @@ body:has(.app.playing) #home.home-screen,
 #home .two-player-grid{width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
 #home .two-player-grid .mode-tile{width:100%!important;min-width:0!important;min-height:112px!important;padding:12px 8px!important;border-radius:16px!important}
 @media(max-width:390px){#home .two-player-grid .mode-tile{min-height:104px!important}}
+</style>
+<style>
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+[hidden],.hidden{display:none!important}
+body[data-theme="classic"]{background:radial-gradient(ellipse at 50% 35%,#263d6c,#101a35 52%,#090d1c)!important}
+#home.home-screen{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:26px!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:24px!important;box-sizing:border-box}
+#home.hidden,.app.playing #home{display:none!important}
+#home h1{order:-1;font:600 clamp(36px,10vw,62px)/1 Georgia,serif!important;letter-spacing:-.04em!important;color:#eaeaff!important;text-align:center!important;margin:0!important}
+#home .game-logo.higherlower{width:min(100%,350px)!important;height:clamp(200px,40vh,330px)!important;background:none!important;border:none!important;box-shadow:none!important}
+#home .game-logo svg{filter:drop-shadow(0 18px 20px #000b)}
+#home #openSetup{width:min(100%,360px);height:55px;font-size:17px;border-radius:16px}
+#home #setupSheet:not([hidden]){position:absolute;z-index:80;bottom:max(10px,env(safe-area-inset-bottom));inset-inline:10px;max-height:86dvh;overflow:auto;background:linear-gradient(145deg,#253456,#11182d);padding:15px;border:1px solid #8794d3;border-radius:22px;box-shadow:0 0 0 100vmax #0009,0 20px 50px #0009}
+#home #closeSetup{width:100%;margin-bottom:10px}
+#home .byline{position:absolute!important;bottom:max(12px,env(safe-area-inset-bottom));font-size:12px;color:#cfd3ed!important;letter-spacing:.18em}
+.app.playing>.footer{display:none!important}
+.app.duel-mode.playing .message{display:block!important;position:relative!important;min-height:24px!important;font-size:11px!important;z-index:12!important}
+</style>
+<style>
+body[data-theme="classic"] .app.playing .table{background:radial-gradient(ellipse at 50% 40%,#324f85,#172744 70%)!important;border-color:#bb9d6d!important}
+body[data-theme="classic"] .app.playing .stat,body[data-theme="classic"] .app.playing .home-button,body[data-theme="classic"] .app.playing .joker-row{background:linear-gradient(145deg,#283d62,#182640)!important;border-color:#7c8eae!important}
+body[data-theme="classic"] .app.playing .choice{background:linear-gradient(#f4e3ba,#bd9c5e)!important}
+body[data-theme="classic"] .app.playing .red-choice{background:linear-gradient(#de6b78,#952c44)!important;color:white!important}
+body[data-theme="classic"] .app.playing .black-choice{background:linear-gradient(#3d4561,#11192e)!important;color:white!important}
 </style>

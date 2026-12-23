@@ -178,3 +178,29 @@ html,body{background-color:#06130f!important}body{background:radial-gradient(ell
 .point>*{pointer-events:none}
 .board-dice{pointer-events:none!important;z-index:9}
 .board-middle{position:relative;z-index:1}
+
+/* Walnut club: title and board only on the welcome screen. */
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+[hidden],.hidden{display:none!important}
+body{background:radial-gradient(ellipse at 48% 32%,#5b3324,#241711 56%,#120c09)!important}
+#menu.panel.menu{height:100dvh;max-height:100dvh;box-sizing:border-box;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:22px;margin:0 auto!important;padding:22px!important}
+#menu.panel.menu.hidden{display:none!important}
+#menu.panel.menu:before{display:none}
+#menu h1{order:-1;font:600 clamp(53px,14vw,76px)/1 Georgia,serif!important;letter-spacing:-.03em!important;margin:0!important;color:#f2dec1!important}
+#menu .hero-board{width:100%!important;height:clamp(190px,42vh,340px)!important;max-width:470px!important;margin:0!important;animation:none}
+#menu #openSetup{width:min(100%,360px);height:56px;font-size:17px}
+#menu #setupSheet:not([hidden]){position:absolute;bottom:max(10px,env(safe-area-inset-bottom));inset-inline:12px;z-index:50;max-height:85dvh;overflow:auto;border:1px solid #bd8f59;background:linear-gradient(145deg,#4c3124,#241912);border-radius:24px;padding:18px;box-shadow:0 0 0 100vmax #0008,0 20px 40px #000a}
+#menu footer.by{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));font-size:12px;letter-spacing:.17em}
+.board-frame{background:linear-gradient(145deg,#94633c,#4e2f1d)!important;border-color:#c49a6a!important;box-shadow:inset 0 0 12px #100a07,0 10px 24px #0009!important}
+.board-die{display:grid!important;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px;gap:2px;box-sizing:border-box}
+.board-die i{width:100%;aspect-ratio:1;border-radius:50%;align-self:center;justify-self:center}
+.board-die i.pip{background:#302418;box-shadow:inset 0 1px 2px #0007}
+button{touch-action:manipulation}
+.board-top .point:before,.board-bottom .point:before{background:linear-gradient(90deg,#4d2819,#70432a 52%,#49291b)!important}
+.board-top .point:nth-child(even):before,.board-bottom .point:nth-child(even):before{background:linear-gradient(90deg,#dbbd85,#f6dab1 52%,#d1a96d)!important;filter:none}
+.point.destination:before{filter:brightness(1.45)!important}
+.point.destination:after{content:"";position:absolute;inset:2px;border:2px solid #fff3a7;border-radius:4px;box-shadow:inset 0 0 10px #ffe38b55;pointer-events:none}
+#rollButton:disabled,#undoButton:disabled,#finishButton:disabled{opacity:.42;filter:saturate(.6)}
+#game .board-dice.top-dice{left:50%;top:43%;transform:translate(-50%,-50%)}
+#game .board-dice.bottom-dice{left:50%;bottom:36%;transform:translate(-50%,50%)}
+#game .dice-log:not(:empty){display:block!important;max-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

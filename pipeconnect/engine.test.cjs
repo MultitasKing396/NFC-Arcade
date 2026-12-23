@@ -97,7 +97,7 @@ test('live inspection reports active streams and a solved home network', () => {
     const solved = engine.inspect(level.homeBoard, level.size, level.streamInfo);
     const started = engine.inspect(level.initialBoard, level.size, level.streamInfo);
     assert.equal(solved.solved, true, 'home board should flow on level ' + id);
-    assert.equal(solved.leaks, 0);
+    assert.equal(solved.leaks.length, 0);
     assert.ok(started.solved === false);
     assert.ok(Array.isArray(started.routes));
     assert.ok(typeof started.message === 'string' && started.message.length > 0);
