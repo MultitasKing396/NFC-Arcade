@@ -15,6 +15,8 @@
 
 <link rel="stylesheet" href="assets/candela-ui.css?v=5">
 <link rel="stylesheet" href="assets/renovation-visuals.css?v=2">
+<link rel="stylesheet" href="assets/premium-motion.css?v=1">
+<link rel="stylesheet" href="assets/story-ui.css?v=11">
 </head>
 <body>
 <main class="viewport" aria-label="Läster-Schwestern – Casa Candela">
@@ -34,6 +36,7 @@
         <button class="resource-pill coins-pill header-action" data-tab="shop" aria-label="Münzen und Ausbau öffnen"><span class="resource-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2.5"/><path d="M12 5.5 14 9l4 .7-3 2.9.9 4.1-3.9-2-3.9 2 .9-4.1-3-2.9L10 9Z"/></svg></span><span class="resource-label">AUSBAU <span aria-hidden="true">›</span></span><strong class="value" id="coins-value">0</strong><span class="nav-icon shop-mini" aria-hidden="true"></span></button>
         <button class="resource-pill recipes-pill header-action" data-tab="recipes" aria-label="Rezepte öffnen"><span class="nav-icon" aria-hidden="true"></span><span class="recipe-header-label">Rezepte <span aria-hidden="true">›</span></span></button>
       </div>
+      <div id="drink-pending-note" class="drink-pending-note" role="status" hidden>Getränkestation wartet auf ein freies Feld.</div>
     </header>
 
     <div class="play-area">
@@ -75,10 +78,14 @@
 </main>
 <script src="assets/ingredient-art.js?v=1"></script>
 <script src="assets/generator-art.js?v=1"></script>
-<script src="assets/recipe-progression.js?v=2"></script>
+<script src="assets/recipe-progression.js?v=3"></script>
+<script src="assets/drink-art.js?v=11"></script>
 <script src="assets/restaurant-scenes.js?v=1"></script>
 <script src="assets/upgrade-art.js?v=1"></script>
 <script src="assets/renovation-visuals.js?v=2"></script>
+<script src="assets/premium-motion.js?v=1"></script>
+<script src="assets/story-campaign.js?v=11"></script>
+<script src="assets/story-ui.js?v=11"></script>
 <script>
 (() => {
   'use strict';
@@ -89,6 +96,7 @@
   const ROWS = 8;
   const SIZE = COLS * ROWS;
   const MAX_ENERGY = 50;
+  const DRINK_CHAIN = 5, DRINK_UNLOCK_LEVEL = 5, CAMPAIGN_FINAL_RUF = 380;
   const REGEN_MS = 10_000;
   const SAVE_KEY = 'candela-merge-v8';
   const LEGACY_SAVE_KEY = 'candela-merge-v7';
@@ -102,6 +110,7 @@
   let ingredientInfoTimer;
   let orderSwipe = null;
   let suppressOrderClickUntil = 0;
+  let lastBoardPointerAt = -Infinity;
 
   const chains = [
     { name: 'Gemüse & Frische Zutaten', shortName: 'Gemüse', levels: [
@@ -123,6 +132,9 @@
     { name: 'Käse, Saucen & Dips', shortName: 'Käse & Dips', levels: [
       { name: 'Feta' }, { name: 'Geriebener Käse' }, { name: 'Knoblauch-Käsecreme' },
       { name: 'Queso-Dip' }, { name: 'Queso-Guacamole-Duo' }, { name: 'Salsa & Dips' }
+    ]},
+    { name: 'Getränke & Bar', shortName: 'Getränke', levels: [
+      { name: 'Wasser' }, { name: 'Saft' }, { name: 'Cola' }, { name: 'Longdrink' }, { name: 'Cocktail' }, { name: 'Candela-Signature-Drink' }
     ]}
   ];
 
@@ -170,8 +182,25 @@
     { name:'Mateo', portrait:'mateo', skin:'#d8a47f', hair:'#4b3025', outfit:'#5793ae', flower:null, beard:true, hat:false },
     { name:'Lucía', portrait:'lucia', skin:'#e0a37e', hair:'#4a241d', outfit:'#b45e83', flower:'#f3c45f', beard:false, hat:false },
     { name:'Diego', portrait:'diego', skin:'#a96a4d', hair:'#231b18', outfit:'#c28b45', flower:null, beard:true, hat:true },
-    { name:'Sofía', portrait:'sofia', skin:'#e7b08b', hair:'#70452c', outfit:'#6c79b6', flower:'#e64c69', beard:false, hat:false }
+    { name:'Sofía', portrait:'sofia', skin:'#e7b08b', hair:'#70452c', outfit:'#6c79b6', flower:'#e64c69', beard:false, hat:false },
+    { name:'Mara', portrait:'mara', unlockLevel:2 },
+    { name:'Cem', portrait:'cem', unlockLevel:3 },
+    { name:'Inés', portrait:'ines', unlockLevel:4 },
+    { name:'Omar', portrait:'omar', unlockLevel:5 },
+    { name:'Clara', portrait:'clara', unlockLevel:6 },
+    { name:'Jonas', portrait:'jonas', unlockLevel:7 },
+    { name:'Leyla', portrait:'leyla', unlockLevel:8 },
+    { name:'Rafael', portrait:'rafael', unlockLevel:9 },
+    { name:'Mina', portrait:'mina', unlockLevel:10 }
   ];
+  function guestAvailable(id, level = state.restaurantLevel) {
+    return Number.isInteger(id) && Boolean(guests[id]) && (guests[id].unlockLevel || 1) <= level;
+  }
+  function portraitSource(id) {
+    const guest = typeof id === 'number' ? guests[id] : typeof id === 'object' && id ? id : guests.find(g => g.portrait === id);
+    const slug = guest?.portrait || String(id).replace(/[^a-z0-9-]/gi,'');
+    return 'assets/portraits/' + slug + (guest && !guest.unlockLevel ? '.png' : '.svg');
+  }
   const rewards = [10, 25, 50, 90, 150];
   const seedItems = [
     [8, 0, 0], [9, 0, 0],
@@ -190,10 +219,13 @@
     renovations: {},
     nextFreeDeclineAt: 0,
     progressionVersion: 1,
+    campaignCompleted: false,
+    drinkGeneratorPending: false,
+    story: null,
     board: Array(SIZE).fill(null),
     boardCols: COLS,
     boardRows: ROWS,
-    producers: chains.map((_, chain) => ({ chain, level: 0 })),
+    producers: chains.slice(0,DRINK_CHAIN).map((_, chain) => ({ chain, level: 0 })),
     boardInitialized: false,
     merges: 0,
     orders: [0,1,2].map(recipeForFresh),
@@ -222,7 +254,7 @@
       const migratedProducerChains = new Set();
       saved.board.forEach((item, index) => {
         if (!item) return;
-        const oldChain = clamp(Math.floor(Number(item.chain) || 0), 0, legacy ? 2 : 4);
+        const oldChain = clamp(Math.floor(Number(item.chain) || 0), 0, legacy ? 2 : chains.length - 1);
         const chain = legacy ? legacyChainMap[oldChain] : oldChain;
         const position = Math.floor(index / oldCols) * COLS + index % oldCols;
         const level = clamp(Math.floor(Number(item.level) || 0), 0, 5);
@@ -236,8 +268,9 @@
       });
 
       state = { ...freshState(), ...saved, board, boardCols: COLS, boardRows: ROWS };
+      state.restaurantLevel = saved.progressionVersion ? clamp(Math.floor(Number(saved.restaurantLevel)||1),1,10) : 1;
       const savedProducers = Array.isArray(saved.producers) ? saved.producers : [];
-      state.producers = chains.map((_, chain) => ({
+      state.producers = chains.slice(0,activeChainCount()).map((_, chain) => ({
         chain,
         level: clamp(Number(savedProducers.find(item => item && item.chain === chain)?.level) || 0, 0, 5)
       }));
@@ -246,7 +279,6 @@
       });
       state.energy = clamp(Number(state.energy) || 0, 0, MAX_ENERGY);
       state.coins = Math.trunc(Number(state.coins) || 0);
-      state.restaurantLevel = saved.progressionVersion ? clamp(Math.floor(Number(saved.restaurantLevel)||1),1,10) : 1;
       state.renovations = {};
       if (saved.progressionVersion && saved.renovations && typeof saved.renovations === 'object') {
         upgradeCategories.forEach(c=>state.renovations[c.id]=clamp(Math.floor(Number(saved.renovations[c.id])||0),0,10));
@@ -255,6 +287,7 @@
         saved.upgrades.forEach(n=>{if(migration[n])state.renovations[migration[n]]=1;});
       }
       state.reputation = repForRenovations(state.renovations);
+      state.campaignCompleted = Boolean(saved.campaignCompleted) && state.restaurantLevel === 10 && state.reputation >= CAMPAIGN_FINAL_RUF;
       state.nextFreeDeclineAt = Math.max(0,Math.min(Date.now()+FREE_DECLINE_COOLDOWN,Number(saved.nextFreeDeclineAt)||0));
       state.progressionVersion=1;
       state.served = Math.max(0, Number(state.served) || 0);
@@ -263,15 +296,14 @@
         saved.orders.every(order => order && recipes.some(recipe => recipe.id === order.recipeId && recipe.unlockLevel <= state.restaurantLevel) && Array.isArray(order.progress));
       if (ordersValid) {
         // Preserve guest ID 0 (Doña Rosa) and heal any duplicated guests in old saves.
-        const storedGuestIds = saved.orders.map(order => Number.isInteger(order.guest) &&
-          order.guest >= 0 && order.guest < guests.length ? order.guest : null);
+        const storedGuestIds = saved.orders.map(order => guestAvailable(order.guest) ? order.guest : null);
         const reservedGuestIds = new Set(storedGuestIds.filter(id => id !== null));
         const usedGuestIds = new Set();
         state.orders = saved.orders.map((order, index) => {
           const recipe = recipes.find(entry => entry.id === order.recipeId);
           let guest = storedGuestIds[index];
           if (guest === null || usedGuestIds.has(guest)) {
-            guest = guests.findIndex((_, id) => !reservedGuestIds.has(id) && !usedGuestIds.has(id));
+            guest = guests.findIndex((_, id) => guestAvailable(id) && !reservedGuestIds.has(id) && !usedGuestIds.has(id));
           }
           usedGuestIds.add(guest);
           return {
@@ -297,9 +329,12 @@
 
   function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
 
+  function activeChainCount(level = state.restaurantLevel) { return level >= DRINK_UNLOCK_LEVEL ? chains.length : DRINK_CHAIN; }
+  function chainUnlocked(chain) { return chain >= 0 && chain < activeChainCount(); }
+  function drinksReady() { return chainUnlocked(DRINK_CHAIN) && state.board.some(item => item?.type === 'producer' && item.chain === DRINK_CHAIN); }
   function ensureProducers() {
     if (!Array.isArray(state.producers)) state.producers = [];
-    for (let chain = 0; chain < chains.length; chain += 1) {
+    for (let chain = 0; chain < activeChainCount(); chain += 1) {
       if (!state.producers.some(item => item && item.chain === chain)) {
         state.producers.push({ chain, level: 0 });
       }
@@ -311,12 +346,14 @@
       if (present.has(item.chain)) { state.board[index] = null; return; }
       present.add(item.chain);
     });
-    for (let chain = 0; chain < chains.length; chain += 1) {
+    for (let chain = 0; chain < activeChainCount(); chain += 1) {
       if (present.has(chain)) continue;
       const slot = state.board[chain] == null ? chain : state.board.findIndex(item => !item);
-      if (slot < 0) continue; // never discard an existing item in a malformed legacy save
-      state.board[slot] = { type: 'producer', chain, level: state.producers[chain]?.level || 0 };
+      if (slot < 0) continue; // wait for room; never discard an existing ingredient
+      state.board[slot] = { type: 'producer', chain, level: state.producers.find(p => p.chain === chain)?.level || 0 };
+      present.add(chain);
     }
+    state.drinkGeneratorPending = chainUnlocked(DRINK_CHAIN) && !present.has(DRINK_CHAIN);
   }
 
   function seedBoard() {
@@ -355,35 +392,18 @@
     if (!modalEl.hidden) $('#modal-status').textContent = message;
   }
 
-  function animateChange(element, kind = 'produce') {
-    if (!element?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const frames = kind === 'merge' ? [
-      { transform: 'scale(.82)', filter: 'brightness(1.28)' },
-      { transform: 'scale(1.16)', filter: 'brightness(1.1)' },
-      { transform: 'scale(1)', filter: 'none' }
-    ] : kind === 'move' ? [ { transform: 'scale(.93)' }, { transform: 'scale(1)' } ] : [
-      { transform: 'scale(.66)', opacity: .65 }, { transform: 'scale(1.08)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }
-    ];
-    element.animate(frames, { duration: kind === 'merge' ? 330 : kind === 'move' ? 150 : 220, easing: 'cubic-bezier(.15,.83,.3,1)' });
-  }
+  function animateChange(element, kind = 'produce') { window.CANDELA_MOTION?.change(element, kind); }
 
   function animateCell(index, kind) {
     animateChange(boardEl.children[index]?.querySelector('.game-item,.producer-art'), kind);
-    if (kind === 'merge' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      $('.board-backdrop')?.animate?.([
-        { boxShadow: '0 6px 15px #3e272772, inset 0 1px 2px #f4d2a3' },
-        { boxShadow: '0 6px 15px #3e272772, 0 0 12px #fff3ae80, inset 0 0 7px #fff1b980' },
-        { boxShadow: '0 6px 15px #3e272772, inset 0 1px 2px #f4d2a3' }
-      ], { duration: 380, easing: 'ease-out' });
-    }
   }
 
   function ingredientSource(chain, level) {
-    return window.CANDELA_INGREDIENT_ART[chain][level];
+    return chain === DRINK_CHAIN ? window.CANDELA_DRINK_ART?.items?.[level] || '' : window.CANDELA_INGREDIENT_ART[chain][level];
   }
 
   function generatorSource(chain) {
-    return window.CANDELA_GENERATOR_ART[chain];
+    return chain === DRINK_CHAIN ? window.CANDELA_DRINK_ART?.generator || '' : window.CANDELA_GENERATOR_ART[chain];
   }
 
   function producerVisual(chain) {
@@ -438,7 +458,7 @@
         '<span class="order-progress-track" aria-hidden="true"><span class="order-progress-fill" style="width:' + progressPercent + '%"></span></span>' +
         '<span class="order-reward">+' + recipe.reward + ' ◉</span></span>' +
       '</span>' +
-      '<span class="guest-standing"><img class="guest-avatar" data-portrait="' + guest.portrait + '" src="assets/portraits/' + guest.portrait + '.png" alt="' + guest.name + '"></span></button>';
+      '<span class="guest-standing"><img class="guest-avatar" data-portrait="' + guest.portrait + '" src="' + portraitSource(guest) + '" alt="' + guest.name + '"></span></button>';
   }
 
   function renderOrders() {
@@ -536,6 +556,8 @@
 
   function renderHud() {
     tickEnergy();
+    const pendingNote = $('#drink-pending-note');
+    if (pendingNote) pendingNote.hidden = !state.drinkGeneratorPending;
     const renovationCoins = $('#renovation-coins');
     if(renovationCoins) renovationCoins.textContent=state.coins.toLocaleString('de-DE');
     const values = [['energy-value', `${state.energy}/${MAX_ENERGY}`], ['coins-value', state.coins.toLocaleString('de-DE')]];
@@ -553,6 +575,7 @@
   }
 
   function render() {
+    ensureProducers();
     // Jede Ansicht wird isoliert gerendert: Ein Fehler in Bestellungen darf
     // weder Gäste noch das 8×8-Spielfeld unsichtbar machen.
     const sections = [
@@ -566,6 +589,7 @@
       catch (error) { console.error('Casa Candela – Renderfehler (' + name + '):', error); }
     }
     save();
+    window.CandelaStoryUI?.refresh();
   }
 
   function emptySlot(origin) {
@@ -582,26 +606,12 @@
   }
 
   function animateProduction(origin, slot) {
-    const source = boardEl.children[origin];
-    const destination = boardEl.children[slot];
-    const image = destination?.querySelector('.game-item');
-    animateChange(source?.querySelector('.producer-art'), 'produce');
-    if (!source || !image?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const a = source.getBoundingClientRect(), z = destination.getBoundingClientRect();
-    const x = a.left + a.width / 2 - z.left - z.width / 2;
-    const y = a.top + a.height / 2 - z.top - z.height / 2;
-    destination.classList.add('spawning');
-    const motion = image.animate([
-      { transform: `translate(${x}px, ${y}px) scale(.38)`, opacity: .7 },
-      { transform: `translate(${x * .30}px, ${y * .30}px) scale(1.12)`, opacity: 1, offset: .62 },
-      { transform: 'translate(0, 0) scale(1)', opacity: 1 }
-    ], { duration: 360, easing: 'cubic-bezier(.16,.76,.26,1)' });
-    motion.finished.then(() => destination.classList.remove('spawning'), () => destination.classList.remove('spawning'));
+    window.CANDELA_MOTION?.production(boardEl.children[origin], boardEl.children[slot]);
   }
 
   function produce(chain, origin) {
     const source = state.board[origin];
-    if (source?.type !== 'producer' || source.chain !== chain) return;
+    if (source?.type !== 'producer' || source.chain !== chain || !chainUnlocked(chain)) return;
     tickEnergy();
     if (state.energy < 1) return notify('Keine Energie mehr – der nächste Punkt lädt sich in Kürze auf.');
     const slot = emptySlot(origin);
@@ -766,31 +776,7 @@
       [{label:'Schließen',action:closeModal},{label:declineCost(order)?'Ablehnen · '+declineCost(order)+' ◉':'Kostenlos ablehnen',action:()=>declineOrder(orderIndex,order)}]);
   }
 
-  function animateReward(from, reward) {
-    if (!from || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const target = $('#coins-value').getBoundingClientRect();
-    const x = from.left + from.width / 2, y = from.top + from.height / 2;
-    const dx = target.left + target.width / 2 - x, dy = target.top + target.height / 2 - y;
-    for (let i = 0; i < 3; i++) {
-      const coin = document.createElement('span');
-      coin.className = 'reward-flight'; coin.setAttribute('aria-hidden', 'true');
-      coin.textContent = '✦';
-      coin.style.left = x + 'px'; coin.style.top = y + 'px';
-      STAGE.append(coin);
-      const motion = coin.animate([
-        { transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 },
-        { transform: 'translate(' + (-24 + i * 22) + 'px,-32px) scale(1)', opacity: 1, offset: .24 },
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.5)', opacity: 0 }
-      ], {duration: 650, delay: i * 65, easing: 'cubic-bezier(.2,.8,.25,1)', fill:'both'});
-      motion.finished.then(() => coin.remove(), () => coin.remove());
-    }
-    const label = document.createElement('span');
-    label.className = 'reward-amount'; label.setAttribute('aria-hidden','true');
-    label.textContent = '+' + reward; label.style.left = x + 'px'; label.style.top = y + 'px';
-    STAGE.append(label);
-    const rise = label.animate([{transform:'translate(-50%,0)',opacity:0},{transform:'translate(-50%,-14px)',opacity:1,offset:.25},{transform:'translate(-50%,-32px)',opacity:0}],{duration:850,fill:'both'});
-    rise.finished.then(()=>label.remove(),()=>label.remove());
-  }
+  function animateReward(from, reward) { window.CANDELA_MOTION?.reward(from,reward,$('#coins-value')); }
 
   function serveOrder(itemIndex, orderIndex) {
     hideIngredientInfo();
@@ -806,6 +792,8 @@
       return notify('Für ' + recipe.name + ' wird noch ' + chains[requirement.chain].levels[requirement.level].name + ' benötigt.');
     }
 
+    const servedSprite=boardEl.children[itemIndex]?.querySelector('.game-item');
+    const servedRect=servedSprite?.getBoundingClientRect(), servedSrc=servedSprite?.currentSrc||servedSprite?.src;
     state.board[itemIndex] = null;
     if (!Array.isArray(order.progress)) order.progress = [];
     order.progress[ingredientIndex] = true;
@@ -817,6 +805,9 @@
       const rewardOrigin = ordersEl.children[orderIndex]?.querySelector('.order-reward')?.getBoundingClientRect();
       state.coins += reward;
       state.served += 1;
+      if (window.CandelaStory && state.story) window.CandelaStory.served(state.story,{guestId:guests[order.guest].portrait,level:state.restaurantLevel,reputation:state.reputation,campaignCompleted:state.campaignCompleted});
+      ensureProducers();
+      window.CANDELA_MOTION?.delivered(ordersEl.children[orderIndex],ingredientIndex,servedRect,servedSrc,true);
       const incomingGuest = nextGuestForSlot(orderIndex);
       state.orders[orderIndex] = createOrder(incomingGuest, orderIndex);
       render();
@@ -829,6 +820,7 @@
       notify(oldGuestName + ' bedankt sich für ' + recipe.name + '! +' + reward + ' Münzen');
     } else {
       render();
+      window.CANDELA_MOTION?.delivered(ordersEl.children[orderIndex],ingredientIndex,servedRect,servedSrc,false);
       notify(chains[item.chain].levels[item.level].name + ' geliefert (' + delivered + '/' + recipe.ingredients.length + ').');
     }
   }
@@ -836,7 +828,14 @@
   function createOrder(guestIndex, slot = -1) {
     const level=state.restaurantLevel;
     const floor=Number(minOrderTier?.[level])||1;
-    const eligible=recipes.filter(recipe=>recipe.unlockLevel>=floor && recipe.unlockLevel<=level);
+    const canDrinks=drinksReady();
+    const eligible=recipes.filter(recipe=>{
+      if(recipe.unlockLevel<floor || recipe.unlockLevel>level) return false;
+      const drinks=recipe.ingredients.filter(item=>item.chain===DRINK_CHAIN);
+      if(drinks.length && !canDrinks) return false;
+      if(level>=7 && recipe.ingredients.length===1 && drinks.length && drinks[0].level<level-DRINK_UNLOCK_LEVEL) return false;
+      return true;
+    });
     const active=new Set(state.orders.map(o=>o.recipeId));
     let choices=eligible.filter(recipe=>!active.has(recipe.id));
     if (!choices.length) choices=eligible;
@@ -853,14 +852,14 @@
     const active = new Set(state.orders.filter((order, index) => index !== slot).map(order => order.guest));
     for (let step = 0; step < guests.length; step += 1) {
       const candidate = (state.nextGuestIndex + step) % guests.length;
-      if (!active.has(candidate)) {
+      if (guestAvailable(candidate) && !active.has(candidate)) {
         state.nextGuestIndex = (candidate + 1) % guests.length;
         return candidate;
       }
     }
-    const fallback = state.nextGuestIndex % guests.length;
-    state.nextGuestIndex = (fallback + 1) % guests.length;
-    return fallback;
+    const fallback = guests.findIndex((_,id)=>guestAvailable(id)&&!active.has(id));
+    state.nextGuestIndex = (Math.max(0,fallback) + 1) % guests.length;
+    return Math.max(0,fallback);
   }
   function orderFromTarget(target) {
     const button = target?.closest('[data-order]');
@@ -910,11 +909,13 @@
     if(stageEl.style.backgroundImage!==sceneValue)stageEl.style.backgroundImage=sceneValue;
     $('#renovation-stage-label').textContent=rank.name;
     $('#renovation-rank').textContent='Restaurantstufe '+level+' / 10';
-    $('#renovation-rep').textContent=next?state.reputation+' / '+next.reputation+' Ruf':state.reputation+' Ruf · Maximalstufe';
-    $('#renovation-progress-fill').style.width=(next?clamp((state.reputation-rank.reputation)/(next.reputation-rank.reputation)*100,0,100):100)+'%';
+    const targetRuf=next?.reputation ?? CAMPAIGN_FINAL_RUF;
+    $('#renovation-rep').textContent=state.campaignCompleted?state.reputation+' Ruf · Kampagne abgeschlossen':state.reputation+' / '+targetRuf+' Ruf';
+    $('#renovation-progress-fill').style.width=(state.campaignCompleted?100:clamp((state.reputation-rank.reputation)/(targetRuf-rank.reputation)*100,0,100))+'%';
     const rankBtn=$('#renovation-level-up');
-    rankBtn.disabled=!next||state.reputation<next.reputation;
-    rankBtn.textContent=!next?'Höchste Stufe erreicht':state.reputation>=next.reputation?'Stufe '+(level+1)+' freischalten':'Noch '+(next.reputation-state.reputation)+' Ruf bis Stufe '+(level+1);
+    rankBtn.disabled=state.campaignCompleted||state.reputation<targetRuf;
+    rankBtn.textContent=next?(state.reputation>=targetRuf?'Stufe '+(level+1)+' freischalten':'Noch '+(targetRuf-state.reputation)+' Ruf bis Stufe '+(level+1)):(state.campaignCompleted?'✓ Kampagne abgeschlossen':state.reputation>=targetRuf?'Kampagne abschließen':'Noch '+(targetRuf-state.reputation)+' Ruf bis zum Finale');
+    rankBtn.setAttribute('aria-label',rankBtn.textContent);
     const count=Object.values(state.renovations).reduce((sum,n)=>sum+(Number(n)||0),0);
     $('#renovation-owned').textContent=count+' / '+(upgradeCategories.length*10)+' Ausbauten';
     $('#renovation-coins').textContent=state.coins.toLocaleString('de-DE');
@@ -946,22 +947,33 @@
     const cost=upgradeCost(c,tier);
     if(state.coins<cost)return;
     state.coins-=cost;state.renovations[c.id]=tier+1;state.reputation=repForRenovations(state.renovations);
-    save();renderHud();renderRenovation();
+    syncStory();save();renderHud();renderRenovation();window.CandelaStoryUI?.refresh();
     $('#renovation-status').textContent=c.names[tier]+' · +'+upgradeGain(c,tier)+' Ruf';
+    window.CANDELA_MOTION?.renovation(c.id);
+  }
+  function storyProgress(){return {level:state.restaurantLevel,reputation:state.reputation,campaignCompleted:state.campaignCompleted};}
+  function initializeStory(){if(window.CandelaStory){state.story=window.CandelaStory.create(state.story);syncStory();}}
+  function syncStory(){if(window.CandelaStory && state.story)window.CandelaStory.sync(state.story,storyProgress());}
+  function completeCampaign(){
+    if(state.campaignCompleted || state.restaurantLevel!==10 || state.reputation<CAMPAIGN_FINAL_RUF)return;
+    state.campaignCompleted=true;syncStory();render();renderRenovation();
+    $('#renovation-status').textContent='Kampagne abgeschlossen! Dein Candela bleibt zum Weiterspielen geöffnet.';
   }
   function levelUpRestaurant(){
     const next=restaurantStages[state.restaurantLevel];
-    if(!next||state.reputation<next.reputation)return;
-    state.restaurantLevel+=1;save();renderMilestone();renderRenovation();
-    $('#renovation-status').textContent='Stufe '+state.restaurantLevel+' erreicht! Neue Rezepte und Ausbauten sind freigeschaltet.';
-    const rank=$('#renovation-rank');rank.animate?.([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:550});
+    if(!next){completeCampaign();return;}
+    if(state.reputation<next.reputation)return;
+    state.restaurantLevel+=1;
+    ensureProducers();syncStory();render();renderRenovation();
+    $('#renovation-status').textContent='Stufe '+state.restaurantLevel+' erreicht! Neue Rezepte und Ausbauten sind freigeschaltet.'+(state.restaurantLevel===DRINK_UNLOCK_LEVEL?(state.drinkGeneratorPending?' Getränkestation wartet auf ein freies Feld.':' Getränkestation freigeschaltet!'):'');
+    window.CANDELA_MOTION?.rank();
   }
   function openShop() {
     hideIngredientInfo();
     selected=-1;renderBoard();
     $('#renovation-view').hidden=false;
     $('.game-header').inert=true;$('.play-area').inert=true;
-    $('#renovation-status').textContent='';
+    $('#renovation-status').textContent=state.drinkGeneratorPending?'Getränkestation wartet auf ein freies Feld.':'';
     renderRenovation();
   }
   function closeShop() {
@@ -971,6 +983,7 @@
 
   function openRecipes() {
     const chainHtml = chains.map((chain, index) => {
+      if(!chainUnlocked(index))return '';
       const stages = chain.levels.map((item, level) =>
         '<div class="book-stage" data-chain="' + index + '"><img alt="" draggable="false" src="' + ingredientSource(index, level) + '"><span class="book-stage-name">' + item.name + '</span><span class="book-stage-number">' + (level + 1) + '</span></div>'
       ).join('');
@@ -983,9 +996,10 @@
       ).join('');
       return '<section class="book-recipe"><div class="book-recipe-heading"><h4>' + recipe.name + ' <small class="recipe-tier">Stufe '+recipe.unlockLevel+'</small></h4><b>+' + recipe.reward + ' ◉</b></div><div class="book-recipe-items">' + ingredients + '</div></section>';
     }).join('');
-    showModal('Rezeptbuch von Abuela',
-      '<p class="book-intro">Restaurantstufe '+state.restaurantLevel+' · '+unlocked.length+' von '+recipes.length+' Rezepten freigeschaltet. Weitere Rezepte mit dem bewussten Restaurant-Level-up.</p>' +
-      '<h3>Produktionsketten</h3>' + chainHtml + '<h3>Freigeschaltete Gerichte</h3>' + recipeHtml);
+    const bookHtml='<p class="book-intro">Restaurantstufe '+state.restaurantLevel+' · '+unlocked.length+' von '+recipes.length+' Rezepten freigeschaltet. Weitere Rezepte mit dem bewussten Restaurant-Level-up.</p>' +
+      (state.drinkGeneratorPending?'<p class="book-intro">Getränkestation wartet auf ein freies Feld.</p>':'') +
+      '<h3>Produktionsketten</h3>' + chainHtml + '<h3>Freigeschaltete Gerichte</h3>' + recipeHtml;
+    if(window.CandelaStoryUI)window.CandelaStoryUI.openJournal(bookHtml);else showModal('Rezeptbuch von Abuela',bookHtml);
   }
 
   function openMissions() {
@@ -993,11 +1007,11 @@
   }
 
   function openKitchen() {
-    showModal('Küche von Casa Candela', '<p>Die fünf beweglichen Erzeuger auf dem Spielfeld liefern Gemüse, Fleisch, Tortillas, Meeresfrüchte sowie Käse und Dips. Jeder Einsatz kostet 1 Energiepunkt.</p><p>Verschmelze zwei gleiche Zutaten derselben Stufe. Die Gäste bestellen Gerichte, für die Zutaten aus mehreren Produktionsketten benötigt werden. Tippe auf eine Bestellung, um die Zutatenliste zu sehen, und ziehe die passenden Zutaten auf den Gast.</p>');
+    showModal('Küche von Casa Candela', '<p>Die '+(chainUnlocked(DRINK_CHAIN)?'sechs':'fünf')+' beweglichen Erzeuger auf dem Spielfeld liefern Gemüse, Fleisch, Tortillas, Meeresfrüchte sowie Käse und Dips'+(chainUnlocked(DRINK_CHAIN)?' und Getränke':'')+'. Jeder Einsatz kostet 1 Energiepunkt.</p><p>Verschmelze zwei gleiche Zutaten derselben Stufe. Die Gäste bestellen Gerichte, für die Zutaten aus mehreren Produktionsketten benötigt werden. Tippe auf eine Bestellung, um die Zutatenliste zu sehen, und ziehe die passenden Zutaten auf den Gast.</p>');
   }
 
   function openSettings() {
-    showModal('Spieloptionen', `<p>Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><p>Spielstand: ${state.served} servierte Bestellungen · ${Object.values(state.renovations).reduce((a,b)=>a+b,0)} Ausbauten · Restaurantstufe ${state.restaurantLevel}.</p>`, [
+    showModal('Spieloptionen', `<p>Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><p>Spielstand: ${state.served} servierte Bestellungen · ${Object.values(state.renovations).reduce((a,b)=>a+b,0)} Ausbauten · Restaurantstufe ${state.restaurantLevel}.</p>`+(window.CANDELA_MOTION?.settingsHTML()||''), [
       { label: 'Spielstand zurücksetzen', action: () => showModal('Wirklich neu starten?', '<p>Alle Münzen, Zutaten und Bestellungen auf diesem Gerät werden zurückgesetzt.</p>', [
         { label: 'Ja, neu starten', action: resetGame }, { label: 'Abbrechen', action: closeModal }
       ]) },
@@ -1007,6 +1021,7 @@
 
   function resetGame() {
     state = freshState();
+    initializeStory();
     closeShop();
     seedBoard();
     selected = -1;
@@ -1128,6 +1143,7 @@
       // Capture may already have been released by the browser.
     }
 
+    lastBoardPointerAt = performance.now();
     if (!move.moved) {
       tapCell(move.index);
       return;
@@ -1194,7 +1210,7 @@
     // Keyboard activation remains accessible; pointer actions are completed on pointerup only.
     boardEl.addEventListener('click', event => {
       const button = event.target.closest('[data-cell]');
-      if (button && event.detail === 0) tapCell(Number(button.dataset.cell));
+      if (button && event.detail === 0 && !event.pointerType && !event.sourceCapabilities?.firesTouchEvents && performance.now()-lastBoardPointerAt>450) tapCell(Number(button.dataset.cell));
     });
     ordersEl.addEventListener('click', event => {
       if (event.detail !== 0 && performance.now() < suppressOrderClickUntil) return;
@@ -1242,6 +1258,8 @@
       Number(state.coins || 0) === 0 &&
       Number(state.reputation || 0) === 0;
     if (!state.boardInitialized || untouchedEmptySave) seedBoard();
+    initializeStory();
+    window.CandelaStoryUI?.init({getState:()=>state,save:()=>save(),showModal,closeModal,guestPortrait:id=>portraitSource(id),openRecipeBook:()=>openRecipes()});
 
     // Erst Inhalte zeichnen, danach Events binden. So bleibt der Screen
     // sichtbar, falls eine optionale Interaktion künftig einen Fehler hat.
