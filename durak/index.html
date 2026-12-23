@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=401">
+<link rel="stylesheet" href="styles.css?v=501">
 <title>Durak. — NFC Arcade</title>
 <script src="../pwa-init.js"></script>
 </head>
@@ -26,7 +26,7 @@
     </div>
   </section>
 
-  <button class="premium-play" id="openSetup">Spielen</button><section class="sq-configuration" id="setupSheet" hidden><button type="button" class="premium-close" id="closeSetup">Schließen</button>
+  <button class="premium-play" id="openSetup">Spielen</button><section class="sq-configuration" id="setupSheet" hidden><header class="setup-heading"><strong>Neue Partie</strong><button type="button" class="premium-close" id="closeSetup" aria-label="Schließen">×</button></header>
     <div class="sq-section-label"><span>SPIELMODUS</span><i></i></div>
     <div class="sq-fields">
       <label class="sq-field sq-name" for="profileName"><span>SPIELERNAME</span><input id="profileName" maxlength="18" autocomplete="nickname" value="Spieler"></label>
@@ -35,11 +35,11 @@
       <label class="sq-field" for="variant"><span>REGELVARIANTE</span><select id="variant"><option value="classic">Klassisches Durak</option><option value="perevodnoy">Perevodnoy</option></select></label>
       <label class="sq-field" for="gameMode"><span>SPIELART</span><select id="gameMode"><option value="single">Einzelpartie</option><option value="tournament">Turnier · 5 Runden</option></select></label>
     </div>
-    <button class="sq-start" data-action="new-game"><span class="sq-start-icon">▶</span><b>NEUES SPIEL</b><span class="sq-arrow">↗</span></button>
-    <button id="resumeGame" class="sq-continue hidden" data-action="resume"><span class="sq-continue-icon">↗</span><b>WEITERSPIELEN</b><span class="sq-arrow">→</span></button>
+    <button class="sq-start" data-action="new-game"><b>Neues Spiel</b><span class="sq-arrow">›</span></button>
+    <button id="resumeGame" class="sq-continue hidden" data-action="resume"><b>Weiterspielen</b><span class="sq-arrow">›</span></button>
   <div class="sq-quick-actions">
-    <button id="homeStats" class="sq-quick-tile" type="button"><span class="sq-quick-icon">▥</span><b>STATISTIK</b><span>↗</span></button>
-    <button id="homeSettings" class="sq-quick-tile" type="button"><span class="sq-quick-icon">⚙</span><b>EINSTELLUNGEN</b><span>↗</span></button>
+    <button id="homeStats" class="sq-quick-tile" type="button"><b>Statistik</b><span>›</span></button>
+    <button id="homeSettings" class="sq-quick-tile" type="button"><b>Einstellungen</b><span>›</span></button>
   </div></section>
   <span id="profileInitials" class="hidden" aria-hidden="true"></span><span id="statGames" class="hidden" aria-hidden="true"></span><span id="statWins" class="hidden" aria-hidden="true"></span><span id="statStreak" class="hidden" aria-hidden="true"></span>
   <footer class="sq-footer">By Alp</footer>
@@ -59,14 +59,14 @@
       <div id="tableCards" class="table-cards"></div>
       <div id="tableFlights" class="table-flights" aria-hidden="true"></div>
       <div class="trump-pod" id="trumpPod"><div id="trumpCard"></div><span>Trumpf</span></div>
-      <div class="table-info-bottom"><span id="attackName">Du</span> <b>ANGRIFF</b> · <span id="defendName">Mira</span> <b>VERTEIDIGT</b></div>
+      <div class="table-info-bottom"><span class="role-attack"><b>Angriff</b><span id="attackName">Du</span></span><i aria-hidden="true">→</i><span class="role-defend"><b>Abwehr</b><span id="defendName">Mira</span></span></div>
     </section>
     <div id="gameStatus" class="status-line" aria-live="polite">Die Partie beginnt.</div>
     <div id="gameActions" class="controls"></div>
     <section class="hand-panel">
       <div class="hand-top">
         <div class="human-ident"><span id="humanAvatar" class="human-avatar">DU</span><b id="humanName">Spieler</b></div>
-        <span id="handCount" class="hand-count">6 KARTEN</span>
+        <span id="humanRole" class="human-role"></span><span id="handCount" class="hand-count">6 KARTEN</span>
       </div>
       <div id="playerHand" class="player-hand" aria-label="Deine Handkarten"></div>
     </section>
@@ -82,6 +82,6 @@
   </div>
 </div>
 </div></div>
-<script type="module" src="app.js?v=401"></script><script>const sheet=document.getElementById('setupSheet');document.getElementById('openSetup').onclick=()=>sheet.hidden=false;document.getElementById('closeSetup').onclick=()=>sheet.hidden=true;document.querySelectorAll('[data-action="new-game"],[data-action="resume"]').forEach(b=>b.addEventListener('click',()=>sheet.hidden=true));</script>
+<script type="module" src="app.js?v=501"></script><script>const sheet=document.getElementById('setupSheet');document.getElementById('openSetup').onclick=()=>sheet.hidden=false;document.getElementById('closeSetup').onclick=()=>sheet.hidden=true;document.querySelectorAll('[data-action="new-game"],[data-action="resume"]').forEach(b=>b.addEventListener('click',()=>sheet.hidden=true));</script>
 </body>
 </html>

@@ -197,3 +197,38 @@ select,input{width:100%;min-width:0;background:#111f22;border:1px solid #6b7774;
 :is(.mini-deck,.cover-deck,.cover-discard,.physical-back).card-back-gold,.opponent-fan.card-back-gold i{background-image:url("./card-back.svg"),radial-gradient(ellipse at 30% 20%,#a37b45,#51351e 75%)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
 :is(.mini-deck,.cover-deck,.cover-discard,.physical-back).card-back-ruby,.opponent-fan.card-back-ruby i{background-image:url("./card-back.svg"),radial-gradient(ellipse at 30% 20%,#a44b55,#512033 75%)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
 .cover-deck>b,.cover-deck>i,.cover-deck>span{display:none}
+
+/* V5: the table stays in its established footprint; table roles, hands and
+   controls now communicate the current phase without jostling the layout. */
+.setup-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.setup-heading strong{font:500 27px Georgia,serif;color:#f4e4c4}
+.setup-heading .premium-close{width:42px;height:42px;font:400 27px system-ui;line-height:1}
+.sq-start,.sq-continue{justify-content:space-between;padding:0 15px;text-transform:none;font:700 15px system-ui;letter-spacing:0}
+.sq-arrow{font:500 24px Georgia}.sq-quick-tile{font-size:12px;justify-content:space-between;padding:0 12px}
+.opponent-seat{gap:2px}.opponent-person{min-width:76px;padding:4px 6px;border-radius:12px}
+.opponent-seat.active .opponent-person{border-color:#f8df9c;background:linear-gradient(145deg,#40554c,#163533);box-shadow:0 0 0 2px #e6ca7935,0 5px 15px #0008}
+.opponent-seat[data-role]:not([data-role=""]) .opponent-person::after{content:attr(data-role);position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#193633;color:#e4c487;font:700 7px system-ui;padding:1px 5px;border-radius:5px;border:1px solid #8e815c}
+.opponent-seat[data-role="Abwehr"] .opponent-person::after{color:#a7ded4;border-color:#548c83}
+.table-info-bottom{display:flex;align-items:center;justify-content:center;gap:8px;left:10%;right:27%;bottom:4%;font-size:10px}
+.table-info-bottom>span{display:grid;min-width:0;gap:2px;text-align:center;padding:3px 4px;line-height:1.04}
+.table-info-bottom b{font-size:8px;letter-spacing:.07em;color:#e3c18b;text-transform:uppercase}
+.table-info-bottom .role-defend b{color:#a1dbd0}.table-info-bottom i{font-style:normal;color:#e5c798;opacity:.7}
+.table-info-bottom span span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:84px}
+.turn-badge{font-size:10px;font-weight:700;letter-spacing:.035em}
+.turn-badge.human-turn{box-shadow:0 0 0 2px #f4d28c25;background:linear-gradient(#ffebba,#c99e60);border-color:#fce0a7}
+.human-role{font-size:9px;font-weight:700;padding:3px 7px;background:#1a3030;border:1px solid #60817b;border-radius:8px;color:#cdd8d3}
+.human-role[data-role=attack]{border-color:#c3a26c;color:#f3d9a1}.human-role[data-role=defend]{border-color:#75afa5;color:#bbf0e2}
+.hand-panel:has(.human-turn){border-color:#c6a575;background:radial-gradient(ellipse at 50% 10%,#394d46,#112b2a);box-shadow:inset 0 1px #e7c68b30,0 0 9px #c5a46820}
+.hand-card.legal:not(.selected) .playing-card{box-shadow:inset 0 0 0 1px #fff9,0 2px #bea676,0 0 0 1.5px #f3d691,0 3px 6px #0008}
+.player-hand.human-turn .hand-card:not(.legal):not(.selected){filter:brightness(.80) saturate(.72)}
+.hand-card.selected .playing-card{outline:2px solid #ffe3a2;outline-offset:2px}
+.action-button:disabled{opacity:.52;background:linear-gradient(#283a3a,#1b2b2c);color:#92a6a0;border-color:#60716c}
+.action-button:not(:disabled){color:#f9ecd0;background:linear-gradient(#3e6762,#20433e);border-color:#9fc6b5}
+.action-button[data-action=attack]:not(:disabled){background:linear-gradient(#f5dbab,#c49b60);color:#282d27;border-color:#ffe8b8}
+.action-button[data-action=defend]:not(:disabled){background:linear-gradient(#8ed4c2,#438075);color:#133e36;border-color:#ceffe9}
+.action-button[data-action=take]:not(:disabled){background:linear-gradient(#a75d62,#6b323a);border-color:#e1a09d}
+.status-line{font-size:12px;font-weight:500;line-height:1.18}
+.table-stage[data-turn=human] .table-glow{border-color:#e6c58e8c}
+@media(max-height:700px){.status-line{font-size:11px}.table-info-bottom{bottom:3%;gap:3px}.seat-north{top:12px}.opponent-seat[data-role]:not([data-role=""]) .opponent-person::after{top:-10px;font-size:6.5px}.human-role{font-size:8px}}
+.table-info-bottom{bottom:8%}
+@media(max-height:700px){.table-info-bottom{bottom:6.5%}}

@@ -107,7 +107,7 @@ function renderSeats() {
   node.classList.toggle("active",Engine.currentActor(game)===index);
   node.classList.toggle("attacking",game.attacker===index);node.classList.toggle("defending",game.defender===index);
   node.querySelector(".opponent-avatar").textContent=initials(player.name);
-  node.querySelector(".opponent-info b").textContent=player.name;node.querySelector(".opponent-info span").textContent=player.hand.length+(player.hand.length===1?" Karte":" Karten");
+  node.querySelector(".opponent-info b").textContent=player.name;node.querySelector(".opponent-info span").textContent=player.hand.length+(player.hand.length===1?" Karte":" Karten");node.dataset.role=game.attacker===index?"Angriff":game.defender===index?"Abwehr":"";node.querySelector(".opponent-person").dataset.role=node.dataset.role;
   const fan=node.querySelector(".opponent-fan"),backs=Math.min(7,player.hand.length);
   fan.className="opponent-fan card-back-"+profile.cardBack;fan.setAttribute("aria-label",player.hand.length+" verdeckte Handkarten");
   while(fan.children.length>backs)fan.lastElementChild.remove();
@@ -236,7 +236,10 @@ function renderControls(){
  const buttons=[controlButton("attack","Angreifen","primary",!(human&&attack&&card&&Engine.legalAttacks(game,0).some(c=>c.id===card.id))),controlButton("finish","Beenden","secondary",!(human&&attack&&game.table.length&&!Engine.openPairs(game).length)),controlButton("defend","Abwehren","primary",!(human&&defense&&card&&Engine.legalDefenses(game,0,index).some(c=>c.card.id===card.id)))];
  if(game.variant==="perevodnoy")buttons.push(controlButton("transfer","Schieben","secondary",!(human&&defense&&card&&Engine.canTransfer(game,0,card.id))));
  buttons.push(controlButton("take","Aufnehmen","danger",!(human&&defense&&game.table.length)));
- ui.actions.innerHTML=buttons.join("");
+ const key=game.variant==="perevodnoy"?"transfer":"classic";
+ if(ui.actions.dataset.variant!==key||ui.actions.children.length!==buttons.length){ui.actions.innerHTML=buttons.join("");ui.actions.dataset.variant=key;}
+ else { const template=document.createElement("template");template.innerHTML=buttons.join("");[...template.content.children].forEach((next,i)=>{ui.actions.children[i].disabled=next.disabled;});}
+ ui.actions.dataset.phase=game.phase;
 }
 function renderStageInfo() {
   const total = Engine.deckCount(game);
@@ -250,6 +253,10 @@ function renderStageInfo() {
   const actor = Engine.currentActor(game);
   ui.badge.textContent = game.done?"PARTIE BEENDET":actor === 0 ? "DEIN ZUG" : game.players[actor].name.toUpperCase() + " AM ZUG";
   ui.badge.classList.toggle("human-turn",actor===0);
+  tableStage.dataset.phase=game.phase;tableStage.dataset.turn=actor===0&&!game.done?"human":"opponent";
+  $("humanRole").textContent=game.done?"":game.attacker===0?"Angriff":game.defender===0?"Abwehr":"Wartet";
+  $("humanRole").dataset.role=game.attacker===0?"attack":game.defender===0?"defend":"wait";
+  ui.hand.classList.toggle("human-turn",actor===0&&!game.done);
   if(game.done){ui.status.textContent="Die Partie ist beendet.";ui.status.classList.remove("action-callout");}
   else if (actionMessage) {
     ui.status.textContent = actionMessage;

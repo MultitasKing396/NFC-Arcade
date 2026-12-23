@@ -223,16 +223,16 @@ function render(){
  $('balance').textContent=fmt(state.balance)+' Punkte';$('betInfo').textContent=fmt(state.bet)+' Punkte';$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;
  $('themeName').textContent=themeNames[state.skin];$('roundType').textContent=bonusActive?'SCHATZKAMMER':spinning?(freeSpinActive?'FREISPIEL':'DREHUNG LÄUFT'):state.lastRoundKind==='free'?'FREISPIEL':state.lastRoundKind==='paid'?'RUNDE BEENDET':'BEREIT';$('lineInfo').textContent=state.lines;$('lineBadge').textContent=state.lines+' Linien';$('speedInfo').textContent=speedNames[state.speed];
  $('betPicker').disabled=spinning||state.freeSpins>0||bonusActive;$('linePicker').disabled=spinning||state.freeSpins>0||bonusActive;$('speedPicker').disabled=spinning||bonusActive;$('themePicker').disabled=spinning||bonusActive;$('paytableBtn').disabled=spinning||bonusActive;$('paytableAlt').disabled=spinning||bonusActive;$('paylinesToggle').disabled=spinning;
- $('spinBtn').disabled=bonusActive||(!spinning&&!state.freeSpins&&state.balance<state.bet);$('spinBtn').innerHTML=spinning?'<span>■</span><strong>Stoppen</strong>':'<span>↻</span><strong>Drehen</strong>';$('autoBtn').disabled=spinning||bonusActive||state.balance<state.bet&&state.freeSpins===0;$('stopBtn').disabled=!state.auto&&!spinning;$('autoBtn').textContent=state.auto?'Auto an':'Auto';$('status').textContent='';
+ $('spinBtn').disabled=bonusActive||(!spinning&&!state.freeSpins&&state.balance<state.bet);$('spinBtn').innerHTML=spinning?'<span>■</span><strong>Stoppen</strong>':'<span>↻</span><strong>Drehen</strong>';$('autoBtn').disabled=spinning||bonusActive||state.balance<state.bet&&state.freeSpins===0;$('stopBtn').disabled=!state.auto&&!spinning;$('autoBtn').textContent=state.auto?'Auto an':'Auto';$('autoBtn').setAttribute('aria-pressed',String(state.auto));$('game').dataset.motion=spinning?'rolling':'rest';$('consoleStatus').textContent=bonusActive?'BONUS':spinning?'WALZEN DREHEN':state.auto?'AUTO AKTIV':'BEREIT';$('status').textContent='';
  renderGrid();
 }
 function configure(){
  clearTimeout(autoTimer);state.auto=false;displayExpansion=null;highlighted=[];state.size="5x3";state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(10,Math.min(5000,Math.floor(Number($('stackInput').value)||100)));state.speed=$('speedSelect').value||'normal';state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.pending=null;state.pendingBonus=false;state.freeSymbol=null;state.lastWin=0;state.lastRoundKind=null;grid=makeGrid();save();showGame();render();
 }
-function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add('hidden');$('resumeBtn').classList.toggle('hidden',!state.game);$('resumeBtn').textContent='Fortsetzen · '+fmt(state.balance)+' Punkte';drawHero()}
+function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add('hidden');$('resumeBtn').classList.toggle('hidden',!state.game);$('resumeBtn').disabled=!state.game;$('resumeBtn').textContent='Fortsetzen · '+fmt(state.balance)+' Punkte';drawHero()}
 function showGame(){$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
-function stopRolling(){stopping=true;state.auto=false;clearTimeout(autoTimer);rollingAnimations.forEach(a=>{try{a.finish()}catch{}});$('spinBtn').textContent='Stoppt …'}
+function stopRolling(){stopping=true;state.auto=false;$('autoBtn').setAttribute('aria-pressed','false');$('consoleStatus').textContent='STOPPT';clearTimeout(autoTimer);rollingAnimations.forEach(a=>{try{a.finish()}catch{}});$('spinBtn').textContent='Stoppt …'}
 async function spin(){
  if(bonusActive)return;
  if(spinning){stopRolling();return}

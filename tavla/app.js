@@ -55,7 +55,7 @@ function readSettings() {
   return { mode, difficulty:Number(ui.difficulty.value), target:targetPoints(), p1Color:p1, diceHistory:ui.diceHistory.value==='yes' };
 }
 function startMatch() {
- resetTimers();
+ $('setupSheet').hidden=true;$('replaceModal').classList.add('hidden');resetTimers();
   if (aiTimer) clearTimeout(aiTimer); aiTimer=null;
   settings = readSettings();
   match = { score:[0,0], target:settings.target, mode:settings.mode, difficulty:settings.difficulty,
@@ -84,14 +84,14 @@ function renderHero(){
 function showMenu() {
  resetTimers();
   if (aiTimer) clearTimeout(aiTimer); aiTimer=null; busy=false; ui.game.classList.add('hidden'); ui.stats.classList.add('hidden'); ui.menu.classList.remove('hidden');
-  const saved=loadGame(); ui.resume.classList.toggle('hidden',!saved);renderHero();
+  const saved=loadGame(); ui.resume.classList.toggle('hidden',!saved);$('resumeDirect').classList.toggle('hidden',!saved);renderHero();
 }
 function saveCurrent() {
-  if (!match || !state) return;
+  if (!match || !state || state.winner) return;
   saveGame({ state, match, settings, turnStart, turnHasMoved, diceHistory, gameNumber });
 }
 function resumeMatch() {
- resetTimers();
+ $('setupSheet').hidden=true;resetTimers();
   const saved=loadGame(); if(!saved)return;
   state=saved.state; match=saved.match; settings=saved.settings; turnStart=saved.turnStart||null;
   turnHasMoved=!!saved.turnHasMoved; diceHistory=saved.diceHistory||[]; gameNumber=saved.gameNumber||1;
@@ -167,7 +167,7 @@ function openingThrow() {
       clearBoardDice();
       turnStart=cloneState(state);turnHasMoved=false;
       ui.message.textContent=(state.currentPlayer===1?(match.mode==='computer'?'Du':'Spieler 1'):(match.mode==='computer'?'Computer':'Spieler 2'))+' beginnt und spielt mit beiden Eröffnungswürfeln.';
-      render();saveCurrent();busy=false;
+      busy=false;render();saveCurrent();
       if(match.mode==='computer'&&state.currentPlayer===2)later(runComputer,700);
     },950);
   },1000);
@@ -196,7 +196,7 @@ function rollTurn() {
 function completeTurn() {
   if(!state || busy || state.winner || state.opening || ui.game.classList.contains('hidden') || (!turnHasMoved && !state.remainingDice.length) || (state.remainingDice.length && legalNextMoves(state).length))return;
   busy=true; selectedFrom=null; state=finishTurn(state); turnStart=null; turnHasMoved=false;
-  saveCurrent(); render(); busy=false;
+  busy=false;saveCurrent(); render();
   if(match.mode==='computer'&&state.currentPlayer===2) later(rollTurn,500);
   else { ui.message.textContent=state.currentPlayer===1?(match.mode==='computer'?'Du bist am Zug.':'Spieler 1 ist am Zug.'):'Spieler 2 ist am Zug.'; saveCurrent(); }
 }
@@ -305,7 +305,7 @@ function renderBoard(){
  renderBar(ui.bar1,1);renderBar(ui.bar2,2);
  ui.off1.textContent=state.borneOff[0];ui.off2.textContent=state.borneOff[1];
  for(const [player,button] of [[1,ui.offButton1],[2,ui.offButton2]]){const canBearOff=legal.some(x=>x.move.from===selectedFrom&&x.move.to==="off"&&state.currentPlayer===player);button.classList.toggle("ready",canBearOff);button.setAttribute("aria-label","Spieler "+player+" – Stein abtragen, bereits: "+state.borneOff[player-1]);}
- ui.p1Count.textContent=totalRemaining(state,1)+" Steine übrig";ui.p2Count.textContent=totalRemaining(state,2)+" Steine übrig";
+ const pips=p=>state.points.reduce((n,stack,i)=>n+stack[p-1]*(p===1?i+1:24-i),state.bar[p-1]*25);ui.p1Count.textContent=totalRemaining(state,1)+' Steine · '+pips(1)+' Pips';ui.p2Count.textContent=totalRemaining(state,2)+' Steine · '+pips(2)+' Pips';
 }
 function renderBar(container,player) {
   container.innerHTML='';
@@ -357,11 +357,11 @@ function tapOff(player) {
 }
 function render() {
   if(!state||!match)return;
-  renderBoard();ui.score.textContent=match.score.join(' : ');
+  renderBoard();ui.score.textContent=match.score.join(' : ');$('scoreTarget').textContent='bis '+match.target;
   $('player1Card').classList.toggle('active',!state.opening&&state.currentPlayer===1);$('player2Card').classList.toggle('active',!state.opening&&state.currentPlayer===2);document.querySelector('.board-frame').classList.toggle('opening',state.opening);
   ui.turnLabel.textContent=state.opening?'Eröffnungswurf':(state.currentPlayer===1?(match.mode==='computer'?'Du am Zug':'Spieler 1 am Zug'):(match.mode==='computer'?'Computer am Zug':'Spieler 2 am Zug'));
   ui.roll.disabled=busy||state.opening||state.winner||state.remainingDice.length>0||(match.mode==='computer'&&state.currentPlayer===2);
-  ui.undo.disabled=!turnStart||!turnHasMoved||busy||(match.mode==='computer'&&state.currentPlayer===2);
+  $('rollState').textContent=state.opening?'Eröffnungswurf':state.winner?'Runde beendet':busy?'Bitte warten':state.remainingDice.length?'Würfel nutzen':'Zug beginnen';$('hintButton').disabled=busy||!state.remainingDice.length||(match.mode==='computer'&&state.currentPlayer===2);ui.undo.disabled=!turnStart||!turnHasMoved||busy||(match.mode==='computer'&&state.currentPlayer===2);
   ui.finish.disabled=!state.remainingDice.length||busy||currentLegal().length>0;
   ui.diceLog.textContent=settings?.diceHistory?diceHistory.map(x=>(x.player===1?'S1':'S2')+' '+x.dice.join('/') ).join('   ·   '):'';
   if(state.remainingDice.length){showBoardDice(state.currentPlayer,state.remainingDice,false);ui.dice1.textContent=state.remainingDice[0]??'–';ui.dice2.textContent=state.remainingDice[1]??'–';ui.diceExtras.innerHTML=state.remainingDice.length>2?'<span>×'+state.remainingDice.length+'</span>':'';}
@@ -377,7 +377,7 @@ function undoTurn() {
 function showHints() {
   if(!state.remainingDice.length)return;
   const moves=legalNextMoves(state);
-  ui.moveHelp.textContent=moves.length?moves.map(x=>(x.move.from==='bar'?'Stange':'Punkt '+pointLabel(x.move.from))+' → '+(x.move.to==='off'?'Abtragen':'Punkt '+pointLabel(x.move.to))+' ('+x.move.die+')').join(' · '):'Kein Zug möglich.';
+  const list=$('hintRows');list.replaceChildren();if(!moves.length){list.textContent='Kein Zug möglich.';}else{const seen=new Set();for(const x of moves){const m=x.move,key=[m.from,m.to,m.die].join(':');if(seen.has(key))continue;seen.add(key);const button=document.createElement('button');button.type='button';button.className='hint-row';const from=document.createElement('span');from.textContent=m.from==='bar'?'Stange':'Punkt '+pointLabel(m.from);const to=document.createElement('span');to.textContent=m.to==='off'?'Abtragen':'Punkt '+pointLabel(m.to);const die=document.createElement('b');die.textContent=m.die;button.append(from,document.createTextNode('→'),to,die);button.onclick=()=>{$('hintsModal').classList.add('hidden');selectSource(m.from)};list.append(button)}}$('hintsModal').classList.remove('hidden');
 }
 function showStats() {
   stats=loadStats();const total=stats.wins+stats.losses;
@@ -387,10 +387,12 @@ function showStats() {
   rows.forEach(x=>{const row=document.createElement('div');row.className='history-row';const left=document.createElement('span');left.textContent=x.date+' · '+x.mode;const right=document.createElement('b');right.textContent=x.result+' · '+x.score;row.append(left,right);$('history').append(row);});
   ui.menu.classList.add('hidden');ui.game.classList.add('hidden');ui.stats.classList.remove('hidden');
 }
+function makeSetupControls(){for(const id of ['mode','difficulty','target','color','diceHistory']){const field=$(id),label=field.parentElement;label.classList.add('setup-field','field-'+id);const wrap=document.createElement('span');wrap.className='setup-options';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',label.firstChild.textContent.trim());for(const opt of field.options){const b=document.createElement('button');b.type='button';b.dataset.value=opt.value;b.className='setup-option';if(id==='color'&&opt.value!=='random'){const disk=document.createElement('i');disk.className='stone '+opt.value;b.append(disk)}b.append(document.createTextNode(id==='target'&&opt.value!=='custom'?opt.value:opt.textContent));b.onclick=()=>{field.value=opt.value;field.dispatchEvent(new Event('change',{bubbles:true}));};wrap.append(b)}const sync=()=>wrap.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===field.value)));field.addEventListener('change',sync);field.hidden=true;label.append(wrap);sync();}}
 function wire() {
+  makeSetupControls();$('openSetup').onclick=()=>{$('setupSheet').hidden=false;$('closeSetup').focus()};$('closeSetup').onclick=()=>{$('setupSheet').hidden=true;$('openSetup').focus()};$('resumeDirect').onclick=resumeMatch;$('confirmNew').onclick=startMatch;
   ui.mode.addEventListener('change',()=>ui.difficultyField.classList.toggle('hidden',ui.mode.value!=='computer'));
   ui.target.addEventListener('change',()=>ui.customField.classList.toggle('hidden',ui.target.value!=='custom'));
-  $('newGame').onclick=startMatch;ui.resume.onclick=resumeMatch;$('statsButton').onclick=showStats;
+  $('newGame').onclick=()=>{if(loadGame())$('replaceModal').classList.remove('hidden');else startMatch()};ui.resume.onclick=resumeMatch;$('statsButton').onclick=showStats;
   $('statsBack').onclick=showMenu;$('rulesButton').onclick=()=>$('rulesModal').classList.remove('hidden');
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
   ui.roll.onclick=rollTurn;ui.undo.onclick=undoTurn;ui.finish.onclick=completeTurn; $('hintButton').onclick=showHints;
@@ -413,4 +415,4 @@ document.addEventListener('dblclick', event => event.preventDefault(), { passive
 // Zoom-Gesten werden über CSS touch-action sowie die iOS gesture-Events unterbunden.
 
 wire();
-const saved=loadGame();ui.resume.classList.toggle('hidden',!saved);renderHero();
+const saved=loadGame();ui.resume.classList.toggle('hidden',!saved);$('resumeDirect').classList.toggle('hidden',!saved);renderHero();

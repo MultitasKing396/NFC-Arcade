@@ -291,15 +291,14 @@ function scheduleAI(){
 function restoreGame(){
   const data=readSave();if(!hasProgress(data))return;
   clearTimers();board=cloneBoard(data.board);turn=data.turn;config.mode=data.mode;config.level=data.level;
-  config.boardStyle=data.boardStyle;config.stoneStyle=data.stoneStyle;history=data.history;lastMove=data.lastMove;if(data.series){series=data.series;config.bestOf=series.bestOf;persistSeries()}
+  history=data.history;lastMove=data.lastMove;if(data.series){series=data.series;config.bestOf=series.bestOf;persistSeries()}
   gameOver=false;winner=0;thinking=false;animating=false;winningCells=[];recorded=false;
-  $("levelSelect").value=String(config.level);$("bestOfSelect").value=String(config.bestOf);updateModeUI();applyAppearance();setPlayerNames();showScreen("game");renderGame();saveGame();
+  $("levelSelect").value=String(config.level);$("bestOfSelect").value=String(config.bestOf);updateModeUI();applyAppearance();setPlayerNames();showScreen("game");$("turnPanel").hidden=false;$("resultModal").hidden=true;renderGame();saveGame();
   if(config.mode==="ai"&&turn===2)scheduleAI();
 }
 function startNewGame(){
   clearTimers();config.level=Number($("levelSelect").value)||config.level;config.bestOf=Number($("bestOfSelect").value)||config.bestOf;persistConfig();
-  const continueSeries=series.active&&series.bestOf===config.bestOf&&series.round>1;
-  if(!continueSeries){series={active:config.bestOf>1,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries()}
+  series={active:config.bestOf>1,complete:false,bestOf:config.bestOf,wins:[0,0],draws:0,round:1};persistSeries();
   board=emptyBoard();turn=series.active&&series.round%2===0?2:1;gameOver=false;winner=0;thinking=false;animating=false;history=[];lastMove=null;winningCells=[];recorded=false;
   $("boardFrame").classList.remove("victory-board");$("turnPanel").hidden=false;$("resultModal").hidden=true;setPlayerNames();showScreen("game");renderGame();playRoundIntro();removeKey(SAVE_KEY);updateResumeButton();scheduleAI();
 }

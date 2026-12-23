@@ -43,3 +43,23 @@ body{background:radial-gradient(ellipse at 30% 11%,#6a66544c,transparent 37%),ra
 .reduce-motion .completion-panel,.reduce-motion .completion-medal,.reduce-motion .completion-stars svg{animation:none!important}
 /* Preserve the complete angled machine in the tall home preview without clipping its corners. */
 @media(min-height:751px){.hero canvas{transform:rotateX(22deg) rotateZ(-8deg) translateY(-4px) scale(.91)}}
+/* V5. A hydraulic cabinet, not a generic menu: cartridge map, live dial and machined pushbuttons. */
+.stat-track .meter-rail{position:relative;overflow:hidden;height:10px;border:1px solid #79918a;background:linear-gradient(#0b1718,#223633);border-radius:3px;box-shadow:inset 0 2px 3px #0009}
+.stat-track .meter-rail i{transition:width .34s cubic-bezier(.15,.7,.25,1);height:100%;display:block}
+.meter-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#151f1eb0 calc(10% - 1px) 10%);pointer-events:none}
+.flow-indicator{position:relative;width:35px;height:35px;border:2px solid #9aab9e;background:radial-gradient(circle,#304443,#142625 70%);box-shadow:inset 0 0 0 2px #31443d,0 2px 3px #101716,0 0 0 1px #182422}
+.flow-indicator:before{content:"";position:absolute;inset:3px;border-radius:50%;background:repeating-conic-gradient(from -125deg,#d9e3cb 0 3deg,transparent 3deg 25deg);mask-image:radial-gradient(circle,transparent 57%,#000 66%,#000 82%,transparent 86%);opacity:.7}
+.flow-indicator i{width:7px;height:7px;z-index:2;box-shadow:0 0 5px #8be4c4}
+.flow-indicator b{position:absolute;left:calc(50% - 1px);top:5px;width:2px;height:11px;background:#d7e8d9;border-radius:2px;transform-origin:50% calc(100% + 1px);transform:rotate(var(--needle,-125deg));transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 3px #000;z-index:1}
+.world-card{position:relative;overflow:hidden;grid-template-columns:38px minmax(0,1fr) 40px;padding:8px;gap:10px;border-radius:7px;background:linear-gradient(125deg,#4b5c55,#233a39 48%,#162728);box-shadow:inset 0 1px #ffffff20,inset 0 -3px #102120,0 3px #0e1719}
+.world-card:after{content:"";position:absolute;inset:3px;border:1px solid #adc1a317;border-radius:4px;pointer-events:none}
+.world-index{display:grid;place-items:center;align-self:stretch;border-radius:5px;border:1px solid #778c77;background:radial-gradient(ellipse at 30% 20%,#657e70,#233b38 65%,#20312e);color:var(--world-accent);font-size:20px;text-shadow:0 1px #000;box-shadow:inset 0 0 4px #0a1617}
+.world-card.active .world-index{box-shadow:inset 0 0 4px #0a1617,0 0 8px color-mix(in srgb,var(--world-accent),transparent 72%)}
+.world-copy{gap:3px}.world-flow{height:5px;border-radius:2px;background:#0d191a;box-shadow:inset 0 1px 2px #000;overflow:hidden}.world-flow i{display:block;height:100%;background:var(--world-accent);box-shadow:0 0 6px var(--world-accent)}
+.world-progress-text{text-align:center}.world-progress-text svg{width:18px;height:18px}
+.level-tile{background:linear-gradient(#52665c,#283e38 45%,#202e2c);border-radius:6px;border-color:#637b6d;box-shadow:inset 0 1px #dce5ca24,0 3px #101b1a}
+.level-tile.saved{border-color:#a6e2c4;box-shadow:inset 0 0 9px #81d8aa44,0 3px #142720}.level-tile.saved small{color:#bce5ca}
+.level-tile small{display:flex;justify-content:center;align-items:center;gap:1px;height:12px}.level-tile small svg{width:12px;height:12px;color:#62796f;fill:#253932}.level-tile small svg.earned{color:#f5d399;fill:#d7aa69}
+.modal-card{border:2px solid #819189;border-radius:10px;background:linear-gradient(145deg,#54675f,#2b3d39 48%,#192e2a);box-shadow:inset 0 0 0 4px #1c332d,inset 0 0 0 5px #9ca68c44,0 5px #10251e,0 20px 60px #0009}.modal-action{border-radius:6px;background:linear-gradient(#6f8275,#40584a);box-shadow:inset 0 1px #f4ffe12b,0 3px #162922}
+@media(max-height:700px){.world-card{padding:5px 8px;gap:8px}.world-index{font-size:17px}.world-flow{height:4px}.flow-indicator{width:30px;height:30px}.flow-indicator b{height:9px;top:4px}}
+@media(prefers-reduced-motion:reduce){.flow-indicator b,.stat-track .meter-rail i{transition:none!important}}.reduce-motion .flow-indicator b,.reduce-motion .stat-track .meter-rail i{transition:none}

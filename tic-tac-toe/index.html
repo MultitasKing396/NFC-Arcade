@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#161f1f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Tic Tac Toe. — NFC Arcade</title><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="style.css?v=atelier4"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#e9e3d8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>Tic Tac Toe. — NFC Arcade</title><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="style.css?v=porcelain5"></head>
 <body><div class="room-light" aria-hidden="true"></div><main class="app">
 <section id="home" class="view home" aria-label="Startseite">
 <header><h1>Tic Tac Toe<span>.</span></h1></header>
@@ -9,11 +9,11 @@
 <footer>By Alp</footer>
 </section>
 <section id="play" class="view play" aria-label="Spielfeld" hidden>
-<nav><button class="nav-button" id="back" aria-label="Zum Menü">←</button><span id="mode-name" class="mode-tag">CLASSIC</span><button class="nav-button" id="gameSetup" aria-label="Spieloptionen">⋯</button></nav>
+<nav><button class="nav-button" id="back" aria-label="Zum Menü">←</button><span id="mode-name" class="mode-tag">CLASSIC</span><button class="nav-button" id="gameSetup" aria-label="Spieloptionen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#eee7db"/><circle cx="15" cy="12" r="2" fill="#eee7db"/><circle cx="8" cy="18" r="2" fill="#eee7db"/></svg></button></nav>
 <div class="score-card">
-<div class="competitor" id="player-x"><i class="badge x">×</i><div><b id="name-x">Spieler 1</b><small id="state-x">AM ZUG</small></div></div>
+<div class="competitor" id="player-x"><i class="badge x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></i><div><b id="name-x">Spieler 1</b><small id="state-x">AM ZUG</small></div></div>
 <div class="score-center"><strong id="seriesScore">VS</strong><small id="roundLabel">EINZEL</small></div>
-<div class="competitor second" id="player-o"><div><b id="name-o">Computer</b><small id="state-o">WARTET</small></div><i class="badge o">○</i></div>
+<div class="competitor second" id="player-o"><div><b id="name-o">Computer</b><small id="state-o">WARTET</small></div><i class="badge o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><circle cx="12" cy="12" r="7"/></svg></i></div>
 </div>
 <div class="caption"><div id="status" role="status" aria-live="polite">X ist am Zug</div><small id="instruction">Tippe auf ein freies Feld.</small></div>
 <div class="play-stage"><div class="play-table" aria-hidden="true"></div><div class="board-shell"><div id="board" class="board" role="group" aria-label="Spielfeld"></div><svg id="winLine" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg><div id="celebration" aria-hidden="true"></div></div></div>
@@ -33,5 +33,5 @@
 <label>Turnier<select id="bestOf"><option value="1">Einzelpartie</option><option value="3">Best of 3</option><option value="5">Best of 5</option><option value="7">Best of 7</option></select></label>
 <button class="commit-action" id="begin"><span class="commit-badge"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 7.5 26 16 12 24.5Z" fill="currentColor"/><path d="M8 8v16" opacity=".3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span>Partie starten</span></button>
 </section></div>
-<script src="game.js?v=atelier4" defer></script><script src="../pwa-init.js" defer></script>
+<script src="game.js?v=porcelain5" defer></script><script src="../pwa-init.js" defer></script>
 </body></html>

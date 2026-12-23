@@ -5,7 +5,7 @@ const SAVE_KEY='pipeconnect_professional_v2';
 const LEGACY_KEY='nfcArcade_pipeconnect_v1';
 const DEFAULT={version:2,progress:{unlockedWorld:1,completed:{},stars:{},bestMoves:{},totalMoves:0,totalHints:0,attempts:0},settings:{reduceMotion:false},session:null};
 const clone=PipeEngine.clone;
-let data=loadData(),currentLevel=null,session=null,boardRenderer=null,heroRenderer=null,selectedIndex=-1,busy=false,modalActions=[],toastTimer=0,activeWorld=1,finishing=false;
+let modalFocus=null;let data=loadData(),currentLevel=null,session=null,boardRenderer=null,heroRenderer=null,selectedIndex=-1,busy=false,modalActions=[],toastTimer=0,activeWorld=1,finishing=false;
 function loadData(){
  try{
   let raw=localStorage.getItem(SAVE_KEY),legacy=false;
@@ -34,9 +34,9 @@ function openModal({eyebrow='PIPECONNECT',title,message='',extra='',actions=[]})
  $('modal-eyebrow').textContent=eyebrow;$('modal-title').textContent=title;$('modal-message').textContent=message;$('modal-extra').innerHTML=extra;
  const area=$('modal-actions');area.innerHTML='';modalActions=actions;
  actions.forEach((action,index)=>{const b=document.createElement('button');b.type='button';b.className='modal-action'+(action.primary?' primary':'')+(action.quiet?' quiet':'');b.textContent=action.label;b.addEventListener('click',()=>{closeModal();if(action.run)action.run()});area.appendChild(b)});
- $('modal').classList.remove('hidden');
+ modalFocus=document.activeElement;$('app').inert=true;$('modal').classList.remove('hidden');$('modal-close').focus();
 }
-function closeModal(){$('modal').classList.add('hidden');modalActions=[]}
+function closeModal(){if($('modal').classList.contains('hidden'))return;$('modal').classList.add('hidden');$('app').inert=false;modalActions=[];modalFocus?.focus();modalFocus=null}
 $('modal-close').addEventListener('click',closeModal);
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
 function completedCount(){return Object.keys(data.progress.completed||{}).filter(k=>data.progress.completed[k]).length}
@@ -63,7 +63,7 @@ function renderWorlds(){
  PipeEngine.WORLDS.forEach(world=>{
   const count=progressCount(world.id),unlocked=world.id<=data.progress.unlockedWorld,button=document.createElement('button');
   button.type='button';button.className='world-card'+(unlocked?'':' locked')+(world.id===activeWorld?' active':'');button.style.setProperty('--world-accent',world.accent);
-  button.innerHTML='<span class="world-index">0'+world.id+'</span><span class="world-copy"><strong>'+world.name+'</strong><small>'+world.desc+'</small></span><span class="world-progress-text">'+count+'/20</span>';
+  button.setAttribute('aria-pressed',String(world.id===activeWorld));button.innerHTML='<span class="world-index">0'+world.id+'</span><span class="world-copy"><strong>'+world.name+'</strong><small>'+world.desc+'</small><span class="world-flow"><i style="width:'+count/20*100+'%"></i></span></span><span class="world-progress-text">'+(unlocked?count+'/20':'<svg aria-hidden="true"><use href="#i-lock"/></svg>')+'</span>';
   button.addEventListener('click',()=>{if(!unlocked){toast('Schließe mindestens 15 Level der vorherigen Welt ab.');return}activeWorld=world.id;renderWorlds();renderLevelGrid(world.id)});
   list.appendChild(button);
  });
@@ -76,12 +76,12 @@ function renderLevelGrid(world){
  for(let id=(world-1)*20+1;id<=world*20;id++){
   const done=!!data.progress.completed[id],locked=world>data.progress.unlockedWorld,b=document.createElement('button');
   b.type='button';b.className='level-tile'+(done?' complete':'')+(locked?' locked':'');b.disabled=locked;
-  b.innerHTML='<strong>'+String(id).padStart(2,'0')+'</strong><small>'+(done?'★'.repeat(data.progress.stars[id]||1):locked?'LOCKED':'LEVEL')+'</small>';
-  b.addEventListener('click',()=>startLevel(id,false));grid.appendChild(b);
+  const saved=!!data.session&&data.session.id===id&&!done;b.classList.toggle('saved',saved);const stars=Array.from({length:3},(_,i)=>'<svg class="'+(i<(data.progress.stars[id]||0)?'earned':'')+'"><use href="#i-star"/></svg>').join('');b.innerHTML='<strong>'+String(id).padStart(2,'0')+'</strong><small>'+(done?stars:locked?'GESPERRT':saved?'WEITER':'BEREIT')+'</small>';b.setAttribute('aria-label','Level '+id+(done?', abgeschlossen':saved?', fortsetzen':locked?', gesperrt':''));
+  b.addEventListener('click',()=>{if(saved){startLevel(id,true);return}if(data.session&&data.session.id!==id&&!data.progress.completed[data.session.id]){openModal({eyebrow:'ROHRPLAN WECHSELN',title:'Anderes Level öffnen?',message:'Der laufende Rohrplan wird durch Level '+id+' ersetzt. Abgeschlossene Level bleiben erhalten.',actions:[{label:'Abbrechen',quiet:true},{label:'Level öffnen',primary:true,run:()=>startLevel(id,false)}]});return}startLevel(id,false)});grid.appendChild(b);
  }
 }
 function beginLevel(id,resume){
- try{$('game').classList.remove('is-complete');$('completion-panel').classList.add('hidden');$('game-back').setAttribute('aria-label','Pause');
+ try{$('game').classList.remove('is-complete');$('completion-panel').classList.add('hidden');$('game-back').setAttribute('aria-label','Zur Karte');
   currentLevel=PipeEngine.getLevel(id);document.body.dataset.world=currentLevel.world;document.documentElement.style.setProperty('--world-accent',PipeEngine.WORLDS[currentLevel.world-1].accent);
   if(resume&&data.session&&data.session.id===id&&Array.isArray(data.session.board)&&data.session.board.length===currentLevel.size*currentLevel.size){
    session=clone(data.session);session.size=currentLevel.size;session.history=Array.isArray(session.history)?session.history:[];
@@ -112,7 +112,7 @@ function updateGameUI(analysis){
  $('board-size-label').textContent=currentLevel.size+' × '+currentLevel.size;
  $('world-progress').textContent='WELT '+currentLevel.world+' / 5';
  const visited=analysis.streams.reduce((n,s)=>n+s.visited,0),total=analysis.streams.reduce((n,s)=>n+s.total,0);
- $('progress-bar').style.width=(total?visited/total*100:0)+'%';
+ const percent=analysis.solved?100:Math.round(total?visited/total*100:0);$('progress-bar').style.width=percent+'%';$('flow-panel').style.setProperty('--needle',(-125+percent*2.5)+'deg');
  $('flow-title').textContent=analysis.solved?'NETZ GESCHLOSSEN':analysis.mixing?'STRÖME VERMISCHT':analysis.leaks.length?'WASSER TRITT AUS':analysis.activeTiles>1?'WASSER FLIESST':'QUELLE BEREIT';$('flow-label').textContent=analysis.streams.filter(s=>s.connected).length+' / '+analysis.streams.length+' Ziele';
  $('flow-count').textContent=analysis.solved?'100%':Math.round(total?visited/total*100:0)+'%';
  setStatus(analysis.message,analysis.solved?'success':analysis.mixing?'warning':analysis.leaks.length?'leak':'idle');
@@ -194,7 +194,7 @@ function pauseGame(){
  openModal({eyebrow:'PAUSE',title:'Kurz durchatmen.',message:'Dein aktueller Rohrplan ist gespeichert.',actions:[
   {label:'Weiter spielen',primary:true},
   {label:'Level neu starten',run:restartLevel},
-  {label:'Zur Karte',quiet:true,run:()=>{renderWorlds();setScreen('worlds')}}
+  {label:'Zur Karte',quiet:true,run:showWorlds},{label:'Hauptmenü',quiet:true,run:()=>setScreen('home')}
  ]});
 }
 function showStats(){
@@ -214,9 +214,10 @@ $('campaign-button').addEventListener('click',showWorlds);
 $('stats-button').addEventListener('click',showStats);
 $('settings-button').addEventListener('click',showSettings);
 $('worlds-back').addEventListener('click',()=>setScreen('home'));
-$('game-back').addEventListener('click',()=>session?pauseGame():showWorlds());$('pause-button').addEventListener('click',pauseGame);
+$('game-back').addEventListener('click',()=>{persist();if(currentLevel)activeWorld=currentLevel.world;showWorlds()});$('pause-button').addEventListener('click',pauseGame);
 $('undo-button').addEventListener('click',undo);$('hint-button').addEventListener('click',hint);$('restart-button').addEventListener('click',restartLevel);
 document.addEventListener('keydown',e=>{
+ if(!$('modal').classList.contains('hidden')){if(e.key==='Escape'){e.preventDefault();closeModal()}if(e.key==='Tab'){const els=[...$('modal').querySelectorAll('button:not(:disabled),input')],first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}return}
  if($('game').classList.contains('hidden')||!$('modal').classList.contains('hidden')||!session||busy)return;
  if(e.key.toLowerCase()==='z'){undo();return}if(e.key.toLowerCase()==='r'){restartLevel();return}
  if(e.key==='Escape'){pauseGame();return}

@@ -27,3 +27,52 @@ body[data-skin=greek] .hero-lintel,body[data-skin=greek] .hero-plinth{background
 .controls .action-row button.spin-key{flex:none!important;width:71px;height:71px;position:relative;display:grid;align-content:center;justify-items:center;gap:1px;padding:0;border-radius:50%;border:5px solid #d9b977;background:radial-gradient(circle at 35% 22%,#fff0b3,#e5b963 48%,#ac783e 82%);color:#402919;box-shadow:0 0 0 2px #513921,0 4px #785033,0 7px #2b2118,inset 0 1px #fff9,inset 0 0 0 2px #a5783540,0 8px 10px #0007}.controls .action-row button.spin-key:disabled{opacity:.42;filter:saturate(.6);box-shadow:inset 0 1px #ffffff18}.controls .action-row button.spin-key:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 2px #513921,0 2px #785033,inset 0 2px 5px #8d5d374d}
 @media(min-height:900px){.controls .action-row button.spin-key{width:76px;height:76px}}
 @media(max-height:700px){.controls .action-row button.spin-key{width:55px;height:55px;border-width:4px}}
+
+/* V5: jewel-inlaid cabinet, readable point counters and mechanical controls.
+   Original 5×3 reel assets, paylines and game logic remain intact. */
+body{padding:max(9px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
+.game{grid-template-rows:40px minmax(0,1fr);gap:7px}
+.topline{height:40px;padding:0 2px;background:linear-gradient(90deg,transparent,#101e29c9,transparent)}
+.topline .brand{font-size:27px}.brand small{font-size:8.5px;letter-spacing:.065em;color:#d4c29f;line-height:1.4;white-space:nowrap}.brand small span{font:inherit;color:inherit;text-shadow:none}
+.topline .back{border-color:#a88b55;background:linear-gradient(#38525c,#172c34);box-shadow:0 2px #0e1e26}
+.machine-shell{border-width:3px;border-radius:17px 17px 20px 20px;padding:6px;gap:6px;background:linear-gradient(90deg,var(--shade),var(--accent) 2%,var(--cabinet) 4%,#172b31 24%,#263d43 50%,#172b31 76%,var(--cabinet) 96%,var(--accent) 98%,var(--shade));box-shadow:0 0 0 1px var(--shade),inset 0 0 0 2px #f7e1a550,0 5px var(--shade),0 8px #111a1d,0 12px 19px #000b}
+.machine-edge{opacity:.52;background:repeating-linear-gradient(90deg,transparent 0 7px,#f5daa20c 7px 8px,transparent 8px 18px),radial-gradient(ellipse at 38% 18%,#f8e3b02b,transparent 40%)}
+.meter{border-radius:8px;grid-template-columns:minmax(0,1.3fr) 12px minmax(0,.7fr);padding:4px 10px}
+.meter strong{font-size:22px;letter-spacing:-.035em;color:#d2f5e4;text-shadow:none}
+.meter small{font-size:9px;letter-spacing:.09em}
+.meter .right-align strong{color:#f0d496;text-shadow:none}
+.meter-divider i{width:3px;height:3px}
+.cabinet-zone{grid-template-rows:minmax(20px,.36fr) auto minmax(48px,.38fr);gap:6px;align-content:stretch}
+.ornament svg{width:min(86%,305px);max-height:100%}
+.reel-cabinet{border-radius:9px;box-shadow:0 0 0 1px var(--shade),inset 0 0 0 2px #fff0bd70,0 4px var(--shade),0 7px #302820,0 10px 12px #0008}
+.reel-frame{margin:5px 0;border-radius:7px;box-shadow:0 0 0 2px #291e14,0 0 0 3px var(--shade),inset 0 0 12px #000,0 4px 6px #0007}
+.reel-cell{border-radius:3px}
+.cabinet-foot{font-size:10px}.paylines-toggle{font-size:10px;min-height:26px;padding:3px 10px;border-radius:6px}
+.win-panel{margin:5px 1px 0;background:linear-gradient(125deg,#15282c,#101f25);border:1.5px solid var(--accent);border-radius:7px;padding:5px 9px;grid-template-columns:1fr 1.65fr}
+.win-panel .win-readout span,.win-panel .round-readout span{font-size:9px;letter-spacing:.07em;color:#ddc898}
+.win-panel .round-readout small{font-size:11.5px;line-height:1.25;color:#e4e6d9;max-height:42px}
+.win-panel .win-readout strong{font-size:clamp(23px,7vw,34px);color:#ffe0a0;text-shadow:0 1px #8e6538}
+.machine-console{background:linear-gradient(145deg,#9e8453,#5e543b 35%,#283e3d 56%,#685b3a);border-radius:8px;padding:6px;gap:5px}
+.console-label{font-size:9px;letter-spacing:.125em;color:#f5dc9e}
+.game[data-motion=rolling] .console-label{color:#c3efdf}
+.info{border-radius:6px;border-color:#cfb477;min-height:44px;background:linear-gradient(#203c3e,#142629);box-shadow:inset 0 2px 6px #0008,0 2px #51462e}
+.info small{font-size:9px;letter-spacing:.07em}
+.info strong{font-size:16px;text-shadow:none;color:#bde7d7}
+.action-row button:not(.spin-key){font:750 13px system-ui;height:48px}
+.action-row #autoBtn[aria-pressed=true]{border-color:#bbf6d5;box-shadow:inset 0 0 0 1px #c5f3d9,0 0 8px #9de6c8}
+.action-row #stopBtn:disabled{opacity:.48;filter:saturate(.6)}
+.secondary-row button{font-size:11px;min-height:31px;border-radius:6px;}
+.game[data-motion=rolling] .spin-key{background:radial-gradient(circle at 30% 20%,#f5c2a8,#b96e5d 48%,#773b36 85%)!important;color:#fff4d8!important;border-color:#cd9580!important}
+.hero-temple{filter:drop-shadow(0 13px 15px #000a)}
+.home h1{font-size:clamp(46px,12.5vw,67px)}
+.settings summary{font-size:12px;padding:10px 18px;border:1px solid #bc9e625c;border-radius:10px;background:#142b36b5}
+.home .settings-pop{border-radius:12px;background:linear-gradient(#213e42,#182c36)}
+@media(max-height:700px){body{padding:max(5px,env(safe-area-inset-top)) 8px max(9px,env(safe-area-inset-bottom))}.game{grid-template-rows:33px minmax(0,1fr);gap:5px}.topline{height:33px}.topline .brand{font-size:22px}.brand small{font-size:7.5px}.machine-shell{padding:4px;gap:4px;grid-template-rows:42px minmax(0,1fr) auto}.meter{height:42px;padding:3px 6px}.meter small{font-size:7.5px}.meter strong,.meter .right-align strong{font-size:18px}.cabinet-zone{grid-template-rows:minmax(18px,.20fr) auto minmax(38px,.30fr);gap:3px}.ornament svg{width:65%}.paylines-toggle{min-height:22px;font-size:8px;padding:2px 5px}.cabinet-foot{font-size:8px}.win-panel{padding:3px 5px;margin:2px 0 0}.win-panel .win-readout span,.win-panel .round-readout span{font-size:7px}.win-panel .win-readout strong{font-size:20px}.win-panel .round-readout small{font-size:9px;max-height:32px}.machine-console{padding:4px;gap:3px}.console-label{font-size:7px}.info{min-height:34px;height:35px}.info strong{font-size:13px}.info small{font-size:7px}.action-row button:not(.spin-key){height:38px;font-size:10px}.secondary-row button{min-height:25px;font-size:9px}.settings summary{padding:6px 12px}}
+@media(max-height:600px){.cabinet-zone{grid-template-rows:20px auto minmax(34px,1fr)}.reel-grid{aspect-ratio:5/2.95}.cabinet-lintel{height:9px}.reel-frame{margin:3px 0}.reel-cabinet{padding-bottom:2px}.ornament svg{width:50%}}
+/* The middle cabinet is sized by the actual reels, never by unused grid
+   space. Any remaining height belongs to the ornament and status display. */
+.cabinet-zone{grid-template-rows:minmax(20px,.55fr) auto minmax(48px,.45fr)}
+.reel-cabinet{align-self:center;width:100%}
+@media(min-height:900px){.cabinet-zone{grid-template-rows:minmax(24px,.54fr) auto minmax(56px,.46fr)}}
+@media(max-height:700px){.cabinet-zone{grid-template-rows:minmax(18px,.40fr) auto minmax(38px,.60fr)}}
+@media(max-height:600px){.cabinet-zone{grid-template-rows:20px auto minmax(34px,1fr)}}

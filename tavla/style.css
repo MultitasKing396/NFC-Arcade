@@ -211,3 +211,46 @@ select,input{appearance:auto;width:100%;min-width:0;height:41px;border-radius:8p
 #game .game-footer button:disabled{opacity:.43;box-shadow:inset 0 1px 3px #1d140d}
 #game .hardware-roll:active:not(:disabled),#game .hardware-undo:active:not(:disabled),#game .game-footer .quiet:active:not(:disabled),#game .hardware-menu:active:not(:disabled),#menu .home-play:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 3px #0007,0 1px 0 #503722}
 @media(max-height:700px){#menu{gap:11px}#menu .home-heading h1{font-size:clamp(48px,13vw,60px)}.tavla-crest{width:72px;height:17px}#menu .hero-board{height:clamp(206px,37vh,257px)}#menu #openSetup.home-play{height:49px}.home-tools .home-tool{min-height:37px}.hero-cup{width:39px;height:57px}.hero-spares{transform:scale(.88);transform-origin:bottom left}.hero-cup b{left:13px;top:23px}.home-actions{gap:7px}#game .game-header{height:32px}.score-plate{height:30px;min-width:88px}.score-plate .match-score{font-size:17px}#game .hardware-menu{height:30px}.roll-dice{width:33px;height:28px}.roll-dice svg{width:27px;height:22px}.hardware-undo svg{width:18px;height:18px}#game #rollButton.hardware-roll{font-size:14px}}
+/* V5 Match case: real setting chips and a dice-cup roll control; board unchanged. */
+#menu{gap:15px}
+#menu .home-actions{gap:10px}
+#menu .hero-board{flex:0 1 clamp(213px,38vh,340px)}
+#menu #openSetup.home-play{height:52px;border-radius:4px 4px 13px 13px;background:linear-gradient(180deg,#f1d7a4,#b88c55);font-size:18px}
+.resume-direct{width:100%;border:1px solid #d9b685;background:linear-gradient(145deg,#584633,#32251d);color:#f5e1ba;box-shadow:inset 0 0 0 3px #241911,0 3px 0 #140e09;min-height:44px;display:grid;grid-template-columns:30px 1fr 30px;align-items:center;padding:5px 13px;border-radius:12px 12px 3px 3px;font:600 16px Georgia;text-align:center}
+.resume-direct .stone{margin:auto}.resume-arrow{font:30px Georgia;color:#d4ad72;line-height:1}
+.home-tools .home-tool{min-height:42px;border:0;border-bottom:1px solid #ac845a;box-shadow:none;background:none;border-radius:0;color:#e8cfa7;font:600 13px Georgia}
+#setupSheet{border-radius:8px 8px 15px 15px;padding:13px 16px 16px;background:linear-gradient(145deg,#53402e,#241b16);box-shadow:inset 0 0 0 3px #251b13,0 0 0 100vmax #09070693,0 22px 40px #0009}
+.setup-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid #c6a57555;margin-bottom:9px}
+.setup-header h2{margin:0;font:500 27px Georgia;color:#f6dfb1}
+#closeSetup{width:35px;height:35px;min-height:35px;margin:0;border-radius:50%;font-size:24px;padding:0}
+#setupSheet .settings-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.setup-field{gap:4px!important;display:grid}
+.setup-options{display:flex;gap:5px;align-items:stretch}
+.setup-option{min-height:37px;flex:1;min-width:0;padding:4px 3px;border:1px solid #a48a656e;background:linear-gradient(145deg,#4b372a,#30231b);color:#ddc8a9;border-radius:5px;font:600 11px Georgia,serif;letter-spacing:0;display:flex;align-items:center;justify-content:center;gap:5px}
+.setup-option[aria-pressed=true]{color:#352719;background:linear-gradient(145deg,#f5e0bb,#cba46c);border-color:#f6dcaa;box-shadow:inset 0 1px 0 #fff8,0 2px 0 #795334}
+.field-target .setup-option{font-size:17px;border-radius:50%;min-height:37px;max-width:48px;aspect-ratio:1;border:2px solid #b39467}
+.field-target .setup-option:last-child{font-size:11px;aspect-ratio:auto;max-width:none;flex:1.6;border-radius:6px}
+.field-color .setup-option{min-height:40px;border-radius:20px}
+.field-color .stone{width:21px}
+.field-difficulty .setup-option{font:600 10px system-ui}
+#customField input{height:35px}
+#setupSheet .menu-actions{grid-template-columns:1fr;gap:7px;margin-top:12px}
+#setupSheet #resume{display:none!important}
+#setupSheet #newGame{font:600 15px Georgia;border-radius:5px}
+#game .score-plate{gap:5px;height:36px;border-radius:4px;padding-inline:7px;min-width:115px}
+#scoreTarget{font-size:10px;color:#dac195;white-space:nowrap}
+#game #rollButton.hardware-roll{border-radius:30px 7px 7px 30px;justify-content:flex-start;padding:3px 14px 3px 7px;gap:12px}
+.roll-dice{width:49px;height:40px;border-radius:50%;background:radial-gradient(ellipse at 42% 34%,#9e7a4b,#624629);border:2px solid #f3d9a8;color:#f9e3b4;box-shadow:inset 0 0 0 2px #4f391e,0 2px 0 #9c743e}
+.roll-dice svg{width:34px;height:28px}
+.roll-words{display:grid;gap:1px;text-align:left;line-height:1.02}
+.roll-words small{font:600 9px system-ui;opacity:.76}
+#game #undoButton.hardware-undo{border-radius:8px 20px 20px 8px;border-color:#96704b;background:linear-gradient(145deg,#4e392b,#2a2019)}
+#game .game-footer .quiet{border-radius:0;border:0;border-top:1px solid #b28b536b;box-shadow:none;background:none;font:600 12px Georgia}
+#game #finishButton:not(:disabled){background:linear-gradient(145deg,#9f7b45,#5a4226);border:1px solid #e6be7c;border-radius:6px;box-shadow:0 2px 0 #382617}
+#game .player-card{border-radius:4px;padding-inline:5px}.player-card small{font-size:8px}
+#game .player-card.active{box-shadow:inset 0 -2px 0 #d9b074;outline:0}
+#game .message{background:linear-gradient(90deg,transparent,#9f79522b,transparent);border-top:1px solid #a98d5b44;line-height:1.2}
+.hint-rows{display:grid;gap:5px;max-height:56dvh;overflow:auto;touch-action:pan-y}
+.hint-row{border:1px solid #c0a27a55;background:#2e2119;color:#f3dec0;min-height:40px;padding:5px 9px;display:grid;grid-template-columns:1fr 20px 1fr 28px;align-items:center;text-align:left;font:600 13px Georgia;border-radius:5px}
+.hint-row b{display:grid;place-items:center;aspect-ratio:1;color:#31251a;background:linear-gradient(145deg,#fff1ce,#d7b884);border-radius:6px;box-shadow:0 2px 0 #85653e}
+@media(max-height:700px){#menu{gap:10px}#menu .hero-board{height:clamp(195px,34vh,248px);flex-basis:clamp(195px,34vh,248px)}#menu #openSetup.home-play{height:46px}.resume-direct{min-height:39px}.home-tools .home-tool{min-height:36px}#setupSheet{padding:10px 12px 12px}#setupSheet .settings-grid{gap:6px}.setup-option{min-height:32px}.field-color .setup-option{min-height:35px}.field-target .setup-option{min-height:33px;max-width:38px}.field-target .setup-option:last-child{max-width:none}#game .score-plate{height:30px;min-width:107px}.roll-dice{width:37px;height:34px}.roll-dice svg{width:28px;height:22px}.roll-words small{font-size:8px}#game #rollButton.hardware-roll{gap:10px;padding-left:4px}}
