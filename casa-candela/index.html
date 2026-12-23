@@ -137,7 +137,7 @@
     {id:'plants',name:'Pflanzen',unlock:1,cost:1,names:['Erste Topfpflanze','Zweite Pflanze','Zusätzliche Terrakottatöpfe','Kletterpflanzen','Blütenampeln','Blühende Bougainvillea','Mehr Hängepflanzen','Mediterrane Grüninsel','Pflanzenensemble','Üppiger Garten']},
     {id:'walls',name:'Wände',unlock:1,cost:1.55,repBonus:1,names:['Risse ausbessern','Wände grundieren','Warmer Anstrich','Feiner Putz','Erste Bordüre','Bemalte Nische','Talavera-Muster','Handgemalte Wandornamente','Edle Wandfarben','Kunstvolle Wandgestaltung']},
     {id:'tables',name:'Tische',unlock:1,cost:1.25,names:['Erster einfacher Holztisch','Zweiter Holztisch','Tische abschleifen','Tischplatten ölen','Massivholztische','Schöne Tischdecken','Tischgruppe erweitern','Elegante Tischgruppe','Hochwertige Tischplatten','Edle Restauranttische']},
-    {id:'lamps',name:'Lampen',unlock:1,cost:1.08,names:['Erste Lampe','Zweite Lampe','Warme Leuchtmittel','Messingfassung','Handgefertigte Laternen','Wandbeleuchtung','Zusätzliche Pendelleuchte','Lichtensemble','Feine Lampenschirme','Designerleuchten']},
+    {id:'lamps',name:'Lampen',unlock:1,cost:1.08,names:['Erste Lampe','Zweite Lampe','Dritte Lampe','Warme Leuchtmittel','Handgefertigte Laternen','Wandbeleuchtung','Zusätzliche Pendelleuchte','Lichtensemble','Feine Lampenschirme','Designerleuchten']},
     {id:'chairs',name:'Stühle',unlock:2,cost:1.18,names:['Erste einfache Stühle','Mehr Sitzplätze','Stühle aufarbeiten','Holz lasieren','Bequeme Sitzgruppe','Sitzkissen','Stoffpolster','Sitzbank','Edle Polster','Hochwertige Sessel']},
     {id:'floors',name:'Boden & Teppiche',unlock:3,cost:1.65,repBonus:1,names:['Boden ausbessern','Fugen reinigen','Erster Läufer','Größerer Teppich','Bunte Teppiche','Terrakotta-Fliesen','Fliesen polieren','Handgewebter Teppich','Mosaikboden','Eleganter Boden']},
     {id:'decor',name:'Dekoration',unlock:4,cost:1.03,names:['Erste Keramik','Kleine Vasen','Tischschmuck','Wandteller','Mexikanische Deko','Handbemalte Keramik','Kunsthandwerk','Dekoensemble','Besondere Einzelstücke','Kunstsammlung']},
@@ -927,7 +927,8 @@
       if(layer.dataset.tier!==String(owned)){
         layer.dataset.tier=String(owned);layer.style.setProperty('--decor-scale',String(.76+owned*.032));
         layer.replaceChildren();
-        const times=category.id==='plants'?Math.min(4,Math.ceil(owned/2.5)):category.id==='tables'||category.id==='chairs'?Math.min(3,Math.ceil(owned/3.5)):1;
+        const times=category.id==='plants'?(owned>=9?4:owned>=5?3:owned>=2?2:1):
+          category.id==='lamps'?Math.min(3,owned):['tables','chairs'].includes(category.id)?(owned>=7?3:owned>=2?2:1):1;
         for(let i=0;i<times;i++){const img=document.createElement('img');img.src=source;img.alt='';img.draggable=false;layer.append(img);}
         if(layer.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)layer.animate([{opacity:.55,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
       }

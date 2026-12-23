@@ -220,3 +220,12 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 #buy-renovation:disabled{background:#d7c6a8;color:#8c7555;opacity:1;box-shadow:none}
 #renovation-status{height:18px;padding:3px 1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#267b60;font-size:10px;font-weight:800}
 @media(max-height:700px){.renovation-progress{gap:4px;padding:6px 8px}.renovation-panel{padding:6px 7px 3px}.renovation-category{height:61px;grid-template-rows:29px auto auto}.renovation-category img{height:29px}.renovation-choice-art{height:37px}.renovation-choice-copy strong{font-size:12px}}
+
+/* Physical placement of purchased furniture: hang lamps from ceiling, spread seats, flatten rugs. */
+.decoration-object[data-decoration="lamps"]{left:10%;right:auto;top:-2%;width:80%;height:36%;align-items:flex-start;justify-content:space-evenly}
+.decoration-object[data-decoration="lamps"] img{width:30%;object-position:center top;transform-origin:center top;margin-left:0}
+.decoration-object[data-decoration="tables"]{left:18%;bottom:10%;width:65%;justify-content:center}
+.decoration-object[data-decoration="tables"] img{width:44%;margin-left:-3%}
+.decoration-object[data-decoration="plants"] img{margin-left:-7%}
+.decoration-object[data-decoration="chairs"] img{margin-left:-5%}
+.decoration-object[data-decoration="floors"] img{transform:scale(var(--decor-scale,1)) scaleY(.70);transform-origin:center bottom}
