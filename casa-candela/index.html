@@ -755,56 +755,206 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 
 </style>
 
-<style id="casa-candela-repair-v3">
-/* Repair: alle Kundenkarten nutzen den geprüften 4x2-Porträtatlas.
-   Damit werden fehlerhafte Einzel-WebP-Dateien nicht mehr geladen. */
-.guest-avatar{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  max-height:100%!important;
-  box-sizing:border-box!important;
-  border:1px solid #b87d45!important;
-  border-radius:7px!important;
-  overflow:hidden!important;
-  background-color:#75402d!important;
-  background-image:
-    url('assets/customer-portraits-11.webp?v=11'),
-    radial-gradient(ellipse at 50% 37%,#e8b18b 0 19%,transparent 20%),
-    linear-gradient(145deg,#8a4b32,#593020)!important;
-  background-repeat:no-repeat!important;
-  background-size:400% 200%,100% 100%,100% 100%!important;
-  background-position:0% 0%,center,center!important;
-  box-shadow:0 2px 3px #4b251b55!important;
+
+
+<style id="casa-candela-overhaul-v4">
+/* VERSION 4.0 — composition and board priority */
+.stage{
+  width:min(100vw,56.28dvh)!important;
+  max-height:96svh!important;
+  height:auto!important;
+  aspect-ratio:941/1672!important;
 }
-.guest-avatar[data-portrait='dona-rosa']{background-position:0% 0%,center,center!important}
-.guest-avatar[data-portrait='valentina']{background-position:33.333% 0%,center,center!important}
-.guest-avatar[data-portrait='beto']{background-position:66.666% 0%,center,center!important}
-.guest-avatar[data-portrait='camila']{background-position:100% 0%,center,center!important}
-.guest-avatar[data-portrait='mateo']{background-position:0% 100%,center,center!important}
-.guest-avatar[data-portrait='lucia']{background-position:33.333% 100%,center,center!important}
-.guest-avatar[data-portrait='diego']{background-position:66.666% 100%,center,center!important}
-.guest-avatar[data-portrait='sofia']{background-position:100% 100%,center,center!important}
+.game-header{flex:0 0 12.5%!important;padding:1.35% 2.5% 1%!important}
+.customer-zone{
+  flex:0 0 19%!important;min-height:0!important;
+  padding:1% 1.8% .9%!important;gap:3px!important;
+}
+.section-caption{height:10px!important;flex:0 0 10px!important;font-size:7px!important}
+.orders-layer{gap:5px!important;padding:4px!important}
+.guest-order-card{
+  border-radius:12px!important;
+  grid-template-rows:minmax(0,1fr) auto 5px 20px auto!important;
+  padding:5px 4px 4px!important;
+  box-shadow:inset 0 0 0 1px #fff9e6,0 3px 7px #24100a77!important;
+}
+.guest-card-top{grid-template-columns:39% minmax(0,1fr) 17px!important;gap:3px!important}
+.guest-avatar{
+  border:1.5px solid #b87d45!important;
+  border-radius:8px!important;
+  background-color:#86513a!important;
+  image-rendering:auto!important;
+  filter:drop-shadow(0 2px 3px #4b251b55);
+}
+.guest-name-label{font-size:clamp(7px,2.05vw,10px)!important;line-height:1.08!important}
+.guest-dish-label{font-size:clamp(6px,1.58vw,8px)!important;line-height:1.12!important}
+.order-main-icon{width:20px!important;height:20px!important}
+.guest-progress-copy{font-size:clamp(6px,1.55vw,7.5px)!important}
+.order-ingredient{width:18px!important;height:18px!important;flex-basis:18px!important}
+.guest-order-card .order-reward{font-size:clamp(6px,1.5vw,8px)!important}
 
-/* Die alten versteckten Portrait-/Namens-Overlays waren durch display:!important
-   trotzdem sichtbar und sind redundant: Namen und Porträts stehen in den Karten. */
-#guest-portraits,#guest-names{display:none!important}
-
-#orders-layer .guest-order-card.drop-target-valid{
+.game-content{
+  flex:1 1 auto!important;min-height:0!important;min-width:0!important;
+  display:flex!important;flex-direction:column!important;
+  gap:5px!important;padding:1% 1.8% .8%!important;
+  background:
+    linear-gradient(180deg,#552a2288 0%,#3d1e1bbb 100%),
+    radial-gradient(ellipse at 50% 40%,#74422d55,transparent 72%)!important;
+}
+.stage-art{
+  opacity:.46!important;
+  filter:brightness(.62) saturate(.88)!important;
+  transform:none!important;
+}
+.production-panel{
+  flex:0 0 17.5%!important;
+  min-height:68px!important;width:100%!important;
+  display:grid!important;grid-template-rows:12px minmax(0,1fr)!important;
+  gap:4px!important;padding:4px 5px!important;
+  border:1px solid #d5a35b!important;border-radius:12px!important;
+  background:linear-gradient(155deg,#78412ef2,#4b241ef5)!important;
+  box-shadow:inset 0 0 0 1px #f7d99b33,0 3px 7px #1c0b0877!important;
+}
+.production-heading{
+  font-size:8px!important;line-height:12px!important;letter-spacing:.2em!important;
+}
+.generator-list{
+  width:100%!important;min-height:0!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;gap:5px!important;
+}
+.generator-card{
+  min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;
+  padding:3px 2px 3px!important;
+  display:grid!important;grid-template-rows:minmax(0,1fr) auto auto!important;
+  justify-items:center!important;align-items:center!important;gap:2px!important;
+  border:1px solid #e8bd72!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#fff1ce 0%,#f0d19a 55%,#dba665 100%)!important;
+  box-shadow:inset 0 0 0 1px #fff9e6,0 2px 4px #2b110c99!important;
+  touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;
+}
+.generator-card:active{filter:brightness(1.08)!important;transform:translateY(1px)!important}
+.generator-illustration{
+  display:block!important;width:100%!important;height:100%!important;
+  min-height:0!important;transform:scale(1.13)!important;
+  background-image:url('assets/food-sprites.svg')!important;
+  background-repeat:no-repeat!important;background-size:600% 600%!important;
+  filter:drop-shadow(0 3px 3px #58321f77)!important;pointer-events:none!important;
+}
+.generator-name{
+  display:block!important;width:100%!important;max-width:100%!important;
+  font:900 clamp(6.5px,1.75vw,9px)/1.05 Arial,sans-serif!important;
+  white-space:nowrap!important;text-align:center!important;color:#57301e!important;
+}
+.generator-level{
+  font:900 clamp(5.5px,1.4vw,7px)/1 Arial,sans-serif!important;
+  color:#81502a!important;white-space:nowrap!important;
+}
+.merge-panel{
+  flex:1 1 auto!important;min-height:0!important;min-width:0!important;width:100%!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:3px!important;
+}
+.panel-heading{
+  flex:0 0 16px!important;width:100%!important;min-height:16px!important;
+  font-size:clamp(7px,1.9vw,9px)!important;
+}
+.level-chip{font-size:6.5px!important;padding:3px 7px!important}
+.board-backdrop{
+  position:relative!important;inset:auto!important;left:auto!important;top:auto!important;
+  flex:0 1 auto!important;height:calc(100% - 25px)!important;
+  width:auto!important;max-width:100%!important;max-height:calc(100% - 25px)!important;
+  aspect-ratio:6/7!important;align-self:center!important;padding:5px!important;
+  border:2px solid #e0b36b!important;border-radius:13px!important;
+  background:linear-gradient(145deg,#a96135 0%,#794126 58%,#5f301f 100%)!important;
+  box-shadow:inset 0 0 0 1px #f6d58f,inset 0 0 0 4px #794326,0 5px 10px #1b0a07bb!important;
+}
+.board-backdrop:after{
+  inset:4px!important;border:1px solid #e7bf7b99!important;
+  border-radius:7px!important;box-shadow:inset 0 0 14px #52281733!important;
+}
+.cells-layer{
+  position:relative!important;inset:auto!important;width:100%!important;height:100%!important;
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-template-rows:repeat(7,minmax(0,1fr))!important;
+  gap:3px!important;padding:0!important;margin:0!important;
+  touch-action:none!important;
+}
+.game-cell{
+  min-width:0!important;min-height:0!important;aspect-ratio:auto!important;
+  border:1px solid #bd8247!important;border-radius:8px!important;
+  background:linear-gradient(145deg,#fff1d2 0%,#f4dba9 55%,#e8c486 100%)!important;
+  box-shadow:inset 0 0 0 1px #fff9e5,inset 0 -2px 3px #b9793b33,0 1px 2px #48241555!important;
+  overflow:hidden!important;
+}
+.game-cell.occupied{overflow:visible!important;z-index:2!important}
+.game-cell.occupied .game-item.game-sprite{
+  width:108%!important;height:108%!important;max-width:108%!important;max-height:108%!important;
+  transform:scale(1.02);filter:drop-shadow(0 3px 3px #63351f77)!important;
+}
+.game-cell.selected{z-index:4!important}
+.game-cell.drag-source{opacity:.30!important}
+.game-cell.drop-target-valid{
+  border-color:#5c9e56!important;
+  box-shadow:0 0 0 2px #8acb77aa,inset 0 0 0 1px #fff9e5!important;
+  filter:brightness(1.05);
+}
+.game-cell.drop-target-invalid{
+  border-color:#b75b4b!important;
+  box-shadow:0 0 0 2px #d98679aa,inset 0 0 0 1px #fff9e5!important;
+}
+.order-ingredient.delivered{opacity:.32!important;filter:grayscale(1)!important}
+#orders-layer .drop-target-valid{
   border-color:#4d9b5b!important;
   box-shadow:0 0 0 3px #8fd28a99,0 5px 12px #2c160e88,inset 0 0 0 1px #fff3c8!important;
   filter:brightness(1.06);
-  transform:translateY(-2px) scale(1.015);
 }
-#orders-layer .guest-order-card.drop-target-invalid{
+#orders-layer .drop-target-invalid{
   border-color:#bd5a4d!important;
   box-shadow:0 0 0 2px #e58b7a99,0 4px 10px #2c160e88!important;
 }
+.board-footnote{
+  flex:0 0 9px!important;height:9px!important;width:100%!important;
+  text-align:center;color:#e9c78e;font:900 5.5px/9px Arial,sans-serif!important;
+}
+.screen-actions{
+  flex:0 0 9%!important;min-height:48px!important;height:auto!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;padding:1% 4%!important;
+}
+.screen-actions button{height:90%!important;min-height:0!important}
+.drag-ghost{
+  width:clamp(64px,17vw,82px)!important;height:clamp(64px,17vw,82px)!important;
+  z-index:120!important;will-change:left,top!important;contain:layout paint!important;
+  pointer-events:none!important;
+}
+.drag-ghost .game-item.game-sprite{
+  width:112%!important;height:112%!important;max-width:112%!important;max-height:112%!important;
+}
+#cells-layer,#cells-layer .game-cell,.generator-list,.generator-card{
+  -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;
+}
+@media(max-width:380px){
+  .game-header{flex-basis:12%!important}
+  .customer-zone{flex-basis:18.5%!important}
+  .generator-card{padding:2px 1px!important}
+  .generator-name{font-size:6px!important}
+  .generator-level{font-size:5px!important}
+  .orders-layer{gap:3px!important;padding:3px!important}
+  .guest-card-top{grid-template-columns:37% minmax(0,1fr) 15px!important;gap:2px!important}
+  .guest-name-label{font-size:6.5px!important}
+  .guest-dish-label{font-size:5.7px!important}
+  .order-ingredient{width:16px!important;height:16px!important;flex-basis:16px!important}
+  .production-panel{flex-basis:18%!important}
+}
+@media(min-width:700px){
+  .stage{width:min(78vw,52dvh)!important}
+  .generator-name{font-size:10px!important}
+  .generator-level{font-size:8px!important}
+}
 @media(prefers-reduced-motion:reduce){
-  #orders-layer .guest-order-card.drop-target-valid,
-  #orders-layer .guest-order-card.drop-target-invalid{transition:none!important}
+  .game-cell.drop-target-valid,.game-cell.drop-target-invalid,
+  #orders-layer .drop-target-valid,#orders-layer .drop-target-invalid{transition:none!important}
 }
 </style>
 
@@ -1245,7 +1395,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       const matching = item && item.type !== 'producer' &&
         state.orders.some(order => orderIngredientIndex(order, item) >= 0);
       const matchingClass = matching ? ' order-match' : '';
-      return `<button class="game-cell${selectedClass}${matchingClass}" data-cell="${index}" aria-label="Spielfeld ${index + 1}" type="button">${item && item.type !== 'producer' ? itemVisual(item) : ''}</button>`;
+      const occupiedClass = item && item.type !== 'producer' ? ' occupied' : '';
+      return `<button class="game-cell${selectedClass}${matchingClass}${occupiedClass}" data-cell="${index}" aria-label="Spielfeld ${index + 1}" type="button">${item && item.type !== 'producer' ? itemVisual(item) : ''}</button>`;
     }).join('');
   }
 
@@ -1550,104 +1701,244 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     if (cell) tapCell(Number(cell.dataset.cell));
   }
 
-  function onPointerDown(event) {
-    // Nur ein primärer Pointer darf gleichzeitig eine Aktion steuern.
-    if (drag || event.isPrimary === false) return;
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-    const cell = target?.closest('[data-cell]');
-    if (!cell || event.button > 0) return;
-    const index = Number(cell.dataset.cell);
-    if (!Number.isInteger(index) || index < 0 || index >= SIZE) return;
-    event.preventDefault();
-    // Generatoren sind fest auf dem Feld verankert: Antippen produziert,
-    // Ziehen verschiebt sie nicht.
-    const isProducer = state.board[index]?.type === 'producer';
-    // Kein Pointer-Capture auf einzelnen Spielfeld-Buttons: iOS Safari kann
-    // sonst beim Verlassen des Buttons Pointer-Events abbrechen oder umleiten.
-    drag = { index, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false, isProducer };
-  }
-
-  function onPointerMove(event) {
-    if (!drag || drag.isProducer || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
-    if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 7) {
-      const item = state.board[drag.index];
-      if (!item) return;
-      drag.moved = true;
-      ghostEl.innerHTML = itemVisual(item);
-      ghostEl.hidden = false;
-      boardEl.children[drag.index]?.classList.add('drag-source');
-    }
-    if (drag.moved) {
-      event.preventDefault();
-      ghostEl.style.left = `${event.clientX}px`;
-      ghostEl.style.top = `${event.clientY}px`;
-      // Bestellkarten zeigen während des Ziehens an, ob die Zutat passt.
-      const target = document.elementFromPoint(event.clientX, event.clientY);
-      const targetOrder = orderFromTarget(target);
-      const draggedItem = state.board[drag.index];
-      ordersEl.querySelectorAll('[data-order]').forEach(card => {
-        const index = Number(card.dataset.order);
-        const isTarget = index === targetOrder;
-        const order = state.orders[index];
-        const valid = isTarget && !!draggedItem && !!order && orderIngredientIndex(order, draggedItem) >= 0;
-        card.classList.toggle('drop-target-valid', valid);
-        card.classList.toggle('drop-target-invalid', isTarget && !valid);
-      });
-    }
-  }
-
-  function onPointerUp(event) {
-    if (!drag || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
-    const move = drag;
-    drag = null;
+  function clearDropFeedback() {
+    boardEl.querySelectorAll('.drop-target-valid,.drop-target-invalid').forEach(cell => {
+      cell.classList.remove('drop-target-valid', 'drop-target-invalid');
+    });
     ordersEl.querySelectorAll('.drop-target-valid,.drop-target-invalid').forEach(card => {
       card.classList.remove('drop-target-valid', 'drop-target-invalid');
     });
+  }
+
+  function activeDragItem() {
+    if (!drag) return null;
+    return drag.source === 'generator'
+      ? { chain: drag.chain, level: 0 }
+      : state.board[drag.index];
+  }
+
+  function beginDrag(event, source, data) {
+    if (drag || event.isPrimary === false || event.button > 0) return;
+    event.preventDefault();
+    const root = source === 'generator' ? generatorListEl : boardEl;
+    drag = {
+      source,
+      root,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+      index: data.index,
+      chain: data.chain
+    };
+    try {
+      if (root.setPointerCapture && event.pointerId != null) {
+        root.setPointerCapture(event.pointerId);
+      }
+    } catch (error) {
+      // Window-level capture listeners remain as a fallback for Safari.
+    }
+  }
+
+  function onBoardPointerDown(event) {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const cell = target?.closest('[data-cell]');
+    if (!cell) return;
+    const index = Number(cell.dataset.cell);
+    if (!Number.isInteger(index) || index < 0 || index >= SIZE) return;
+    beginDrag(event, 'board', { index });
+  }
+
+  function onGeneratorPointerDown(event) {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const button = target?.closest('[data-generator]');
+    if (!button) return;
+    const chain = Number(button.dataset.generator);
+    if (!Number.isInteger(chain) || chain < 0 || chain >= chains.length) return;
+    if (state.energy < 1) {
+      event.preventDefault();
+      notify('Keine Energie mehr – der nächste Punkt lädt sich in Kürze auf.');
+      return;
+    }
+    beginDrag(event, 'generator', { chain });
+  }
+
+  function updateDragFeedback(x, y) {
+    clearDropFeedback();
+    const item = activeDragItem();
+    if (!item || item.type === 'producer') return;
+
+    const target = document.elementFromPoint(x, y);
+    const orderIndex = orderFromTarget(target);
+    if (orderIndex >= 0) {
+      const order = state.orders[orderIndex];
+      const card = ordersEl.querySelector('[data-order="' + orderIndex + '"]');
+      const valid = !!order && orderIngredientIndex(order, item) >= 0;
+      card?.classList.add(valid ? 'drop-target-valid' : 'drop-target-invalid');
+      return;
+    }
+
+    const cell = target instanceof Element ? target.closest('[data-cell]') : null;
+    if (!cell) return;
+    const index = Number(cell.dataset.cell);
+    const destination = state.board[index];
+    let valid = false;
+
+    if (drag.source === 'generator') {
+      valid = !destination || (
+        destination.type !== 'producer' &&
+        destination.chain === item.chain &&
+        destination.level === item.level &&
+        destination.level < 5
+      );
+    } else {
+      valid = index !== drag.index && destination?.type !== 'producer';
+    }
+
+    cell.classList.add(valid ? 'drop-target-valid' : 'drop-target-invalid');
+  }
+
+  function onPointerMove(event) {
+    if (!drag || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
+    const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+
+    if (!drag.moved && distance > 8) {
+      const item = activeDragItem();
+      if (!item || item.type === 'producer') return;
+      drag.moved = true;
+      drag.item = { ...item };
+      ghostEl.innerHTML = itemVisual(drag.item);
+      ghostEl.hidden = false;
+      if (drag.source === 'board') {
+        boardEl.children[drag.index]?.classList.add('drag-source');
+      }
+    }
+
+    if (!drag.moved) return;
+    event.preventDefault();
+    ghostEl.style.left = `${event.clientX}px`;
+    ghostEl.style.top = `${event.clientY}px`;
+    updateDragFeedback(event.clientX, event.clientY);
+  }
+
+  function placeProducedItem(chain, index) {
+    if (!Number.isInteger(index) || index < 0 || index >= SIZE) return;
+    if (state.energy < 1) {
+      notify('Keine Energie mehr – der nächste Punkt lädt sich in Kürze auf.');
+      return;
+    }
+
+    const destination = state.board[index];
+    if (destination?.type === 'producer') {
+      notify('Generatoren bleiben fest an ihrem Platz.');
+      return;
+    }
+
+    // Kosten werden erst nach einem gültigen Drop einmalig abgezogen.
+    if (!destination) {
+      state.energy -= 1;
+      state.board[index] = { chain, level: 0 };
+      selected = -1;
+      render();
+      boardEl.children[index]?.animate?.(
+        [{ transform: 'scale(.82)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }],
+        { duration: 240, easing: 'ease-out' }
+      );
+      notify(chains[chain].levels[0].name + ' platziert!');
+      return;
+    }
+
+    // Eine frisch produzierte Basiszutat kann direkt auf dieselbe Basiszutat mergen.
+    if (destination.chain === chain && destination.level === 0) {
+      state.energy -= 1;
+      state.board[index] = { chain, level: 1 };
+      state.coins += 2;
+      state.merges = (state.merges || 0) + 1;
+      selected = -1;
+      render();
+      notify(chains[chain].levels[1].name + ' hergestellt! +2 Münzen');
+      checkMatchingOrders(index);
+      return;
+    }
+
+    notify('Hier ist kein gültiger Platz für diese Zutat.');
+  }
+
+  function finishDrag(event) {
+    if (!drag || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
+
+    const move = drag;
+    const target = document.elementFromPoint(event.clientX, event.clientY) || event.target;
+    drag = null;
+
+    clearDropFeedback();
     ghostEl.hidden = true;
     ghostEl.innerHTML = '';
-    boardEl.children[move.index]?.classList.remove('drag-source');
-    if (move.isProducer) {
-      tapCell(move.index);
-      return;
+    if (move.source === 'board') {
+      boardEl.children[move.index]?.classList.remove('drag-source');
     }
-    const target = document.elementFromPoint(event.clientX, event.clientY) || event.target;
+    try {
+      if (move.root?.hasPointerCapture?.(move.pointerId)) {
+        move.root.releasePointerCapture(move.pointerId);
+      }
+    } catch (error) {
+      // Capture may already have been released by the browser.
+    }
+
     if (!move.moved) {
-      tapCell(move.index);
+      if (move.source === 'generator') produce(move.chain);
+      else tapCell(move.index);
       return;
     }
+
     const orderIndex = orderFromTarget(target);
+    const cell = target instanceof Element ? target.closest('[data-cell]') : null;
+
+    if (move.source === 'generator') {
+      if (cell) {
+        placeProducedItem(move.chain, Number(cell.dataset.cell));
+      } else {
+        notify('Ziehe die Zutat auf ein freies Feld oder eine passende Basiszutat.');
+      }
+      return;
+    }
+
     if (orderIndex >= 0) {
       serveOrder(move.index, orderIndex);
       return;
     }
-    const cell = target instanceof Element ? target.closest('[data-cell]') : null;
     if (cell) {
       moveItem(move.index, Number(cell.dataset.cell));
       return;
     }
-    // Ein Abwurf außerhalb des Rasters ist ungültig: Das Original bleibt an seinem Platz.
+    renderBoard();
+  }
+
+  function cancelDrag(event) {
+    if (!drag || (drag.pointerId != null && event.pointerId != null && drag.pointerId !== event.pointerId)) return;
+    const move = drag;
+    drag = null;
+    clearDropFeedback();
+    ghostEl.hidden = true;
+    ghostEl.innerHTML = '';
+    if (move.source === 'board') {
+      boardEl.children[move.index]?.classList.remove('drag-source');
+    }
     renderBoard();
   }
 
   function bindEvents() {
-    boardEl.addEventListener('pointerdown', onPointerDown, { passive: false });
-    // Window capture keeps the gesture alive even when the finger leaves the grid.
+    boardEl.addEventListener('pointerdown', onBoardPointerDown, { passive: false });
+    generatorListEl.addEventListener('pointerdown', onGeneratorPointerDown, { passive: false });
     window.addEventListener('pointermove', onPointerMove, { passive: false, capture: true });
-    window.addEventListener('pointerup', onPointerUp, true);
-    window.addEventListener('pointercancel', event => {
-      if (drag && (drag.pointerId == null || event.pointerId == null || drag.pointerId === event.pointerId)) {
-        drag = null;
-        ordersEl.querySelectorAll('.drop-target-valid,.drop-target-invalid').forEach(card => {
-          card.classList.remove('drop-target-valid', 'drop-target-invalid');
-        });
-        ghostEl.hidden = true;
-        ghostEl.innerHTML = '';
-        renderBoard();
-      }
-    });
+    window.addEventListener('pointerup', finishDrag, true);
+    window.addEventListener('pointercancel', cancelDrag, true);
+
+    // Pointer actions are completed on pointerup. Only keyboard activation uses click,
+    // avoiding a second production after the synthetic click generated by touch.
     generatorListEl.addEventListener('click', event => {
       const button = event.target.closest('[data-generator]');
-      if (button) produce(Number(button.dataset.generator));
+      if (button && event.detail === 0) produce(Number(button.dataset.generator));
     });
     ordersEl.addEventListener('click', event => {
       const orderIndex = orderFromTarget(event.target);
