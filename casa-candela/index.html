@@ -49,41 +49,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 .guest-showcase{position:absolute;left:2.5%;top:20.8%;width:95%;height:13.45%;z-index:3;pointer-events:none;border-top:4px solid #e3b46b;border-bottom:5px solid #542719;border-radius:4px;background:repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 31px),linear-gradient(180deg,#7a4028 0%,#a65f37 18%,#91502f 52%,#6b3422 84%,#4c2418 100%);box-shadow:inset 0 2px 3px #f6d08b88,inset 0 -4px 8px #3c1b13aa,0 3px 8px #29120d88}
 .guest-showcase:before{content:'';position:absolute;left:0;right:0;top:7px;height:2px;background:linear-gradient(90deg,transparent,#f3cf86aa,#f3cf86aa,transparent);box-shadow:0 2px 4px #4e251788}
 .guest-showcase:after{content:'';position:absolute;left:1.5%;right:1.5%;bottom:4px;height:2px;background:linear-gradient(90deg,transparent,#e0ad5f88,transparent)}
-.guest-portraits{position:absolute;inset:0;z-index:4;pointer-events:none}
-.guest-portrait{position:absolute;top:19.2%;height:15.2%;width:30%;background-image:url('assets/customer-portraits-11.webp?v=11');background-repeat:no-repeat;background-size:400% 200%;filter:drop-shadow(0 5px 4px #32170f88);transform-origin:center bottom}
-.guest-portrait.guest-slot-0{left:3%}.guest-portrait.guest-slot-1{left:35%}.guest-portrait.guest-slot-2{left:67%}
-.guest-portrait[data-portrait='dona-rosa']{background-position:0% 0%}.guest-portrait[data-portrait='valentina']{background-position:33.333% 0%}.guest-portrait[data-portrait='beto']{background-position:66.666% 0%}.guest-portrait[data-portrait='camila']{background-position:100% 0%}
-.guest-portrait[data-portrait='mateo']{background-position:0% 100%}.guest-portrait[data-portrait='lucia']{background-position:33.333% 100%}.guest-portrait[data-portrait='diego']{background-position:66.666% 100%}.guest-portrait[data-portrait='sofia']{background-position:100% 100%}
-.guest-portrait.arriving{animation:guest-arrive .6s cubic-bezier(.2,.8,.25,1)}
-
-/* Individuelle, freigestellte Premium-Porträts – keine Sprite-Crops. */
-.guest-portraits{
- position:absolute!important;
- inset:0!important;
- z-index:4!important;
- pointer-events:none!important;
- overflow:visible!important;
-}
-.guest-portrait{
- position:absolute!important;
- top:17.2%!important;
- height:17.2%!important;
- width:30%!important;
- display:block!important;
- background:none!important;
- background-image:none!important;
- background-position:initial!important;
- background-size:auto!important;
- background-repeat:no-repeat!important;
- filter:drop-shadow(0 6px 5px #32170f99);
- z-index:4!important;
- overflow:visible!important;
-}
-.guest-portrait.guest-slot-0{left:3%!important}
-.guest-portrait.guest-slot-1{left:35%!important}
-.guest-portrait.guest-slot-2{left:67%!important}
-
-@keyframes guest-arrive{0%{opacity:0;transform:translateY(12px) scale(.93)}70%{opacity:1;transform:translateY(-3px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .guest-names{position:absolute;inset:0;z-index:6;pointer-events:none}
 .guest-name{position:absolute;top:31.3%;height:3.2%;display:flex;align-items:center;justify-content:center;padding:0 10px;border:2px solid #d6a45e;border-radius:11px;background:linear-gradient(180deg,#fff1ce 0%,#f0d39a 54%,#dba45e 100%);box-shadow:inset 0 1px 2px #fff9e7,0 2px 4px #442016aa;color:#5a2e1b;font:900 clamp(10px,2.7vw,14px)/1 Georgia,serif;text-shadow:0 1px #fff6db;white-space:nowrap;overflow:visible}
 .guest-slot-0{left:10.5%;width:22.3%}.guest-slot-1{left:38.8%;width:22.3%}.guest-slot-2{left:67.1%;width:22.3%}
@@ -184,34 +149,8 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 @keyframes order-ready-ring{0%{transform:scale(.94);opacity:.7}100%{transform:scale(1.13);opacity:0}}
 @keyframes order-cell-pulse{0%,100%{opacity:.45}50%{opacity:1}}
 /* Touchbedienung: Dragging bleibt auf dem Raster, außerhalb wird zurückgesetzt. */
-#cells-layer,.game-cell{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important}
+#cells-layer,.game-cell{pointer-events:auto;touch-action:none!important;-webkit-user-select:none!important;user-select:none!important}
 .game-cell{ -webkit-touch-callout:none; }
-/* Portraits are embedded in the game code; no external sprite fallback is used. */
-
-/* Customer portraits: single verified atlas with eight separate image cells. */
-.guest-portraits{
- position:absolute!important;
- inset:0!important;
- z-index:4!important;
- pointer-events:none!important;
- overflow:visible!important;
-}
-.guest-portrait{
- background-image:url('assets/customer-portraits-11.webp?v=11')!important;
- background-repeat:no-repeat!important;
- background-size:400% 200%!important;
- background-color:transparent!important;
- image-rendering:auto!important;
- filter:drop-shadow(0 5px 5px #32170f99);
-}
-.guest-portrait[data-portrait='dona-rosa']{background-position:0% 0%!important}
-.guest-portrait[data-portrait='valentina']{background-position:33.333% 0%!important}
-.guest-portrait[data-portrait='beto']{background-position:66.666% 0%!important}
-.guest-portrait[data-portrait='camila']{background-position:100% 0%!important}
-.guest-portrait[data-portrait='mateo']{background-position:0% 100%!important}
-.guest-portrait[data-portrait='lucia']{background-position:33.333% 100%!important}
-.guest-portrait[data-portrait='diego']{background-position:66.666% 100%!important}
-.guest-portrait[data-portrait='sofia']{background-position:100% 100%!important}
 
 
 
@@ -317,18 +256,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   border:1px solid #d7a65e;border-radius:12px;
   background:linear-gradient(180deg,#b8794a55,#57291fbb);
   box-shadow:inset 0 0 0 1px #fff0c455,0 2px 4px #160a08aa;
-}
-.guest-portraits{
-  position:absolute!important;inset:0!important;z-index:2!important;
-  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
-  pointer-events:none!important;overflow:hidden!important;
-}
-.guest-portrait{
-  position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:100%!important;
-  display:block!important;border:1px solid #d6a15b;border-radius:10px 10px 5px 5px;
-  background-color:#75402d!important;background-image:url('assets/customer-portraits-11.webp?v=11')!important;
-  background-size:400% 200%!important;background-repeat:no-repeat!important;
-  filter:drop-shadow(0 2px 3px #1b0a08aa);overflow:hidden;
 }
 .guest-names{
   position:absolute!important;inset:auto 0 0!important;height:21px!important;z-index:4!important;
@@ -486,19 +413,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   .brand-copy h1{font-size:18px}
 }
 
-/* Mobile portrait grid fix: legacy slot offsets must not move each grid item. */
-.guest-portraits > .guest-portrait.guest-slot-0,
-.guest-portraits > .guest-portrait.guest-slot-1,
-.guest-portraits > .guest-portrait.guest-slot-2 {
-  position:relative!important;
-  left:0!important;top:0!important;right:auto!important;bottom:auto!important;
-  width:100%!important;height:100%!important;min-width:0!important;
-  margin:0!important;transform:none!important;
-  background-color:transparent!important;
-}
-.guest-portraits > .guest-portrait.guest-slot-0 {background-position:0% 0%!important}
-.guest-portraits > .guest-portrait.guest-slot-1 {background-position:33.333% 0%!important}
-.guest-portraits > .guest-portrait.guest-slot-2 {background-position:66.666% 0%!important}
 
 /* Order cards: compact dish header, explicit fulfilment and readable ingredients. */
 .order-bubble {
@@ -568,7 +482,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   display:block!important;overflow:visible!important;
 }
 .guest-showcase{inset:0!important;border-radius:13px!important}
-.guest-portraits,.guest-names{display:none!important}
+.guest-names{display:none!important}
 .orders-layer{
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
@@ -594,12 +508,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   display:grid;grid-template-columns:38% minmax(0,1fr) 18px;
   align-items:center;gap:3px;overflow:hidden;
 }
-.guest-avatar{
-  display:block;width:100%;height:100%;min-height:0;max-height:100%;
-  object-fit:cover;object-position:center 22%;
-  border:1px solid #b87d45;border-radius:7px;
-  box-shadow:0 2px 3px #4b251b55;
-}
+.guest-avatar{display:block;width:100%;height:100%;min-width:0;min-height:0;max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 2px #4b251b55)}
 .guest-identity{
   min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;
   overflow:hidden;text-align:left;
@@ -778,25 +687,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   box-shadow:inset 0 0 0 1px #fff9e6,0 3px 7px #24100a77!important;
 }
 .guest-card-top{grid-template-columns:39% minmax(0,1fr) 17px!important;gap:3px!important}
-.guest-avatar{
-  display:block!important;width:100%!important;height:100%!important;
-  min-width:0!important;min-height:0!important;max-height:100%!important;
-  box-sizing:border-box!important;
-  border:1.5px solid #b87d45!important;border-radius:8px!important;
-  background-color:#86513a!important;
-  background-image:url('assets/customer-portraits-11.webp?v=11')!important;
-  background-repeat:no-repeat!important;background-size:400% 200%!important;
-  background-position:0% 0%!important;
-  image-rendering:auto!important;filter:drop-shadow(0 2px 3px #4b251b55);
-}
-.guest-avatar[data-portrait='dona-rosa']{background-position:0% 0%!important}
-.guest-avatar[data-portrait='valentina']{background-position:33.333% 0%!important}
-.guest-avatar[data-portrait='beto']{background-position:66.666% 0%!important}
-.guest-avatar[data-portrait='camila']{background-position:100% 0%!important}
-.guest-avatar[data-portrait='mateo']{background-position:0% 100%!important}
-.guest-avatar[data-portrait='lucia']{background-position:33.333% 100%!important}
-.guest-avatar[data-portrait='diego']{background-position:66.666% 100%!important}
-.guest-avatar[data-portrait='sofia']{background-position:100% 100%!important}
 .guest-name-label{font-size:clamp(7px,2.05vw,10px)!important;line-height:1.08!important}
 .guest-dish-label{font-size:clamp(6px,1.58vw,8px)!important;line-height:1.12!important}
 .order-main-icon{width:20px!important;height:20px!important}
@@ -995,7 +885,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       <div class="section-caption"><span>GÄSTE IM CANDELA</span><span class="caption-rule"></span><span>WÜNSCHE</span></div>
       <div class="guest-cardrail">
         <div class="guest-showcase" aria-hidden="true"></div>
-        <section class="guest-portraits" id="guest-portraits" aria-label="Kundenporträts" hidden></section>
         <section class="guest-names" id="guest-names" aria-label="Namen der Gäste" hidden></section>
         <section class="orders-layer" id="orders-layer" aria-label="Gäste und ihre Bestellungen"></section>
       </div>
@@ -1048,7 +937,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
   const generatorListEl = $('#generator-list');
   const ordersEl = $('#orders-layer');
   const guestNamesEl = $('#guest-names');
-  const guestPortraitsEl = $('#guest-portraits');
   const ghostEl = $('#drag-ghost');
   const toastEl = $('#toast');
   const modalEl = $('#modal-backdrop');
@@ -1356,7 +1244,7 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       '" data-order="' + index + '" aria-label="' + guest.name + ': ' + recipe.name + ', ' +
       delivered + ' von ' + recipe.ingredients.length + ' Zutaten geliefert. Bestellung öffnen.">' +
       '<span class="guest-card-top">' +
-        '<span class="guest-avatar" data-portrait="' + guest.portrait + '" role="img" aria-label="' + guest.name + '"></span>' +
+        '<img class="guest-avatar" data-portrait="' + guest.portrait + '" src="assets/portraits/' + guest.portrait + '.png" alt="' + guest.name + '">' +
         '<span class="guest-identity"><span class="guest-name-label">' + guest.name + '</span>' +
         '<span class="guest-dish-label">' + recipe.name + '</span></span>' +
         '<span class="order-main-icon game-sprite" aria-hidden="true" style="' + spritePosition(feature.chain, feature.level) + '"></span>' +
@@ -1381,13 +1269,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
     generatorListEl.innerHTML = chains.map((_, chain) => generatorVisual(chain)).join('');
   }
 
-  function renderGuestPortraits() {
-    guestPortraitsEl.innerHTML = state.orders.map((order, index) => {
-      const guest = guests[order.guest] || guests[index];
-      return '<div class="guest-portrait guest-slot-' + index + '" data-portrait="' + guest.portrait + '" role="img" aria-label="' + guest.name + '"></div>';
-    }).join('');
-  }
-
   function renderGuestNames() {
     guestNamesEl.innerHTML = state.orders.map((order, index) => {
       const guest = guests[order.guest] || guests[index];
@@ -1397,7 +1278,6 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
 
   function renderOrders() {
     ordersEl.innerHTML = state.orders.map(orderVisual).join('');
-    renderGuestPortraits();
     renderGuestNames();
   }
   function renderBoard() {
@@ -1571,14 +1451,9 @@ button{font:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-colo
       state.orders[orderIndex] = createOrder(incomingGuest, state.served);
       render();
       const card = guestNamesEl.children[orderIndex];
-      const portrait = guestPortraitsEl.children[orderIndex];
       if (card) {
         card.classList.add('arriving');
         window.setTimeout(() => card.classList.remove('arriving'), 850);
-      }
-      if (portrait) {
-        portrait.classList.add('arriving');
-        window.setTimeout(() => portrait.classList.remove('arriving'), 850);
       }
       notify(oldGuestName + ' bedankt sich für ' + recipe.name + '! +' + reward + ' Münzen');
     } else {
