@@ -146,41 +146,101 @@
     sg.globalCompositeOperation='destination-in';sg.drawImage(mask,0,0);sg.globalCompositeOperation='source-over';
     g.drawImage(shade,0,0);
   }
-  /* Each numbered position has a real architectural anchor, rather than a
-     repeated flex item stacked/floating in a narrow strip. Floor depth is
-     remapped at the two differently framed late stages. */
-  function positions(id,level,owned) {
-    const late=level>=9;
-    const floorY=y=>late?(.62+(y-.68)*(.36/.30)):y;
-    const floor=(x,y,w,h,z)=>({x,y:floorY(y),w,h,z:Math.round(z||y*100),anchor:'foot'});
-    const hang=(x,y,w,h,z)=>({x,y,w,h,z,anchor:'ceiling'});
-    if(id==='plants')return [
-      floor(13,.79,20,25),floor(86,.78,20,25),
-      floor(13,.97,23,29),floor(87,.97,23,29),
-      floor(37,.72,15,20)
-    ].slice(0,Math.min(5,owned)).map(p=>({...p,x:p.x,y:p.y*100}));
-    if(id==='lamps'){
-      const anchors=level>=5?[[50,.015],[10,.095],[65,.055],[93,.08],[37,.07]]:
-        [[23,.045],[72,.04],[48,.012],[90,.085],[10,.105]];
-      const quantity=Math.min(5,owned);
-      return anchors.slice(0,quantity).map(([x,y],i)=>hang(x,y*100,quantity>3?12.4:15.8,quantity>3?19.5:23.5,15+i));
+  /* A room plan, not a row of floating inventory art. All positions below
+     are measured on the architectural plate. Ground-plane depth runs from
+     the back wall towards the foreground and determines object size, shadow,
+     occlusion, and walking clearance. Three dining zones reserve an aisle. */
+  function positions(id,level,owned,renovations) {
+    const late=level>=9, mid=level>=5;
+    const back=late?.616:mid?.630:.678;
+    const floorY=depth=>100*(back+(0.985-back)*depth);
+    const floor=(x,depth,w,kind='object',opts={})=>({
+      x,y:floorY(depth),w,h:w*(late?.561:.749)*1.25,
+      z:Math.round(100+depth*100),anchor:'foot',kind,depth,...opts
+    });
+    const hang=(x,y,w,i)=>({x,y,w,h:w*(late?.561:.749)*1.42,z:20+i,anchor:'ceiling',kind:'lamp'});
+    const tableCount=Number(renovations.tables)||0;
+    const tables=tableCount>=7?3:tableCount>=2?2:tableCount?1:0;
+    const seating=Number(renovations.chairs)||0;
+    if(id==='plants') {
+      // Rear alcove and window jamb, then foreground edges, followed by
+      // the back-wall centre. No pots occupy the dining or aisle zones.
+      return [
+        floor(10.5,.20,14.4,'plant',{shadow:.65}),
+        floor(89,.23,15.0,'plant',{shadow:.67}),
+        floor(9.8,.89,16.3,'plant',{shadow:.75}),
+        floor(90.2,.91,16.4,'plant',{shadow:.75}),
+        floor(47,.085,11.8,'plant',{shadow:.58})
+      ].slice(0,Math.min(5,owned));
     }
-    if(id==='floors')return [{x:50,y:floorY(.99)*100,w:owned>=4?82:65,h:owned>=4?29:22,z:3,anchor:'foot'}];
-    if(id==='bar')return [{x:72,y:floorY(.784)*100,w:40,h:35,z:74,anchor:'foot'}];
-    if(id==='decor')return [{x:36,y:(late?.535:.51)*100,w:24,h:23,z:14,anchor:'foot'}];
-    if(id==='tables')return [[41,.91,38,33],[67,.83,33,30],[25,.765,26,25]].slice(0,owned>=7?3:owned>=2?2:1).map(([x,y,w,h])=>({...floor(x,y,w,h),y:floorY(y)*100}));
-    if(id==='chairs')return [[58,.96,21,30],[27,.93,21,29],[81,.87,17,26],[14,.82,17,25]].slice(0,owned>=8?4:owned>=5?3:owned>=2?2:1).map(([x,y,w,h])=>({...floor(x,y,w,h),y:floorY(y)*100}));
+    if(id==='lamps'){
+      // Existing baked pendants in restored rooms remain undisturbed.
+      const anchors=mid?
+        [[47,1.8,15.4],[9,9.3,12],[64,4.0,12.4],[93,9.1,11.4],[34,6.6,10.8]]:
+        [[23,3.8,14.5],[73,3.4,14],[49,1.1,12.8],[91,8.0,11.8],[9,10.0,11.2]];
+      return anchors.slice(0,Math.min(5,owned)).map(([x,y,w],i)=>hang(x,y,w,i));
+    }
+    if(id==='floors')return [{
+      x:50,y:floorY(tables===3?.99:.91),w:owned>=4?69:56,h:owned>=4?26:21,
+      z:4,anchor:'rug',kind:'rug',depth:.96
+    }];
+    if(id==='bar') {
+      // A sideboard beside the right-wall window, out of the walking aisle.
+      return [floor(72,.095,31,'bar',{shadow:.91,z:109})];
+    }
+    if(id==='decor')return [{
+      x:12,y:late?53.4:mid?51.6:56.2,w:16.5,h:late?12:15,
+      z:6,anchor:'foot',kind:'shelf'
+    }];
+    const firstDepth=tables===3?.39:.65,secondDepth=.43;
+    if(id==='tables')return [
+      floor(29.5,firstDepth,tables===3?26:29.0,'table',{shadow:.83}),
+      floor(70.5,secondDepth,25.8,'table',{shadow:.83}),
+      floor(50,.94,33.2,'table',{shadow:.85})
+    ].slice(0,tables);
+    if(id==='chairs'){
+      // Explicit dining-group pairs. Chairs may be purchased before tables,
+      // in which case they live beside the rear wall, not in mid-air.
+      const n=seating>=8?4:seating>=5?3:seating>=2?2:1;
+      const chair=(x,d,w=12.8)=>floor(x,d,w,'chair',{shadow:.68});
+      const groupA=[chair(15.7,firstDepth+.025,tables===3?13.5:15.2),chair(40.9,firstDepth+.075,15.0)];
+      const groupB=[chair(84.3,secondDepth+.03,14.1),chair(59.3,secondDepth+.08,14.3)];
+      const wall=[chair(27,.14,10.8),chair(39,.14,10.8),chair(59,.14,10.8),chair(76,.15,10.9)];
+      if(!tables)return wall.slice(0,n);
+      if(tables===1)return [...groupA,chair(70,.22,11.3),chair(83,.24,11.5)].slice(0,n);
+      if(tables===2)return [groupA[0],groupB[0],groupA[1],groupB[1]].slice(0,n);
+      // A third dining group sits independently in the foreground. Give
+      // this group seating before adding second chairs to the rear tables.
+      return [groupA[0],groupB[0],chair(32.3,.915,16.3),chair(67.7,.94,16.6)].slice(0,n);
+    }
     return [];
   }
   function appearanceFor(id,owned,slot,artForUpgrade,category) {
-    if(['plants','lamps'].includes(id)){
-      // The first five purchases add a new real item. Higher tiers upgrade
-      // the entire ensemble from simple to refined, then ornate variants.
+    const variants=window.CANDELA_UPGRADE_ART?.[id]||[];
+    if(id==='plants'){
+      // Refined stages are mixed botanical arrangements, not a room of
+      // identical giant bouquets. Earlier plants remain visibly upgraded.
       const quality=owned<=5?0:owned<=8?1:2;
-      const variants=window.CANDELA_UPGRADE_ART?.[id]||[];
-      return variants[quality]||artForUpgrade(category,owned-1);
+      const variant=quality===0?0:quality===1?(slot%3===2?0:1):[2,1,1,2,0][slot];
+      return variants[variant]||artForUpgrade(category,owned-1);
+    }
+    if(id==='lamps'){
+      // One statement chandelier at the highest tiers; smaller complementary
+      // lanterns preserve the architectural scale and individual light pools.
+      const quality=owned<=5?0:owned<=8?1:2;
+      return variants[quality===2?(slot===0?2:1):quality]||artForUpgrade(category,owned-1);
     }
     return artForUpgrade(category,owned-1);
+  }
+  function addContactShadow(layer,p){
+    if(!['plant','table','chair','bar'].includes(p.kind))return;
+    const shadow=document.createElement('span');
+    shadow.className='renovation-room-shadow';shadow.setAttribute('aria-hidden','true');
+    const w=p.w*(p.shadow||.7),h=Math.max(.65,w*.115);
+    // Warm low-angle light comes through the right-hand window: the soft
+    // cast shadow lies to the lower left, with contact darkness at the feet.
+    shadow.style.cssText='left:'+(p.x-w*.09)+'%;top:'+(p.y-.1)+'%;width:'+w+'%;height:'+h+'%;z-index:'+(p.z-1);
+    layer.append(shadow);
   }
   function ensureRoom(decor){
     let room=decor.querySelector('.renovation-room');
@@ -214,23 +274,23 @@
       const id=category.id,owned=clamp(Number(renovations[id])||0,0,10);
       let layer=room.querySelector('[data-decoration="'+id+'"]');
       if(!owned||id==='walls'){layer?.remove();continue;}
-      const slots=positions(id,level,owned);
-      const signature=key.split(':')[0]+':'+owned;
+      const slots=positions(id,level,owned,renovations);
+      const signature=key.split(':')[0]+':'+owned+(id==='chairs'?':'+(Number(renovations.tables)||0):'');
       if(!layer){
         layer=document.createElement('div');layer.className='renovation-room-layer';layer.dataset.decoration=id;room.append(layer);
       }
       if(layer.dataset.tier!==String(owned)||layer.dataset.signature!==signature){
-        const previous=layer.children.length;
+        const previous=layer.querySelectorAll('img').length;
         layer.dataset.tier=String(owned);layer.dataset.signature=signature;
         layer.replaceChildren();
         slots.forEach((p,i)=>{
           const source=appearanceFor(id,owned,i,artForUpgrade,category);
           if(!source)return;
           const img=document.createElement('img');img.className='renovation-room-object';img.alt='';img.draggable=false;
-          img.dataset.anchor=p.anchor;img.dataset.slot=String(i+1);img.src=source;
-          const refinement=owned>5&&['plants','lamps'].includes(id)?1+(owned-5)*.019:1;
+          img.dataset.anchor=p.anchor;img.dataset.kind=p.kind;img.dataset.slot=String(i+1);img.src=source;
+          const refinement=1;
           img.style.cssText='left:'+p.x+'%;top:'+p.y+'%;width:'+(p.w*refinement)+'%;height:'+(p.h*refinement)+'%;z-index:'+p.z;
-          layer.append(img);
+          addContactShadow(layer,p);layer.append(img);
           if(i>=previous&&img.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
             img.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});
         });

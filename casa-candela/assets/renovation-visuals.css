@@ -12,3 +12,12 @@
 .renovation-room-object[data-anchor="foot"]{transform-origin:50% 100%}
 .renovation-room-layer[data-decoration="floors"] .renovation-room-object{filter:drop-shadow(0 1px 1px #30241b77)}
 @media(max-height:700px){.renovation-view{gap:4px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}.renovation-room{border-radius:8px}}
+
+/* Architectural composition: object bottoms rest on the ground plane. The
+   contact shadow is stretched along that plane rather than hanging in air. */
+.renovation-room-shadow{position:absolute;display:block;transform:translate(-50%,-55%) rotate(-9deg);border-radius:50%;background:radial-gradient(ellipse at 63% 50%,#39231686 0%,#54392249 30%,#5f432824 58%,transparent 75%);filter:blur(.8px);pointer-events:none}
+.renovation-room-object[data-anchor="foot"]{filter:brightness(.91) saturate(.86) sepia(.06) drop-shadow(-.45px 1.15px 1px #35231555)}
+.renovation-room-object[data-kind="plant"]{filter:brightness(.89) saturate(.83) sepia(.055) drop-shadow(-.5px .8px .8px #2c23164f)}
+.renovation-room-object[data-kind="shelf"]{filter:brightness(.82) saturate(.83) sepia(.08) drop-shadow(-1px 1px 1px #30201368)}
+.renovation-room-object[data-kind="lamp"]{filter:brightness(.93) saturate(.89) drop-shadow(-.4px 1px 1px #3a25185e)}
+.renovation-room-object[data-anchor="rug"]{object-fit:fill;transform:translate(-50%,-100%) perspective(220px) rotateX(28deg);transform-origin:50% 100%;filter:brightness(.86) saturate(.82) sepia(.07) drop-shadow(0 1px 1px #39241555)}
