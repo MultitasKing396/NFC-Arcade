@@ -13,23 +13,67 @@ function metal(c,x,y,r,dark,mid,light){let g=c.createRadialGradient(x-r*.28,y-r*
 function screw(c,x,y,r){circ(c,x,y+r*.13,r,'#0b1115');circ(c,x,y,r,metal(c,x,y,r,'#495660','#bac2c2','#f8f6df'),'#2d3539');stroke(c,p=>{p.moveTo(x-r*.48,y+r*.3);p.lineTo(x+r*.48,y-r*.3)},Math.max(.7,r*.21),'#39444b','butt')}
 const reduce=()=>document.documentElement.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const streamColor=r=>typeof r.hex==='number'?'#'+r.hex.toString(16).padStart(6,'0'):(r.hex||streams[r.color]||'#7cdeff');
-function line(mask,r){
- const ds=D.filter((_,i)=>mask&(1<<i));
- if(ds.length===2){let [a,b]=ds;if(a[0]+b[0]===0&&a[1]+b[1]===0)return p=>{p.moveTo(a[0]*r,a[1]*r);p.lineTo(b[0]*r,b[1]*r)};
- return p=>{p.moveTo(a[0]*r,a[1]*r);p.lineTo(a[0]*r*.56,a[1]*r*.56);p.quadraticCurveTo(0,0,b[0]*r*.56,b[1]*r*.56);p.lineTo(b[0]*r,b[1]*r)};
- }return p=>{for(let d of ds){p.moveTo(0,0);p.lineTo(d[0]*r,d[1]*r)}};
+// Build a lit surface once per cached sprite. Distances are in tile units.
+function pipeBody(c,mask,s,colors,ds){
+ const size=Math.min(224,Math.ceil(s*c.getTransform().a)),layer=document.createElement('canvas');
+ layer.width=layer.height=size;
+ const ctx=layer.getContext('2d'),img=ctx.createImageData(size,size),out=img.data;
+ const base=[1,3,5].map(i=>parseInt(colors[2].slice(i,i+2),16));
+ const sx=Number(!!(mask&2))-Number(!!(mask&8)),sy=Number(!!(mask&4))-Number(!!(mask&1));
+ const bend=ds.length===2&&sx&&sy;
+ function distance(x,y){
+  if(bend){
+   // Tangent quarter torus, with straight runs into both sockets.
+   const u=.275-x*sx,v=.275-y*sy;
+   return Math.sqrt(Math.max(0,u)**2+Math.max(0,v)**2)-.275;
+  }
+  if(ds.length===2)return mask===5?x:y;
+  if(ds.length===1)return ds[0][0]?y:x;
+  // Smooth union at the saddle of a tee or four-way fitting.
+  const a=Math.abs(x),b=Math.abs(y);
+  if(x*sx<0)return a;
+  if(y*sy<0)return b;
+  return Math.min(a,b)-Math.max(0,.125-Math.abs(a-b))**2/.5;
+ }
+ const R=.187,h=1/size;
+ for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+  const x=(i+.5)*h-.5,y=(j+.5)*h-.5,extent=Math.max(Math.abs(x),Math.abs(y));
+  if(extent>.46||ds.length===1&&x*sx+y*sy<0)continue;
+  const u=distance(x,y)/R;
+  if(Math.abs(u)>1)continue;
+  const nx=u*(distance(x+h,y)-distance(x-h,y))/(2*h);
+  const ny=u*(distance(x,y+h)-distance(x,y-h))/(2*h);
+  const z=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
+  const key=Math.max(0,.76*z-.42*nx-.53*ny);
+  const shade=.16+.91*key+.12*z;
+  // Long softbox reflection, narrow white glint and cool bounce at the rim.
+  const band=nx+ny+.43*z;
+  const shine=(.29*Math.exp(-17*band*band)+.59*Math.exp(-310*band*band))*z;
+  const rim=Math.exp(-70*(z-.39)**2)*.38;
+  const contact=1-.48*clamp((extent-.278)/.075,0,1);
+  const k=4*(j*size+i);
+  for(let m=0;m<3;m++)out[k+m]=contact*(base[m]*shade*(1-shine*.6)+255*shine+rim*(120+m*63));
+  out[k+3]=255*clamp((1-Math.abs(u))*R*size,0,1);
+ }
+ ctx.putImageData(img,0,0);
+ c.save();
+ c.shadowColor='#000e';c.shadowBlur=size*.048;c.shadowOffsetY=size*.07;c.shadowOffsetX=size*.028;
+ c.drawImage(layer,-s/2,-s/2,s,s);c.restore();
 }
-// A polished cylinder is shaded along its local cross-section, not with flat concentric strokes.
-// The normal field follows the centerline around elbows, so the highlight turns naturally.
-const rgb=hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
-function tubeCurves(mask,s){let dirs=D.map((_,i)=>i).filter(i=>mask&(1<<i));if(dirs.length===2)return[F.segment(dirs[0],dirs[1],'pipe').points.map(p=>[p[0]*s*.984,p[1]*s*.984])];return dirs.map(d=>[[0,0],[D[d][0]*s*.492,D[d][1]*s*.492]])}
-function tubeNormal(points,i){let a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1;return[-dy/m,dx/m]}
-function cylinder(c,mask,s,w,colors){const paths=tubeCurves(mask,s),base=rgb(colors[2]),r=w*.48,st=19,light=[-.42,-.57,.707],half=[-.229,-.311,.922];
- for(let pts of paths){let norms=pts.map((_,i)=>tubeNormal(pts,i));for(let j=1;j<pts.length;j++){let a=pts[j-1],b=pts[j],na=norms[j-1],nb=norms[j],nm=[(na[0]+nb[0])/2,(na[1]+nb[1])/2];for(let k=0;k<st;k++){let u0=k/st*2-1,u1=(k+1)/st*2-1,u=(u0+u1)/2,z=Math.sqrt(Math.max(0,1-u*u)),nx=nm[0]*u,ny=nm[1]*u,lam=Math.max(0,nx*light[0]+ny*light[1]+z*light[2]),spec=Math.pow(Math.max(0,nx*half[0]+ny*half[1]+z*half[2]),22)*.45,shade=.27+lam*.83;
- const col='rgb('+base.map(v=>Math.max(0,Math.min(255,Math.round(v*shade+spec*(255-v)+spec*65)))).join(',')+')';
- // A tiny overlap between adjacent shaded faces avoids Raster seams at high DPR.
- let l=u0*r-.13,h=u1*r+.13;c.beginPath();c.moveTo(a[0]+na[0]*l,a[1]+na[1]*l);c.lineTo(b[0]+nb[0]*l,b[1]+nb[1]*l);c.lineTo(b[0]+nb[0]*h,b[1]+nb[1]*h);c.lineTo(a[0]+na[0]*h,a[1]+na[1]*h);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=col;c.lineWidth=.25;c.stroke()}
- }}
+function socket(c,v,s,[dark,mid,br,light]){
+ c.save();c.rotate(Math.atan2(v[1],v[0]));c.scale(s,s);
+ const sign=v[0]||-v[1];
+ function ring(x,end,r,stops){
+  c.beginPath();c.moveTo(x,-r);c.lineTo(end,-r);
+  c.bezierCurveTo(end-.055,-r,end-.055,r,end,r);
+  c.lineTo(x,r);c.bezierCurveTo(x-.055,r,x-.055,-r,x,-r);
+  c.fillStyle=grad(c,0,-r*sign,0,r*sign,stops);c.fill();
+ }
+ ring(.353,.5,.205,[[0,dark],[.3,mid],[.72,'#07111a'],[1,dark]]);
+ ring(.374,.5,.226,[[0,dark],[.07,br],[.23,light],[.32,br],[.52,mid],[.83,dark],[.94,br],[1,dark]]);
+ ring(.39,.441,.232,[[0,'#101e2b'],[.1,'#7794a5'],[.23,'#fffde8'],[.35,'#abc6d1'],[.48,'#415461'],[.78,'#101922'],[.94,'#91a7b4'],[1,'#192731']]);
+ ring(.445,.465,.225,[[0,mid],[.22,light],[.43,br],[.77,dark],[1,mid]]);
+ c.restore();
 }
 class Board{
  constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d');this.state=null;this.analysis=null;this.snapshot=new Map();this.animations=new Map();this.spriteCache=new Map();this.selected=-1;this.highlight=-1;this.paused=true;this.frame=0;this.last=0;this.drag=null;this.celebrate=0;this.interactive=true;this.flowPlans=[];this.wetTimes=new Map();this.lastWet=new Set();this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);canvas.addEventListener('pointerdown',e=>this.down(e));canvas.addEventListener('pointermove',e=>this.move(e));canvas.addEventListener('pointerup',e=>this.up(e));canvas.addEventListener('pointercancel',()=>this.cancelDrag());}
@@ -71,17 +115,12 @@ class Board{
  for(let [X,Y] of [[x+W*.2,y+7],[x+W*.8,y+7],[x+W*.2,y+W-7],[x+W*.8,y+W-7]]){c.shadowColor=accent;c.shadowBlur=5;circ(c,X,Y,1.7,accent);c.shadowBlur=0}for(let i=0;i<5;i++){let X=x+W*.5+(i-2)*9;stroke(c,p=>{p.moveTo(X-2.7,y+7);p.lineTo(X+2.7,y+7)},1.25,'#1d3035','butt');stroke(c,p=>{p.moveTo(X-2.7,y+W-7);p.lineTo(X+2.7,y+W-7)},1.25,'#1d3035','butt')}
   for(let i=0;i<n*n;i++){let [X,Y]=this.center(i,g),r=s*.469;rr(c,X-r,Y-r,r*2,r*2,s*.091);c.fillStyle=grad(c,X,Y-r,X,Y+r,[[0,'#101b25'],[.47,'#273842'],[1,'#334751']]);c.fill();c.strokeStyle='#708189';c.lineWidth=.8;c.stroke();rr(c,X-r+1.5,Y-r+1.5,r*2-3,r*2-3,s*.08);c.strokeStyle='#0c161b';c.lineWidth=1;c.stroke();c.fillStyle='#61778340';for(let j of [-1,1])for(let k of [-1,1])circ(c,X+j*r*.72,Y+k*r*.72,Math.max(.5,s*.017),'#748a8c45');circ(c,X,Y,Math.max(.8,s*.027),'#17242b','#5b717a70')}
  this.staticBg={key,canvas};return canvas}
- sprite(t,s){let k=[kind(t),E.tileMask(t),t.kind,t.fixed,t.color,this.state.multi?1:0,s].join('|');if(this.spriteCache.has(k))return this.spriteCache.get(k);const d=this.d||1,box=s*1.35,canvas=document.createElement('canvas');canvas.width=Math.ceil(box*d);canvas.height=Math.ceil(box*d);let c=canvas.getContext('2d');c.scale(d,d);c.translate(box/2,box/2);const r=s*.492,w=s*.36,mask=E.tileMask(t),type=kind(t),ds=D.filter((_,i)=>mask&(1<<i)),[dark,mid,br,light]=palette[type];
+ sprite(t,s){let k=[kind(t),E.tileMask(t),t.kind,t.fixed,t.color,this.state.multi?1:0,s].join('|');if(this.spriteCache.has(k))return this.spriteCache.get(k);const d=this.d||1,box=s*1.35,canvas=document.createElement('canvas');canvas.width=Math.ceil(box*d);canvas.height=Math.ceil(box*d);let c=canvas.getContext('2d');c.scale(d,d);c.translate(box/2,box/2);const mask=E.tileMask(t),type=kind(t),ds=D.filter((_,i)=>mask&(1<<i)),[dark,mid,br,light]=palette[type];
  if(t.kind==='block'){let a=s*.34;rr(c,-a,-a+3,2*a,2*a,s*.08);c.fillStyle='#111b22';c.fill();rr(c,-a,-a,2*a,2*a,s*.08);c.fillStyle=grad(c,-a,-a,a,a,[[0,'#9b9180'],[.35,'#53534e'],[1,'#282e30']]);c.fill();c.strokeStyle='#b8ad96';c.lineWidth=.9;c.stroke();c.save();c.clip();for(let j=-4;j<5;j++)stroke(c,p=>{p.moveTo(-a+j*s*.18,a);p.lineTo(a+j*s*.18,-a)},s*.055,'#e1c76b55','butt');c.restore();for(let [x,y] of [[-a*.72,-a*.72],[a*.72,a*.72]])screw(c,x,y,s*.045);this.spriteCache.set(k,canvas);return canvas}
- let path=line(mask,r);
- // Shadow and shaded cylindrical body, built from nested, offset highlights.
- c.shadowColor='#000b';c.shadowBlur=s*.085;c.shadowOffsetY=s*.09;stroke(c,path,w+s*.045,'#02080c');c.shadowBlur=0;c.shadowOffsetY=0;
- stroke(c,path,w+s*.018,dark);stroke(c,path,w*.94,mid);cylinder(c,mask,s,w,palette[type]);
- // Two-sided tapered pipe flanges with single bright bevel, dark inner seam, visible round opening.
- for(let v of ds){let px=v[0]*r*.88,py=v[1]*r*.88;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));let fw=s*.12,fh=w*1.25;rr(c,-fw*.5,-fh*.5,fw,fh,s*.033);c.fillStyle=grad(c,0,-fh/2,0,fh/2,[[0,light],[.18,br],[.46,mid],[.83,dark],[1,mid]]);c.fill();c.strokeStyle=dark;c.lineWidth=Math.max(.6,s*.014);c.stroke();stroke(c,p=>{p.moveTo(-fw*.27,-fh*.41);p.lineTo(-fw*.27,fh*.38)},Math.max(.6,s*.015),light,'butt');stroke(c,p=>{p.moveTo(fw*.31,-fh*.36);p.lineTo(fw*.31,fh*.37)},Math.max(.7,s*.019),dark,'butt');rr(c,-fw*.16,-fh*.48,fw*.32,fh*.96,s*.017);c.fillStyle=grad(c,0,-fh*.48,0,fh*.48,[[0,'#f8f6df'],[.16,light],[.35,br],[.64,mid],[.95,dark],[1,light]]);c.fill();if(s>42){screw(c,-fw*.07,-fh*.41,s*.024);screw(c,-fw*.07,fh*.41,s*.024)}c.restore()}
+ pipeBody(c,mask,s,palette[type],ds);
+ for(const v of ds)socket(c,v,s,palette[type]);
  if(type==='source'||type==='goal'){let rad=s*.28;circ(c,0,s*.035,rad,'#050a0d');circ(c,0,0,rad,metal(c,0,0,rad,dark,mid,light),dark);circ(c,0,0,rad*.77,grad(c,-rad,-rad,rad,rad,[[0,dark],[.7,mid],[1,br]]),light);circ(c,0,0,rad*.62,dark);c.fillStyle=light;c.font='900 '+Math.max(9,s*.19)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(type==='source'?'S':'Z',0,.5);for(let a of [PI/4,PI*1.25])screw(c,Math.cos(a)*rad*.88,Math.sin(a)*rad*.88,s*.033)}
  else if(type==='cap'){circ(c,0,0,s*.225,metal(c,0,0,s*.225,dark,mid,light),dark);circ(c,0,0,s*.12,mid,dark)}
- else if(type==='cross'||type==='tee'){circ(c,0,0,s*.18,metal(c,0,0,s*.18,dark,mid,light),dark);circ(c,0,0,s*.095,mid)}
  if(t.fixed&&t.kind!=='source'&&t.kind!=='goal'){screw(c,-s*.32,s*.32,s*.055)}
  if(this.state.multi&&t.color){let col=streams[t.color]||'#e3f2f4';circ(c,s*.25,s*.25,s*.065,'#14212a',col);circ(c,s*.25,s*.25,s*.038,col)}
  this.spriteCache.set(k,canvas);return canvas}
@@ -89,7 +128,13 @@ class Board{
  arrow(x,y,dx,dy,a,col){stroke(this.c,p=>{p.moveTo(x-dx*a-dy*a*.7,y-dy*a+dx*a*.7);p.lineTo(x,y);p.lineTo(x-dx*a+dy*a*.7,y-dy*a-dx*a*.7)},Math.max(1,a*.32),col)}
  drawPorts(g,blocked){const c=this.c,{n,s}=g,b=this.state.board;for(let i=0;i<b.length;i++){let t=b[i];if(!t||t.kind==='block'||blocked(i))continue;let [x,y]=this.center(i,g),mask=E.tileMask(t);for(let d=0;d<4;d++){if(!(mask&(1<<d)))continue;let v=D[d],rr0=Math.floor(i/n)+v[1],cc=i%n+v[0],j=rr0>=0&&rr0<n&&cc>=0&&cc<n?rr0*n+cc:-1,next=j>=0?b[j]:null,aligned=next&&next.kind!=='block'&&!blocked(j)&&(E.tileMask(next)&(1<<((d+2)%4))),same=aligned&&next.color===t.color;
  if(same){if(i>j)continue;let px=x+v[0]*s*.5,py=y+v[1]*s*.5;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));rr(c,-s*.052,-s*.205,s*.104,s*.41,s*.027);c.fillStyle=grad(c,0,-s*.19,0,s*.19,[[0,'#e1e9e9'],[.2,'#9bafb4'],[.5,'#48606a'],[.85,'#233640'],[1,'#798b8e']]);c.fill();c.strokeStyle='#1f2c34';c.lineWidth=Math.max(.65,s*.011);c.stroke();stroke(c,p=>{p.moveTo(-s*.019,-s*.183);p.lineTo(-s*.019,s*.177)},Math.max(.65,s*.018),'#e9eee5b5','butt');if(s>42){screw(c,0,-s*.175,s*.025);screw(c,0,s*.175,s*.025)}c.restore();continue}
- let px=x+v[0]*s*.493,py=y+v[1]*s*.493;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));c.beginPath();c.ellipse(0,0,s*.063,s*.146,0,0,TAU);c.fillStyle=grad(c,-s*.04,-s*.13,s*.04,s*.13,[[0,'#091117'],[.47,'#15242c'],[1,'#04080c']]);c.fill();c.strokeStyle=aligned?'#ff8b67':palette[kind(t)][2];c.lineWidth=Math.max(.7,s*.019);c.stroke();c.beginPath();c.ellipse(0,0,s*.039,s*.113,0,0,TAU);c.strokeStyle='#060b0e';c.lineWidth=Math.max(.6,s*.016);c.stroke();c.beginPath();c.ellipse(0,0,s*.057,s*.138,0,PI*.78,PI*1.35);c.strokeStyle='#f0f8e9a6';c.lineWidth=Math.max(.6,s*.018);c.stroke();c.restore();
+ c.save();c.translate(x+v[0]*s*.488,y+v[1]*s*.488);c.rotate(Math.atan2(v[1],v[0]));
+ const [dark,mid,br,light]=palette[kind(t)],sign=v[0]||-v[1];
+ const oval=(offset,w,h,fill)=>{c.beginPath();c.ellipse(offset*s,0,w*s,h*s,0,0,TAU);c.fillStyle=fill;c.fill()};
+ oval(0,.079,.226,grad(c,0,-s*.226*sign,0,s*.226*sign,[[0,light],[.28,br],[.63,mid],[1,dark]]));
+ oval(.007,.066,.184,aligned?'#ff8b67':light);
+ oval(.009,.062,.168,grad(c,0,-s*.17*sign,0,s*.17*sign,[[0,'#02070c'],[.54,dark],[1,br]]));
+ oval(-.004,.047,.131,'#030911');c.restore();
  }}}
  drawLiquidSegment(node,seg,g,progress,time,col){let c=this.c,{s}=g,[x,y]=this.center(node.index,g),path=seg.path;if(progress<=0||path.total<=0)return;const world=p=>[x+p[0]*s,y+p[1]*s],drawPart=p=>{let [X,Y]=world(path.points[0]);p.moveTo(X,Y);let len=path.total*progress;for(let j=1;j<path.points.length&&path.lens[j]<=len;j++){let [a,b]=world(path.points[j]);p.lineTo(a,b)}let[a,b]=world(F.pointAt(path,progress));p.lineTo(a,b)};
  // Dark transparent channel and moving water, confined to its actual curved path.
