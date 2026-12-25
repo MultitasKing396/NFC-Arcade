@@ -35,7 +35,7 @@ function pipeBody(c,mask,s,colors,ds){
   if(y*sy<0)return b;
   return Math.min(a,b)-Math.max(0,.125-Math.abs(a-b))**2/.5;
  }
- const R=.187,h=1/size;
+ const R=.201,h=1/size;
  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
   const x=(i+.5)*h-.5,y=(j+.5)*h-.5,extent=Math.max(Math.abs(x),Math.abs(y));
   if(extent>.46||ds.length===1&&x*sx+y*sy<0)continue;
@@ -45,10 +45,14 @@ function pipeBody(c,mask,s,colors,ds){
   const ny=u*(distance(x,y+h)-distance(x,y-h))/(2*h);
   const z=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
   const key=Math.max(0,.76*z-.42*nx-.53*ny);
-  const shade=.16+.91*key+.12*z;
+  // Soft fill and a second reflection on the underside of polished enamel.
+  const fill=Math.max(0,.28*z+.62*nx+.75*ny);
+  const shade=.095+.99*key+.12*z+.17*fill;
   // Long softbox reflection, narrow white glint and cool bounce at the rim.
   const band=nx+ny+.43*z;
-  const shine=(.29*Math.exp(-17*band*band)+.59*Math.exp(-310*band*band))*z;
+  const bounce=nx+ny-.96*z;
+  const shine=(.34*Math.exp(-14*band*band)+.58*Math.exp(-245*band*band)
+    +.28*Math.exp(-90*bounce*bounce))*z;
   const rim=Math.exp(-70*(z-.39)**2)*.38;
   const contact=1-.48*clamp((extent-.278)/.075,0,1);
   const k=4*(j*size+i);
@@ -57,7 +61,7 @@ function pipeBody(c,mask,s,colors,ds){
  }
  ctx.putImageData(img,0,0);
  c.save();
- c.shadowColor='#000e';c.shadowBlur=size*.048;c.shadowOffsetY=size*.07;c.shadowOffsetX=size*.028;
+ c.shadowColor='#000e';c.shadowBlur=size*.048;c.shadowOffsetY=size*.094;c.shadowOffsetX=size*.028;
  c.drawImage(layer,-s/2,-s/2,s,s);c.restore();
 }
 function socket(c,v,s,[dark,mid,br,light]){
@@ -69,6 +73,9 @@ function socket(c,v,s,[dark,mid,br,light]){
   c.lineTo(x,r);c.bezierCurveTo(x-.055,r,x-.055,-r,x,-r);
   c.fillStyle=grad(c,0,-r*sign,0,r*sign,stops);c.fill();
  }
+ // Recessed gasket, flared shoulder and machined collar.
+ ring(.292,.368,.21,[[0,dark],[.22,br],[.52,mid],[.9,dark],[1,mid]]);
+ ring(.32,.357,.219,[[0,'#11181e'],[.25,'#647888'],[.45,'#202931'],[.9,'#080e14'],[1,'#415667']]);
  ring(.353,.5,.205,[[0,dark],[.3,mid],[.72,'#07111a'],[1,dark]]);
  ring(.374,.5,.226,[[0,dark],[.07,br],[.23,light],[.32,br],[.52,mid],[.83,dark],[.94,br],[1,dark]]);
  ring(.39,.441,.232,[[0,'#101e2b'],[.1,'#7794a5'],[.23,'#fffde8'],[.35,'#abc6d1'],[.48,'#415461'],[.78,'#101922'],[.94,'#91a7b4'],[1,'#192731']]);

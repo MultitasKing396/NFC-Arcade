@@ -63,3 +63,63 @@ body{background:radial-gradient(ellipse at 30% 11%,#6a66544c,transparent 37%),ra
 .modal-card{border:2px solid #819189;border-radius:10px;background:linear-gradient(145deg,#54675f,#2b3d39 48%,#192e2a);box-shadow:inset 0 0 0 4px #1c332d,inset 0 0 0 5px #9ca68c44,0 5px #10251e,0 20px 60px #0009}.modal-action{border-radius:6px;background:linear-gradient(#6f8275,#40584a);box-shadow:inset 0 1px #f4ffe12b,0 3px #162922}
 @media(max-height:700px){.world-card{padding:5px 8px;gap:8px}.world-index{font-size:17px}.world-flow{height:4px}.flow-indicator{width:30px;height:30px}.flow-indicator b{height:9px;top:4px}}
 @media(prefers-reduced-motion:reduce){.flow-indicator b,.stat-track .meter-rail i{transition:none!important}}.reduce-motion .flow-indicator b,.reduce-motion .stat-track .meter-rail i{transition:none}
+
+/* PipeConnect · Pumpensteuerung */
+:root{
+ --brass:linear-gradient(172deg,#fff2bf 0%,#ffcf78 18%,#e9a242 54%,#cc7b24 94%,#ffca63);
+ --steel:linear-gradient(157deg,#526b70,#28434c 40%,#18333e 83%,#223e46);
+ --lip:inset 0 1px 0 #ffffff40,inset 0 -2px 2px #05141980,0 3px #0b2027,0 4px 0 1px #03090d,0 6px 6px #0006;
+ --instrument:linear-gradient(120deg,#31484d,#11252e 62%,#1a323b);
+}
+body{background:radial-gradient(ellipse at 31% 14%,#324e52 0,transparent 52%),linear-gradient(152deg,#142b32,#08161d 80%)}
+body:before{opacity:.7}
+.home{gap:clamp(10px,2.3dvh,23px);padding-bottom:calc(45px + var(--safe-bottom))}
+.home:after{inset:0;background-size:32px 32px;background-image:linear-gradient(90deg,#92e7f411 1px,transparent 1px),linear-gradient(#92e7f411 1px,transparent 1px);mask-image:radial-gradient(ellipse at center,#000,transparent 78%)}
+.home h1{font:850 clamp(40px,11.8vw,62px)/1.08 system-ui,sans-serif;letter-spacing:-.045em;color:#eff8ef;text-shadow:0 1px #aec2bd,0 3px #385055,0 4px #0e2029,0 7px 9px #0008}
+.home h1 span{color:#ffbf5e;text-shadow:0 1px #f3a234,0 3px #96531a,0 4px #2a1a0d,0 7px 9px #0008}
+.home .hero{height:min(45dvh,406px);min-height:0;flex-shrink:1}
+.home .hero-back{background:radial-gradient(ellipse at 45% 48%,#4eccea48,transparent 67%)}
+.home-actions{
+ position:relative;margin:0 2px;gap:11px;padding:12px 13px 15px;border-radius:19px;
+ border:1px solid #819695;background:
+ repeating-linear-gradient(0deg,#fff03a00 0 2px,#ecffff06 2px 3px),
+ linear-gradient(145deg,#50666a,#1b333d 48%,#12262c);
+ box-shadow:inset 1px 1px 1px #d5eeec77,inset 0 0 0 4px #0d202754,inset 0 0 0 5px #caeded1c,0 5px #091a22,0 7px #030c10,0 15px 18px #020a0d99;
+}
+.home-actions:before,.home-actions:after{content:"";position:absolute;top:5px;left:19%;width:13%;height:3px;background:repeating-linear-gradient(90deg,#071d25 0 4px,transparent 4px 7px);filter:drop-shadow(0 1px #acc8c944)}
+.home-actions:after{left:auto;right:19%}
+#continue-button,.modal-action.primary,.completion-next{
+ color:#2b1a0c;background:var(--brass);border:1px solid #ffe0a0;
+ box-shadow:inset 0 2px #fff6ce80,inset 0 -2px #9e5b2680,0 3px #98561d,0 4px 0 2px #060f13,0 7px 6px #0007;
+ text-shadow:0 1px #ffebbc80;font-weight:850
+}
+#continue-button{border-radius:11px;display:grid;grid-template-columns:42px 1fr 42px;gap:2px;padding:5px 8px;min-height:56px;font-size:clamp(13px,4vw,18px);letter-spacing:.045em}
+.ignition{display:grid;place-items:center;width:39px;height:39px;border-radius:50%;background:radial-gradient(circle at 36% 23%,#415660,#142832 65%);color:#ffda84;border:2px solid #654324;box-shadow:0 1px 1px #fff4be,inset 0 2px 3px #000a,inset 0 0 0 2px #11212a}
+.ignition svg{height:23px;filter:drop-shadow(0 0 4px #ffac5355)}
+.grip{justify-self:center;width:22px;height:24px;background:repeating-linear-gradient(90deg,#995919 0 2px,#ffdf8e 2px 4px,transparent 4px 7px);border-radius:3px;opacity:.84}
+.tools{gap:7px}
+.tools button,.action-dock .action-button,.back-button,.pause-button,.modal-close,.modal-action:not(.primary),.completion-other button{
+ border-radius:9px;border:1px solid #668187;color:#f2f8f6;background:var(--steel);box-shadow:var(--lip);text-shadow:0 1px 2px #08191d;
+}
+.tools button{flex-direction:column;gap:3px;padding:6px 0 5px;min-height:60px;font:650 12px/1.1 system-ui;letter-spacing:.02em}
+.tools button svg,.action-dock button svg,.game-header button svg,.sub-header button svg{color:#90e6ee;stroke-width:1.8;filter:drop-shadow(0 1px 1px #0008)}
+.tools button svg{width:25px;height:25px}
+.tools svg circle{fill:none}
+.action-dock .action-button{min-height:44px}
+.back-button,.pause-button,.modal-close{border-radius:50%;width:44px;height:44px}
+.game-stats,.flow-panel,.modal-card,.completion-panel,.world-card,.level-select{background:var(--instrument);border-color:#5d767c}
+.game-stage{background-color:#0d2027;border-color:#45636e}
+.world-card.active,.level-tile.saved{border-color:#76dce7}
+.level-tile:not(:disabled){background:var(--steel);border-color:#698990;color:#f2f8f6}
+.level-tile:disabled{background:#10232b}
+.modal-card{border-radius:17px;box-shadow:inset 0 0 0 3px #0b2029,inset 0 0 0 4px #69858a88,0 8px #081419,0 24px 45px #0009}
+#continue-button:active:not(:disabled),.tools button:active,.action-dock button:active:not(:disabled),.modal-action:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 2px 4px #03141b66,0 1px #061219;filter:brightness(.95)}
+@media(max-height:620px){
+ .home{gap:9px;padding-bottom:calc(34px + var(--safe-bottom))}
+ .home-actions{padding:10px 10px 12px;gap:9px}
+ .home .hero{height:42dvh}
+ .tools button{min-height:49px;font-size:11px}
+ .tools button svg{height:20px;width:20px}
+ #continue-button{min-height:48px;padding:3px 6px}
+ .home footer{bottom:calc(7px + var(--safe-bottom))}
+}
