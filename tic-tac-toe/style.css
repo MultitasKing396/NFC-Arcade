@@ -16,23 +16,25 @@
 @media(max-height:700px){.app{padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}.play{gap:8px}.score-card{padding:6px}.caption{padding:4px 2px}.caption #status{font-size:22px}.caption small{font-size:11px}.hero-slab{width:min(74vw,43vh,330px)}.reserve-tray{width:47px}.setup-sheet{gap:7px;padding:12px}.setup-sheet select{min-height:40px;padding:8px}.setup-sheet p{min-height:25px}.home header{padding-top:12px}.tool-token{min-height:51px}.controls{padding:5px}.tool-face{height:23px}.tool-face svg{height:22px}.mode-grid button{padding:7px 4px}.mode-grid button svg{width:27px;height:27px}.atelier-action{min-height:49px}.result{padding:6px}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* Match selection — warm porcelain, dark green glaze, brass details. */
-#setup{align-items:center;background:radial-gradient(ellipse at top,#2b6b5cbd,#092e2ae6);backdrop-filter:blur(14px);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
-#setup .setup-sheet{background:linear-gradient(145deg,#fffdf5,#f0e9da);padding:clamp(14px,4.7vw,24px);gap:clamp(10px,1.8dvh,18px);border-radius:29px;box-shadow:0 6px #b8ad96,0 30px 60px #031a1780;color:#163d35}
-#setup .sheet-heading h2{font:600 clamp(28px,8vw,40px)/1.12 Georgia,serif;color:#143d34}
-#setup .sheet-heading h2:before{display:block;content:"TIC  TAC  TOE";font:800 10px/1.5 system-ui;letter-spacing:.24em;color:#84653a;margin-bottom:5px}
-#closeSetup{border-radius:50%;width:44px;height:44px;color:#294c42;background:#ebe6d9;border:1px solid #d5cbb8;box-shadow:none}
-#setup .mode-grid{gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#setup .mode-grid button{position:relative;min-width:0;padding:19px 0 15px;border-radius:20px;gap:7px;background:#fffdf7;box-shadow:0 3px #d1c6b0;color:#203e37}
-#setup .mode-grid button svg{width:40px;height:40px;color:#3c776e}
-#setup .mode-grid strong{font:700 clamp(14px,4vw,18px) Georgia,serif}
-#setup .mode-grid small{font-size:11px}
-#setup .mode-grid [aria-pressed=true]{color:white;border-color:#153e37;background:radial-gradient(circle at 30% 0%,#407e6e,#123e38);box-shadow:0 4px #0e302b,inset 0 0 0 2px #ffffff20}
-#setup .mode-grid [aria-pressed=true] svg,#setup .mode-grid [aria-pressed=true] small{color:#ffda8b}
-#setup .mode-grid [aria-pressed=true]:after{content:"✓";position:absolute;right:5px;top:5px;background:#ffdc91;color:#123e38;font:900 12px/18px system-ui;width:18px;border-radius:50%}
-#setup #mode-description{padding:4px 0 4px 12px;border-left:3px solid #be9047;color:#39594e;font-size:13px}
-#setup label{grid-template-columns:1fr minmax(0,52%);align-items:center;font-size:13px;color:#294a3e}
-#setup select{width:100%;min-width:0;min-height:44px;border-radius:13px;background:#fffdf9;border:1px solid #d7cebe;color:#163d35;text-align:right;font-size:14px;padding:7px}
-#begin{border-radius:16px;background:linear-gradient(#327566,#175047);box-shadow:0 4px #0a362e;font-size:17px}
-#begin .commit-badge{background:#ffdf9c;color:#163d35}
-@media(max-height:650px){#setup .setup-sheet{gap:9px;padding:12px}#setup .mode-grid button{padding:12px 0 9px;gap:3px}#setup .mode-grid button svg{width:30px;height:30px}#setup label{font-size:12px}#setup .sheet-heading h2:before{display:none}#setup select{font-size:13px}#begin{min-height:46px}}
+
+/* Selection redesigned as a porcelain game box with three inlaid game-board drawers. */
+#setup{align-items:center;background:radial-gradient(ellipse at top,#596b64d9,#17251fe9);backdrop-filter:blur(10px);padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+#setup .setup-sheet{width:min(100%,430px);background:repeating-linear-gradient(90deg,#fffdfa20 0 1px,transparent 1px 5px),linear-gradient(145deg,#fffdf5,#ece3d2);padding:clamp(12px,4vw,20px);gap:10px;border:1px solid #fff9eb;border-radius:24px;box-shadow:0 5px #b19d7f,0 9px #806b52,0 24px 60px #0b17159c;color:#20443c}
+#setup .sheet-heading{border-bottom:1px solid #ccbea6;padding-bottom:7px}#setup .sheet-heading h2{font:600 clamp(28px,7vw,37px)/1.08 Georgia,serif;color:#31463b;letter-spacing:-.04em}
+#closeSetup{border-radius:50%;width:44px;height:44px;color:#38584b;background:#e8e0d1;border:1px solid #b9a98c;box-shadow:inset 0 2px #fff6;font-size:24px}
+#setup .mode-grid{gap:8px;display:grid;grid-template-columns:1fr}
+#setup .mode-grid button{display:grid;grid-template-columns:51px 1fr 26px;align-items:center;justify-items:start;text-align:left;gap:12px;min-height:62px;padding:7px 12px;border:1px solid #d5c6ae;border-radius:12px;background:linear-gradient(130deg,#fffdf8,#f0e5d0);color:#334c42;box-shadow:0 2px #bbac91,inset 0 1px #fff;position:relative}
+#setup .mode-grid button svg{width:49px;height:49px;padding:5px;align-self:center;border-radius:8px;background:linear-gradient(145deg,#f9f2e4,#d7ccba);color:#576f61;box-shadow:inset 0 1px #fff,0 2px #b7a88e}
+#setup .mode-copy{display:grid;gap:3px}#setup .mode-grid strong{font:700 19px Georgia,serif;color:inherit}#setup .mode-grid small{font-size:12px;color:#64776b;font-weight:600}
+#setup .mode-socket{width:22px;height:22px;border-radius:50%;background:#ded3bf;border:1px solid #c6b59b;box-shadow:inset 0 2px 3px #89765c45;justify-self:end}
+#setup .mode-grid [aria-pressed=true]{border-color:#a98851;background:linear-gradient(120deg,#ebd6ac,#f9efdd 70%);box-shadow:0 2px #a88c5d,inset 4px 0 #b5925e}
+#setup .mode-grid [aria-pressed=true] svg{background:linear-gradient(145deg,#dce8df,#a8bdb0);color:#285f51;box-shadow:inset 0 1px #fff,0 2px #567a6b}
+#setup .mode-grid [aria-pressed=true] .mode-socket{background:radial-gradient(circle at 36% 26%,#b8e3cc,#598f78 46%,#275d4a 70%);border-color:#4e7766;box-shadow:0 2px 3px #79664655,inset 0 1px #d8f6dd}
+#setup #mode-description{padding:5px 7px;border:0;color:#516b5d;font-size:13px;line-height:1.35;min-height:30px}
+#setup .settings-bed{border:1px solid #cdbfa3;border-radius:14px;background:#e7decb;box-shadow:inset 0 2px 4px #c7b89c80;padding:2px 9px}
+#setup label{grid-template-columns:1fr minmax(0,62%);align-items:center;gap:8px;font-size:13px;color:#355449;padding:4px 0}
+#setup label+label{border-top:1px solid #c7b89c77}
+#setup select{width:100%;min-width:0;min-height:44px;border-radius:9px;background:#f8f2e8;border:1px solid #c9b99b;color:#294c3f;text-align:right;font-size:14px;padding:7px 5px}
+#begin{border-radius:12px;background:linear-gradient(#4c8270,#285c4b);box-shadow:0 4px #254638,inset 0 1px #b7d6a5;font-size:17px;color:#fffdf0;border:1px solid #476f5f;min-height:53px}
+#begin .commit-badge{background:#ebd2a2;color:#23483a}
+@media(max-height:740px){#setup .setup-sheet{gap:7px;padding:12px}#setup .mode-grid{gap:6px}#setup .mode-grid button{min-height:52px;grid-template-columns:40px 1fr 25px;gap:10px;padding:5px 10px}#setup .mode-grid button svg{width:40px;height:40px;padding:4px}#setup .mode-grid strong{font-size:17px}#setup #mode-description{font-size:12px;min-height:22px;padding:3px 5px}#setup label{padding:2px 0}#setup select{min-height:44px;font-size:13px}#begin{min-height:47px}}
