@@ -2,7 +2,7 @@
 'use strict';
 const E=global.PipeEngine,F=global.PipeFlow,D=[[0,-1],[1,0],[0,1],[-1,0]],PI=Math.PI,TAU=PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),ease=t=>1-Math.pow(1-t,3);
 const palette={
- straight:['#102b4d','#185b97','#339be1','#a8e7ff'],elbow:['#11382a','#247340','#4ec56c','#c3f6ad'],tee:['#4b1b1b','#a53930','#eb624e','#ffceb4'],cross:['#37234d','#7844a0','#b77be8','#efc2ff'],cap:['#28333d','#52677c','#9bb4c9','#edf7fc'],source:['#09172f','#133b72','#2763c5','#a5d6ff'],goal:['#60471b','#b58539','#eccc6c','#fff0ad']};
+ straight:['#092a4e','#1069ad','#219cec','#b5eeff'],elbow:['#0b3823','#168642','#36d66a','#ceffbe'],tee:['#501616','#b9312b','#f95543','#ffd0b6'],cross:['#392051','#8044b8','#b778f5','#ead0ff'],cap:['#282f3a','#52677c','#a0b7c8','#e3edf2'],source:['#071125','#122d60','#2056a0','#9ac9ff'],goal:['#584112','#ba8f24','#ffda65','#fff6c1']};
 const streams=Object.fromEntries(E.COLORS.map(c=>[c.id,c.css]));
 function kind(t){if(t.kind==='source'||t.kind==='goal')return t.kind;const m=t.baseMask,n=D.filter((_,i)=>m&(1<<i)).length;return n===4?'cross':n===3?'tee':n===2?(m===5||m===10?'straight':'elbow'):'cap'}
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,Math.min(r,w/2,h/2))}
@@ -35,7 +35,7 @@ function pipeBody(c,mask,s,colors,ds){
   if(y*sy<0)return b;
   return Math.min(a,b)-Math.max(0,.125-Math.abs(a-b))**2/.5;
  }
- const R=.201,h=1/size;
+ const R=.212,h=1/size;
  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
   const x=(i+.5)*h-.5,y=(j+.5)*h-.5,extent=Math.max(Math.abs(x),Math.abs(y));
   if(extent>.46||ds.length===1&&x*sx+y*sy<0)continue;
@@ -47,22 +47,26 @@ function pipeBody(c,mask,s,colors,ds){
   const key=Math.max(0,.76*z-.42*nx-.53*ny);
   // Soft fill and a second reflection on the underside of polished enamel.
   const fill=Math.max(0,.28*z+.62*nx+.75*ny);
-  const shade=.095+.99*key+.12*z+.17*fill;
+  const shade=.08+1.04*key+.15*z+.21*fill;
   // Long softbox reflection, narrow white glint and cool bounce at the rim.
   const band=nx+ny+.43*z;
   const bounce=nx+ny-.96*z;
-  const shine=(.34*Math.exp(-14*band*band)+.58*Math.exp(-245*band*band)
-    +.28*Math.exp(-90*bounce*bounce))*z;
-  const rim=Math.exp(-70*(z-.39)**2)*.38;
-  const contact=1-.48*clamp((extent-.278)/.075,0,1);
+  const shine=(.25*Math.exp(-11*band*band)+.35*Math.exp(-220*band*band)
+    +.23*Math.exp(-78*bounce*bounce))*z;
+  const rim=Math.exp(-70*(z-.39)**2)*.23;
+  const contact=1-.35*clamp((extent-.284)/.085,0,1);
   const k=4*(j*size+i);
-  for(let m=0;m<3;m++)out[k+m]=contact*(base[m]*shade*(1-shine*.6)+255*shine+rim*(120+m*63));
+  for(let m=0;m<3;m++)out[k+m]=contact*(base[m]*shade*(1-shine*.28)+(base[m]*.66+255*.34)*shine+rim*(base[m]*.7+50));
   out[k+3]=255*clamp((1-Math.abs(u))*R*size,0,1);
  }
  ctx.putImageData(img,0,0);
- c.save();
- c.shadowColor='#000e';c.shadowBlur=size*.048;c.shadowOffsetY=size*.094;c.shadowOffsetX=size*.028;
- c.drawImage(layer,-s/2,-s/2,s,s);c.restore();
+ // Paint the physical underside as a separate casting, not a flat white rim.
+ const underside=document.createElement('canvas');underside.width=underside.height=size;
+ const under=underside.getContext('2d');under.drawImage(layer,0,0);under.globalCompositeOperation='source-in';
+ under.fillStyle=colors[0];under.fillRect(0,0,size,size);
+ c.save();c.shadowColor='#000b';c.shadowBlur=size*.065;c.shadowOffsetY=size*.06;c.shadowOffsetX=size*.02;
+ c.drawImage(underside,-s/2+s*.01,-s/2+s*.037,s,s);c.restore();
+ c.drawImage(layer,-s/2,-s/2,s,s);
 }
 function socket(c,v,s,[dark,mid,br,light]){
  c.save();c.rotate(Math.atan2(v[1],v[0]));c.scale(s,s);
@@ -78,7 +82,7 @@ function socket(c,v,s,[dark,mid,br,light]){
  ring(.32,.357,.219,[[0,'#11181e'],[.25,'#647888'],[.45,'#202931'],[.9,'#080e14'],[1,'#415667']]);
  ring(.353,.5,.205,[[0,dark],[.3,mid],[.72,'#07111a'],[1,dark]]);
  ring(.374,.5,.226,[[0,dark],[.07,br],[.23,light],[.32,br],[.52,mid],[.83,dark],[.94,br],[1,dark]]);
- ring(.39,.441,.232,[[0,'#101e2b'],[.1,'#7794a5'],[.23,'#fffde8'],[.35,'#abc6d1'],[.48,'#415461'],[.78,'#101922'],[.94,'#91a7b4'],[1,'#192731']]);
+ ring(.39,.441,.236,[[0,'#14222b'],[.1,'#69818e'],[.23,'#dae9e9'],[.35,'#b3c2c7'],[.48,'#53636a'],[.78,'#17252c'],[.94,'#718992'],[1,'#18262e']]);
  ring(.445,.465,.225,[[0,mid],[.22,light],[.43,br],[.77,dark],[1,mid]]);
  c.restore();
 }
@@ -126,22 +130,37 @@ class Board{
  if(t.kind==='block'){let a=s*.34;rr(c,-a,-a+3,2*a,2*a,s*.08);c.fillStyle='#111b22';c.fill();rr(c,-a,-a,2*a,2*a,s*.08);c.fillStyle=grad(c,-a,-a,a,a,[[0,'#9b9180'],[.35,'#53534e'],[1,'#282e30']]);c.fill();c.strokeStyle='#b8ad96';c.lineWidth=.9;c.stroke();c.save();c.clip();for(let j=-4;j<5;j++)stroke(c,p=>{p.moveTo(-a+j*s*.18,a);p.lineTo(a+j*s*.18,-a)},s*.055,'#e1c76b55','butt');c.restore();for(let [x,y] of [[-a*.72,-a*.72],[a*.72,a*.72]])screw(c,x,y,s*.045);this.spriteCache.set(k,canvas);return canvas}
  pipeBody(c,mask,s,palette[type],ds);
  for(const v of ds)socket(c,v,s,palette[type]);
- if(type==='source'||type==='goal'){let rad=s*.28;circ(c,0,s*.035,rad,'#050a0d');circ(c,0,0,rad,metal(c,0,0,rad,dark,mid,light),dark);circ(c,0,0,rad*.77,grad(c,-rad,-rad,rad,rad,[[0,dark],[.7,mid],[1,br]]),light);circ(c,0,0,rad*.62,dark);c.fillStyle=light;c.font='900 '+Math.max(9,s*.19)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(type==='source'?'S':'Z',0,.5);for(let a of [PI/4,PI*1.25])screw(c,Math.cos(a)*rad*.88,Math.sin(a)*rad*.88,s*.033)}
+ if(type==='source'||type==='goal'){
+  // Machined terminal block: no decorative halo obscuring the true socket.
+  const a=s*.252,depth=s*.033;
+  rr(c,-a,-a+depth,2*a,2*a,s*.07);c.fillStyle=dark;c.fill();
+  rr(c,-a,-a,2*a,2*a,s*.07);c.fillStyle=grad(c,-a,-a,a,a,[[0,br],[.22,mid],[.65,mid],[1,dark]]);c.fill();
+  c.strokeStyle=dark;c.lineWidth=Math.max(.6,s*.015);c.stroke();
+  rr(c,-a+s*.042,-a+s*.042,2*a-s*.084,2*a-s*.084,s*.045);c.fillStyle=grad(c,-a,-a,a,a,[[0,type==='source'?'#102f64':'#f8dc6c'],[.55,type==='source'?'#174b8d':'#eec853'],[1,type==='source'?'#0c2149':'#bd8627']]);c.fill();
+  // Discrete beveled edge and stamped high-contrast letter, not a ring.
+  stroke(c,p=>{p.moveTo(-a+s*.065,a-s*.072);p.lineTo(-a+s*.065,-a+s*.065);p.lineTo(a-s*.072,-a+s*.065)},Math.max(.7,s*.018),type==='source'?'#487fbc':'#fff0a5','butt');
+  c.fillStyle=type==='source'?'#e1f3ff':'#362908';c.font='900 '+Math.max(9,s*.23)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(type==='source'?'S':'Z',0,.5);
+  if(s>42){screw(c,-a*.72,-a*.72,s*.027);screw(c,a*.72,a*.72,s*.027)}
+ }
  else if(type==='cap'){circ(c,0,0,s*.225,metal(c,0,0,s*.225,dark,mid,light),dark);circ(c,0,0,s*.12,mid,dark)}
  if(t.fixed&&t.kind!=='source'&&t.kind!=='goal'){screw(c,-s*.32,s*.32,s*.055)}
  if(this.state.multi&&t.color){let col=streams[t.color]||'#e3f2f4';circ(c,s*.25,s*.25,s*.065,'#14212a',col);circ(c,s*.25,s*.25,s*.038,col)}
  this.spriteCache.set(k,canvas);return canvas}
  drawTile(t,x,y,s,alpha=1,angle=0){const c=this.c,sp=this.sprite(t,s),box=s*1.35;c.save();c.globalAlpha=alpha;c.translate(x,y);if(angle)c.rotate(angle);c.drawImage(sp,-box/2,-box/2,box,box);c.restore()}
  arrow(x,y,dx,dy,a,col){stroke(this.c,p=>{p.moveTo(x-dx*a-dy*a*.7,y-dy*a+dx*a*.7);p.lineTo(x,y);p.lineTo(x-dx*a+dy*a*.7,y-dy*a-dx*a*.7)},Math.max(1,a*.32),col)}
- drawPorts(g,blocked){const c=this.c,{n,s}=g,b=this.state.board;for(let i=0;i<b.length;i++){let t=b[i];if(!t||t.kind==='block'||blocked(i))continue;let [x,y]=this.center(i,g),mask=E.tileMask(t);for(let d=0;d<4;d++){if(!(mask&(1<<d)))continue;let v=D[d],rr0=Math.floor(i/n)+v[1],cc=i%n+v[0],j=rr0>=0&&rr0<n&&cc>=0&&cc<n?rr0*n+cc:-1,next=j>=0?b[j]:null,aligned=next&&next.kind!=='block'&&!blocked(j)&&(E.tileMask(next)&(1<<((d+2)%4))),same=aligned&&next.color===t.color;
- if(same){if(i>j)continue;let px=x+v[0]*s*.5,py=y+v[1]*s*.5;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));rr(c,-s*.052,-s*.205,s*.104,s*.41,s*.027);c.fillStyle=grad(c,0,-s*.19,0,s*.19,[[0,'#e1e9e9'],[.2,'#9bafb4'],[.5,'#48606a'],[.85,'#233640'],[1,'#798b8e']]);c.fill();c.strokeStyle='#1f2c34';c.lineWidth=Math.max(.65,s*.011);c.stroke();stroke(c,p=>{p.moveTo(-s*.019,-s*.183);p.lineTo(-s*.019,s*.177)},Math.max(.65,s*.018),'#e9eee5b5','butt');if(s>42){screw(c,0,-s*.175,s*.025);screw(c,0,s*.175,s*.025)}c.restore();continue}
- c.save();c.translate(x+v[0]*s*.488,y+v[1]*s*.488);c.rotate(Math.atan2(v[1],v[0]));
+ drawPorts(g,blocked,openOnly=false){const c=this.c,{n,s}=g,b=this.state.board;for(let i=0;i<b.length;i++){let t=b[i];if(!t||t.kind==='block'||blocked(i))continue;let [x,y]=this.center(i,g),mask=E.tileMask(t);for(let d=0;d<4;d++){if(!(mask&(1<<d)))continue;let v=D[d],rr0=Math.floor(i/n)+v[1],cc=i%n+v[0],j=rr0>=0&&rr0<n&&cc>=0&&cc<n?rr0*n+cc:-1,next=j>=0?b[j]:null,aligned=next&&next.kind!=='block'&&!blocked(j)&&(E.tileMask(next)&(1<<((d+2)%4))),same=aligned&&next.color===t.color;
+ if(same){if(openOnly||i>j)continue;let px=x+v[0]*s*.5,py=y+v[1]*s*.5;c.save();c.translate(px,py);c.rotate(Math.atan2(v[1],v[0]));rr(c,-s*.052,-s*.205,s*.104,s*.41,s*.027);c.fillStyle=grad(c,0,-s*.19,0,s*.19,[[0,'#e1e9e9'],[.2,'#9bafb4'],[.5,'#48606a'],[.85,'#233640'],[1,'#798b8e']]);c.fill();c.strokeStyle='#1f2c34';c.lineWidth=Math.max(.65,s*.011);c.stroke();stroke(c,p=>{p.moveTo(-s*.019,-s*.183);p.lineTo(-s*.019,s*.177)},Math.max(.65,s*.018),'#e9eee5b5','butt');if(s>42){screw(c,0,-s*.175,s*.025);screw(c,0,s*.175,s*.025)}c.restore();continue}
+ if(!openOnly)continue;
+ c.save();c.translate(x+v[0]*s*.486,y+v[1]*s*.486);c.rotate(Math.atan2(v[1],v[0]));
  const [dark,mid,br,light]=palette[kind(t)],sign=v[0]||-v[1];
  const oval=(offset,w,h,fill)=>{c.beginPath();c.ellipse(offset*s,0,w*s,h*s,0,0,TAU);c.fillStyle=fill;c.fill()};
- oval(0,.079,.226,grad(c,0,-s*.226*sign,0,s*.226*sign,[[0,light],[.28,br],[.63,mid],[1,dark]]));
- oval(.007,.066,.184,aligned?'#ff8b67':light);
- oval(.009,.062,.168,grad(c,0,-s*.17*sign,0,s*.17*sign,[[0,'#02070c'],[.54,dark],[1,br]]));
- oval(-.004,.047,.131,'#030911');c.restore();
+ // The recessed inner wall and black bore remain visible above liquid/particles.
+ oval(0,.098,.234,grad(c,0,-s*.234*sign,0,s*.234*sign,[[0,light],[.24,br],[.6,mid],[1,dark]]));
+ oval(.008,.079,.188,aligned?'#ff885d':mid);
+ oval(.013,.072,.169,grad(c,0,-s*.17*sign,0,s*.17*sign,[[0,'#02070c'],[.52,dark],[1,br]]));
+ oval(.008,.058,.143,'#03080d');
+ // A short lower-lip highlight conveys wall thickness without painting over the bore.
+ c.beginPath();c.ellipse(.012*s,0,.077*s,.185*s,0, .13*PI, .87*PI);c.strokeStyle=br;c.lineWidth=Math.max(.6,s*.013);c.stroke();c.restore();
  }}}
  drawLiquidSegment(node,seg,g,progress,time,col){let c=this.c,{s}=g,[x,y]=this.center(node.index,g),path=seg.path;if(progress<=0||path.total<=0)return;const world=p=>[x+p[0]*s,y+p[1]*s],drawPart=p=>{let [X,Y]=world(path.points[0]);p.moveTo(X,Y);let len=path.total*progress;for(let j=1;j<path.points.length&&path.lens[j]<=len;j++){let [a,b]=world(path.points[j]);p.lineTo(a,b)}let[a,b]=world(F.pointAt(path,progress));p.lineTo(a,b)};
  // Dark transparent channel and moving water, confined to its actual curved path.
@@ -152,15 +171,12 @@ class Board{
  spray(i,d,g,time,col,phase=0){let c=this.c,{s}=g,[x,y]=this.center(i,g),v=D[d],baseX=x+v[0]*s*.5,baseY=y+v[1]*s*.5;c.save();
  // Pressurized initial stream, then ballistic droplets widen and fall under gravity.
  stroke(c,p=>{p.moveTo(baseX,baseY);p.quadraticCurveTo(baseX+v[0]*s*.12,baseY+v[1]*s*.12,baseX+v[0]*s*.23,baseY+v[1]*s*.23+s*.035)},s*.046,col);for(let j=0;j<7;j++){let f=reduce()?(j+1)/9:((time*2.15+j*.143+phase)%1+1)%1,spread=Math.sin(j*2.11+phase)*s*.13*f,px=baseX+v[0]*s*(.035+f*.42)+v[1]*spread,py=baseY+v[1]*s*(.035+f*.42)-v[0]*spread+s*.2*f*f;c.globalAlpha=(1-f)*.82+.13;const r=s*(.038-.019*f);circ(c,px,py,r,col);if(s>40&&f<.7)circ(c,px-r*.2,py-r*.3,r*.26,'#edffffbc');if(f>.8){c.globalAlpha=(1-f)*.85;c.beginPath();c.ellipse(px,py+r,s*.07*f,s*.027*f,0,0,TAU);c.strokeStyle=col;c.lineWidth=.8;c.stroke()}}c.restore()}
- portLight(i,g,wet,time,col){let c=this.c,[x,y]=this.center(i,g),s=g.s,t=this.state.board[i];if(!t)return;c.save();let amount=wet?1:0.22;c.globalAlpha=amount;const rad=s*.24,light=t.kind==='source'?'#86c4ff':'#ffe99b';c.shadowColor=light;c.shadowBlur=s*.095;c.beginPath();c.arc(x,y,rad,0,TAU);c.strokeStyle=light;c.lineWidth=Math.max(.8,s*.023);c.stroke();c.shadowBlur=0;if(wet){const f=reduce()?0:time*1.7;c.beginPath();c.arc(x,y,rad*.92,f,f+PI*.52);c.strokeStyle='#ffffff';c.lineWidth=Math.max(.7,s*.022);c.stroke()}c.restore()}
- drawHydraulics(g,blocked,time){let nowWet=new Set();for(let plan of this.flowPlans){let col=streamColor(plan.route),reach=F.reachable(plan,blocked),{seen,depth}=reach;for(let i of seen){const node=plan.nodes.get(i);if(!node)continue;const key=node.key;nowWet.add(key);if(!this.lastWet.has(key)){this.wetTimes.set(key,time+Math.min(.52,(depth.get(i)||0)*.05))}let start=this.wetTimes.get(key)||time,p=reduce()?1:clamp((time-start)/.23,0,1);for(let seg of node.segments)this.drawLiquidSegment(node,seg,g,p,time,col);if(p>.85)for(let d of node.leaks)this.spray(i,d,g,time,col,i*.17+d*.11);
- if(['source','goal'].includes(node.tile.kind))this.portLight(i,g,p>.25,time,col)}
+ drawHydraulics(g,blocked,time){let nowWet=new Set();for(let plan of this.flowPlans){let col=streamColor(plan.route),reach=F.reachable(plan,blocked),{seen,depth}=reach;for(let i of seen){const node=plan.nodes.get(i);if(!node)continue;const key=node.key;nowWet.add(key);if(!this.lastWet.has(key)){this.wetTimes.set(key,time+Math.min(.52,(depth.get(i)||0)*.05))}let start=this.wetTimes.get(key)||time,p=reduce()?1:clamp((time-start)/.23,0,1);for(let seg of node.segments)this.drawLiquidSegment(node,seg,g,p,time,col);if(p>.85)for(let d of node.leaks)this.spray(i,d,g,time,col,i*.17+d*.11);}
  // A lifted pipe temporarily disconnects everything downstream. Spray only at its still-pressurized upstream mouth.
  for(let[a,b,d] of plan.directed)if(seen.has(a)&&blocked(b))this.spray(a,d,g,time,col,a*.19);
  }for(let k of this.wetTimes.keys())if(!nowWet.has(k))this.wetTimes.delete(k);this.lastWet=nowWet}
   drawSuccessWave(g,time){if(!this.celebrateStart||time>this.celebrateStart+1.62||!this.analysis?.solved)return;const c=this.c,s=g.s,t=clamp((time-this.celebrateStart)/1.45,0,1);for(let plan of this.flowPlans){let nodes=[...plan.nodes.values()],max=Math.max(1,...nodes.map(n=>n.depth)),col=streamColor(plan.route);for(let node of nodes){let front=t*(max+2)-node.depth,amp=Math.max(0,1-Math.abs(front-.55)/1.35);if(amp<=0)continue;let [x,y]=this.center(node.index,g);c.save();c.globalAlpha=amp*.78;c.shadowColor=col;c.shadowBlur=s*.17;for(let seg of node.segments){let path=seg.path,lo=clamp(front-.26,0,1),hi=clamp(front+.18,0,1);if(hi<=lo)continue;stroke(c,p=>{let a=F.pointAt(path,lo);p.moveTo(x+a[0]*s,y+a[1]*s);for(let j=1;j<=7;j++){let b=F.pointAt(path,lo+(hi-lo)*j/7);p.lineTo(x+b[0]*s,y+b[1]*s)}},s*.16,col);stroke(c,p=>{let a=F.pointAt(path,lo);p.moveTo(x+a[0]*s,y+a[1]*s);for(let j=1;j<=7;j++){let b=F.pointAt(path,lo+(hi-lo)*j/7);p.lineTo(x+b[0]*s,y+b[1]*s)}},s*.055,'#fffef1')}c.restore();
- // Goals ring out like a pressure lock engaging: a bright brass rim, concentric ripple and tiny water sparks.
- if(node.tile.kind==='goal'&&front>.12){let r=clamp(front/.95,0,1),fade=1-r;c.save();c.shadowColor='#ffe6a3';c.shadowBlur=s*.25;c.globalAlpha=fade*.9;c.beginPath();c.arc(x,y,s*(.29+r*.24),0,TAU);c.strokeStyle='#fff0bb';c.lineWidth=Math.max(1,s*.045*(1-r*.7));c.stroke();c.shadowBlur=0;for(let j=0;j<7;j++){let angle=j*TAU/7+node.index*.71,rad=s*(.25+r*.31);circ(c,x+Math.cos(angle)*rad,y+Math.sin(angle)*rad,s*.042*(1-r*.6),'#fff3cf')}c.restore()}
+
  }}}
   draw(time=performance.now()/1000){if(!this.state||!this.w||!this.h)return;let c=this.c,g=this.geometry(),{n,s}=g;c.clearRect(0,0,this.w,this.h);c.drawImage(this.background(g),0,0,this.w,this.h);let active=this.drag?.moved?this.drag.target:this.selected;
  if(active>=0){let[x,y]=this.center(active,g),valid=this.drag?.moved?!this.state.board[active]:true;rr(c,x-s*.452,y-s*.452,s*.904,s*.904,s*.09);c.fillStyle=valid?'#79ded12c':'#f77d4928';c.fill();c.strokeStyle=valid?'#9ae6d5':'#e5a078';c.lineWidth=1.5;c.stroke()}
@@ -168,11 +184,15 @@ class Board{
  let moving=new Set();
  this.state.board.forEach((t,i)=>{if(!t)return;let [x,y]=this.center(i,g),a=this.animations.get(t.uid),angle=0;if(a){let d=clamp((time-a.start)/a.duration,0,1);if(d>=1)this.animations.delete(t.uid);else{moving.add(i);let [X,Y]=a.fromPoint||this.center(a.fromIndex,g),f=ease(d);x=X+(x-X)*f;y=Y+(y-Y)*f;angle=a.angle*(1-f)}}this.drawTile(t,x,y,s,this.drag?.moved&&i===this.drag.i ? .25 : 1,angle)});
  const blocked=i=>moving.has(i)||(this.drag?.moved&&this.drag.i===i);
- this.drawPorts(g,blocked);this.drawHydraulics(g,blocked,time);
+ this.drawPorts(g,blocked);this.drawHydraulics(g,blocked,time);this.drawSuccessWave(g,time);this.drawPorts(g,blocked,true);
   // Source/goal direction remains visible whether water is connected or not.
- this.state.board.forEach((t,i)=>{if(!t||!['source','goal'].includes(t.kind))return;let[x,y]=this.center(i,g),v=D.find((_,j)=>E.tileMask(t)&(1<<j));if(v){let f=t.kind==='source'?1:-1;this.arrow(x+v[0]*s*.36,y+v[1]*s*.36,v[0]*f,v[1]*f,s*.08,palette[t.kind][3])}});
+ this.state.board.forEach((t,i)=>{if(!t||!['source','goal'].includes(t.kind))return;let[x,y]=this.center(i,g),v=D.find((_,j)=>E.tileMask(t)&(1<<j));if(v){let f=t.kind==='source'?1:-1;let r=t.kind==='source'?.344:.274;
+  const px=x+v[0]*s*r,py=y+v[1]*s*r,dx=v[0]*f,dy=v[1]*f,a=s*.061;
+  const mark=p=>{p.moveTo(px-dx*a-dy*a*.7,py-dy*a+dx*a*.7);p.lineTo(px,py);p.lineTo(px-dx*a+dy*a*.7,py-dy*a-dx*a*.7)};
+  // The contrasting keyline keeps direction visible even on a flowing tile.
+  stroke(c,mark,Math.max(1.7,s*.049),'#071320');stroke(c,mark,Math.max(1,s*.026),t.kind==='source'?'#c4e7ff':'#ffeb8e');
+ }});
  if(this.drag?.moved){let d=this.drag,t=this.state.board[d.i];c.save();c.globalAlpha=.5;c.beginPath();c.ellipse(d.xy[0],d.xy[1]+s*.11,s*.33,s*.18,0,0,TAU);c.fillStyle='#061017';c.shadowColor='#000';c.shadowBlur=s*.16;c.fill();c.restore();this.drawTile(t,d.xy[0],d.xy[1]-s*.1,s*1.08,.97)}
- this.drawSuccessWave(g,time);
  }
  playCelebration(){this.interactive=false;this.drag=null;this.selected=-1;this.highlight=-1;this.celebrateStart=reduce()?0:performance.now()/1000;return new Promise(r=>setTimeout(r,reduce()?0:1650))}
 }
@@ -181,3 +201,4 @@ class Hero extends Board{
 }
 global.PipeVisuals={Board,Hero};
 })(window);
+
