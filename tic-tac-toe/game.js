@@ -54,16 +54,34 @@ function changeCell(el,p,animate){
  }
  el.dataset.value=p;
 }
+function winningCenter(i,area){
+ // The overlay's SVG viewBox is 300x300. Convert actual cell centers into it,
+ // including the spacing between macro boards and responsive board dimensions.
+ const el=state.mode==='ultimate'?macroNodes[i]?.mini:cellNodes[i],r=el?.getBoundingClientRect();
+ return r&&area.width&&area.height?[(r.left+r.width/2-area.left)*300/area.width,(r.top+r.height/2-area.top)*300/area.height]:[50+(i%3)*100,50+Math.floor(i/3)*100];
+}
+function refreshWinGeometry(){
+ const line=$('winLine'),conf=$('celebration'),area=line.getBoundingClientRect();
+ if(!state.over||state.winning.length!==3||!area.width||!area.height||!line.querySelector('.win-stroke'))return;
+ const [a,,z]=state.winning,p=winningCenter(a,area),q=winningCenter(z,area),d='M'+p.join(' ')+'L'+q.join(' ');
+ line.querySelectorAll('.win-shadow,.win-stroke').forEach(path=>path.setAttribute('d',d));
+ const gradient=line.querySelector('#victoryGold');if(gradient)for(const [attr,value] of [['x1',p[0]],['y1',p[1]],['x2',q[0]],['y2',q[1]]])gradient.setAttribute(attr,value);
+ conf.querySelectorAll('[data-win-cell]').forEach(el=>{const [x,y]=winningCenter(+el.dataset.winCell,area);el.style.left=(x/3)+'%';el.style.top=(y/3)+'%'});
+}
 function renderWinLine(){
  const line=$('winLine'),conf=$('celebration');
  if(!state.over||state.winning.length!==3){line.replaceChildren();conf.replaceChildren();celebratedKey='';return}
  const key=state.mode+':'+state.winning.join(',')+':'+state.turn+':'+state.series.round;
- if(celebratedKey===key)return;
+ if(celebratedKey===key){refreshWinGeometry();return}
  celebratedKey=key;line.replaceChildren();conf.replaceChildren();
- const a=state.winning[0],z=state.winning[2],coord=i=>[50+(i%3)*100,50+Math.floor(i/3)*100],p=coord(a),q=coord(z),d='M'+p.join(' ')+'L'+q.join(' ');
- line.innerHTML='<defs><linearGradient id="victoryGold" gradientUnits="userSpaceOnUse" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'"><stop stop-color="#d8a85d"/><stop offset=".5" stop-color="#fff6d5"/><stop offset="1" stop-color="#d4aa68"/></linearGradient></defs><path class="win-shadow" d="'+d+'"/><path class="win-stroke" d="'+d+'" stroke="url(#victoryGold)"/>';
- state.winning.forEach(i=>{const [x,y]=coord(i);const ring=document.createElement('span');ring.className='victory-halo';ring.style.left=(x/3)+'%';ring.style.top=(y/3)+'%';conf.append(ring);for(let n=0;n<5;n++){const spark=document.createElement('i');spark.className='victory-spark';spark.style.left=(x/3)+'%';spark.style.top=(y/3)+'%';spark.style.setProperty('--tx',Math.cos(n*1.256+i)*36+'px');spark.style.setProperty('--ty',Math.sin(n*1.256+i)*36+'px');spark.style.setProperty('--delay',(i%3*55+n*13)+'ms');conf.append(spark)}});
+ const area=line.getBoundingClientRect(),a=state.winning[0],z=state.winning[2],p=winningCenter(a,area),q=winningCenter(z,area),d='M'+p.join(' ')+'L'+q.join(' ');
+ // Both paths share a normalized length, dash animation and delay. The shadow
+ // cannot flash ahead of the actual golden line, even on a diagonal.
+ line.innerHTML='<defs><linearGradient id="victoryGold" gradientUnits="userSpaceOnUse" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'"><stop stop-color="#d8a85d"/><stop offset=".5" stop-color="#fff6d5"/><stop offset="1" stop-color="#d4aa68"/></linearGradient></defs><path class="win-shadow" pathLength="1" d="'+d+'"/><path class="win-stroke" pathLength="1" d="'+d+'" stroke="url(#victoryGold)"/>';
+ state.winning.forEach(i=>{const [x,y]=winningCenter(i,area);const ring=document.createElement('span');ring.className='victory-halo';ring.dataset.winCell=i;ring.style.left=(x/3)+'%';ring.style.top=(y/3)+'%';conf.append(ring);for(let n=0;n<5;n++){const spark=document.createElement('i');spark.className='victory-spark';spark.dataset.winCell=i;spark.style.left=(x/3)+'%';spark.style.top=(y/3)+'%';spark.style.setProperty('--tx',Math.cos(n*1.256+i)*36+'px');spark.style.setProperty('--ty',Math.sin(n*1.256+i)*36+'px');spark.style.setProperty('--delay',(i%3*55+n*13)+'ms');conf.append(spark)}});
 }
+if(typeof ResizeObserver==='function')new ResizeObserver(refreshWinGeometry).observe($('winLine'));
+else window.addEventListener('resize',refreshWinGeometry);
 function seriesDone(){return Math.max(state.series.X,state.series.O)>Math.floor(state.series.bestOf/2)}
 function render(){setupBoard();const move=state.lastMove;const series=state.series.bestOf>1,done=seriesDone();$('mode-name').textContent=MODES[state.mode];$('seriesScore').textContent=series?state.series.X+' : '+state.series.O:'VS';$('roundLabel').textContent=series?'RUNDE '+state.series.round:'EINZEL';$('name-x').textContent='Spieler 1';$('name-o').textContent=state.opponent==='ai'?'Computer':'Spieler 2';for(const p of ['X','O']){const active=p===state.turn&&!state.over;$('player-'+p.toLowerCase()).classList.toggle('active',active);$('state-'+p.toLowerCase()).textContent=active?'AM ZUG':'WARTET'}$('status').textContent=state.over?'Partie beendet':state.turn+' ist am Zug';$('instruction').textContent=state.over?'':state.mode==='vanish'?(state.vanish[state.turn].length===3?'Der älteste Stein wird beim nächsten Zug ersetzt.':'Setze einen deiner drei Steine.'):state.mode==='ultimate'?(state.nextBoard<0||!openBoards().includes(state.nextBoard)?'Freie Wahl: ein offenes kleines Feld.':'Spiele im hervorgehobenen Feld.'):'Wähle ein freies Feld.';$('result').hidden=!state.over;$('result').textContent=state.result+(series&&done?' · Turnier: '+(state.series.X>state.series.O?'X':'O')+' gewinnt!':'');$('again').hidden=$('resultHome').hidden=!state.over;$('again').querySelector('.action-label').textContent=series&&!done?'Nächste Runde':'Revanche';$('restart').hidden=state.over;$('undo').hidden=false;$('undo').disabled=state.history.length===0;
 const allowed=state.mode==='ultimate'?allowedBoards():[];for(const e of cellNodes){const i=+e.dataset.i,bi=+e.dataset.b,p=state.mode==='ultimate'?state.ultimate[bi][i]:state.board[i],oldest=state.mode==='vanish'&&state.vanish[state.turn].length===3&&state.vanish[state.turn][0]===i;const recent=move&&move.board===bi&&move.index===i;if(recent&&state.mode==='vanish'&&e.dataset.value===p&&p&&e.classList.contains('pending'))e.dataset.value='';changeCell(e,p,!!recent);e.disabled=state.over||isAI()||(state.mode==='ultimate'?(!!p||!allowed.includes(bi)):!!p&&!oldest);e.classList.toggle('recent',!!recent);e.classList.toggle('pending',oldest&&!state.over);e.classList.toggle('won',state.mode!=='ultimate'&&state.over&&state.winning.includes(i));e.setAttribute('aria-label',(state.mode==='ultimate'?'Kleines Feld '+(bi+1)+', ':'')+'Feld '+(i+1)+(p?': '+p:': frei'))}
