@@ -7,31 +7,33 @@ body{background:#071711}.forest-light{position:fixed;inset:0;pointer-events:none
 /* Botanical field notebook: the board is framed by functional instruments, not generic cards. */
 .metrics{position:relative;background:linear-gradient(125deg,#294b36,#0c2418 68%);border-color:#94af7757;box-shadow:0 6px 16px #01130988,inset 0 1px #cfdeb63d,inset 0 -3px #020e0780;padding:13px 15px;overflow:hidden}.metric.score{position:relative;min-width:28%;isolation:isolate}.score-sprout{position:absolute;font-size:53px;color:#a6c67518;left:48px;top:-3px;z-index:-1}.secondary-metrics{flex:1;justify-content:space-around;gap:12px}.secondary-metrics .metric{min-width:50px}.record-track{height:3px;background:#030e09;border-radius:4px;margin-top:8px;overflow:hidden}.record-track i{height:100%;display:block;background:linear-gradient(90deg,#9bc36b,#e6e5ad);border-radius:4px;transition:width .25s}.length-glyph{display:flex;align-items:center;gap:2px;height:5px;margin-top:6px}.length-glyph i{width:7px;height:4px;background:linear-gradient(#c0d882,#62904b);border-radius:4px;transform:rotate(-12deg)}.length-glyph i:nth-child(2n){transform:rotate(12deg)}.length-glyph i:last-child{width:4px}.run-status{padding:9px 12px;border-color:#839b6266;background:linear-gradient(145deg,#233e2b,#0d2419);box-shadow:0 4px #04140c,inset 0 1px #ccdcaa33}.run-status>div{display:flex;align-items:center;gap:8px}.status-icon{width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;border:1px solid #728c5d80;background:#0b2117;border-radius:50%;box-shadow:inset 0 2px 6px #0008,0 1px #91a77a33}.status-icon svg{width:22px;height:22px;stroke:#a8c982;stroke-width:1.9;fill:none;stroke-linecap:round}.fruit-icon svg path:first-child{fill:#bb5340;stroke:#e38c63}.fruit-icon svg .leaf{fill:#8cba58;stroke:#c8df8d}.fruit-icon[data-fruit=gold] svg path:first-child{fill:#ca9b31;stroke:#f6de87}.fruit-icon[data-fruit=frost] svg path:first-child{fill:#429fbe;stroke:#a5eaff}.run-status>div>div:nth-child(2){display:grid;gap:3px}.speed-ticks{display:flex;gap:2px;align-items:end;margin-left:auto}.speed-ticks i{display:block;width:4px;height:7px;border-radius:2px;background:#0a1a11}.speed-ticks i:nth-child(2){height:10px}.speed-ticks i:nth-child(3){height:13px}.speed-ticks i:nth-child(4){height:16px}.speed-ticks i.lit{background:#a7c87a;box-shadow:0 0 6px #a4da7a44}.fruit-timer{width:44px;bottom:2px;right:2px}.board-shell{box-shadow:0 6px #081c11,0 18px 34px #000a,inset 0 1px #fff4bc8a}.utility-tray button{min-height:44px;padding:4px 9px;border-radius:9px;background:linear-gradient(#1b3828,#11291e);border:1px solid #7d9a6950;box-shadow:0 2px #07170f;color:#d9e8c1}.utility-tray{gap:7px;justify-content:center}.gesture-guide{color:#c1d5a5}.option-pair label{min-height:48px}.icon-btn:active,.utility-tray button:active{transform:translateY(2px);box-shadow:0 1px #04140c}.board-shell:before{content:"";position:absolute;inset:5px;border:1px solid #f1d99729;border-radius:17px;pointer-events:none}.board-shell{position:relative}.game-brand h2{color:#f0f3db}@media(max-height:700px){.metrics{padding:7px 10px}.run-status{padding:6px 9px}.status-icon{height:27px;width:27px}.status-icon svg{width:18px;height:18px}.utility-tray button{min-height:38px}.score-sprout{font-size:38px;top:3px}.terrarium{width:min(100%,32svh,242px)}}@media(max-width:350px){.utility-tray button{padding:3px 6px}.speed-ticks{display:none}.fruit-timer{width:26px}.secondary-metrics{gap:7px}}@media(prefers-reduced-motion:reduce){.record-track i{transition:none}}
 
-/* Botanical night palette shared by the menu, play surface and sheets. */
-:root{--ink:#071f20;--mint:#bbf681;--pollen:#ffcc61;--panel:linear-gradient(160deg,#204c43,#10332f);--rim:1px solid #87c4a24f}
-body{background:#041918;color:#f6ffdf}
-.forest-light{background:radial-gradient(ellipse at 50% 27%,#33694c 0%,#103930 41%,#061f20 72%,#041518);opacity:1}
-.forest-light::before,.forest-light::after{content:"";position:absolute;top:-3vh;left:-42px;width:clamp(120px,40vw,260px);height:30vh;border-radius:0 100% 0 100%;transform:rotate(-12deg);background:repeating-linear-gradient(5deg,transparent 0 14px,#8db96035 15px 16px),linear-gradient(52deg,#093a2e 49%,#659563 50%,#225a41 51%);box-shadow:28px -56px #082c25, -35px 88px #0e402e;opacity:.72}
-.forest-light::after{left:auto;right:-55px;transform:scaleX(-1) rotate(-23deg);top:-9vh}
-#home .home-heading h1,.game-brand h2,.dialog h2{font-family:system-ui,sans-serif;font-style:italic;letter-spacing:-.065em;font-weight:950;color:#efffdc;text-shadow:0 3px #32765a,0 6px #082b24,0 10px 24px #001c16}
-#home .home-heading h1 span,.game-brand span:first-child{color:var(--pollen)}
-.title-leaf{display:none}
-#home{gap:clamp(12px,2vh,20px)}
-#home .terrarium,#game .board-shell{padding:7px;background:linear-gradient(145deg,#a4e793,#386f52 22%,#09271f 55%,#5f9970);border:1px solid #9edb9877;border-radius:25px;box-shadow:0 5px #031512,0 16px 36px #00120fa8,inset 0 1px #e6ffc56b}
-#home .terrarium-glass,#game .board-shell canvas{border-radius:18px}
-.brass,.score-sprout{display:none}
-#app .option-pair label,#app .metrics,#app .run-status,.dialog,.utility-dialog{background:var(--panel);border:var(--rim);border-radius:18px;color:#c1dfc2;box-shadow:inset 0 1px #efffd215,0 4px #031713}
-#app .option-pair label{padding:8px 14px;font-weight:750;color:#add2b8}
-#app select{color:#f4ffdd;font-weight:750}
-#app .primary,.dialog .primary{background:linear-gradient(#ffdf87,#ffba49);color:#32240b;border:1px solid #ffe4a3;border-radius:18px;box-shadow:0 5px #a95a20,0 10px 18px #011b18a8;font-weight:900;letter-spacing:.015em;text-shadow:none}
-#app .secondary,.dialog .secondary,#app .icon-btn,#app .utility-tray button{border:var(--rim);border-radius:16px;background:var(--panel);box-shadow:0 3px #031713,inset 0 1px #efffd21c;color:#e3f7cf}
-#app .utility-tray{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:4px}
-#app .utility-tray button{min-height:44px;padding:3px;justify-content:center;font-weight:650}
-#app .utility-tray svg,.metric.score strong,.dialog-mark{color:var(--mint)}
-#app #pauseBtn,#overlay:not(.death-overlay) #dialogMark{font-size:0;display:grid;place-items:center}
-#pauseBtn:before,#overlay:not(.death-overlay) #dialogMark:before{content:"";width:14px;height:18px;border-inline:5px solid var(--pollen);box-sizing:border-box;border-radius:2px}
-#app button:active,.dialog button:active{translate:0 2px;box-shadow:none}
-.overlay .dialog{padding:26px 22px;border-radius:28px}
-.overlay{background:#031614c9}
-.dialog .quiet{color:#d4edcb}
-@media(max-height:710px){#home{gap:10px}#home .terrarium{width:min(100%,34svh)}#home .home-controls{gap:8px}#home:has(#resume:not([hidden])) .terrarium{max-width:31svh}}
+
+/* Field station art direction — emerald enamel, aged brushed brass, lush foliage and continuous fittings. */
+:root{--ink:#f2f4d8;--fern:#c6dfa0;--gold:#e4bb77;--brass:#b49455;--rim:#82956a75;--panel:linear-gradient(150deg,#2c4b35,#112c24)}
+body{background:#071b19;color:var(--ink)}.forest-light{background:radial-gradient(ellipse at 50% 34%,#547e4c 0%,#1d4a36 35%,#102d23 65%,#071b19 95%);opacity:1}.forest-light::before{inset:-12px;background-size:cover;background-position:center;filter:blur(13px);opacity:.28;mask-image:linear-gradient(#000 0%,transparent 42%,#000 85%)}.forest-light::after{opacity:.7}
+#app{padding:max(12px,env(safe-area-inset-top)) 15px max(10px,env(safe-area-inset-bottom))}
+#home{gap:clamp(12px,2.5svh,23px);justify-content:center;isolation:isolate}
+#home .home-heading{display:flex;justify-content:center;align-items:center;gap:8px;align-self:center;margin:0}.snake-mark{width:clamp(45px,13vw,68px);height:auto;filter:drop-shadow(0 5px 4px #071b19b0)}
+#home .home-heading h1,.game-brand h2,.dialog h2{font:700 clamp(56px,18vw,82px)/.9 Georgia,serif;letter-spacing:-.07em;color:#f1f3ce;text-shadow:0 2px #bcc183,0 4px #215235,0 10px 20px #05181180}
+#home .home-heading h1 span,.game-brand h2 span{color:#e7bd77}
+#home .terrarium,#game .board-shell{padding:8px;border:1px solid #c1a977;border-radius:28px;background:linear-gradient(135deg,#d9ba78,#6f653d 20%,#2d432f 47%,#866c40 74%,#c2a062);box-shadow:0 4px #4d472d,0 7px #081c15,0 19px 32px #0516119e,inset 0 1px #f7e5b3}
+#home .terrarium{width:min(100%,41svh,345px);position:relative}
+#home .terrarium-glass,#game .board-shell canvas{border-radius:20px;box-shadow:inset 0 3px 8px #0b1c15}
+#game .board-shell:before{display:none}.leaf-corner{position:absolute;pointer-events:none;z-index:2;width:24px;height:38px;background:repeating-linear-gradient(34deg,transparent 0 5px,#d2e8a43b 6px 7px),linear-gradient(50deg,#396241,#7c995c);border-radius:90% 4% 90% 4%;border:1px solid #91aa6e;box-shadow:0 3px 6px #06190f88}.leaf-nw{top:-5px;left:-4px;transform:rotate(-14deg)}.leaf-se{bottom:-5px;right:-4px;transform:rotate(166deg)}
+#app .home-controls{gap:11px}.option-pair{gap:0;overflow:hidden;border:1px solid var(--rim);border-radius:16px;background:var(--panel);box-shadow:0 4px #091e16,inset 0 1px #dce5bc33}
+#app .option-pair label{background:none;border:0;border-radius:0;padding:9px 14px;color:#c0d3ad;box-shadow:none;font-size:11px;letter-spacing:.07em}
+#app .option-pair label+label{border-left:1px solid #bbc89c38}#app select{color:#f4f4d9;font-weight:750}
+.launch-row{display:flex;gap:9px}.launch-row>button{flex:1}
+#app .primary,.dialog .primary{background:linear-gradient(#f4d8a1,#d9ac64 67%,#b9813d);color:#281c0d;border:1px solid #ffe6b6;border-radius:14px;box-shadow:0 4px #79552c,0 9px 14px #06180f85,inset 0 1px #fff3d3;font-weight:850;font-size:17px;letter-spacing:.01em;text-shadow:none}
+#app .primary svg{right:13px}#app .secondary,.dialog .secondary,#app .icon-btn{border:1px solid #889e73;border-radius:14px;background:var(--panel);box-shadow:0 3px #091b14,inset 0 1px #d2e5ad33;color:#edf2d7}
+#app .utility-tray{display:flex;justify-content:space-around;gap:6px;width:100%;padding:5px 3px;border-top:1px solid #96b58460;margin-top:2px}
+#app .utility-tray button{min-height:44px;min-width:0;flex:1;display:grid;place-items:center;gap:3px;padding:4px 1px;border:0;border-radius:9px;background:transparent;box-shadow:none;color:#d9e8c1;font-weight:650;font-size:11px}
+#app .utility-tray button svg{width:24px;height:24px;color:var(--fern);filter:drop-shadow(0 1px #081b12)}
+#app .metrics,#app .run-status{background:var(--panel);border:1px solid var(--rim);border-radius:16px;box-shadow:0 4px #091b14,inset 0 1px #d2e5ad30}
+.metric.score strong,.dialog-mark{color:var(--fern)}.score-sprout,.brass{display:none}
+.game-brand h2{font-size:32px}.game-brand #modeLabel{color:#b6c9a8}
+#app .icon-btn{width:45px;height:45px}#app #pauseBtn,#overlay:not(.death-overlay) #dialogMark{font-size:0;display:grid;place-items:center}
+#pauseBtn:before,#overlay:not(.death-overlay) #dialogMark:before{content:"";width:13px;height:18px;border-inline:4px solid var(--gold);box-sizing:border-box;border-radius:2px}
+#app button:active,.dialog button:active{transform:translateY(2px);box-shadow:none}.dialog,.utility-dialog{background:var(--panel);border:1px solid #9fa572;color:#e3eacc;box-shadow:0 7px #0b2117,0 24px 60px #0008}.dialog h2{font-size:38px}.dialog .quiet{color:#d7edbe}.overlay{background:#061a16d0}
+@media(max-height:710px){#home{gap:10px}#home .terrarium{width:min(100%,33svh,260px)}#home .home-controls{gap:8px}#home .home-heading h1{font-size:clamp(50px,16vw,70px)}#home .home-resume{min-height:44px}#home .utility-tray{padding:2px;margin-top:0}.game-brand h2{font-size:28px}}
+@media(max-height:595px){#home .terrarium{width:min(100%,29svh,225px)}#home .home-heading h1{font-size:48px}#home .snake-mark{width:40px}}
