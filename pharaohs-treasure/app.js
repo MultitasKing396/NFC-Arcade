@@ -23,7 +23,9 @@ let grid=Array.isArray(state.game?.grid)&&state.game.grid.length===3&&state.game
 let spinning=false,stopping=false,highlighted=[],freeSpinActive=false,showPaylines=false,bonusActive=false;
 function load(){try{const saved={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(![10,15,20,25].includes(Number(saved.lines)))saved.lines=20;if(!['normal','fast','turbo'].includes(saved.speed))saved.speed='normal';if(!['bookofra','fruit','greek','fantasy'].includes(saved.skin))saved.skin='bookofra';saved.auto=false;saved.size="5x3";if(![10,25,50,75,100,150,200,250].includes(saved.bet))saved.bet=10;return saved}catch{return {...defaultState}}}
 function save(){state.game={grid};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
-function fmt(n){return Math.floor(n).toLocaleString('de-DE')}
+// One stored unit is one virtual euro. Formatting is display-only.
+const euros = new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR', minimumFractionDigits:2, maximumFractionDigits:2});
+function fmt(n){return euros.format(n).replace(/\s+€$/, '\u00a0€')}
 function affordableBet(balance){return [250,200,150,100,75,50,25,10].find(v=>v<=balance)||10}
 function recommend(size){return ({'3x3':10,'4x3':15,'5x3':20,'5x4':30,'6x4':40})[size]||20}
 function adjustPayout(){return 1}
@@ -220,7 +222,7 @@ function renderGrid(){
 }
 function render(){
  if(!spinning&&!state.pending&&!state.freeSpins&&state.bet>state.balance)state.bet=affordableBet(state.balance);
- $('balance').textContent=fmt(state.balance)+' Punkte';$('betInfo').textContent=fmt(state.bet)+' Punkte';$('winInfo').textContent=fmt(state.lastWin);$('freeInfo').textContent=state.freeSpins;
+ $('balance').textContent=fmt(state.balance);$('betInfo').textContent=fmt(state.bet);$('winInfo').textContent=fmt(state.lastWin);$('winInfo').classList.toggle('long-value',state.lastWin>=1000);$('balance').classList.toggle('long-value',state.balance>=100000);$('freeInfo').textContent=state.freeSpins;
  $('themeName').textContent=themeNames[state.skin];$('roundType').textContent=bonusActive?'SCHATZKAMMER':spinning?(freeSpinActive?'FREISPIEL':'DREHUNG LÄUFT'):state.lastRoundKind==='free'?'FREISPIEL':state.lastRoundKind==='paid'?'RUNDE BEENDET':'BEREIT';$('lineInfo').textContent=state.lines;$('lineBadge').textContent=state.lines+' Linien';$('speedInfo').textContent=speedNames[state.speed];
  $('betPicker').disabled=spinning||state.freeSpins>0||bonusActive;$('linePicker').disabled=spinning||state.freeSpins>0||bonusActive;$('speedPicker').disabled=spinning||bonusActive;$('themePicker').disabled=spinning||bonusActive;$('paytableBtn').disabled=spinning||bonusActive;$('paytableAlt').disabled=spinning||bonusActive;$('paylinesToggle').disabled=spinning;
  $('spinBtn').disabled=bonusActive||(!spinning&&!state.freeSpins&&state.balance<state.bet);$('spinBtn').innerHTML=spinning?'<span>■</span><strong>Stoppen</strong>':'<span>↻</span><strong>Drehen</strong>';$('autoBtn').disabled=spinning||bonusActive||state.balance<state.bet&&state.freeSpins===0;$('stopBtn').disabled=!state.auto&&!spinning;$('autoBtn').textContent=state.auto?'Auto an':'Auto';$('autoBtn').setAttribute('aria-pressed',String(state.auto));$('game').dataset.motion=spinning?'rolling':'rest';$('consoleStatus').textContent=bonusActive?'BONUS':spinning?'WALZEN DREHEN':state.auto?'AUTO AKTIV':'BEREIT';$('status').textContent='';
@@ -229,7 +231,7 @@ function render(){
 function configure(){
  clearTimeout(autoTimer);state.auto=false;displayExpansion=null;highlighted=[];state.size="5x3";state.lines=Number($('linesSelect').value)||recommend(state.size);state.skin=$('skinSelect').value||'bookofra';state.startBalance=Math.max(10,Math.min(5000,Math.floor(Number($('stackInput').value)||100)));state.speed=$('speedSelect').value||'normal';state.balance=state.startBalance;state.bet=Math.min(10,affordableBet(state.startBalance));state.freeSpins=0;state.pending=null;state.pendingBonus=false;state.freeSymbol=null;state.lastWin=0;state.lastRoundKind=null;grid=makeGrid();save();showGame();render();
 }
-function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add('hidden');$('resumeBtn').classList.toggle('hidden',!state.game);$('resumeBtn').disabled=!state.game;$('resumeBtn').textContent='Fortsetzen · '+fmt(state.balance)+' Punkte';drawHero()}
+function showMenu(){$('menu').classList.remove('hidden');$('game').classList.add('hidden');$('resumeBtn').classList.toggle('hidden',!state.game);$('resumeBtn').disabled=!state.game;$('resumeBtn').textContent='Fortsetzen · '+fmt(state.balance);drawHero()}
 function showGame(){$('menu').classList.add('hidden');$('game').classList.remove('hidden')}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function stopRolling(){stopping=true;state.auto=false;$('autoBtn').setAttribute('aria-pressed','false');$('consoleStatus').textContent='STOPPT';clearTimeout(autoTimer);rollingAnimations.forEach(a=>{try{a.finish()}catch{}});$('spinBtn').textContent='Stoppt …'}
@@ -265,7 +267,7 @@ async function spin(){
  spinning=false;displayExpansion=spinExpansion;const result=calculate();highlighted=result.wins;
  let win=result.total;
  if(result.scatters>=3){const awarded=result.scatters>=5?12:result.scatters===4?8:6;state.freeSpins+=awarded;state.freeSymbol=S[Math.floor(Math.random()*S.length)].id;$('message').textContent=awarded+' Freispiele · '+symbol(state.freeSymbol).name+' expandiert.'}
- else if(win>0)$('message').textContent=result.wins.length+' Gewinnlinie'+(result.wins.length===1?'':'n')+' · '+fmt(win)+' Punkte';
+ else if(win>0)$('message').textContent=result.wins.length+' Gewinnlinie'+(result.wins.length===1?'':'n')+' · '+fmt(win);
  else $('message').textContent='Diesmal kein Gewinn.';
  if(win>0){state.balance+=win;state.wins++}
  state.lastWin=win;state.lastRoundKind=free?'free':'paid';state.spins++;freeSpinActive=false;state.pending=null;state.pendingBonus=result.scatters>=4;state.bonusBet=state.bet;save();render();
@@ -282,7 +284,7 @@ function openBetPicker(){
  if(!panel||!button)return;
  const opening=panel.classList.contains('hidden');
  if(opening){
-  panel.innerHTML=[10,25,50,75,100,150,200,250].map(n=>'<button type="button" class="btn secondary '+(n===state.bet?'selected':'')+'" data-bet="'+n+'" '+(n>state.balance?'disabled':'')+'>'+n+' Punkte</button>').join('');
+  panel.innerHTML=[10,25,50,75,100,150,200,250].map(n=>'<button type="button" class="btn secondary '+(n===state.bet?'selected':'')+'" data-bet="'+n+'" '+(n>state.balance?'disabled':'')+'>'+fmt(n)+'</button>').join('');
   panel.querySelectorAll('[data-bet]').forEach(btn=>btn.addEventListener('click',()=>{state.bet=Number(btn.dataset.bet);save();panel.classList.add('hidden');button.setAttribute('aria-expanded','false');render()}));
   panel.classList.remove('hidden');button.setAttribute('aria-expanded','true');
  }else{panel.classList.add('hidden');button.setAttribute('aria-expanded','false')}
@@ -310,7 +312,7 @@ async function openTreasureBonus(){
    const prize=Math.max(1,Math.floor((state.bonusBet||state.bet)*multipliers[Number(btn.dataset.chest)]));
    btn.classList.add('opened');btn.querySelector('span').textContent='◆';
    $('modalBody').querySelectorAll('[data-chest]').forEach(x=>x.disabled=true);
-   $('modalBody').querySelector('.treasure-hint').textContent='Du hast '+fmt(prize)+' Punkte gefunden!';
+   $('modalBody').querySelector('.treasure-hint').textContent='Du hast '+fmt(prize)+' gefunden!';
    state.balance+=prize;state.lastWin+=prize;state.wins++;state.pendingBonus=false;save();render();
    const close=document.createElement('button');close.className='primary';close.textContent='WEITER';close.style.width='100%';close.style.marginTop='12px';close.addEventListener('click',()=>{bonusActive=false;$('closeModal').style.display='';$('modal').classList.add('hidden');render();resolve()});$('modalBody').appendChild(close);
   }));
