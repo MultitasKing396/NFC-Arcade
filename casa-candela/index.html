@@ -24,7 +24,11 @@
 <link rel="stylesheet" href="assets/renovation-visuals.css?v=2">
 <link rel="stylesheet" href="assets/premium-motion.css?v=1">
 <link rel="stylesheet" href="assets/story-ui.css?v=13">
-</head>
+<style>
+.order-ready .guest-bubble{border-color:#b3ff96!important;box-shadow:0 0 0 2px #26965c,0 0 16px 3px #abff86bf,inset 0 0 12px #c5ff9888!important}
+@media(prefers-reduced-motion:no-preference){.order-ready .guest-bubble{animation:candela-ready 1.65s ease-in-out infinite alternate}}
+@keyframes candela-ready{to{filter:brightness(1.09) drop-shadow(0 0 5px #9aff67)}}
+</style></head>
 <body>
 <main class="viewport" aria-label="Läster-Schwestern – Casa Candela">
   <section class="stage" id="stage">
@@ -515,8 +519,17 @@
     );
   }
 
-  function matchingItemIndex(order) {
-    return state.board.findIndex(item => item && orderIngredientIndex(order, item) >= 0);
+  // Reserve distinct cells first. Missing ingredients must never cause a partial hand-in.
+  function completeSet(order) {
+    const cells = [];
+    for (const [index, need] of orderRecipe(order).ingredients.entries()) {
+      if (order.progress?.[index]) continue;
+      const slot = state.board.findIndex((item, i) => item && item.type !== 'producer' &&
+        item.chain === need.chain && item.level === need.level && !cells.includes(i));
+      if (slot < 0) return [];
+      cells.push(slot);
+    }
+    return cells;
   }
 
   function orderVisual(order, index) {
@@ -529,7 +542,7 @@
       ingredientSource(ingredient.chain, ingredient.level) + '"><span class="delivered-check" aria-hidden="true">✓</span></span>'
     ).join('');
     const progressPercent = Math.round(delivered / recipe.ingredients.length * 100);
-    return '<button class="order-bubble guest-order-card order-' + index + (matchingItemIndex(order) >= 0 ? ' order-ready' : '') +
+    return '<button class="order-bubble guest-order-card order-' + index + (completeSet(order).length > 0 ? ' order-ready' : '') +
       '" data-order="' + index + '" aria-label="' + guest.name + ': ' + recipe.name + ', ' +
       delivered + ' von ' + recipe.ingredients.length + ' Zutaten geliefert. Bestellung öffnen.">' +
       '<span class="guest-bubble">' +
@@ -562,8 +575,8 @@
       }
       const progress = Array.isArray(order.progress) ? order.progress : [];
       const delivered = progress.filter(Boolean).length;
-      card.classList.toggle('order-ready', matchingItemIndex(order) >= 0);
-      card.setAttribute('aria-label', guest.name + ': ' + recipe.name + ', ' + delivered + ' von ' + recipe.ingredients.length + ' Zutaten geliefert. Bestellung öffnen.');
+      card.classList.toggle('order-ready', completeSet(order).length > 0);
+      card.setAttribute('aria-label', guest.name + ': ' + recipe.name + ', ' + delivered + ' von ' + recipe.ingredients.length + ' Zutaten geliefert. ' + (card.classList.contains('order-ready') ? 'Jetzt vollständig abgeben.' : 'Bestellung öffnen.'));
       const counter = card.querySelector('.guest-progress-copy');
       const copy = delivered + '/' + recipe.ingredients.length;
       if (counter.textContent !== copy) counter.textContent = copy;
@@ -836,7 +849,7 @@
     const item = state.board[index];
     if (!item || item.type === 'producer') return;
     const orderIndex = state.orders.findIndex(order => orderIngredientIndex(order, item) >= 0);
-    if (orderIndex >= 0) notify('Diese Zutat passt zu einer offenen Bestellung – tippe auf den Gast für Details.');
+    if (orderIndex >= 0) notify('Diese Zutat passt. Leuchtende Bestellungen kannst du direkt antippen.');
   }
 
   function showOrderDetails(orderIndex) {
@@ -863,7 +876,7 @@
 
   function animateReward(from, reward) { window.CANDELA_MOTION?.reward(from,reward,$('#coins-value')); }
 
-  function serveOrder(itemIndex, orderIndex) {
+  function serveOrder(itemIndex, orderIndex, batch = null) {
     hideIngredientInfo();
     const item = state.board[itemIndex];
     const order = state.orders[orderIndex];
@@ -882,6 +895,10 @@
     state.board[itemIndex] = null;
     if (!Array.isArray(order.progress)) order.progress = [];
     order.progress[ingredientIndex] = true;
+    if (batch) {
+      for (const slot of batch) state.board[slot] = null;
+      order.progress = recipe.ingredients.map(() => true);
+    }
     selected = -1;
     const delivered = order.progress.filter(Boolean).length;
     if (delivered >= recipe.ingredients.length) {
@@ -1335,7 +1352,10 @@
       if (event.detail !== 0 && performance.now() < suppressOrderClickUntil) return;
       const orderIndex = orderFromTarget(event.target);
       if (orderIndex < 0) return;
-      if (selected >= 0) {
+      const batch = completeSet(state.orders[orderIndex]);
+      if (batch.length) {
+        serveOrder(batch[0], orderIndex, batch);
+      } else if (selected >= 0) {
         serveOrder(selected, orderIndex);
       } else {
         showOrderDetails(orderIndex);
