@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#334959"/><stop offset="1" stop-color="#0e1721"/></linearGradient><radialGradient id="r" cx=".28" cy=".2" r=".75"><stop stop-color="#ffb5a5"/><stop offset=".45" stop-color="#e74a42"/><stop offset="1" stop-color="#690a20"/></radialGradient><radialGradient id="g" cx=".28" cy=".2" r=".75"><stop stop-color="#d5ffa8"/><stop offset=".45" stop-color="#61d932"/><stop offset="1" stop-color="#23581a"/></radialGradient><radialGradient id="u" cx=".28" cy=".2" r=".75"><stop stop-color="#bcfaff"/><stop offset=".45" stop-color="#2ab9e2"/><stop offset="1" stop-color="#154e85"/></radialGradient></defs><rect width="512" height="512" rx="100" fill="url(#b)"/><g stroke="#101c29" stroke-width="8"><rect x="58" y="58" width="396" height="396" rx="40" fill="#435969"/><path d="M190 60v392M322 60v392M60 190h392M60 322h392" fill="none"/></g><circle cx="124" cy="388" r="52" fill="url(#r)"/><circle cx="256" cy="256" r="52" fill="url(#g)"/><circle cx="388" cy="124" r="52" fill="url(#u)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64">
+ <defs>
+  <linearGradient id="tile" x1="20%" y1="0%" x2="80%" y2="100%"><stop stop-color="#45494e"/><stop offset=".45" stop-color="#383c41"/><stop offset="1" stop-color="#2b3035"/></linearGradient>
+  <linearGradient id="tileEdge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".13"/><stop offset=".07" stop-color="#fff" stop-opacity="0"/><stop offset=".92" stop-color="#171b20" stop-opacity="0"/><stop offset="1" stop-color="#171b20" stop-opacity=".4"/></linearGradient>
+  <radialGradient id="orb" cx="34%" cy="28%" r="97.67%"><stop stop-color="#52a5f5"/><stop offset=".39" stop-color="#2388ed"/><stop offset=".74" stop-color="#164ec4"/><stop offset="1" stop-color="#0e2d6c"/></radialGradient>
+  <linearGradient id="ballEdge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity="0"/><stop offset=".94" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".13"/></linearGradient>
+  <filter id="shadow" x="-35%" y="-35%" width="170%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="1.8" flood-color="#19242d" flood-opacity=".52"/><feDropShadow dx="0" dy=".7" stdDeviation=".35" flood-color="#293540" flood-opacity=".4"/></filter>
+  <filter id="saturation"><feColorMatrix type="saturate" values="1.05"/></filter>
+ </defs>
+ <rect width="64" height="64" fill="#202429"/>
+ <rect width="64" height="64" rx="4" fill="url(#tile)"/>
+ <rect width="64" height="64" rx="4" fill="url(#tileEdge)"/>
+ <circle cx="32" cy="32" r="25.05216" fill="url(#orb)" filter="url(#shadow)"/>
+ <g filter="url(#saturation)"><circle cx="32" cy="32" r="25.05216" fill="url(#orb)"/><circle cx="32" cy="32" r="25.05216" fill="url(#ballEdge)"/></g>
+</svg>
