@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="512x512" href="app-icon.png">
 <link rel="icon" type="image/png" href="app-icon.png">
-<script src="app-install.js" defer></script>
+<script src="app-install.js?v=2" defer></script>
 <meta name="description" content="Läster-Schwestern – Casa Candela. Ein farbenfrohes klassisches Merge-Spiel.">
 <title>Läster-Schwestern · Casa Candela</title>
 
@@ -108,7 +108,7 @@
   const SIZE = COLS * ROWS;
   const MAX_ENERGY = 67;
   const DRINK_CHAIN = 5, DRINK_UNLOCK_LEVEL = 5, CAMPAIGN_FINAL_RUF = 380;
-  const REGEN_MS = 10_000;
+  const REGEN_MS = 5_000;
   const SAVE_KEY = 'candela-merge-v8';
   const LEGACY_SAVE_KEY = 'candela-merge-v7';
   const STAGE = $('#stage');
@@ -1135,7 +1135,7 @@
 
   function openKitchen() {
     const drinks=chainUnlocked(DRINK_CHAIN);
-    showModal('Spielanleitung', '<p><b>Zutaten herstellen</b> – Tippe auf einen der '+(drinks?'sechs':'fünf')+' Erzeuger auf dem Spielfeld. Jeder Einsatz kostet 1 Energiepunkt. Du kannst bis zu '+MAX_ENERGY+' Energie speichern; alle 10 Sekunden lädt 1 Punkt nach.</p>'+
+    showModal('Spielanleitung', '<p><b>Zutaten herstellen</b> – Tippe auf einen der '+(drinks?'sechs':'fünf')+' Erzeuger auf dem Spielfeld. Jeder Einsatz kostet 1 Energiepunkt. Du kannst bis zu '+MAX_ENERGY+' Energie speichern; alle '+(REGEN_MS/1000)+' Sekunden lädt 1 Punkt nach.</p>'+
       '<p><b>Verschmelzen</b> – Ziehe zwei gleiche Zutaten derselben Stufe aufeinander oder tippe erst die eine, dann die andere an. Erzeuger selbst werden nicht verschmolzen.</p>'+
       '<p><b>Bestellungen</b> – Ziehe eine passende Zutat auf den Gast oder wähle sie an und tippe den Gast an. Bei langen Bestellungen wische horizontal durch die Zutaten. Tippe auf den Gast ohne gewählte Zutat, um alle Details und die Ablehnung zu sehen.</p>'+
       '<p><b>Restaurant</b> – Verdiene Münzen mit Bestellungen, kaufe Ausbauten für Ruf und tippe bewusst auf „Restaurantstufe erhöhen“, wenn genug Ruf erreicht ist. Wische durch die Ausbaukategorien; neue Rezepte und Gäste folgen mit den Stufen'+(drinks?'.':', die Getränkestation ab Stufe 5.')+'</p>'+
