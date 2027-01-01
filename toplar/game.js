@@ -15,10 +15,86 @@ function invalid(i){let b=cells[i];b.classList.remove('invalid');void b.offsetWi
 async function move(from,to,route){const color=state.board[from],start=cells[from].getBoundingClientRect(),base=board.getBoundingClientRect();const ghost=document.createElement('div');ghost.className='ghost';let size=start.width*.84;ghost.style.width=size+'px';ghost.style.height=size+'px';ghost.append(orb(color));const pos=i=>{const r=cells[i].getBoundingClientRect();return 'translate('+(r.left-base.left+(r.width-size)/2-board.clientLeft)+'px,'+(r.top-base.top+(r.height-size)/2-board.clientTop)+'px)'};ghost.style.transform=pos(from);board.append(ghost);selected=null;state.board[from]=null;cell(from);if(!reduce&&ghost.animate){try{await ghost.animate([from,...route].map(i=>({transform:pos(i)})),{duration:Math.min(460,Math.max(125,route.length*42)),easing:'linear',fill:'forwards'}).finished}catch{}}ghost.remove();state.board[to]=color;cell(to)}
 function burst(i){const b=cells[i],c=state.board[i];if(reduce)return;const ring=document.createElement('span');ring.className='pop-rim '+c;ring.setAttribute('aria-hidden','true');b.append(ring);}
 async function remove(match){if(!match.cells.length)return;for(const i of match.cells){cells[i].firstChild?.classList.add('pop');burst(i)}state.score+=match.score;update();const g=$('gain');g.textContent='+'+match.score;g.classList.remove('show');void g.offsetWidth;g.classList.add('show');hint('+'+match.score+' puan!');await new Promise(resolve=>setTimeout(resolve,reduce?180:300));E.clear(state.board,match);for(const i of match.cells){cell(i)}update()}
-async function tap(i){if(busy||modal.open)return;if(state.finished){endDialog();return}if(state.board[i]){const old=selected;selected=selected===i?null:i;if(old!==null)cell(old);if(selected!==null)cell(selected);hint(selected===null?'Bir top seç.':'Boş bir kare seç.');return}if(selected===null){hint('Önce bir top seç.');return}const route=E.path(state.board,selected,i);if(!route){invalid(i);return}busy=true;try{await move(selected,i,route);const match=E.lines(state.board);if(match.cells.length){await remove(match)}else{const spawned=E.spawn(state.board,state.next);state.next=E.next();spawned.forEach(j=>cell(j,'spawn'));update();hint('Üç yeni top.');await wait(520);await remove(E.lines(state.board))}state.finished=E.empty(state.board).length===0;save();if(state.finished)endDialog();else if(!match.cells.length)hint('Bir top seç.')}finally{busy=false}}
+async function tap(i){if(drag||busy||modal.open)return;if(state.finished){endDialog();return}if(state.board[i]){const old=selected;selected=selected===i?null:i;if(old!==null)cell(old);if(selected!==null)cell(selected);hint(selected===null?'Bir top seç.':'Boş bir kare seç.');return}if(selected===null){hint('Önce bir top seç.');return}const route=E.path(state.board,selected,i);if(!route){invalid(i);return}await playMove(selected,i,route)}
+async function playMove(from,i,route,dragged=false){if(busy||modal.open||state.finished)return;busy=true;try{if(dragged){const color=state.board[from];selected=null;state.board[from]=null;state.board[i]=color;cell(from);cell(i)}else{await move(from,i,route)}const match=E.lines(state.board);if(match.cells.length){await remove(match)}else{const spawned=E.spawn(state.board,state.next);state.next=E.next();spawned.forEach(j=>cell(j,'spawn'));update();hint('Üç yeni top.');await wait(520);await remove(E.lines(state.board))}state.finished=E.empty(state.board).length===0;save();if(state.finished)endDialog();else if(!match.cells.length)hint('Bir top seç.')}finally{busy=false}}
+/* Pointer-based drag/drop supplements, rather than replaces, tap controls. */
+let drag=null,suppressDragClick=false;
+const DRAG_THRESHOLD=6;
+function dragTarget(x,y,from){
+  const hit=document.elementFromPoint(x,y)?.closest('.cell');
+  const i=cells.indexOf(hit);
+  return i>=0&&E.path(state.board,from,i)?i:null;
+}
+function updateDrag(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const d=drag,dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.ghost){
+    if(Math.hypot(dx,dy)<DRAG_THRESHOLD)return;
+    const old=selected;selected=d.from;
+    if(old!==null&&old!==d.from)cell(old);
+    cell(d.from);
+    cells[d.from].classList.add('drag-source');
+    const size=cells[d.from].getBoundingClientRect().width*.84;
+    d.ghost=document.createElement('div');d.ghost.className='ghost drag-ghost';
+    d.ghost.setAttribute('aria-hidden','true');
+    d.ghost.style.width=size+'px';d.ghost.style.height=size+'px';
+    d.ghost.append(orb(state.board[d.from]));
+    d.size=size;board.append(d.ghost);
+  }
+  const base=board.getBoundingClientRect();
+  d.ghost.style.transform='translate('+(e.clientX-base.left-board.clientLeft-d.size/2)+'px,'+(e.clientY-base.top-board.clientTop-d.size/2)+'px)';
+  const target=dragTarget(e.clientX,e.clientY,d.from);
+  if(target!==d.target){
+    if(d.target!==null)cells[d.target].classList.remove('drop-target');
+    d.target=target;
+    if(target!==null)cells[target].classList.add('drop-target');
+  }
+  if(e.cancelable)e.preventDefault();
+}
+function clearDrag(){
+  const d=drag;if(!d)return;
+  drag=null;
+  if(d.target!==null)cells[d.target].classList.remove('drop-target');
+  cells[d.from].classList.remove('drag-source');
+  d.ghost?.remove();
+  if(d.node.hasPointerCapture?.(d.id))d.node.releasePointerCapture(d.id);
+  return d;
+}
+board.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||drag)return;
+  suppressDragClick=false;
+  if(busy||modal.open||state.finished)return;
+  const node=e.target.closest('.cell'),from=cells.indexOf(node);
+  if(from<0||!state.board[from])return;
+  drag={id:e.pointerId,node,from,x:e.clientX,y:e.clientY,target:null,ghost:null};
+  node.setPointerCapture(e.pointerId);
+});
+board.addEventListener('pointermove',updateDrag);
+board.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  updateDrag(e);
+  const d=clearDrag();
+  if(!d?.ghost)return; // A simple tap must generate the original click.
+  suppressDragClick=true;
+  const to=d.target,route=to===null?null:E.path(state.board,d.from,to);
+  if(route&&!busy&&!modal.open&&!state.finished)void playMove(d.from,to,route,true);
+  else hint('Geçilecek boş yol yok.');
+});
+function cancelDrag(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  if(drag.ghost)suppressDragClick=true;
+  clearDrag();
+}
+board.addEventListener('pointercancel',cancelDrag);
+board.addEventListener('lostpointercapture',cancelDrag);
+board.addEventListener('dragstart',e=>e.preventDefault());
+board.addEventListener('click',e=>{
+  if(suppressDragClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();suppressDragClick=false}
+},true);
+window.addEventListener('blur',()=>{if(drag){suppressDragClick=!!drag.ghost;clearDrag()}});
 function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function action(text,fn,cls='primary'){let b=el('button',cls,text);b.addEventListener('click',fn);return b}
-function show(type,title){dialogType=type;modalBody.replaceChildren(el('h2','',title));if(!modal.open)modal.showModal()}
+function show(type,title){if(drag){suppressDragClick=!!drag.ghost;clearDrag()}dialogType=type;modalBody.replaceChildren(el('h2','',title));if(!modal.open)modal.showModal()}
 function close(){modal.close();dialogType=''}
 function addActions(...buttons){const a=el('div','dialog-actions');a.append(...buttons);modalBody.append(a)}
 function list(){const l=el('div','ranking');for(let i=0;i<5;i++){const row=el('div','row'),r=ranks[i];row.append(el('span','',String(i+1).padStart(2,'0')),el('span','',r?.name||'–'),el('strong','',r?String(r.score):'–'));l.append(row)}return l}
